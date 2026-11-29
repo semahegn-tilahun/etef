@@ -164,7 +164,7 @@ export const defaultHeroes: HeroItem[] = [
     route: "/news",
     image: "/images/news_hero_media.jpg",
     title: "News and Operational Bulletins",
-    subtitle: "Real-time updates, policy alerts, and operational bulletins across Ethiopian freight and transit corridors.",
+    subtitle: "Real-time updates, policy alerts, and operational bulletins across Ethiopian freight, passenger, taxi, and towing transport sectors.",
     badge: "Media & Press Office",
     brightness: "brightness-105",
     overlay: "from-primary-900/75 via-blue-700/35 to-blue-400/15"
@@ -197,7 +197,7 @@ export const defaultHeroes: HeroItem[] = [
     route: "/faq",
     image: "/images/faq_hero_support.jpg",
     title: "Frequently Asked Questions",
-    subtitle: "Find authoritative answers about ETEF membership, legal protections, collective bargaining, and corridor services.",
+    subtitle: "Find authoritative answers about ETEF membership, legal protections, collective bargaining, and member advisory services.",
     badge: "Information & Knowledge Base",
     brightness: "brightness-105",
     overlay: "from-primary-900/75 via-blue-700/35 to-blue-400/15"
@@ -208,8 +208,8 @@ export const defaultHeroes: HeroItem[] = [
     route: "/contact",
     image: "/images/contact_hero_secretariat.jpg",
     title: "Connect with the Secretariat",
-    subtitle: "Our headquarters in Addis Ababa and regional desks along key multimodal transit corridors are ready to assist you.",
-    badge: "Headquarters & Corridors",
+    subtitle: "Our headquarters in Addis Ababa is ready to assist you.",
+    badge: "Headquarters & Member Support",
     brightness: "brightness-105",
     overlay: "from-primary-900/75 via-blue-700/35 to-blue-400/15"
   }
@@ -315,8 +315,8 @@ export const defaultBoard: BoardMemberItem[] = [
     roleAm: "የዳይሬክተሮች ቦርድ አባል",
     roleBadgeEng: "Board Member",
     roleBadgeAm: "የቦርድ አባል",
-    descEng: "Corridor Operations & Regional Transport. Ensuring checkpoint efficiency, transit safety, and driver welfare.",
-    descAm: "የኮሪደር ተሻጋሪ ጭነት እና የማኅበራት አመራር። የተቀላጠፈ የኬላ አሰራርና ፍትሃዊ የትራንዚት ታሪፍ እንዲረጋገጥ ይሰራሉ።",
+    descEng: "Commercial Transport Operations & Member Support. Ensuring operational efficiency, employer rights, and driver welfare.",
+    descAm: "የንግድ ትራንስፖርት ኦፕሬሽን እና የአባላት ድጋፍ። የአሠሪዎች መብትና ፍትሃዊ የዘርፍ አሰራር እንዲረጋገጥ ይሰራሉ።",
     image: "/images/Ato Seid Ibrahim.jpg",
     isPlaceholder: false
   },
@@ -354,7 +354,7 @@ export const defaultBoard: BoardMemberItem[] = [
     roleAm: "የዳይሬክተሮች ቦርድ አባል",
     roleBadgeEng: "Board Member",
     roleBadgeAm: "የቦርድ አባል",
-    descEng: "Commercial Logistics & Transport Enterprise Growth. Promoting public-private dialogue and trade exhibitions.",
+    descEng: "Commercial Logistics & Transport Sector Growth. Promoting public-private dialogue and trade exhibitions.",
     descAm: "የንግድ ሎጂስቲክስ እና የትራንስፖርት ድርጅት ዕድገት። የመንግሥትና የግል ዘርፍ ውይይቶችንና የንግድ ኤግዚቢሽኖችን ማስተዋወቅ።",
     image: "/images/placeholder_avatar.svg",
     isPlaceholder: true
@@ -398,7 +398,7 @@ export const defaultVacancies: VacancyItem[] = [
     status: "Active",
     category: "Logistics",
     salary: "ETB 25,000 - 32,000",
-    overview: "Direct corridor coordination and member association operational monitoring."
+    overview: "Direct transport operations support and member association coordination."
   },
   {
     id: "heavy-fleet-inspector",
@@ -449,12 +449,12 @@ export const defaultNews: NewsItem[] = [
     readTime: "5 min read",
     image: "/images/news_hero_media.jpg",
     author: "Communications Directorate",
-    content: "The Ethiopian Transport Employers' Federation has finalized a nationwide safety and corridor efficiency protocol."
+    content: "The Ethiopian Transport Employers' Federation has finalized a nationwide transport safety and operational efficiency protocol."
   },
   {
     id: "djibouti-freight-tariffs",
-    title: "Djibouti Corridor Freight Tariffs Harmonization Strategy Finalized",
-    category: "Corridor Update",
+    title: "National Freight Tariffs Harmonization Strategy Finalized",
+    category: "Industry Update",
     publishDate: "Sep 24, 2026",
     views: 2890,
     status: "Published",
@@ -576,10 +576,10 @@ export const defaultServices: ServiceItem[] = [
   },
   {
     id: "srv-3",
-    title: "Strategic Trade Corridor Watch",
-    description: "24/7 telematics, dwell-time tracking, and emergency breakdown coordination across Djibouti, Modjo, and Moyale corridors.",
-    icon: "fa-satellite-dish",
-    category: "Operations",
+    title: "Court Representation & Legal Advisory",
+    description: "Direct representation before judicial courts, collective agreement advisory, and legal defense of transport employers.",
+    icon: "fa-scale-balanced",
+    category: "Legal & Advocacy",
     status: "Published"
   },
   {
@@ -619,7 +619,7 @@ export const defaultFaqs: FaqItem[] = [
   {
     id: "faq-2",
     question: "Who is eligible to join ETEF and what are the member tiers?",
-    answer: "Membership is open to commercial dry and liquid cargo associations, cross-country passenger bus fleets, city transit operators, multimodal logistics providers, and private fleet enterprises. ETEF offers Institutional and Corporate membership tiers.",
+    answer: "Membership is open to commercial dry and liquid cargo associations, cross-country passenger bus fleets, city transit operators, multimodal logistics providers, and private fleet sectors. ETEF offers Institutional and Corporate membership tiers.",
     category: "Membership",
     status: "Published"
   },
@@ -632,9 +632,9 @@ export const defaultFaqs: FaqItem[] = [
   },
   {
     id: "faq-4",
-    question: "How does ETEF monitor strategic trade corridors like Djibouti–Addis Ababa?",
-    answer: "Our Corridor Watch Directorate operates 24/7 monitoring across four vital trade corridors: Djibouti–Addis Ababa, Modjo Dry Port, Moyale–Lamu, and Berbera–Dire Dawa. We track border crossings, customs dwell times, and provide an emergency breakdown helpline.",
-    category: "Operations & Corridors",
+    question: "What core services does ETEF provide for transport employer associations?",
+    answer: "ETEF provides court representation, collective bargaining negotiations, commercial contract facilitation, training in Kaizen and labor law, tax advisory, and policy advocacy.",
+    category: "Core Services",
     status: "Published"
   },
   {
@@ -654,7 +654,7 @@ export const defaultFaqs: FaqItem[] = [
   {
     id: "faq-7",
     question: "What professional training and capacity-building programs are available?",
-    answer: "Through our Training and Research Institute, ETEF delivers accredited modules in defensive commercial driving, fleet telematics management, hazardous materials (HAZMAT) handling, and transport enterprise governance.",
+    answer: "Through our Training and Research Institute, ETEF delivers accredited modules in defensive commercial driving, fleet telematics management, hazardous materials (HAZMAT) handling, and transport sector governance.",
     category: "Training & Capacity",
     status: "Published"
   }
@@ -685,7 +685,7 @@ export const defaultMembers: MemberItem[] = [
     id: "mem-3",
     name: "Dire Trans Logistics S.C.",
     sector: "Logistics & Customs",
-    region: "Dire Dawa Corridor",
+    region: "Eastern Region",
     fleetCount: "62 Vehicles",
     tier: "Corporate Member",
     status: "Active",
@@ -1131,6 +1131,90 @@ export const adminStore = {
   },
   clearLogs(): void {
     this.saveLogs([]);
+  },
+
+  // Synchronize dynamic collections from backend PostgreSQL database
+  async syncFromBackend(): Promise<void> {
+    try {
+      // 1. FAQs from backend
+      const faqsRes = await fetch("/api/v1/faqs").then(r => r.ok ? r.json() : null).catch(() => null);
+      if (faqsRes?.items && Array.isArray(faqsRes.items) && faqsRes.items.length > 0) {
+        const backendFaqs: FaqItem[] = faqsRes.items.map((f: any) => ({
+          id: String(f.id),
+          question: f.question_en || f.question_am || "",
+          answer: f.answer_en || f.answer_am || "",
+          category: "General",
+          status: "Published",
+        }));
+        this.saveFaqs(backendFaqs);
+      }
+
+      // 2. Vacancies from backend
+      const vacRes = await fetch("/api/v1/vacancies").then(r => r.ok ? r.json() : null).catch(() => null);
+      if (vacRes?.items && Array.isArray(vacRes.items) && vacRes.items.length > 0) {
+        const backendVacancies: VacancyItem[] = vacRes.items.map((v: any) => ({
+          id: String(v.id),
+          title: v.title_en || v.title_am || "",
+          station: v.location || "Addis Ababa",
+          type: v.employment_type || "Full-time",
+          candidates: 0,
+          deadline: v.closing_date ? new Date(v.closing_date).toLocaleDateString() : "Open",
+          status: "Active",
+          category: "Operations",
+          salary: "Negotiable",
+          overview: v.description_en || v.description_am || "",
+        }));
+        this.saveVacancies(backendVacancies);
+      }
+
+      // 3. News from backend
+      const newsRes = await fetch("/api/v1/news").then(r => r.ok ? r.json() : null).catch(() => null);
+      if (newsRes?.items && Array.isArray(newsRes.items) && newsRes.items.length > 0) {
+        const backendNews: NewsItem[] = newsRes.items.map((n: any) => ({
+          id: String(n.id),
+          title: n.title_en || n.title_am || "",
+          category: "Official Bulletin",
+          publishDate: n.published_at ? new Date(n.published_at).toLocaleDateString() : "Recent",
+          views: 120,
+          status: "Published",
+          readTime: "4 min read",
+          image: n.image_url || "/images/news_hero_media.jpg",
+          author: "ETEF Secretariat",
+          content: n.body_en || n.body_am || n.excerpt_en || "",
+        }));
+        this.saveNews(backendNews);
+      }
+
+      // 4. Partners from backend
+      const partRes = await fetch("/api/v1/partners").then(r => r.ok ? r.json() : null).catch(() => null);
+      if (partRes?.items && Array.isArray(partRes.items) && partRes.items.length > 0) {
+        const backendPartners: PartnerItem[] = partRes.items.map((p: any) => ({
+          id: String(p.id),
+          name: p.name_en || p.name_am || p.name,
+          sector: p.sector || "Institutional Partner",
+          tier: p.tier || "Strategic",
+          logo: p.logo_url || "/images/partner_cbe.svg",
+          description: p.description_en || p.description_am || "",
+          since: "2018",
+          accordType: "Memorandum of Understanding",
+          status: "Published",
+        }));
+        this.savePartners(backendPartners);
+      }
+
+      // 5. Site Settings from backend
+      const settingsRes = await fetch("/api/v1/settings").then(r => r.ok ? r.json() : null).catch(() => null);
+      if (settingsRes?.settings) {
+        const currentContent = this.getContent();
+        if (settingsRes.settings.organization_email) currentContent.contactEmail = settingsRes.settings.organization_email;
+        if (settingsRes.settings.facebook_url) currentContent.facebookUrl = settingsRes.settings.facebook_url;
+        if (settingsRes.settings.telegram_url) currentContent.telegramUrl = settingsRes.settings.telegram_url;
+        if (settingsRes.settings.linkedin_url) currentContent.linkedinUrl = settingsRes.settings.linkedin_url;
+        this.saveContent(currentContent);
+      }
+    } catch (e) {
+      // Graceful fallback to cached state
+    }
   },
 
   // Hydrate Public Page Elements dynamically if customized in Admin

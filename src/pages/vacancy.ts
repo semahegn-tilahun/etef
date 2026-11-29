@@ -3,36 +3,41 @@ import { renderNavbar, renderFooter } from "../layout";
 const vacancyEng = `
     ${renderNavbar("/vacancies", "ENG")}
 
-    <main class="flex-grow pb-24">
-        <div class="relative text-white pt-12 pb-16 overflow-hidden bg-primary-900 mb-10">
-            <div class="absolute inset-0 overflow-hidden pointer-events-none">
-                <img src="/images/vacancy_hero_career.jpg" alt="Transport & Logistics Careers" class="w-full h-full object-cover object-center animate-slow-motion filter brightness-105" />
-                <div class="absolute inset-0 bg-gradient-to-r from-primary-900/75 via-blue-700/35 to-blue-400/15"></div>
-                <div class="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,_var(--tw-gradient-stops))] from-blue-400/25 via-transparent to-transparent"></div>
-            </div>
-            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-                <!-- Breadcrumbs -->
-                <nav class="flex text-sm text-blue-100 mb-6" aria-label="Breadcrumb">
-                    <ol class="inline-flex items-center space-x-1 md:space-x-3">
-                        <li class="inline-flex items-center">
-                            <a href="/" class="hover:text-white transition-colors flex items-center gap-1.5"><i class="fa-solid fa-house text-xs"></i> Home</a>
-                        </li>
-                        <li>
-                            <div class="flex items-center">
-                                <i class="fa-solid fa-chevron-right text-xs mx-2 text-blue-200"></i>
-                                <span class="text-white font-semibold">Vacancies</span>
-                            </div>
-                        </li>
-                    </ol>
-                </nav>
+    <main class="figma-vacancy font-sans bg-slate-50/50 pb-16">
+      <!-- 1. HERO SECTION (Figma uniform 789px x 186px card + lavender lower strip) -->
+      <section class="relative h-[340px] sm:h-[380px] lg:h-[400px] flex items-end overflow-hidden bg-slate-900">
+        <img 
+          src="/images/vacancy_hero_career.jpg" 
+          alt="ETEF Career Opportunities" 
+          class="absolute inset-0 w-full h-full object-cover object-center filter brightness-[0.88]" 
+        />
+        <div class="absolute inset-0 bg-gradient-to-r from-slate-950/60 via-slate-950/20 to-transparent"></div>
 
-                <!-- Page Title -->
-                <h1 class="text-4xl md:text-5xl font-bold text-white tracking-tight mb-4 drop-shadow-md">Career Opportunities</h1>
-                <p class="text-lg text-blue-100 max-w-3xl leading-relaxed">
-                    Join ETEF Secretariat or our affiliated national network of member transport associations and commercial fleet operators.
-                </p>
+        <!-- Horizontal light-lavender translucent accent strip below dark blue card (Figma exact) -->
+        <div class="absolute left-0 bottom-0 w-[50%] md:w-[44%] lg:w-[41%] h-6 sm:h-7 bg-[#8ea4d4]/70 backdrop-blur-xs z-10 pointer-events-none hidden sm:block"></div>
+
+        <!-- Left Blue Translucent Chamfered Card (Figma uniform: 789px width x 186px height) -->
+        <div class="absolute left-0 bottom-6 sm:bottom-7 z-20 pointer-events-auto">
+          <div class="w-full max-w-[789px] lg:w-[789px] h-[186px] bg-[#00158a]/45 backdrop-blur-[1px] text-white pl-6 sm:pl-10 lg:pl-16 pr-8 py-5 shadow-xl border-t border-r border-white/20 flex flex-col justify-between" style="clip-path: polygon(0 0, calc(100% - 90px) 0, 100% 50%, 100% 100%, 0 100%);">
+            <div>
+              <span class="text-xs font-medium uppercase tracking-wider text-white/90 block mb-1">
+                Careers & Talent Hub
+              </span>
+              <h1 class="text-2xl sm:text-[28px] font-bold text-white tracking-tight leading-tight mb-2">
+                Career Opportunities
+              </h1>
             </div>
+            
+            <!-- Social Icons Row (Figma exact: Telegram, Facebook, X, LinkedIn) -->
+            <div class="flex items-center gap-4 text-white text-sm sm:text-base pb-1">
+              <a href="https://t.me" target="_blank" rel="noopener noreferrer" class="hover:text-blue-200 transition" aria-label="Telegram"><i class="fa-brands fa-telegram"></i></a>
+              <a href="https://facebook.com" target="_blank" rel="noopener noreferrer" class="hover:text-blue-200 transition" aria-label="Facebook"><i class="fa-brands fa-facebook-f"></i></a>
+              <a href="https://x.com" target="_blank" rel="noopener noreferrer" class="hover:text-blue-200 transition" aria-label="X Twitter"><i class="fa-brands fa-x-twitter"></i></a>
+              <a href="https://linkedin.com" target="_blank" rel="noopener noreferrer" class="hover:text-blue-200 transition" aria-label="LinkedIn"><i class="fa-brands fa-linkedin-in"></i></a>
+            </div>
+          </div>
         </div>
+      </section>
 
         <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-10">
             <div class="flex flex-col lg:flex-row gap-10 lg:gap-12">
@@ -187,22 +192,20 @@ const vacancyEng = `
                 <!-- Right Column: Info Sidebar -->
                 <div class="lg:w-1/3 xl:w-1/4">
                     <!-- General Application Card -->
-                    <div class="rounded-lg p-6 text-white mb-8 shadow-md relative overflow-hidden">
-                          <div class="absolute inset-0 z-0 bg-[url('/images/news_office_admin.jpg')] bg-cover bg-center animate-slow-motion"></div>
-                          <div class="absolute inset-0 z-0 bg-black/50"></div>
+                    <div class="rounded-2xl p-6 text-white mb-8 shadow-md relative overflow-hidden bg-[#0b63c5] cn-dot-pattern border border-white/20">
                           <div class="relative z-10">
-                              <div class="text-white bg-primary-500/50 w-12 h-12 rounded-lg flex items-center justify-center mb-4 text-xl border border-white/20">
-                            <i class="fa-solid fa-file-arrow-up"></i>
-                        </div>
-                        <h3 class="text-xl font-bold mb-2">Don't see a fit?</h3>
-                        <p class="text-primary-100 text-sm mb-6 leading-relaxed">
-                            We are always looking for transport professionals. Submit your CV to our talent database, and we'll contact you when a matching role opens.
-                        </p>
-                        <button type="button" data-talent-modal class="talent-modal-trigger block w-full text-center px-4 py-3 bg-white text-primary-700 font-bold rounded-lg hover:bg-slate-50 transition-colors cursor-pointer border-none shadow-sm">
-                            Submit General CV
-                          </button>
+                              <div class="text-[#0b63c5] bg-white w-12 h-12 rounded-xl flex items-center justify-center mb-4 text-xl shadow-xs">
+                                <i class="fa-solid fa-file-arrow-up"></i>
+                              </div>
+                              <h3 class="text-xl font-bold mb-2 text-white">Don't see a fit?</h3>
+                              <p class="text-blue-100 text-xs sm:text-sm mb-6 leading-relaxed font-normal">
+                                  We are always looking for transport professionals. Submit your CV to our talent database, and we'll contact you when a matching role opens.
+                              </p>
+                              <button type="button" data-talent-modal class="talent-modal-trigger cn-pill-btn bg-white hover:bg-blue-50 text-[#0b63c5] font-bold block w-full text-center py-3 rounded-full transition-colors cursor-pointer border-none shadow-sm">
+                                  <span>Submit General CV</span>
+                              </button>
                           </div>
-                      </div>
+                    </div>
 
                     <div class="mb-6">
                         <h3 class="text-lg font-bold text-slate-900 mb-2">Working with Transport Employers</h3>
@@ -243,6 +246,18 @@ const vacancyEng = `
                 </div>
             </div>
         </section>
+
+        <!-- READY TO STRENGTHEN CTA BANNER (Figma Uniform) -->
+        <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-12 mb-6">
+          <div class="bg-white border border-slate-200 rounded-2xl p-6 sm:p-8 flex flex-col sm:flex-row items-center justify-between gap-6 shadow-xs">
+            <h3 class="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight text-center sm:text-left">
+              Ready To Strengthen<br class="hidden sm:block"/>Your Transport Sector?
+            </h3>
+            <a href="/signup" class="shrink-0 bg-[#00158a] hover:bg-[#00116e] text-white font-bold text-xs sm:text-sm px-7 py-3 rounded-md shadow-xs transition no-underline tracking-wide uppercase">
+              JOIN NOW
+            </a>
+          </div>
+        </section>
     </main>
 
     ${renderFooter("ENG")}
@@ -251,36 +266,41 @@ const vacancyEng = `
 const vacancyAm = `
     ${renderNavbar("/vacancies", "አማ")}
 
-    <main class="flex-grow pb-24">
-        <div class="relative text-white pt-12 pb-16 overflow-hidden bg-primary-900 mb-10">
-            <div class="absolute inset-0 overflow-hidden pointer-events-none">
-                <img src="/images/vacancy_hero_career.jpg" alt="ክፍት የስራ ቦታዎችና የሙያ ዕድሎች" class="w-full h-full object-cover object-center animate-slow-motion filter brightness-105" />
-                <div class="absolute inset-0 bg-gradient-to-r from-primary-900/75 via-blue-700/35 to-blue-400/15"></div>
-                <div class="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,_var(--tw-gradient-stops))] from-blue-400/25 via-transparent to-transparent"></div>
-            </div>
-            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-                <!-- Breadcrumbs -->
-                <nav class="flex text-sm text-blue-100 mb-6" aria-label="Breadcrumb">
-                    <ol class="inline-flex items-center space-x-1 md:space-x-3">
-                        <li class="inline-flex items-center">
-                            <a href="/" class="hover:text-white transition-colors flex items-center gap-1.5"><i class="fa-solid fa-house text-xs"></i> መነሻ</a>
-                        </li>
-                        <li>
-                            <div class="flex items-center">
-                                <i class="fa-solid fa-chevron-right text-xs mx-2 text-blue-200"></i>
-                                <span class="text-white font-semibold">ክፍት የስራ ቦታዎች</span>
-                            </div>
-                        </li>
-                    </ol>
-                </nav>
+    <main class="figma-vacancy font-sans bg-slate-50/50 pb-16">
+      <!-- 1. HERO SECTION (Figma uniform 789px x 186px card + lavender lower strip) -->
+      <section class="relative h-[340px] sm:h-[380px] lg:h-[400px] flex items-end overflow-hidden bg-slate-900">
+        <img 
+          src="/images/vacancy_hero_career.jpg" 
+          alt="ETEF Career Opportunities" 
+          class="absolute inset-0 w-full h-full object-cover object-center filter brightness-[0.88]" 
+        />
+        <div class="absolute inset-0 bg-gradient-to-r from-slate-950/60 via-slate-950/20 to-transparent"></div>
 
-                <!-- Page Title -->
-                <h1 class="text-4xl md:text-5xl font-bold text-white tracking-tight mb-4 drop-shadow-md">የሥራ ዕድሎች</h1>
-                <p class="text-lg text-blue-100 max-w-3xl leading-relaxed">
-                    የኢትዮጵያ ትራንስፖርት አሠሪዎች ፌዴሬሽን ሴክሬታሪያትን ወይም በአባልነት የታቀፉ ብሔራዊ የትራንስፖርት ድርጅቶችን ይቀላቀሉ።
-                </p>
+        <!-- Horizontal light-lavender translucent accent strip below dark blue card (Figma exact) -->
+        <div class="absolute left-0 bottom-0 w-[50%] md:w-[44%] lg:w-[41%] h-6 sm:h-7 bg-[#8ea4d4]/70 backdrop-blur-xs z-10 pointer-events-none hidden sm:block"></div>
+
+        <!-- Left Blue Translucent Chamfered Card (Figma uniform: 789px width x 186px height) -->
+        <div class="absolute left-0 bottom-6 sm:bottom-7 z-20 pointer-events-auto">
+          <div class="w-full max-w-[789px] lg:w-[789px] h-[186px] bg-[#00158a]/45 backdrop-blur-[1px] text-white pl-6 sm:pl-10 lg:pl-16 pr-8 py-5 shadow-xl border-t border-r border-white/20 flex flex-col justify-between" style="clip-path: polygon(0 0, calc(100% - 90px) 0, 100% 50%, 100% 100%, 0 100%);">
+            <div>
+              <span class="text-xs font-medium uppercase tracking-wider text-white/90 block mb-1">
+                የሥራ ዕድሎችና የክህሎት ማዕከል
+              </span>
+              <h1 class="text-2xl sm:text-[28px] font-bold text-white tracking-tight leading-tight mb-2">
+                ክፍት የሥራ ቦታዎች
+              </h1>
             </div>
+            
+            <!-- Social Icons Row (Figma exact: Telegram, Facebook, X, LinkedIn) -->
+            <div class="flex items-center gap-4 text-white text-sm sm:text-base pb-1">
+              <a href="https://t.me" target="_blank" rel="noopener noreferrer" class="hover:text-blue-200 transition" aria-label="Telegram"><i class="fa-brands fa-telegram"></i></a>
+              <a href="https://facebook.com" target="_blank" rel="noopener noreferrer" class="hover:text-blue-200 transition" aria-label="Facebook"><i class="fa-brands fa-facebook-f"></i></a>
+              <a href="https://x.com" target="_blank" rel="noopener noreferrer" class="hover:text-blue-200 transition" aria-label="X Twitter"><i class="fa-brands fa-x-twitter"></i></a>
+              <a href="https://linkedin.com" target="_blank" rel="noopener noreferrer" class="hover:text-blue-200 transition" aria-label="LinkedIn"><i class="fa-brands fa-linkedin-in"></i></a>
+            </div>
+          </div>
         </div>
+      </section>
 
         <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-10">
             <div class="flex flex-col lg:flex-row gap-10 lg:gap-12">
@@ -435,22 +455,20 @@ const vacancyAm = `
                 <!-- Right Column: Info Sidebar -->
                 <div class="lg:w-1/3 xl:w-1/4">
                     <!-- General Application Card -->
-                    <div class="rounded-lg p-6 text-white mb-8 shadow-md relative overflow-hidden">
-                          <div class="absolute inset-0 z-0 bg-[url('/images/news_office_admin.jpg')] bg-cover bg-center animate-slow-motion"></div>
-                          <div class="absolute inset-0 z-0 bg-black/50"></div>
+                    <div class="rounded-2xl p-6 text-white mb-8 shadow-md relative overflow-hidden bg-[#0b63c5] cn-dot-pattern border border-white/20">
                           <div class="relative z-10">
-                              <div class="text-white bg-primary-500/50 w-12 h-12 rounded-lg flex items-center justify-center mb-4 text-xl border border-white/20">
-                            <i class="fa-solid fa-file-arrow-up"></i>
-                        </div>
-                        <h3 class="text-xl font-bold mb-2">ተስማሚ የሥራ መደብ አላገኙም?</h3>
-                        <p class="text-primary-100 text-sm mb-6 leading-relaxed">
-                            የትራንስፖርትና ሎጂስቲክስ ባለሙያዎችን ሁልጊዜ እንፈልጋለን። የሙያ መገለጫዎን ወደ ዳታቤዛችን ያስገቡ፤ ተስማሚ ክፍት ቦታ ሲኖር እናገኝዎታለን።
-                        </p>
-                        <button type="button" data-talent-modal class="talent-modal-trigger block w-full text-center px-4 py-3 bg-white text-primary-700 font-bold rounded-lg hover:bg-slate-50 transition-colors cursor-pointer border-none shadow-sm">
-                            የሙያ መገለጫዎን ያስመዝግቡ
-                        </button>
+                              <div class="text-[#0b63c5] bg-white w-12 h-12 rounded-xl flex items-center justify-center mb-4 text-xl shadow-xs">
+                                <i class="fa-solid fa-file-arrow-up"></i>
+                              </div>
+                              <h3 class="text-xl font-bold mb-2 text-white">ተስማሚ የሥራ መደብ አላገኙም?</h3>
+                              <p class="text-blue-100 text-xs sm:text-sm mb-6 leading-relaxed font-normal">
+                                  የትራንስፖርትና ሎጂስቲክስ ባለሙያዎችን ሁልጊዜ እንፈልጋለን። የሙያ መገለጫዎን ወደ ዳታቤዛችን ያስገቡ፤ ተስማሚ ክፍት ቦታ ሲኖር እናገኝዎታለን።
+                              </p>
+                              <button type="button" data-talent-modal class="talent-modal-trigger cn-pill-btn bg-white hover:bg-blue-50 text-[#0b63c5] font-bold block w-full text-center py-3 rounded-full transition-colors cursor-pointer border-none shadow-sm">
+                                  <span>የሙያ መገለጫዎን ያስመዝግቡ</span>
+                              </button>
                           </div>
-                      </div>
+                    </div>
 
                     <div class="mb-6">
                         <h3 class="text-lg font-bold text-slate-900 mb-2">ከትራንስፖርት አሠሪዎች ጋር መሥራት</h3>
@@ -490,6 +508,18 @@ const vacancyAm = `
                     </div>
                 </div>
             </div>
+        </section>
+
+        <!-- READY TO STRENGTHEN CTA BANNER (Figma Uniform) -->
+        <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-12 mb-6">
+          <div class="bg-white border border-slate-200 rounded-2xl p-6 sm:p-8 flex flex-col sm:flex-row items-center justify-between gap-6 shadow-xs">
+            <h3 class="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight text-center sm:text-left">
+              የትራንስፖርት ዘርፍዎን ለማጠናከር ዝግጁ ነዎት?
+            </h3>
+            <a href="/signup" class="shrink-0 bg-[#00158a] hover:bg-[#00116e] text-white font-bold text-xs sm:text-sm px-7 py-3 rounded-md shadow-xs transition no-underline tracking-wide uppercase">
+              አሁኑኑ ይቀላቀሉ
+            </a>
+          </div>
         </section>
     </main>
 

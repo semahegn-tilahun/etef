@@ -1,486 +1,338 @@
 import { renderNavbar, renderFooter } from "../layout";
+import type { Lang } from "../i18n";
 
-const faqEng = `
-    ${renderNavbar("/faq", "ENG")}
+export function renderFaq(lang: Lang): string {
+  const isAm = lang === "አማ";
 
-    <main class="flex-grow pb-24">
-        <div class="relative text-white pt-12 pb-16 overflow-hidden bg-primary-900 mb-10">
-            <div class="absolute inset-0 overflow-hidden pointer-events-none">
-                <img src="/images/faq_hero_support.jpg" alt="Transport Advisory & FAQ Services" class="w-full h-full object-cover object-center animate-slow-motion filter brightness-105" />
-                <div class="absolute inset-0 bg-gradient-to-r from-primary-900/75 via-blue-700/35 to-blue-400/15"></div>
-                <div class="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,_var(--tw-gradient-stops))] from-blue-400/25 via-transparent to-transparent"></div>
+  return `
+    ${renderNavbar("/faq", lang)}
+
+    <main class="figma-faq font-sans bg-slate-50/50 pb-20">
+      <!-- 1. HERO SECTION (Figma uniform 789px x 186px card + lavender lower strip) -->
+      <section class="relative h-[340px] sm:h-[380px] lg:h-[400px] flex items-end overflow-hidden bg-slate-900">
+        <img 
+          src="/images/faq_hero_support.jpg" 
+          alt="ETEF Advisory and FAQ Center" 
+          class="absolute inset-0 w-full h-full object-cover object-center filter brightness-[0.88]" 
+        />
+        <div class="absolute inset-0 bg-gradient-to-r from-slate-950/60 via-slate-950/20 to-transparent"></div>
+
+        <!-- Horizontal light-lavender translucent accent strip below dark blue card (Figma exact) -->
+        <div class="absolute left-0 bottom-0 w-[50%] md:w-[44%] lg:w-[41%] h-6 sm:h-7 bg-[#8ea4d4]/70 backdrop-blur-xs z-10 pointer-events-none hidden sm:block"></div>
+
+        <!-- Left Blue Translucent Chamfered Card (Figma uniform: 789px width x 186px height) -->
+        <div class="absolute left-0 bottom-6 sm:bottom-7 z-20 pointer-events-auto">
+          <div class="w-full max-w-[789px] lg:w-[789px] h-[186px] bg-[#00158a]/45 backdrop-blur-[1px] text-white pl-6 sm:pl-10 lg:pl-16 pr-8 py-5 shadow-xl border-t border-r border-white/20 flex flex-col justify-between" style="clip-path: polygon(0 0, calc(100% - 90px) 0, 100% 50%, 100% 100%, 0 100%);">
+            <div>
+              <span class="text-xs font-medium uppercase tracking-wider text-white/90 block mb-1">
+                ${isAm ? "ትክክለኛና ይፋዊ መረጃዎች" : "Find authoritative answers"}
+              </span>
+              <h1 class="text-2xl sm:text-[28px] font-bold text-white tracking-tight leading-tight mb-2">
+                ${isAm ? "ተደጋጋሚ ጥያቄዎች" : "Frequently Asked Questions"}
+              </h1>
             </div>
-            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-                <nav class="flex text-sm text-blue-100 mb-6" aria-label="Breadcrumb">
-                    <ol class="inline-flex items-center space-x-1 md:space-x-3">
-                        <li class="inline-flex items-center">
-                            <a href="/" class="hover:text-white transition-colors flex items-center gap-1.5"><i class="fa-solid fa-house text-xs"></i> Home</a>
-                        </li>
-                        <li>
-                            <div class="flex items-center">
-                                <i class="fa-solid fa-chevron-right text-xs mx-2 text-blue-200"></i>
-                                <span class="text-white font-semibold">FAQ</span>
-                            </div>
-                        </li>
-                    </ol>
-                </nav>
-
-                <h1 class="text-4xl md:text-5xl font-extrabold text-white tracking-tight mb-4 drop-shadow-md">Frequently Asked Questions</h1>
-                <p class="text-lg text-blue-100 max-w-3xl leading-relaxed">
-                    Find authoritative answers regarding ETEF membership criteria, policy and regulatory advocacy, corridor operations, and transport sector services.
-                </p>
+            
+            <!-- Social Media Icons Row (Figma exact: Telegram, Facebook, X, LinkedIn) -->
+            <div class="flex items-center gap-4 text-white text-sm sm:text-base pb-1">
+              <a href="https://t.me" target="_blank" rel="noopener noreferrer" class="hover:text-blue-200 transition" aria-label="Telegram"><i class="fa-brands fa-telegram"></i></a>
+              <a href="https://facebook.com" target="_blank" rel="noopener noreferrer" class="hover:text-blue-200 transition" aria-label="Facebook"><i class="fa-brands fa-facebook-f"></i></a>
+              <a href="https://x.com" target="_blank" rel="noopener noreferrer" class="hover:text-blue-200 transition" aria-label="X Twitter"><i class="fa-brands fa-x-twitter"></i></a>
+              <a href="https://linkedin.com" target="_blank" rel="noopener noreferrer" class="hover:text-blue-200 transition" aria-label="LinkedIn"><i class="fa-brands fa-linkedin-in"></i></a>
             </div>
+          </div>
         </div>
+      </section>
 
-        <!-- FAQ Content Section -->
-        <section class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 pt-12">
-            <!-- Search & Filters -->
-            <div class="mb-10 space-y-4">
-                <div class="relative">
-                    <i class="fa-solid fa-magnifying-glass absolute left-4 top-1/2 -translate-y-1/2 text-slate-400"></i>
+      <!-- 2. TWO-COLUMN LAYOUT: Left Sticky Category Lists + Right FAQ Accordions -->
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
+          
+          <!-- LEFT STICKY SIDEBAR (Exact Figma: Category Lists + Quick Links) -->
+          <aside class="lg:col-span-3 space-y-2 sticky top-24 z-30" aria-label="FAQ Category Lists">
+            <!-- Category Header Badge -->
+            <div class="p-3.5 bg-blue-50 border border-blue-200/80 rounded-xl text-xs font-bold text-[#2563eb] uppercase tracking-wider text-center shadow-2xs">
+              ${isAm ? "የጥያቄዎች ምድብ ዝርዝር" : "Category Lists"}
+            </div>
+
+            <!-- Jump Links -->
+            <a href="#all-faq" data-cat="all" class="faq-category-btn w-full flex items-center justify-between p-3.5 bg-[#f8fafc] hover:bg-blue-50 border border-slate-200/90 rounded-xl text-xs font-bold text-slate-800 hover:text-[#2563eb] shadow-2xs transition group no-underline">
+              <span class="group-hover:translate-x-0.5 transition-transform">${isAm ? "ሁሉም ጥያቄዎች" : "All FAQ"}</span>
+              <span class="text-slate-500 group-hover:text-[#2563eb] font-bold text-sm">↓</span>
+            </a>
+            <a href="#membership-dues" data-cat="membership" class="faq-category-btn w-full flex items-center justify-between p-3.5 bg-[#f8fafc] hover:bg-blue-50 border border-slate-200/90 rounded-xl text-xs font-bold text-slate-800 hover:text-[#2563eb] shadow-2xs transition group no-underline">
+              <span class="group-hover:translate-x-0.5 transition-transform">${isAm ? "አባልነትና ክፍያዎች" : "Membership & Dues"}</span>
+              <span class="text-slate-500 group-hover:text-[#2563eb] font-bold text-sm">↓</span>
+            </a>
+            <a href="#advocacy-policy" data-cat="advocacy" class="faq-category-btn w-full flex items-center justify-between p-3.5 bg-[#f8fafc] hover:bg-blue-50 border border-slate-200/90 rounded-xl text-xs font-bold text-slate-800 hover:text-[#2563eb] shadow-2xs transition group no-underline">
+              <span class="group-hover:translate-x-0.5 transition-transform">${isAm ? "ውትወታና ፖሊሲ" : "Advocacy & Policy"}</span>
+              <span class="text-slate-500 group-hover:text-[#2563eb] font-bold text-sm">↓</span>
+            </a>
+            <a href="#partnership-policy" data-cat="partnership" class="faq-category-btn w-full flex items-center justify-between p-3.5 bg-[#f8fafc] hover:bg-blue-50 border border-slate-200/90 rounded-xl text-xs font-bold text-slate-800 hover:text-[#2563eb] shadow-2xs transition group no-underline">
+              <span class="group-hover:translate-x-0.5 transition-transform">${isAm ? "አጋርነትና ትብብር" : "Partnership & Poicy"}</span>
+              <span class="text-slate-500 group-hover:text-[#2563eb] font-bold text-sm">↓</span>
+            </a>
+            <a href="#training-network" data-cat="training" class="faq-category-btn w-full flex items-center justify-between p-3.5 bg-[#f8fafc] hover:bg-blue-50 border border-slate-200/90 rounded-xl text-xs font-bold text-slate-800 hover:text-[#2563eb] shadow-2xs transition group no-underline">
+              <span class="group-hover:translate-x-0.5 transition-transform">${isAm ? "ስልጠናና ትስስር" : "Training and Network"}</span>
+              <span class="text-slate-500 group-hover:text-[#2563eb] font-bold text-sm">↓</span>
+            </a>
+            <a href="#others-faq" data-cat="others" class="faq-category-btn w-full flex items-center justify-between p-3.5 bg-[#f8fafc] hover:bg-blue-50 border border-slate-200/90 rounded-xl text-xs font-bold text-slate-800 hover:text-[#2563eb] shadow-2xs transition group no-underline">
+              <span class="group-hover:translate-x-0.5 transition-transform">${isAm ? "ሌሎች ጥያቄዎች" : "Others"}</span>
+              <span class="text-slate-500 group-hover:text-[#2563eb] font-bold text-sm">↓</span>
+            </a>
+          </aside>
+
+          <!-- RIGHT MAIN CONTENT AREA (Figma Exact Knowledge Desk) -->
+          <div class="lg:col-span-9 space-y-8">
+            
+            <!-- HEADER CONTAINER (Figma Group 153) -->
+            <div id="all-faq" class="scroll-mt-24 space-y-2 pb-4 border-b border-slate-200/80">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                  <span class="text-xs font-bold text-[#2563eb] uppercase tracking-wider block mb-1">
+                    ${isAm ? "የኢትራአፌ የዕውቀት ማዕከል" : "Federation Knowledge Desk"}
+                  </span>
+                  <h2 class="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">
+                    ${isAm ? "ተደጋግመው የሚጠየቁ ጥያቄዎች (Frequently Asked Questions)" : "Frequently Asked Questions"}
+                  </h2>
+                </div>
+
+                <!-- Search Input -->
+                <div class="relative w-full sm:w-72">
+                  <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none">
+                    <i class="fa-solid fa-magnifying-glass text-slate-400 text-xs"></i>
+                  </div>
+                  <input 
+                    type="text" 
+                    id="faq-search-input" 
+                    placeholder="${isAm ? "ጥያቄዎችን ይፈልጉ..." : "Search questions..."}" 
+                    class="w-full pl-9 pr-4 py-2 border border-slate-200 rounded-xl focus:ring-2 focus:ring-[#2563eb] focus:border-[#2563eb] outline-none transition bg-white text-xs text-slate-800 shadow-2xs"
+                  />
+                </div>
+              </div>
+              <p class="text-xs sm:text-sm text-slate-600 leading-relaxed max-w-3xl">
+                ${isAm 
+                  ? "ስለ ኢትራአፌ አባልነት መስፈርቶች፣ የፖሊሲና ሕግ ውትወታ፣ የኮሪደር እንቅስቃሴ እና የትራንስፖርት ዘርፍ አገልግሎቶች ይፋዊና አስተማማኝ መልሶችን እዚህ ያግኙ።" 
+                  : "Find authoritative answers regarding ETEF membership criteria, policy and regulatory advocacy, and transport sector services"}
+              </p>
+            </div>
+
+            <!-- FAQ ACCORDION LIST -->
+            <div id="faq-accordion-list" class="space-y-3.5">
+              
+              <!-- 1. ETEF Statutory Mandate (Figma exact) -->
+              <div data-category="advocacy" class="faq-item bg-white rounded-2xl border border-slate-200/90 shadow-2xs overflow-hidden transition-all duration-200">
+                <button type="button" class="faq-accordion-header w-full text-left p-4 sm:p-5 flex items-center justify-between gap-4 hover:bg-slate-50/70 transition cursor-pointer border-none bg-transparent">
+                  <span class="text-xs sm:text-sm font-bold text-slate-900 leading-snug">
+                    ${isAm ? "የኢትዮጵያ ትራንስፖርት አሠሪዎች ፌዴሬሽን (ኢትራአፌ) ምንድን ነው? ሕጋዊ ስልጣኑስ?" : "What is ETEF and what is its statutory mandate?"}
+                  </span>
+                  <div class="faq-icon w-7 h-7 rounded-full bg-blue-50 text-[#2563eb] flex items-center justify-center shrink-0 transition-transform duration-200">
+                    <i class="fa-solid fa-chevron-up text-xs"></i>
+                  </div>
+                </button>
+                <div class="faq-accordion-content px-4 sm:px-5 pb-5 pt-1 text-slate-600 text-xs sm:text-sm leading-relaxed border-t border-slate-100">
+                  ${isAm 
+                    ? "የኢትዮጵያ ትራንስፖርት አሠሪዎች ፌዴሬሽን (ኢትራአፌ) በኢፌዴሪ ሕገ-መንግሥት አንቀጽ 31 እና በአሠሪና ሠራተኛ አዋጅ ቁጥር 1156/2012 መሠረት ግንቦት 4 ቀን 2010 ዓ.ም. በይፋ የተመዘገበ ብሔራዊ የከፍተኛ አሠሪዎች ፌዴሬሽን ነው። በ17 አባል ማኅበራትና ከ6,652 በላይ የትራንስፖርት አሠሪዎች የተመሰረተ ሲሆን፣ ከመንግሥትና ከሠራተኞች ማኅበራት ጋር በሚደረጉ የሦስትዮሽ ውይይቶች የትራንስፖርት አሠሪዎችን ብቸኛ ሕጋዊ ድምፅ ሆኖ ይወክላል።" 
+                    : "The Ethiopian Transport Employers Federation (ETEF) is the statutory apex federation representing commercial transport employers, freight carriers, passenger transit operators, and regional associations across Ethiopia. Certified under FDRE Constitution Article 31 and Labor Proclamation No. 1156/2012, ETEF is the sole official voice for transport employers in tripartite social dialogue with the Ethiopian government and labor syndicates."}
+                </div>
+              </div>
+
+              <!-- 2. Eligibility (Figma exact) -->
+              <div id="membership-dues" data-category="membership" class="faq-item bg-white rounded-2xl border border-slate-200/90 shadow-2xs overflow-hidden transition-all duration-200">
+                <button type="button" class="faq-accordion-header w-full text-left p-4 sm:p-5 flex items-center justify-between gap-4 hover:bg-slate-50/70 transition cursor-pointer border-none bg-transparent">
+                  <span class="text-xs sm:text-sm font-bold text-slate-900 leading-snug">
+                    ${isAm ? "የኢትራአፌ አባል ለመሆን ማን ብቁ ነው?" : "Who is eligible to join ETEF?"}
+                  </span>
+                  <div class="faq-icon w-7 h-7 rounded-full bg-slate-100 text-slate-500 flex items-center justify-center shrink-0 transition-transform duration-200">
+                    <i class="fa-solid fa-chevron-down text-xs"></i>
+                  </div>
+                </button>
+                <div class="faq-accordion-content hidden px-4 sm:px-5 pb-5 pt-1 text-slate-600 text-xs sm:text-sm leading-relaxed border-t border-slate-100">
+                  ${isAm 
+                    ? "በኢትዮጵያ ውስጥ በሕጋዊ መንገድ የተመዘገበ ማንኛውም የትራንስፖርት አሠሪዎች ማኅበር፣ የደረቅ ወይም የፈሳሽ ጭነት ትራንስፖርት ድርጅት፣ የሕዝብ ማመላለሻ ኦፕሬተር፣ የሎጂስቲክስና መልቲሞዳል ኩባንያ የፌዴሬሽኑ አባል ለመሆን ማመልከት ይችላል። አመልካቾች ሕጋዊ የንግድ ምዝገባና ፈቃድ፣ የታደሰ የታክስ ማረጋገጫ፣ እና የአባልነት ማመልከቻ ሰነዶችን ማቅረብ ይኖርባቸዋል።" 
+                    : "Any legally registered commercial transport employers' association, sector entity, freight transport company, passenger transport fleet operator, logistics provider, or multimodal carrier operating in Ethiopia is eligible to apply for statutory membership. Applicants must possess a valid business license, taxpayer registration, and authorized organizational endorsement."}
+                </div>
+              </div>
+
+              <!-- 3. Legal Protection (Figma exact) -->
+              <div id="advocacy-policy" data-category="advocacy" class="faq-item bg-white rounded-2xl border border-slate-200/90 shadow-2xs overflow-hidden transition-all duration-200">
+                <button type="button" class="faq-accordion-header w-full text-left p-4 sm:p-5 flex items-center justify-between gap-4 hover:bg-slate-50/70 transition cursor-pointer border-none bg-transparent">
+                  <span class="text-xs sm:text-sm font-bold text-slate-900 leading-snug">
+                    ${isAm ? "ኢትራአፌ ለአባላቱ ምን ዓይነት ሕጋዊ ጥበቃ ያደርጋል?" : "What legal protection does eTEF provide to members?"}
+                  </span>
+                  <div class="faq-icon w-7 h-7 rounded-full bg-slate-100 text-slate-500 flex items-center justify-center shrink-0 transition-transform duration-200">
+                    <i class="fa-solid fa-chevron-down text-xs"></i>
+                  </div>
+                </button>
+                <div class="faq-accordion-content hidden px-4 sm:px-5 pb-5 pt-1 text-slate-600 text-xs sm:text-sm leading-relaxed border-t border-slate-100">
+                  ${isAm 
+                    ? "ኢትራአፌ አባላቱን በፌዴራል ፍርድ ቤቶች፣ በሠራተኛ ክርክር አወሳኝ ቦርዶችና በሦስትዮሽ ምክር ቤቶች ወክሎ ይሟገታል። አባላትን ከተገቢው ውጭ ከሚጣሉ የቁጥጥር ቅጣቶች፣ ሕገ-ወጥ የተሽከርካሪ መታገዶች፣ ተገቢ ካልሆኑ የተርሚናል ክፍያዎችና ከአድማዎች በመጠበቅ የሕግና የኢኮኖሚ መብቶቻቸውን ያስጠብቃል።" 
+                    : "ETEF represents members before federal courts, labor conciliation boards, and tripartite tribunals. We safeguard commercial transport employers against unfair regulatory encumbrances, unlawful detention of vehicles, arbitrary terminal fees, and illegal work stoppages under Labor Proclamation No. 1156/2012."}
+                </div>
+              </div>
+
+              <!-- 4. Collective Bargaining (Figma exact) -->
+              <div data-category="advocacy" class="faq-item bg-white rounded-2xl border border-slate-200/90 shadow-2xs overflow-hidden transition-all duration-200">
+                <button type="button" class="faq-accordion-header w-full text-left p-4 sm:p-5 flex items-center justify-between gap-4 hover:bg-slate-50/70 transition cursor-pointer border-none bg-transparent">
+                  <span class="text-xs sm:text-sm font-bold text-slate-900 leading-snug">
+                    ${isAm ? "የጋራ ድርድር ስምምነቶች (Collective Bargaining) እንዴት ይደራደራሉ?" : "How are collective bargaining arguments negotiated?"}
+                  </span>
+                  <div class="faq-icon w-7 h-7 rounded-full bg-slate-100 text-slate-500 flex items-center justify-center shrink-0 transition-transform duration-200">
+                    <i class="fa-solid fa-chevron-down text-xs"></i>
+                  </div>
+                </button>
+                <div class="faq-accordion-content hidden px-4 sm:px-5 pb-5 pt-1 text-slate-600 text-xs sm:text-sm leading-relaxed border-t border-slate-100">
+                  ${isAm 
+                    ? "ኢትራአፌ የትራንስፖርት ዘርፉን አሠሪዎች በመወከል ከኢትዮጵያ ሠራተኛ ማኅበራት ኮንፌዴሬሽን (ኢሠማኮ) እና ከትራንስፖርት ሠራተኞች ማኅበራት ጋር በብሔራዊና በዘርፍ ደረጃ የጋራ ድርድር ያደርጋል። የሥራ ሰዓት፣ የአበል፣ የደህንነት መመሪያዎችንና የሙያ ደረጃዎችን ያካተቱ ሚዛናዊ ስምምነቶችን በማዘጋጀት የኢንዱስትሪ ሰላምን ያረጋግጣል።" 
+                    : "ETEF leads collective bargaining negotiations at the national and sectoral levels in partnership with transport worker unions and the Ministry of Labor and Skills (MOLS), establishing standardized, fair wage and transit shift conditions that prevent wildcat strikes and ensure sustainable industrial peace."}
+                </div>
+              </div>
+
+              <!-- 5. Training Attendance (Figma exact) -->
+              <div id="training-network" data-category="training" class="faq-item bg-white rounded-2xl border border-slate-200/90 shadow-2xs overflow-hidden transition-all duration-200">
+                <button type="button" class="faq-accordion-header w-full text-left p-4 sm:p-5 flex items-center justify-between gap-4 hover:bg-slate-50/70 transition cursor-pointer border-none bg-transparent">
+                  <span class="text-xs sm:text-sm font-bold text-slate-900 leading-snug">
+                    ${isAm ? "በኢትራአፌ ስልጠናዎች ላይ እንዴት መሳተፍ ይቻላል?" : "How to attend the training?"}
+                  </span>
+                  <div class="faq-icon w-7 h-7 rounded-full bg-slate-100 text-slate-500 flex items-center justify-center shrink-0 transition-transform duration-200">
+                    <i class="fa-solid fa-chevron-down text-xs"></i>
+                  </div>
+                </button>
+                <div class="faq-accordion-content hidden px-4 sm:px-5 pb-5 pt-1 text-slate-600 text-xs sm:text-sm leading-relaxed border-t border-slate-100">
+                  ${isAm 
+                    ? "ኢትራአፌ በተከታታይ የተሽከርካሪ ስምሪት አስተዳደር፣ የቅድመ-ጉዞ ቴክኒክ ምርመራ፣ የትራንስፖርት ሕጎችና የደህንነት ስልጠናዎችን ያዘጋጃል። የአባል ማኅበራት አመራሮችና ሠራተኞች በኢትራአፌ ድረ-ገጽ ፖርታል በኩል ወይም በኢሜይል training@etef.org.et በመመዝገብ መሳተፍ ይችላሉ።" 
+                    : "ETEF regularly organizes professional capacity-building workshops, technical fleet management seminars, and transport safety certifications. Member organizations and their managerial staff can register online through the ETEF Member Portal or by contacting the Training Directorate at training@etef.org.et."}
+                </div>
+              </div>
+
+              <!-- 6. Partnership & Policy Collaboration (Figma exact) -->
+              <div id="partnership-policy" data-category="partnership" class="faq-item bg-white rounded-2xl border border-slate-200/90 shadow-2xs overflow-hidden transition-all duration-200">
+                <button type="button" class="faq-accordion-header w-full text-left p-4 sm:p-5 flex items-center justify-between gap-4 hover:bg-slate-50/70 transition cursor-pointer border-none bg-transparent">
+                  <span class="text-xs sm:text-sm font-bold text-slate-900 leading-snug">
+                    ${isAm ? "የልማት አጋሮች፣ ባንኮች ወይም የቴክኖሎጂ አቅራቢዎች ከኢትራአፌ ጋር እንዴት ይተባበራሉ?" : "How can strategic partners and technology providers collaborate with ETEF?"}
+                  </span>
+                  <div class="faq-icon w-7 h-7 rounded-full bg-slate-100 text-slate-500 flex items-center justify-center shrink-0 transition-transform duration-200">
+                    <i class="fa-solid fa-chevron-down text-xs"></i>
+                  </div>
+                </button>
+                <div class="faq-accordion-content hidden px-4 sm:px-5 pb-5 pt-1 text-slate-600 text-xs sm:text-sm leading-relaxed border-t border-slate-100">
+                  ${isAm 
+                    ? "ኢትራአፌ ከዓለም አቀፍ የሥራ ድርጅት (ILO)፣ ከመንግሥት ተቋማት፣ ከፋይናንስ ተቋማትና ከግል ቴክኖሎጂ አቅራቢዎች ጋር በጋራ ይሰራል፤ አጋሮች የትራንስፖርት ዘርፉን ዘመናዊ ለማድረግ፣ የኢንሹራንስና የብድር አገልግሎቶችን ለማቅረብ ወይም የጋራ ፕሮጀክቶችን ለመተግበር በድረ-ገጹ በኩል ወይም በአካል በዋናው መስሪያ ቤት የትብብር ጥያቄ ማቅረብ ይችላሉ።" 
+                    : "ETEF collaborates closely with international institutions like the International Labour Organization (ILO), commercial banks, insurance syndicates, and digital fleet tracking providers. Prospective partners can submit institutional proposals directly to partnership@etef.org.et or via the Partner With Us portal."}
+                </div>
+              </div>
+
+              <!-- 7. Online Membership Application Process (Others) -->
+              <div id="others-faq" data-category="others" class="faq-item bg-white rounded-2xl border border-slate-200/90 shadow-2xs overflow-hidden transition-all duration-200">
+                <button type="button" class="faq-accordion-header w-full text-left p-4 sm:p-5 flex items-center justify-between gap-4 hover:bg-slate-50/70 transition cursor-pointer border-none bg-transparent">
+                  <span class="text-xs sm:text-sm font-bold text-slate-900 leading-snug">
+                    ${isAm ? "የአባልነት ማመልከቻን በበይነመረብ (Online) ሙሉ በሙሉ ማጠናቀቅ ይቻላል?" : "Can transport employers complete the membership application online?"}
+                  </span>
+                  <div class="faq-icon w-7 h-7 rounded-full bg-slate-100 text-slate-500 flex items-center justify-center shrink-0 transition-transform duration-200">
+                    <i class="fa-solid fa-chevron-down text-xs"></i>
+                  </div>
+                </button>
+                <div class="faq-accordion-content hidden px-4 sm:px-5 pb-5 pt-1 text-slate-600 text-xs sm:text-sm leading-relaxed border-t border-slate-100">
+                  ${isAm 
+                    ? "አዎ! አዲሱ የኢትራአፌ ዲጂታል የአባልነት ሥርዓት አመልካቾች በአካል ወደ ዋናው ቢሮ ሳይሄዱ በድረ-ገጹ ላይ አካውንት በመክፈት፣ አስፈላጊ መረጃዎችን በመሙላት፣ የዲጂታል ፊርማና ማህተም በማከል፣ የታተመ የሚመስል A4 PDF ሰነድ በማመንጨትና በማስገባት ሙሉ ሂደቱን እንዲያጠናቅቁ ያስችላቸዋል።" 
+                    : "Yes! ETEF's modernized digital registration workflow enables transport employers to create an account, fill out the statutory application, sign and apply organizational stamps digitally, generate a printable official A4 PDF, and track approval status directly without visiting the secretariat in person."}
+                </div>
+              </div>
+
+            </div>
+
+            <!-- FIGMA EXACT PAGINATION CONTROL (Next Previous control) -->
+            <div class="flex items-center justify-center gap-1 sm:gap-2 pt-6 pb-2" aria-label="FAQ Pagination">
+              <button type="button" class="px-3.5 py-2 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 text-xs font-bold transition shadow-2xs cursor-pointer flex items-center gap-1">
+                <i class="fa-solid fa-chevron-left text-[10px]"></i>
+                <span>Prev</span>
+              </button>
+
+              <button type="button" class="w-9 h-9 rounded-lg bg-[#2563eb] text-white text-xs font-bold transition shadow-xs cursor-pointer border-none flex items-center justify-center">
+                1
+              </button>
+              <button type="button" class="w-9 h-9 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-bold transition shadow-2xs cursor-pointer flex items-center justify-center">
+                2
+              </button>
+              <button type="button" class="w-9 h-9 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-bold transition shadow-2xs cursor-pointer flex items-center justify-center">
+                3
+              </button>
+              <span class="w-8 h-9 text-slate-400 text-xs font-bold flex items-center justify-center">...</span>
+              <button type="button" class="w-9 h-9 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-bold transition shadow-2xs cursor-pointer flex items-center justify-center">
+                7
+              </button>
+
+              <button type="button" class="px-3.5 py-2 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 text-xs font-bold transition shadow-2xs cursor-pointer flex items-center gap-1">
+                <span>Next</span>
+                <i class="fa-solid fa-chevron-right text-[10px]"></i>
+              </button>
+            </div>
+
+            <!-- INQUIRY SUBMISSION CARD -->
+            <div id="inquiry-form" class="bg-gradient-to-br from-blue-50 to-indigo-50/50 rounded-2xl border border-blue-200 p-6 sm:p-8 mt-8">
+              <div class="max-w-xl">
+                <span class="text-[11px] font-bold text-[#2563eb] uppercase tracking-wider block mb-1">
+                  ${isAm ? "ተጨማሪ ማብራሪያ ይፈልጋሉ?" : "STILL HAVE QUESTIONS?"}
+                </span>
+                <h3 class="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight mb-2">
+                  ${isAm ? "ለኢትራአፌ የዕውቀት ዴስክ ጥያቄዎን ይላኩ" : "Submit an Inquiry to the Knowledge Desk"}
+                </h3>
+                <p class="text-xs sm:text-sm text-slate-600 leading-relaxed mb-6">
+                  ${isAm 
+                    ? "የሚፈልጉትን ምላሽ ካላገኙ የጥያቄዎን ዝርዝር ይላኩልን፤ የሕግና ቴክኒክ ባለሙያዎቻችን በ24 የሥራ ሰዓታት ውስጥ ይመልሱልዎታል።" 
+                    : "Can't find the answer you need? Send your specific query to our secretariat advisors and legal counsel."}
+                </p>
+
+                <form onsubmit="event.preventDefault(); const res = document.getElementById('faq-inquiry-feedback'); if(res){ res.classList.remove('hidden'); this.reset(); }" class="space-y-3">
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <input 
-                        type="text" 
-                        id="faq-search-input" 
-                        placeholder="Search questions or keywords (e.g. membership, dues, corridors, regulations)..." 
-                        class="w-full pl-11 pr-4 py-3.5 bg-white border border-slate-300 rounded-lg shadow-sm text-sm focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-primary-500 transition-all"
+                      type="text" 
+                      required 
+                      placeholder="${isAm ? "ሙሉ ስም" : "Your Name"}" 
+                      class="px-4 py-2.5 rounded-xl border border-slate-200 bg-white text-xs text-slate-800 outline-none focus:ring-2 focus:ring-[#2563eb]"
                     />
-                </div>
-
-                <!-- Category Filters -->
-                <div class="flex flex-wrap items-center gap-2 pt-2" id="faq-categories">
-                    <button class="faq-filter-btn px-4 py-1.5 rounded-full text-xs font-semibold bg-primary-600 text-white shadow-sm" data-category="all">
-                        All Questions (10)
-                    </button>
-                    <button class="faq-filter-btn px-4 py-1.5 rounded-full text-xs font-medium bg-white text-slate-600 border border-slate-300 hover:bg-slate-50 transition-colors" data-category="membership">
-                        Membership & Dues
-                    </button>
-                    <button class="faq-filter-btn px-4 py-1.5 rounded-full text-xs font-medium bg-white text-slate-600 border border-slate-300 hover:bg-slate-50 transition-colors" data-category="advocacy">
-                        Advocacy & Policy
-                    </button>
-                    <button class="faq-filter-btn px-4 py-1.5 rounded-full text-xs font-medium bg-white text-slate-600 border border-slate-300 hover:bg-slate-50 transition-colors" data-category="operations">
-                        Corridor Operations
-                    </button>
-                    <button class="faq-filter-btn px-4 py-1.5 rounded-full text-xs font-medium bg-white text-slate-600 border border-slate-300 hover:bg-slate-50 transition-colors" data-category="partnerships">
-                        Partnerships & Training
-                    </button>
-                </div>
+                    <input 
+                      type="email" 
+                      required 
+                      placeholder="${isAm ? "ኢሜይል አድራሻ" : "Email Address"}" 
+                      class="px-4 py-2.5 rounded-xl border border-slate-200 bg-white text-xs text-slate-800 outline-none focus:ring-2 focus:ring-[#2563eb]"
+                    />
+                  </div>
+                  <textarea 
+                    rows="3" 
+                    required 
+                    placeholder="${isAm ? "ጥያቄዎን እዚህ ይፃፉ..." : "Enter your question in detail..."}" 
+                    class="w-full px-4 py-2.5 rounded-xl border border-slate-200 bg-white text-xs text-slate-800 outline-none focus:ring-2 focus:ring-[#2563eb]"
+                  ></textarea>
+                  <button type="submit" class="px-6 py-2.5 bg-[#2563eb] hover:bg-[#1d4ed8] text-white text-xs font-bold rounded-xl transition shadow-xs cursor-pointer border-none flex items-center gap-2">
+                    <i class="fa-solid fa-paper-plane text-xs"></i>
+                    <span>${isAm ? "ጥያቄውን ላክ" : "Submit Question"}</span>
+                  </button>
+                </form>
+                <p id="faq-inquiry-feedback" class="hidden text-xs font-bold text-emerald-700 mt-3 flex items-center gap-1.5">
+                  <i class="fa-solid fa-circle-check"></i>
+                  <span>${isAm ? "እናመሰግናለን! ጥያቄዎ ደርሶናል፤ በቅርቡ ምላሽ እንሰጣለን።" : "Thank you! Your question has been delivered to the secretariat."}</span>
+                </p>
+              </div>
             </div>
 
-            <!-- FAQ Accordion List -->
-            <div class="space-y-4" id="faq-items-container">
-                <!-- Item 1 -->
-                <div class="faq-item bg-white border border-slate-200 rounded-lg overflow-hidden shadow-sm transition-all" data-category="advocacy">
-                    <button type="button" class="faq-accordion-header w-full text-left p-6 flex items-center justify-between gap-4 cursor-pointer hover:bg-slate-50/70 transition-colors">
-                        <div class="flex items-center gap-3">
-                            <span class="w-8 h-8 rounded-lg bg-primary-50 text-primary-600 text-xs font-bold flex items-center justify-center shrink-0">01</span>
-                            <span class="text-base sm:text-lg font-bold text-slate-900">What is ETEF and what is its statutory mandate?</span>
-                        </div>
-                        <span class="w-8 h-8 rounded-full bg-slate-100 text-slate-600 flex items-center justify-center shrink-0 transition-transform duration-200 faq-icon">
-                            <i class="fa-solid fa-chevron-down text-xs"></i>
-                        </span>
-                    </button>
-                    <div class="faq-accordion-content hidden px-6 pb-6 pt-2 text-slate-600 text-sm leading-relaxed border-t border-slate-100 bg-slate-50/50">
-                        The Ethiopian Transport Employers Federation (ETEF) is the statutory apex federation representing commercial transport employers, freight carriers, passenger transit operators, and regional associations across Ethiopia. Certified under FDRE Constitution Article 31 and Labor Proclamation No. 1156/2012, ETEF is the sole official voice for transport employers in tripartite social dialogue with the Ethiopian government and labor syndicates.
-                    </div>
-                </div>
+            <!-- READY TO STRENGTHEN CTA BANNER (Figma Uniform) -->
+            <section class="bg-white border border-slate-200 rounded-2xl p-6 sm:p-8 flex flex-col sm:flex-row items-center justify-between gap-6 shadow-xs mt-10">
+              <h3 class="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight text-center sm:text-left">
+                ${isAm ? "የትራንስፖርት ዘርፍዎን ለማጠናከር ዝግጁ ነዎት?" : "Ready To Strengthen<br class='hidden sm:block'/>Your Transport Sector?"}
+              </h3>
+              <a href="/signup" class="shrink-0 bg-[#00158a] hover:bg-[#00116e] text-white font-bold text-xs sm:text-sm px-7 py-3 rounded-md shadow-xs transition no-underline tracking-wide uppercase">
+                ${isAm ? "አሁኑኑ ይቀላቀሉ" : "JOIN NOW"}
+              </a>
+            </section>
 
-                <!-- Item 2 -->
-                <div class="faq-item bg-white border border-slate-200 rounded-lg overflow-hidden shadow-sm transition-all" data-category="membership">
-                    <button type="button" class="faq-accordion-header w-full text-left p-6 flex items-center justify-between gap-4 cursor-pointer hover:bg-slate-50/70 transition-colors">
-                        <div class="flex items-center gap-3">
-                            <span class="w-8 h-8 rounded-lg bg-primary-50 text-primary-600 text-xs font-bold flex items-center justify-center shrink-0">02</span>
-                            <span class="text-base sm:text-lg font-bold text-slate-900">Who is eligible to join ETEF?</span>
-                        </div>
-                        <span class="w-8 h-8 rounded-full bg-slate-100 text-slate-600 flex items-center justify-center shrink-0 transition-transform duration-200 faq-icon">
-                            <i class="fa-solid fa-chevron-down text-xs"></i>
-                        </span>
-                    </button>
-                    <div class="faq-accordion-content hidden px-6 pb-6 pt-2 text-slate-600 text-sm leading-relaxed border-t border-slate-100 bg-slate-50/50">
-                        Membership is open to commercial freight haulage companies, regional dry cargo associations, cross-country passenger bus fleets, city transit operators, multimodal logistics providers, and private fleet enterprises operating in Ethiopia.
-                    </div>
-                </div>
-
-                <!-- Item 3 -->
-                <div class="faq-item bg-white border border-slate-200 rounded-lg overflow-hidden shadow-sm transition-all" data-category="membership">
-                    <button type="button" class="faq-accordion-header w-full text-left p-6 flex items-center justify-between gap-4 cursor-pointer hover:bg-slate-50/70 transition-colors">
-                        <div class="flex items-center gap-3">
-                            <span class="w-8 h-8 rounded-lg bg-primary-50 text-primary-600 text-xs font-bold flex items-center justify-center shrink-0">03</span>
-                            <span class="text-base sm:text-lg font-bold text-slate-900">What legal protection does ETEF provide to members?</span>
-                        </div>
-                        <span class="w-8 h-8 rounded-full bg-slate-100 text-slate-600 flex items-center justify-center shrink-0 transition-transform duration-200 faq-icon">
-                            <i class="fa-solid fa-chevron-down text-xs"></i>
-                        </span>
-                    </button>
-                    <div class="faq-accordion-content hidden px-6 pb-6 pt-2 text-slate-600 text-sm leading-relaxed border-t border-slate-100 bg-slate-50/50">
-                        ETEF provides direct legal representation before judicial courts, administrative tribunals, and arbitration boards. We defend employers in collective labor disputes, contract breaches, arbitrary roadside fees, and port demurrage disagreements.
-                    </div>
-                </div>
-
-                <!-- Item 4 -->
-                <div class="faq-item bg-white border border-slate-200 rounded-lg overflow-hidden shadow-sm transition-all" data-category="operations">
-                    <button type="button" class="faq-accordion-header w-full text-left p-6 flex items-center justify-between gap-4 cursor-pointer hover:bg-slate-50/70 transition-colors">
-                        <div class="flex items-center gap-3">
-                            <span class="w-8 h-8 rounded-lg bg-primary-50 text-primary-600 text-xs font-bold flex items-center justify-center shrink-0">04</span>
-                            <span class="text-base sm:text-lg font-bold text-slate-900">How does ETEF monitor strategic trade corridors?</span>
-                        </div>
-                        <span class="w-8 h-8 rounded-full bg-slate-100 text-slate-600 flex items-center justify-center shrink-0 transition-transform duration-200 faq-icon">
-                            <i class="fa-solid fa-chevron-down text-xs"></i>
-                        </span>
-                    </button>
-                    <div class="faq-accordion-content hidden px-6 pb-6 pt-2 text-slate-600 text-sm leading-relaxed border-t border-slate-100 bg-slate-50/50">
-                        The Federation operates an active Corridor Watch Directorate monitoring four strategic trade arteries: Djibouti–Addis Ababa, Modjo Dry Port, Moyale–Lamu, and Berbera–Dire Dawa. We track border crossing queues, customs dwell times, and provide a 24/7 breakdown helpline for operators.
-                    </div>
-                </div>
-
-                <!-- Item 5 -->
-                <div class="faq-item bg-white border border-slate-200 rounded-lg overflow-hidden shadow-sm transition-all" data-category="advocacy">
-                    <button type="button" class="faq-accordion-header w-full text-left p-6 flex items-center justify-between gap-4 cursor-pointer hover:bg-slate-50/70 transition-colors">
-                        <div class="flex items-center gap-3">
-                            <span class="w-8 h-8 rounded-lg bg-primary-50 text-primary-600 text-xs font-bold flex items-center justify-center shrink-0">05</span>
-                            <span class="text-base sm:text-lg font-bold text-slate-900">How are collective bargaining agreements negotiated?</span>
-                        </div>
-                        <span class="w-8 h-8 rounded-full bg-slate-100 text-slate-600 flex items-center justify-center shrink-0 transition-transform duration-200 faq-icon">
-                            <i class="fa-solid fa-chevron-down text-xs"></i>
-                        </span>
-                    </button>
-                    <div class="faq-accordion-content hidden px-6 pb-6 pt-2 text-slate-600 text-sm leading-relaxed border-t border-slate-100 bg-slate-50/50">
-                        Under Labor Proclamation No. 1156/2012, ETEF serves as the authorized employer representative in negotiations with transport labor syndicates. We establish standardized working conditions, safety protocols, and wage structures that safeguard employer viability while maintaining industrial peace.
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <!-- Question / Inquiry Submission Form Section -->
-        <section id="inquiry-form" class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 mt-16 scroll-mt-28">
-            <div class="rounded-3xl bg-white border border-slate-200/90 shadow-xl overflow-hidden">
-                <!-- Header Band -->
-                <div class="bg-gradient-to-r from-primary-800 via-primary-700 to-blue-700 text-white p-8 sm:p-10 relative overflow-hidden">
-                    <div class="absolute -right-16 -bottom-16 w-56 h-56 bg-white/10 rounded-full blur-2xl pointer-events-none"></div>
-                    <div class="relative z-10">
-                        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-white/20 backdrop-blur-sm text-white mb-3">
-                            <i class="fa-solid fa-paper-plane text-xs"></i>
-                            <span>Federation Inquiry Desk</span>
-                        </div>
-                        <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight">Didn't Find Your Question? Submit Here</h2>
-                        <p class="text-blue-100 text-sm sm:text-base mt-2 max-w-2xl leading-relaxed">
-                            If you have specific inquiries regarding membership criteria, regulatory policy dialogue, corridor disputes, or federation services, submit your question directly to the ETEF secretariat.
-                        </p>
-                    </div>
-                </div>
-
-                <!-- Form Content -->
-                <div class="p-8 sm:p-10">
-                    <div id="faq-page-submit-success" class="hidden mb-8 p-5 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-900 animate-in fade-in">
-                        <div class="flex items-start gap-3">
-                            <i class="fa-solid fa-circle-check text-emerald-600 text-xl mt-0.5"></i>
-                            <div>
-                                <h4 class="font-bold text-base text-emerald-950">Inquiry Submitted Successfully</h4>
-                                <p class="text-xs sm:text-sm text-emerald-800 mt-1">
-                                    Thank you. Your inquiry has been routed to the relevant ETEF Directorate. A representative will contact you via email or phone within 2 business days.
-                                </p>
-                            </div>
-                        </div>
-                    </div>
-
-                    <form id="faq-page-inquiry-form" class="space-y-6">
-                        <div class="grid sm:grid-cols-2 gap-6">
-                            <div>
-                                <label for="faq-name" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">Full Name *</label>
-                                <input type="text" id="faq-name" required placeholder="e.g. Abebe Balcha" class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-primary-500 transition-all" />
-                            </div>
-                            <div>
-                                <label for="faq-org" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">Transport Enterprise / Association *</label>
-                                <input type="text" id="faq-org" required placeholder="e.g. Ethio Freight Logistics PLC" class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-primary-500 transition-all" />
-                            </div>
-                        </div>
-
-                        <div class="grid sm:grid-cols-2 gap-6">
-                            <div>
-                                <label for="faq-email" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">Email Address *</label>
-                                <input type="email" id="faq-email" required placeholder="name@company.com" class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-primary-500 transition-all" />
-                            </div>
-                            <div>
-                                <label for="faq-phone" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">Phone Number *</label>
-                                <input type="tel" id="faq-phone" required placeholder="+251 9... / +251 11..." class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-primary-500 transition-all" />
-                            </div>
-                        </div>
-
-                        <div>
-                            <label for="faq-topic" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">Inquiry Category *</label>
-                            <select id="faq-topic" required class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-primary-500 transition-all">
-                                <option value="" disabled selected>Select an inquiry area...</option>
-                                <option value="membership">Membership Tiers & Annual Dues</option>
-                                <option value="advocacy">Policy, Labor & Regulatory Advocacy</option>
-                                <option value="corridor">Trade Corridor & Port Demurrage Issues</option>
-                                <option value="training">Training, Certification & Workshops</option>
-                                <option value="promotion">Summit, Expo & Promotional Event Inquiries</option>
-                                <option value="general">Other Federation Inquiries</option>
-                            </select>
-                        </div>
-
-                        <div>
-                            <label for="faq-message" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">Your Question / Inquiry *</label>
-                            <textarea id="faq-message" rows="4" required placeholder="Please describe your question or issue in detail..." class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-primary-500 transition-all leading-relaxed"></textarea>
-                        </div>
-
-                        <div class="flex flex-wrap items-center justify-between gap-4 pt-2">
-                            <p class="text-xs text-slate-500">
-                                <i class="fa-solid fa-lock text-slate-400 mr-1"></i> Your inquiry will be treated confidentially by ETEF Secretariat.
-                            </p>
-                            <button type="submit" id="faq-submit-btn" class="px-8 py-3.5 rounded-xl font-bold text-sm text-white bg-gradient-to-r from-primary-600 to-blue-600 hover:from-primary-500 hover:to-blue-500 shadow-lg shadow-primary-600/30 hover:shadow-primary-600/50 transition-all duration-200 transform hover:-translate-y-0.5 cursor-pointer">
-                                <i class="fa-solid fa-paper-plane mr-2 text-xs"></i>
-                                <span>Submit Question</span>
-                            </button>
-                        </div>
-                    </form>
-                </div>
-            </div>
-        </section>
+          </div>
+        </div>
+      </div>
     </main>
 
-    ${renderFooter("ENG")}
-`;
-
-const faqAm = `
-    ${renderNavbar("/faq", "አማ")}
-
-    <main class="flex-grow pb-24">
-        <div class="relative text-white pt-12 pb-16 overflow-hidden bg-primary-900 mb-10">
-            <div class="absolute inset-0 overflow-hidden pointer-events-none">
-                <img src="/images/faq_hero_support.jpg" alt="የትራንስፖርት መረጃና ተደጋጋሚ ጥያቄዎች" class="w-full h-full object-cover object-center animate-slow-motion filter brightness-105" />
-                <div class="absolute inset-0 bg-gradient-to-r from-primary-900/75 via-blue-700/35 to-blue-400/15"></div>
-                <div class="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,_var(--tw-gradient-stops))] from-blue-400/25 via-transparent to-transparent"></div>
-            </div>
-            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-                <nav class="flex text-sm text-blue-100 mb-6" aria-label="Breadcrumb">
-                    <ol class="inline-flex items-center space-x-1 md:space-x-3">
-                        <li class="inline-flex items-center">
-                            <a href="/" class="hover:text-white transition-colors flex items-center gap-1.5"><i class="fa-solid fa-house text-xs"></i> መነሻ</a>
-                        </li>
-                        <li>
-                            <div class="flex items-center">
-                                <i class="fa-solid fa-chevron-right text-xs mx-2 text-blue-200"></i>
-                                <span class="text-white font-semibold">በየጥ</span>
-                            </div>
-                        </li>
-                    </ol>
-                </nav>
-
-                <h1 class="text-4xl md:text-5xl font-extrabold text-white tracking-tight mb-4 drop-shadow-md">ተደጋጋሚ ጥያቄዎችና መልሶች</h1>
-                <p class="text-lg text-blue-100 max-w-3xl leading-relaxed">
-                    ስለ ፌዴሬሽኑ አባልነት፣ የሕግ ድጋፍ፣ የኮሪደር ክትትልና አሰራሮች አስተማማኝና ይፋዊ መረጃዎችን እዚህ ያገኛሉ።
-                </p>
-            </div>
-        </div>
-
-        <!-- FAQ Content Section -->
-        <section class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 pt-12">
-            <!-- Search & Filters -->
-            <div class="mb-10 space-y-4">
-                <div class="relative">
-                    <i class="fa-solid fa-magnifying-glass absolute left-4 top-1/2 -translate-y-1/2 text-slate-400"></i>
-                    <input 
-                        type="text" 
-                        id="faq-search-input" 
-                        placeholder="ጥያቄዎችን ወይም ቁልፍ ቃላትን ይፈልጉ (ለምሳሌ፡ አባልነት፣ መዋጮ፣ ኮሪደር፣ ደንቦች)..." 
-                        class="w-full pl-11 pr-4 py-3.5 bg-white border border-slate-300 rounded-lg shadow-sm text-sm focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-primary-500 transition-all"
-                    />
-                </div>
-
-                <!-- Category Filters -->
-                <div class="flex flex-wrap items-center gap-2 pt-2" id="faq-categories">
-                    <button class="faq-filter-btn px-4 py-1.5 rounded-full text-xs font-semibold bg-primary-600 text-white shadow-sm" data-category="all">
-                        ሁሉም ጥያቄዎች (10)
-                    </button>
-                    <button class="faq-filter-btn px-4 py-1.5 rounded-full text-xs font-medium bg-white text-slate-600 border border-slate-300 hover:bg-slate-50 transition-colors" data-category="membership">
-                        አባልነትና መዋጮ
-                    </button>
-                    <button class="faq-filter-btn px-4 py-1.5 rounded-full text-xs font-medium bg-white text-slate-600 border border-slate-300 hover:bg-slate-50 transition-colors" data-category="advocacy">
-                        የሕግና ፖሊሲ ድጋፍ
-                    </button>
-                    <button class="faq-filter-btn px-4 py-1.5 rounded-full text-xs font-medium bg-white text-slate-600 border border-slate-300 hover:bg-slate-50 transition-colors" data-category="operations">
-                        የኮሪደሮች ስምሪት
-                    </button>
-                    <button class="faq-filter-btn px-4 py-1.5 rounded-full text-xs font-medium bg-white text-slate-600 border border-slate-300 hover:bg-slate-50 transition-colors" data-category="partnerships">
-                        አጋርነትና ስልጠና
-                    </button>
-                </div>
-            </div>
-
-            <!-- FAQ Accordion List -->
-            <div class="space-y-4" id="faq-items-container">
-                <!-- Item 1 -->
-                <div class="faq-item bg-white border border-slate-200 rounded-lg overflow-hidden shadow-sm transition-all" data-category="advocacy">
-                    <button type="button" class="faq-accordion-header w-full text-left p-6 flex items-center justify-between gap-4 cursor-pointer hover:bg-slate-50/70 transition-colors">
-                        <div class="flex items-center gap-3">
-                            <span class="w-8 h-8 rounded-lg bg-primary-50 text-primary-600 text-xs font-bold flex items-center justify-center shrink-0">01</span>
-                            <span class="text-base sm:text-lg font-bold text-slate-900">ኢትራአፌ ምንድን ነው? ሕጋዊ ሥልጣኑስ ከየት ይመነጫል?</span>
-                        </div>
-                        <span class="w-8 h-8 rounded-full bg-slate-100 text-slate-600 flex items-center justify-center shrink-0 transition-transform duration-200 faq-icon">
-                            <i class="fa-solid fa-chevron-down text-xs"></i>
-                        </span>
-                    </button>
-                    <div class="faq-accordion-content hidden px-6 pb-6 pt-2 text-slate-600 text-sm leading-relaxed border-t border-slate-100 bg-slate-50/50">
-                        የኢትዮጵያ ትራንስፖርት አሠሪዎች ፌዴሬሽን (ኢትራአፌ) በኢፌዲሪ ሕገ-መንግሥት አንቀጽ 31 እና በአሠሪና ሠራተኛ አዋጅ ቁጥር 1156/2012 መሠረት በግንቦት 04 ቀን 2010 ዓ/ም ሕጋዊ የዕውቅና ምስክር ወረቀት ያገኘ ብሔራዊ ፌዴሬሽን ነው። የትራንስፖርት አሠሪዎችን በመንግሥት፣ በተቆጣጣሪ አካላትና በሠራተኛ ማኅበራት ፊት በብቸኝነት የሚወክል ሕጋዊ ተቋም ነው።
-                    </div>
-                </div>
-
-                <!-- Item 2 -->
-                <div class="faq-item bg-white border border-slate-200 rounded-lg overflow-hidden shadow-sm transition-all" data-category="membership">
-                    <button type="button" class="faq-accordion-header w-full text-left p-6 flex items-center justify-between gap-4 cursor-pointer hover:bg-slate-50/70 transition-colors">
-                        <div class="flex items-center gap-3">
-                            <span class="w-8 h-8 rounded-lg bg-primary-50 text-primary-600 text-xs font-bold flex items-center justify-center shrink-0">02</span>
-                            <span class="text-base sm:text-lg font-bold text-slate-900">የፌዴሬሽኑ አባል መሆን የሚችለው ማን ነው?</span>
-                        </div>
-                        <span class="w-8 h-8 rounded-full bg-slate-100 text-slate-600 flex items-center justify-center shrink-0 transition-transform duration-200 faq-icon">
-                            <i class="fa-solid fa-chevron-down text-xs"></i>
-                        </span>
-                    </button>
-                    <div class="faq-accordion-content hidden px-6 pb-6 pt-2 text-slate-600 text-sm leading-relaxed border-t border-slate-100 bg-slate-50/50">
-                        በኢትዮጵያ በሕግ አግባብ የተመዘገቡ የከባድ ጭነት ማኅበራት፣ የከተማና የሀገር አቋራጭ አውቶቡስ አሠሪዎች፣ የሎጂስቲክስና ደረቅ ወደብ አገልግሎት ሰጪዎች እንዲሁም የግል የጭነት ኦፕሬተሮች የፌዴሬሽኑ አባል መሆን ይችላሉ።
-                    </div>
-                </div>
-
-                <!-- Item 3 -->
-                <div class="faq-item bg-white border border-slate-200 rounded-lg overflow-hidden shadow-sm transition-all" data-category="membership">
-                    <button type="button" class="faq-accordion-header w-full text-left p-6 flex items-center justify-between gap-4 cursor-pointer hover:bg-slate-50/70 transition-colors">
-                        <div class="flex items-center gap-3">
-                            <span class="w-8 h-8 rounded-lg bg-primary-50 text-primary-600 text-xs font-bold flex items-center justify-center shrink-0">03</span>
-                            <span class="text-base sm:text-lg font-bold text-slate-900">ፌዴሬሽኑ ለአባላት ምን ዓይነት የሕግ ከለላ ይሰጣል?</span>
-                        </div>
-                        <span class="w-8 h-8 rounded-full bg-slate-100 text-slate-600 flex items-center justify-center shrink-0 transition-transform duration-200 faq-icon">
-                            <i class="fa-solid fa-chevron-down text-xs"></i>
-                        </span>
-                    </button>
-                    <div class="faq-accordion-content hidden px-6 pb-6 pt-2 text-slate-600 text-sm leading-relaxed border-t border-slate-100 bg-slate-50/50">
-                        ፌዴሬሽኑ አባላትን በፍርድ ቤቶች፣ በአስተዳደራዊ መድረኮችና በግልግል ጉባኤዎች ፊት ይወክላል:: በሠራተኛ ክርክሮች፣ በሕገወጥ የክፍያ ጥያቄዎችና በኮሪደሮች መስተጓጎል ላይ ተቋማዊ የጠበቃ ከለላ ይሰጣል።
-                    </div>
-                </div>
-
-                <!-- Item 4 -->
-                <div class="faq-item bg-white border border-slate-200 rounded-lg overflow-hidden shadow-sm transition-all" data-category="operations">
-                    <button type="button" class="faq-accordion-header w-full text-left p-6 flex items-center justify-between gap-4 cursor-pointer hover:bg-slate-50/70 transition-colors">
-                        <div class="flex items-center gap-3">
-                            <span class="w-8 h-8 rounded-lg bg-primary-50 text-primary-600 text-xs font-bold flex items-center justify-center shrink-0">04</span>
-                            <span class="text-base sm:text-lg font-bold text-slate-900">የንግድ ኮሪደሮች ክትትል እንዴት ይከናወናል?</span>
-                        </div>
-                        <span class="w-8 h-8 rounded-full bg-slate-100 text-slate-600 flex items-center justify-center shrink-0 transition-transform duration-200 faq-icon">
-                            <i class="fa-solid fa-chevron-down text-xs"></i>
-                        </span>
-                    </button>
-                    <div class="faq-accordion-content hidden px-6 pb-6 pt-2 text-slate-600 text-sm leading-relaxed border-t border-slate-100 bg-slate-50/50">
-                        ፌዴሬሽኑ በጅቡቲ፣ ሞጆ፣ ሞያሌና በርበራ መስመሮች ላይ ያሉ የፍተሻ ጣቢያዎችን፣ የጉምሩክ ክሊራንስንና የትራንዚት ቆይታን በየዕለቱ ይከታተላል:: በተጨማሪም የ24/7 የድንገተኛ አደጋ የእርዳታ መስመር ያቀርባል።
-                    </div>
-                </div>
-
-                <!-- Item 5 -->
-                <div class="faq-item bg-white border border-slate-200 rounded-lg overflow-hidden shadow-sm transition-all" data-category="advocacy">
-                    <button type="button" class="faq-accordion-header w-full text-left p-6 flex items-center justify-between gap-4 cursor-pointer hover:bg-slate-50/70 transition-colors">
-                        <div class="flex items-center gap-3">
-                            <span class="w-8 h-8 rounded-lg bg-primary-50 text-primary-600 text-xs font-bold flex items-center justify-center shrink-0">05</span>
-                            <span class="text-base sm:text-lg font-bold text-slate-900">የኅብረት ስምምነት ድርድር እንዴት ይካሄዳል?</span>
-                        </div>
-                        <span class="w-8 h-8 rounded-full bg-slate-100 text-slate-600 flex items-center justify-center shrink-0 transition-transform duration-200 faq-icon">
-                            <i class="fa-solid fa-chevron-down text-xs"></i>
-                        </span>
-                    </button>
-                    <div class="faq-accordion-content hidden px-6 pb-6 pt-2 text-slate-600 text-sm leading-relaxed border-t border-slate-100 bg-slate-50/50">
-                        በአዋጅ ቁጥር 1156/2012 መሠረት ፌዴሬሽኑ የትራንስፖርት አሠሪዎችን ወክሎ ከሠራተኛ ማኅበራት ጋር ይደራደራል:: የሥራ ሁኔታዎች፣ የደህንነት መስፈርቶችና የደመወዝ ስምምነቶች የአሠሪዎችን አቅም ባገናዘበና ሰላማዊ ግንኙነትን በሚያረጋግጥ መልኩ እንዲፈጸሙ ያደርጋል።
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <!-- Question / Inquiry Submission Form Section (Amharic) -->
-        <section id="inquiry-form" class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 mt-16 scroll-mt-28">
-            <div class="rounded-3xl bg-white border border-slate-200/90 shadow-xl overflow-hidden">
-                <!-- Header Band -->
-                <div class="bg-gradient-to-r from-primary-800 via-primary-700 to-blue-700 text-white p-8 sm:p-10 relative overflow-hidden">
-                    <div class="absolute -right-16 -bottom-16 w-56 h-56 bg-white/10 rounded-full blur-2xl pointer-events-none"></div>
-                    <div class="relative z-10">
-                        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-white/20 backdrop-blur-sm text-white mb-3">
-                            <i class="fa-solid fa-paper-plane text-xs"></i>
-                            <span>የፌዴሬሽኑ የጥያቄዎችና አስተያየት መቀበያ ዴስክ</span>
-                        </div>
-                        <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight">ጥያቄዎን አላገኙም? ጥያቄዎን ወይም አስተያየትዎን እዚህ ያስገቡ</h2>
-                        <p class="text-blue-100 text-sm sm:text-base mt-2 max-w-2xl leading-relaxed">
-                            ስለ አባልነት፣ የሕግና የፖሊሲ ጥብቅና፣ የኮሪደር እንቅፋቶች ወይም የፌዴሬሽኑ አገልግሎቶች ማንኛውም ጥያቄ ካለዎት በቀጥታ ለኢትዮጵያ ትራንስፖርት አሠሪዎች ፌዴሬሽን ዋና ጽሕፈት ቤት ያስገቡ።
-                        </p>
-                    </div>
-                </div>
-
-                <!-- Form Content -->
-                <div class="p-8 sm:p-10">
-                    <div id="faq-page-submit-success" class="hidden mb-8 p-5 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-900 animate-in fade-in">
-                        <div class="flex items-start gap-3">
-                            <i class="fa-solid fa-circle-check text-emerald-600 text-xl mt-0.5"></i>
-                            <div>
-                                <h4 class="font-bold text-base text-emerald-950">ጥያቄዎ በተሳካ ሁኔታ ተልኳል</h4>
-                                <p class="text-xs sm:text-sm text-emerald-800 mt-1">
-                                    እናመሰግናለን፤ የሚመለከተው የፌዴሬሽኑ የስራ ክፍል በጥያቄዎ ላይ ተገቢውን ምላሽ በኢሜይል ወይም በስልክ በ2 የስራ ቀናት ውስጥ ያደርሳል።
-                                </p>
-                            </div>
-                        </div>
-                    </div>
-
-                    <form id="faq-page-inquiry-form" class="space-y-6">
-                        <div class="grid sm:grid-cols-2 gap-6">
-                            <div>
-                                <label for="faq-name" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">ሙሉ ስም *</label>
-                                <input type="text" id="faq-name" required placeholder="ለምሳሌ፡ አበበ ባልቻ" class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-primary-500 transition-all" />
-                            </div>
-                            <div>
-                                <label for="faq-org" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">የትራንስፖርት ድርጅት ወይም ማኅበር ስም *</label>
-                                <input type="text" id="faq-org" required placeholder="ለምሳሌ፡ ኢትዮ የጭነት ትራንስፖርት ኃ/የተ/የግ/ማ" class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-primary-500 transition-all" />
-                            </div>
-                        </div>
-
-                        <div class="grid sm:grid-cols-2 gap-6">
-                            <div>
-                                <label for="faq-email" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">የኢሜይል አድራሻ *</label>
-                                <input type="email" id="faq-email" required placeholder="name@company.com" class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-primary-500 transition-all" />
-                            </div>
-                            <div>
-                                <label for="faq-phone" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">ስልክ ቁጥር *</label>
-                                <input type="tel" id="faq-phone" required placeholder="+251 9... / +251 11..." class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-primary-500 transition-all" />
-                            </div>
-                        </div>
-
-                        <div>
-                            <label for="faq-topic" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">የጥያቄው ዘርፍ *</label>
-                            <select id="faq-topic" required class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-primary-500 transition-all">
-                                <option value="" disabled selected>የጥያቄዎን ዘርፍ ይምረጡ...</option>
-                                <option value="membership">የአባልነትና የመዋጮ ሁኔታዎች</option>
-                                <option value="advocacy">የፖሊሲ፣ የሰራተኛና የሕግ ከለላ</option>
-                                <option value="corridor">የንግድ ኮሪደሮች፣ ወደብና የዲመሬጅ ጉዳዮች</option>
-                                <option value="training">ስልጠናዎችና የተሽከርካሪ አሽከርካሪዎች ማረጋገጫ</option>
-                                <option value="promotion">የጉባኤ፣ ኤክስፖና የማስተዋወቂያ መርሐ-ግብር</option>
-                                <option value="general">ሌሎች አጠቃላይ የፌዴሬሽኑ ጥያቄዎች</option>
-                            </select>
-                        </div>
-
-                        <div>
-                            <label for="faq-message" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">ጥያቄዎን ወይም አስተያየትዎን በዝርዝር ይግለጹ *</label>
-                            <textarea id="faq-message" rows="4" required placeholder="እባክዎን ጥያቄዎን ወይም ጉዳይዎን በዝርዝር እዚህ ያብራሩ..." class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-primary-500 transition-all leading-relaxed"></textarea>
-                        </div>
-
-                        <div class="flex flex-wrap items-center justify-between gap-4 pt-2">
-                            <p class="text-xs text-slate-500">
-                                <i class="fa-solid fa-lock text-slate-400 mr-1"></i> የሚያስገቡት መረጃ በፌዴሬሽኑ ዋና ጽሕፈት ቤት በሚስጥር ይጠበቃል።
-                            </p>
-                            <button type="submit" id="faq-submit-btn" class="px-8 py-3.5 rounded-xl font-bold text-sm text-white bg-gradient-to-r from-primary-600 to-blue-600 hover:from-primary-500 hover:to-blue-500 shadow-lg shadow-primary-600/30 hover:shadow-primary-600/50 transition-all duration-200 transform hover:-translate-y-0.5 cursor-pointer">
-                                <i class="fa-solid fa-paper-plane mr-2 text-xs"></i>
-                                <span>ጥያቄዎን ያስገቡ</span>
-                            </button>
-                        </div>
-                    </form>
-                </div>
-            </div>
-        </section>
-    </main>
-
-    ${renderFooter("አማ")}
-`;
+    ${renderFooter(lang)}
+  `;
+}
 
 export default {
   title: {
@@ -488,7 +340,7 @@ export default {
     "አማ": "ተደጋጋሚ ጥያቄዎች - የኢትዮጵያ ትራንስፖርት አሠሪዎች ፌዴሬሽን",
   },
   markup: {
-    ENG: faqEng,
-    "አማ": faqAm,
+    ENG: renderFaq("ENG"),
+    "አማ": renderFaq("አማ"),
   },
 };

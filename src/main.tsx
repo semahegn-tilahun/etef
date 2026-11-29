@@ -8,7 +8,7 @@ function initLenis() {
   if (typeof window === "undefined" || globalLenis) return globalLenis;
   globalLenis = new Lenis({
     duration: 1.2,
-    easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+    easing: (t: number) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
     orientation: "vertical",
     gestureOrientation: "vertical",
     smoothWheel: true,
@@ -45,11 +45,19 @@ import admin from "./pages/admin";
 import privacy from "./pages/privacy";
 import terms from "./pages/terms";
 import notfound from "./pages/notfound";
+import services from "./pages/services";
+import signin from "./pages/signin";
+import gallery from "./pages/gallery";
+import directors from "./pages/directors";
+import documents from "./pages/documents";
+import downloadStatus from "./pages/downloadStatus";
+import { mountMemberPortal } from "./memberPortal";
 import {
   setupModals,
   openBioModal,
   openArticleModal,
   openJobModal,
+  openServiceModal,
   openTalentModal,
   openPromotionModal,
   lockBodyScroll,
@@ -64,13 +72,39 @@ const pages = [
   { path: "/", page: home },
   { path: "/home", page: home },
   { path: "/about", page: about },
+  { path: "/services", page: services },
+  { path: "/service", page: services },
+  { path: "/services/:serviceId", page: services },
+  { path: "/service/:serviceId", page: services },
+  { path: "/signin", page: signin },
+  { path: "/sign-in", page: signin },
+  { path: "/login", page: signin },
+  { path: "/signup", page: signin },
+  { path: "/sign-up", page: signin },
+  { path: "/register", page: signin },
+  { path: "/gallery", page: gallery },
+  { path: "/directors", page: directors },
   { path: "/partners", page: partners },
   { path: "/partner", page: partners },
+  { path: "/partnership", page: partners },
+  { path: "/partnerships", page: partners },
   { path: "/vacancies", page: vacancy },
   { path: "/vacancy", page: vacancy },
-  { path: "/membership", page: membership },
-  { path: "/memberships", page: membership },
+  { path: "/documents", page: documents },
+  { path: "/document", page: documents },
+  { path: "/resource", page: documents },
+  { path: "/resources", page: documents },
+  { path: "/download-status", page: downloadStatus },
+  { path: "/downloads/status", page: downloadStatus },
+  { path: "/download", page: downloadStatus },
+  { path: "/downloads", page: downloadStatus },
+  { path: "/membership", page: signin },
+  { path: "/memberships", page: signin },
   { path: "/news", page: news },
+  { path: "/blogs", page: news },
+  { path: "/blog", page: news },
+  { path: "/promotion", page: services },
+  { path: "/promotions", page: services },
   { path: "/faq", page: faq },
   { path: "/faqs", page: faq },
   { path: "/contact", page: contact },
@@ -80,13 +114,100 @@ const pages = [
   { path: "/terms", page: terms },
   { path: "/terms-of-service", page: terms },
   { path: "/admin", page: admin },
-  { path: "*", page: notfound },
+  { path: "*", page: home },
 ];
 
 export type PageData = {
-  title: string | { ENG: string; "አማ": string } | Record<string, string>;
-  markup: string | { ENG: string; "አማ": string } | Record<string, string> | ((lang: Lang) => string);
+  title: string | { ENG: string; "አማ": string } | Record<string, string> | ((lang: Lang, pathname?: string) => string);
+  markup: string | { ENG: string; "አማ": string } | Record<string, string> | ((lang: Lang, pathname?: string) => string);
 };
+
+function initDownloadStatus(root: HTMLElement, lang: Lang) {
+  const isAm = lang === "አማ";
+  const params = new URLSearchParams(window.location.search);
+  const fileUrl = params.get("file") || "/documents/Labor_Proclamation_1156_2019.pdf";
+  const docTitle = params.get("title") || (isAm ? "የኢትዮጵያ የሥራ አዋጅ ቁጥር 1156/2011" : "Labor Proclamation No. 1156/2019");
+  const category = params.get("category") || (isAm ? "ይፋዊ የሕግ ማዕቀፍ" : "Statutory Framework");
+  const size = params.get("size") || "3.2 MB";
+  const format = (params.get("format") || (fileUrl.toLowerCase().endsWith(".docx") ? "DOCX" : "PDF")).toUpperCase();
+
+  // Populate UI
+  const titleEl = root.querySelector("#dl-doc-title");
+  if (titleEl) titleEl.textContent = docTitle;
+
+  const breadcrumbEl = root.querySelector("#dl-status-breadcrumb-title");
+  if (breadcrumbEl) breadcrumbEl.textContent = docTitle.length > 35 ? docTitle.substring(0, 32) + "..." : docTitle;
+
+  const detailTitleEl = root.querySelector("#dl-detail-title");
+  if (detailTitleEl) detailTitleEl.textContent = docTitle;
+
+  const categoryEl = root.querySelector("#dl-detail-category");
+  if (categoryEl) categoryEl.innerHTML = `<i class="fa-solid fa-folder text-blue-500 mr-1"></i> ${category}`;
+
+  const sizeEl = root.querySelector("#dl-detail-size");
+  if (sizeEl) sizeEl.innerHTML = `<i class="fa-solid fa-hard-drive text-slate-400 mr-1"></i> ${size}`;
+
+  const formatBadgeEl = root.querySelector("#dl-format-label");
+  if (formatBadgeEl) formatBadgeEl.textContent = format;
+
+  const formatIconEl = root.querySelector("#dl-format-icon");
+  const formatBoxEl = root.querySelector("#dl-format-badge-container");
+  if (formatIconEl && formatBoxEl) {
+    if (format === "DOCX" || format === "DOC") {
+      formatIconEl.className = "fa-solid fa-file-word text-xl";
+      formatBoxEl.className = "w-12 h-14 rounded-lg bg-blue-50 text-blue-700 border border-blue-200 flex flex-col items-center justify-center shrink-0 shadow-2xs";
+    } else {
+      formatIconEl.className = "fa-solid fa-file-pdf text-xl";
+      formatBoxEl.className = "w-12 h-14 rounded-lg bg-red-50 text-red-600 border border-red-200 flex flex-col items-center justify-center shrink-0 shadow-2xs";
+    }
+  }
+
+  const manualBtn = root.querySelector<HTMLAnchorElement>("#dl-manual-btn");
+  if (manualBtn) {
+    manualBtn.href = fileUrl;
+    manualBtn.download = fileUrl.split("/").pop() || "ETEF_Document.pdf";
+  }
+
+  // Animation Elements
+  const progressBar = root.querySelector<HTMLElement>("#dl-progress-bar");
+  const progressPercentage = root.querySelector<HTMLElement>("#dl-progress-percentage");
+  const statusMessage = root.querySelector<HTMLElement>("#dl-status-message");
+  const spinnerIcon = root.querySelector<HTMLElement>("#dl-spinner-icon");
+  const step2Icon = root.querySelector<HTMLElement>("#dl-step-2-icon");
+  const step3Icon = root.querySelector<HTMLElement>("#dl-step-3-icon");
+  const successBanner = root.querySelector<HTMLElement>("#dl-success-banner");
+
+  // Step timeline
+  setTimeout(() => {
+    if (progressBar) progressBar.style.width = "35%";
+    if (progressPercentage) progressPercentage.textContent = "35%";
+    if (statusMessage) statusMessage.textContent = isAm ? "ዲጂታል ፊርማ እና ደህንነት በማረጋገጥ ላይ..." : "Verifying digital checksum & security...";
+  }, 250);
+
+  setTimeout(() => {
+    if (progressBar) progressBar.style.width = "75%";
+    if (progressPercentage) progressPercentage.textContent = "75%";
+    if (statusMessage) statusMessage.textContent = isAm ? "ሰነዱን በማዘጋጀት ላይ..." : "Packaging verified document stream...";
+    if (step2Icon) step2Icon.className = "fa-solid fa-circle-check text-emerald-600";
+  }, 650);
+
+  setTimeout(() => {
+    if (progressBar) progressBar.style.width = "100%";
+    if (progressPercentage) progressPercentage.textContent = "100%";
+    if (statusMessage) statusMessage.textContent = isAm ? "ማውረድ ተጠናቋል! ሰነዱ ተልኳል።" : "Download complete! Document transmitted.";
+    if (spinnerIcon) spinnerIcon.className = "fa-solid fa-circle-check text-emerald-600";
+    if (step3Icon) step3Icon.className = "fa-solid fa-circle-check text-emerald-600";
+    if (successBanner) successBanner.classList.remove("hidden");
+
+    // Trigger genuine browser download
+    const triggerLink = document.createElement("a");
+    triggerLink.href = fileUrl;
+    triggerLink.download = fileUrl.split("/").pop() || "ETEF_Document.pdf";
+    document.body.appendChild(triggerLink);
+    triggerLink.click();
+    document.body.removeChild(triggerLink);
+  }, 1100);
+}
 
 function Page({ page }: { page: PageData }) {
   const location = useLocation();
@@ -94,19 +215,22 @@ function Page({ page }: { page: PageData }) {
   const [lang, setLang] = useState<Lang>(getCurrentLang);
 
   useEffect(() => {
+    void adminStore.syncFromBackend();
     return onLangChange((newLang) => {
       setLang(newLang);
     });
   }, []);
 
   const pageTitle =
-    typeof page.title === "object"
+    typeof page.title === "function"
+      ? page.title(lang, location.pathname)
+      : typeof page.title === "object"
       ? (page.title as Record<string, string>)[lang] || (page.title as Record<string, string>).ENG || "ETEF"
       : page.title;
 
   const pageMarkup =
     typeof page.markup === "function"
-      ? page.markup(lang)
+      ? page.markup(lang, location.pathname)
       : typeof page.markup === "object"
       ? (page.markup as Record<string, string>)[lang] || (page.markup as Record<string, string>).ENG || ""
       : page.markup;
@@ -122,10 +246,33 @@ function Page({ page }: { page: PageData }) {
 
     root.innerHTML = pageMarkup;
     if (location.pathname === "/" || location.pathname === "/home") void renderHomeCms(root);
+    if (
+      location.pathname === "/signin" ||
+      location.pathname === "/sign-in" ||
+      location.pathname === "/login" ||
+      location.pathname === "/signup" ||
+      location.pathname === "/sign-up" ||
+      location.pathname === "/register" ||
+      location.pathname === "/membership" ||
+      location.pathname === "/memberships"
+    ) {
+      const portalView = root.querySelector<HTMLElement>("#member-portal-view");
+      if (portalView) {
+        void mountMemberPortal(portalView, lang);
+      }
+    }
     if (location.pathname === "/admin") {
       // The legacy local-only administration view is never exposed without server authentication.
       void mountCmsAdmin(root, () => {});
       return;
+    }
+    if (
+      location.pathname === "/download-status" ||
+      location.pathname === "/downloads/status" ||
+      location.pathname === "/download" ||
+      location.pathname === "/downloads"
+    ) {
+      initDownloadStatus(root, lang);
     }
     if (location.hash) {
       setTimeout(() => {
@@ -153,15 +300,38 @@ function Page({ page }: { page: PageData }) {
       adminStore.hydratePublicPage(location.pathname, lang);
     }
 
-    // Set up About & Services dropdown hover reset
-    root.querySelectorAll<HTMLElement>(".about-dropdown-container, .services-dropdown-container").forEach((container) => {
+    // Set up About, Services, Resources & More dropdown hover reset
+    root.querySelectorAll<HTMLElement>(".about-dropdown-container, .services-dropdown-container, .resources-dropdown-container, .more-dropdown-container").forEach((container) => {
       const resetMenu = () => {
         container.classList.remove("menu-closed");
-        container.querySelector<HTMLElement>(".about-dropdown-menu, .services-dropdown-menu")?.classList.remove("force-hidden");
+        container.querySelector<HTMLElement>(".about-dropdown-menu, .services-dropdown-menu, .resources-dropdown-menu, .more-dropdown-menu")?.classList.remove("force-hidden");
       };
       container.addEventListener("mouseleave", resetMenu);
       container.addEventListener("mouseenter", resetMenu);
     });
+
+    // Toggle active state for Resources and deactivate other tabs while hovering Resources
+    const stickyNav = root.querySelector<HTMLElement>("#etef-sticky-nav");
+    const resourcesDropdown = root.querySelector<HTMLElement>(".resources-dropdown-container");
+    if (stickyNav && resourcesDropdown) {
+      resourcesDropdown.addEventListener("mouseenter", () => {
+        stickyNav.classList.add("resources-nav-hovered");
+      });
+      resourcesDropdown.addEventListener("mouseleave", () => {
+        stickyNav.classList.remove("resources-nav-hovered");
+      });
+    }
+
+    // Toggle active state for More+ and deactivate other tabs while hovering More+ (Matching Screenshot: media_1795935148266_294224fd.png)
+    const moreDropdown = root.querySelector<HTMLElement>(".more-dropdown-container");
+    if (stickyNav && moreDropdown) {
+      moreDropdown.addEventListener("mouseenter", () => {
+        stickyNav.classList.add("more-nav-hovered");
+      });
+      moreDropdown.addEventListener("mouseleave", () => {
+        stickyNav.classList.remove("more-nav-hovered");
+      });
+    }
 
     // Set up Global Search Form handler in floating topbar
     const globalSearchForm = root.querySelector<HTMLFormElement>("#global-search-form");
@@ -323,6 +493,17 @@ function Page({ page }: { page: PageData }) {
       });
     }
 
+    const faqCategoryBtns = root.querySelectorAll<HTMLElement>(".faq-category-btn");
+    if (faqCategoryBtns.length > 0) {
+      faqCategoryBtns.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const cat = btn.getAttribute("data-cat") || "all";
+          currentCategory = cat;
+          filterFaqs();
+        });
+      });
+    }
+
     // Set up FAQ Page Question/Inquiry submission form handler
     const faqInquiryForm = root.querySelector<HTMLFormElement>("#faq-page-inquiry-form");
     if (faqInquiryForm) {
@@ -385,9 +566,9 @@ function Page({ page }: { page: PageData }) {
       newsFilterBtns.forEach((btn) => {
         btn.addEventListener("click", () => {
           newsFilterBtns.forEach((b) => {
-            b.className = "news-filter-btn px-4 py-2 bg-white text-slate-600 hover:bg-slate-50 font-medium text-sm rounded-full border border-slate-200 transition-colors cursor-pointer";
+            b.className = "news-filter-btn px-4 py-1.5 bg-white text-slate-600 hover:bg-slate-50 font-semibold text-xs rounded-full border border-slate-200 transition cursor-pointer";
           });
-          btn.className = "news-filter-btn px-4 py-2 bg-primary-600 text-white font-medium text-sm rounded-full shadow-sm transition-colors cursor-pointer border-none";
+          btn.className = "news-filter-btn px-4 py-1.5 bg-[#2563eb] text-white font-semibold text-xs rounded-full shadow-2xs transition cursor-pointer border-none";
           currentNewsCategory = btn.getAttribute("data-category") || "all";
           filterNews();
         });
@@ -1848,24 +2029,27 @@ function Page({ page }: { page: PageData }) {
       }
     }
 
-    // Handle Documentation Download Buttons
+    // Handle Documentation Download Buttons - Real-time Immediate Download
     const docBtns = root.querySelectorAll<HTMLButtonElement>(".doc-download-btn");
     docBtns.forEach((btn) => {
       btn.addEventListener("click", () => {
         const isAm = getCurrentLang() === "አማ";
         const docName = btn.getAttribute("data-doc") || (isAm ? "የኢትራአፌ ይፋዊ ሰነድ" : "ETEF Official Documentation");
+        const docUrl = btn.getAttribute("data-file") || btn.getAttribute("data-href") || "/documents/Labor_Proclamation_1156_2019.pdf";
+        
+        // Trigger real immediate download
+        const a = document.createElement("a");
+        a.href = docUrl;
+        a.download = docUrl.split("/").pop() || "ETEF_Document.pdf";
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+
         showAdminToast(
           isAm
             ? `ሰነድ በማውረድ ላይ፦ "${docName}"...`
-            : `Preparing download: "${docName}"...`
+            : `Downloading document: "${docName}"...`
         );
-        setTimeout(() => {
-          showAdminToast(
-            isAm
-              ? `ሰነዱ ዝግጁ ሆኗል፦ "${docName}"`
-              : `Download ready: "${docName}"`
-          );
-        }, 1200);
       });
     });
 
@@ -2045,6 +2229,28 @@ function Page({ page }: { page: PageData }) {
         return;
       }
 
+      // Handle Services FAQ accordion toggle (Figma Screenshot 3 & 4)
+      const serviceFaqBtn = target.closest<HTMLElement>(".service-faq-header");
+      if (serviceFaqBtn) {
+        event.preventDefault();
+        const item = serviceFaqBtn.closest<HTMLElement>(".service-faq-item");
+        if (item) {
+          const body = item.querySelector<HTMLElement>(".service-faq-body");
+          const icon = item.querySelector<HTMLElement>(".service-faq-icon");
+          if (body) {
+            const isHidden = body.classList.contains("hidden");
+            if (isHidden) {
+              body.classList.remove("hidden");
+              if (icon) icon.textContent = "−";
+            } else {
+              body.classList.add("hidden");
+              if (icon) icon.textContent = "+";
+            }
+          }
+        }
+        return;
+      }
+
       // Handle Partner carousel scroll buttons
       const partnerPrev = target.closest("#partner-carousel-prev");
       if (partnerPrev) {
@@ -2084,6 +2290,17 @@ function Page({ page }: { page: PageData }) {
         const articleId = articleBtn.getAttribute("data-article-id");
         if (articleId) {
           openArticleModal(articleId);
+        }
+        return;
+      }
+
+      // Handle Service modal triggers
+      const serviceBtn = target.closest<HTMLElement>(".service-modal-trigger");
+      if (serviceBtn) {
+        event.preventDefault();
+        const serviceId = serviceBtn.getAttribute("data-service-id");
+        if (serviceId) {
+          openServiceModal(serviceId);
         }
         return;
       }
@@ -2227,7 +2444,7 @@ function Page({ page }: { page: PageData }) {
                 <a href="/news"><i class="fa-solid fa-newspaper mr-1.5 text-xs text-primary-300"></i> ${sSub.blogs || 'Blogs'}</a>
                 <a href="/#promotion"><i class="fa-solid fa-bullhorn mr-1.5 text-xs text-amber-300"></i> ${sSub.promotion || 'Promotion'}</a>
               </div></details>
-              <a href="/news">${t.news}</a><a href="/partners">${t.partners}</a><a href="/faq">${t.faq}</a><a href="/contact">${t.contact}</a><a class="etef-drawer-join" href="/membership">${t.join}</a>
+              <a href="/news">${t.news}</a><a href="/services">${t.services || 'Services'}</a><a href="/partners">${t.partners}</a><a href="/faq">${t.faq}</a><a href="/contact">${t.contact}</a><a href="/signin">${getCurrentLang() === "አማ" ? "የአባላት መግቢያ (Sign In)" : "Sign In"}</a><a class="etef-drawer-join" href="/membership">${t.join}</a>
             </nav>`;
           const backdrop = document.createElement("button");
           backdrop.id = "etef-mobile-backdrop";

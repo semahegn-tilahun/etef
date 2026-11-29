@@ -60,7 +60,7 @@ export const boardBiosEng: Record<string, BioDetail> = {
     org: "Ethiopian Transport Employers' Federation (ETEF)",
     image: "/images/Ato Berehane Zeru.jpg",
     experience: "Founding Leader & Senior Transport Industry Principal",
-    education: "Transport Enterprise Leadership & Commercial Fleet Governance",
+    education: "Transport Sector Leadership & Commercial Fleet Governance",
     bio: [
       "Ato Berehane Zeru serves as the President of the Board of Directors of the Ethiopian Transport Employers' Federation (ETEF). Under his visionary leadership, transporters across Ethiopia united to establish an apex national federation representing commercial freight and passenger carriers.",
       "He was central to mobilizing 17 employers' associations—comprising over 6,652 members—to attain official legal certification of recognition from the Ministry of Labor and Social Affairs on Ginbot 4, 2010 E.C. (May 12, 2018).",
@@ -109,10 +109,10 @@ export const boardBiosEng: Record<string, BioDetail> = {
     ]
   },
   tadsse: {
-    name: "Ato Tadsse Ejegu",
+    name: "Mr Tadsse Ejegu",
     role: "Member, Board of Directors",
     org: "Ethiopian Transport Employers' Federation (ETEF)",
-    image: "/images/placeholder_avatar.svg",
+    image: "/images/Ato Tadsse Ejegu.jpg",
     experience: "Commercial Haulier Operations & Fleet Coordination",
     education: "Transport Logistics Management",
     bio: [
@@ -159,7 +159,7 @@ export const boardBiosEng: Record<string, BioDetail> = {
     role: "Member, Board of Directors",
     org: "Ethiopian Transport Employers' Federation (ETEF)",
     image: "/images/Ato Mekonnen Workie.jpg",
-    experience: "Transport Operations & Strategic Enterprise Planning",
+    experience: "Transport Operations & Strategic Sector Planning",
     education: "Economics & Transport Management",
     bio: [
       "Ato Mekonnen Workie contributes deep industry insight to ETEF's executive decisions, championing business planning, competitive advantage training, and market networking for member carriers."
@@ -174,13 +174,13 @@ export const boardBiosEng: Record<string, BioDetail> = {
     role: "Member, Board of Directors",
     org: "Ethiopian Transport Employers' Federation (ETEF)",
     image: "/images/Ato Seid Ibrahim.jpg",
-    experience: "Cross-Corridor Freight & Association Leadership",
-    education: "Transport Operations",
+    experience: "Commercial Freight & Association Leadership",
+    education: "Transport Operations & Fleet Management",
     bio: [
-      "Ato Seid Ibrahim represents commercial carriers operating along critical national corridors, advocating for streamlined checkpoint procedures, fair transit tariffs, and driver safety."
+      "Ato Seid Ibrahim represents commercial carriers and transport associations, advocating for fair operating regulations, balanced tariffs, and driver safety."
     ],
     responsibilities: [
-      "Corridor operations monitoring and trade barrier alleviation",
+      "Transport operations monitoring and regulatory compliance",
       "Supporting member defense in transport commercial tribunals"
     ]
   },
@@ -204,10 +204,10 @@ export const boardBiosEng: Record<string, BioDetail> = {
     role: "Member, Board of Directors",
     org: "Ethiopian Transport Employers' Federation (ETEF)",
     image: "/images/Ato Mohammed Hassan.jpg",
-    experience: "Regional Transport Associations & Commercial Haulage",
+    experience: "Regional Transport Associations & Commercial Freight",
     education: "Public Relations & Transport Management",
     bio: [
-      "Ato Mohammed Hassan champions the voices of regional transport operators, ensuring that national policies reflect ground realities across all regions and corridor checkpoints."
+      "Ato Mohammed Hassan champions the voices of regional transport operators, ensuring that national policies reflect ground realities across all regions and transport routes."
     ],
     responsibilities: [
       "Regional member relations and inter-regional route mediation",
@@ -215,11 +215,11 @@ export const boardBiosEng: Record<string, BioDetail> = {
     ]
   },
   abeba: {
-    name: "Ato Abeba Kassa",
+    name: "Mrs Abeba Kasa",
     role: "Member, Board of Directors",
     org: "Ethiopian Transport Employers' Federation (ETEF)",
-    image: "/images/placeholder_avatar.svg",
-    experience: "Commercial Logistics & Transport Enterprise Growth",
+    image: "/images/avatar_outline.svg",
+    experience: "Commercial Logistics & Transport Sector Growth",
     education: "Logistics & Supply Chain Management",
     bio: [
       "Ato Abeba Kassa brings extensive expertise in transport business sustainability, collective agreement negotiations, and promoting public-private partnerships."
@@ -321,7 +321,7 @@ export const boardBiosAm: Record<string, BioDetail> = {
     name: "አቶ ታደሰ እጅጉ",
     role: "የዳይሬክተሮች ቦርድ አባል",
     org: "የኢትዮጵያ ትራንስፖርት አሠሪዎች ፌዴሬሽን (ኢትራአፌ)",
-    image: "/images/placeholder_avatar_am.svg",
+    image: "/images/Ato Tadsse Ejegu.jpg",
     experience: "የንግድ ጭነት ትራንስፖርት ኦፕሬሽን እና የስምሪት ቅንጅት",
     education: "የትራንስፖርት ሎጂስቲክስ ማኔጅመንት",
     bio: [
@@ -424,10 +424,10 @@ export const boardBiosAm: Record<string, BioDetail> = {
     ]
   },
   abeba: {
-    name: "አቶ አበባው ካሣ",
+    name: "ወ/ሮ አበባ ካሣ",
     role: "የዳይሬክተሮች ቦርድ አባል",
     org: "የኢትዮጵያ ትራንስፖርት አሠሪዎች ፌዴሬሽን (ኢትራአፌ)",
-    image: "/images/placeholder_avatar_am.svg",
+    image: "/images/avatar_outline.svg",
     experience: "የንግድ ሎጂስቲክስ እና የትራንስፖርት ድርጅት ዕድገት",
     education: "ሎጂስቲክስ እና የአቅርቦት ሰንሰለት አስተዳደር",
     bio: [
@@ -493,10 +493,10 @@ export const articlesEng: Record<string, ArticleDetail> = {
     image: "/images/news_mountain_truck.jpg",
     author: "ETEF Secretariat Editorial Team",
     content: [
-      "Ethiopia's commercial transport landscape is undergoing a decisive transformation. As our road network expands to connect regional agricultural hubs with industrial corridors, commercial transport employers bear the essential responsibility of keeping supply chains moving with efficiency, safety, and dignity.",
+      "Ethiopia's commercial transport landscape is undergoing a decisive transformation. As our road network expands to connect regional agricultural hubs with central markets and industrial zones, commercial transport employers bear the essential responsibility of keeping supply chains moving with efficiency, safety, and dignity.",
       "In recent stakeholder forums conducted with the Ministry of Transport and Logistics and regional carrier associations, one consensus emerged clearly: fragmented operations undermine everyone. Small-scale truckers face crippling fuel price swings and parts shortages alone, while passenger bus operators struggle with inconsistent terminal tariffs.",
       "The Ethiopian Transport Employers Federation serves as the unifying bridge. By pooling our voice, we ensure that tax policies on commercial spare parts, road user tariffs, and regional border logistics are debated with empirical data from actual fleet operators on the ground.",
-      "Moving forward, our priority focuses on three core pillars: structured social dialogue between employers and labor unions, institutionalized driver safety certification, and digital freight-matching platforms that reduce empty return trips across our international corridors."
+      "Moving forward, our priority focuses on three core pillars: structured social dialogue between employers and labor unions, institutionalized driver safety certification, and digital freight-matching platforms that reduce empty return trips across our national transport network."
     ],
     keyTakeaways: [
       "Fragmented operator voices reduce bargaining power on national fuel and tax regulations.",
@@ -520,7 +520,7 @@ export const articlesEng: Record<string, ArticleDetail> = {
     keyTakeaways: [
       "A 15-minute pre-trip inspection prevents the vast majority of highway breakdowns.",
       "Standardized vehicle checklists save up to 18% in preventative fleet maintenance.",
-      "Driver fatigue mitigation along long corridors is vital for preserving human life and freight."
+      "Driver fatigue mitigation along long transit routes is vital for preserving human life and freight."
     ]
   },
   "employer-voice": {
@@ -534,11 +534,11 @@ export const articlesEng: Record<string, ArticleDetail> = {
       "For decades, discussions regarding transport policy, labor guidelines, and city transit access were conducted without systematic representation from the employers who invest capital, purchase fleets, and assume commercial risks.",
       "ETEF was founded specifically to institutionalize this voice. In our regular roundtables with the Ministry of Labor and Skills and the Ministry of Transport, we represent over 1,200 commercial employers across freight, passenger, and logistics operations.",
       "Our agenda is constructive and solution-oriented. We advocate for balanced collective bargaining agreements that ensure fair wages and dignity for drivers while protecting operators from wildcat stoppages, arbitrary municipal transit levies, and unilateral freight confiscations during local unrest.",
-      "We encourage all regional transport associations and independent logistics enterprises to actively participate in our regional consultative committees so our national representations remain deeply rooted in current operational realities."
+      "We encourage all regional transport associations and independent logistics sectors to actively participate in our regional consultative committees so our national representations remain deeply rooted in current operational realities."
     ],
     keyTakeaways: [
       "Employers carry the capital risk and need structured representation in policy making.",
-      "Balanced collective bargaining agreements protect both workforce and enterprise sustainability.",
+      "Balanced collective bargaining agreements protect both workforce and sector sustainability.",
       "Regional consultative committees ensure federal advocacy reflects local challenges."
     ]
   },
@@ -551,7 +551,7 @@ export const articlesEng: Record<string, ArticleDetail> = {
     author: "ETEF Research & Economics Unit",
     content: [
       "While fuel often captures headline attention as the largest cash outflow in fleet operations, comprehensive analysis by ETEF's economics unit reveals that tire degradation, customs demurrage, and unscheduled maintenance account for over 52% of total operational expenditure over a vehicle's life cycle.",
-      "On corridor routes with fluctuating pavement conditions, tire lifespan drops by up to 40% if inflation pressures are not adjusted for ambient temperature shifts between the Ethiopian highlands and the Rift Valley/Afar depression.",
+      "On long highway routes with fluctuating pavement conditions, tire lifespan drops by up to 40% if inflation pressures are not adjusted for ambient temperature shifts between the Ethiopian highlands and the Rift Valley/Afar depression.",
       "Moreover, administrative delays at dry port container check gates compound costs exponentially through demurrage penalties and driver idle pay.",
       "By forming collective purchasing groups through ETEF, member fleets can negotiate bulk procurement of certified heavy-duty tires and lubricants, capturing volume discounts of up to 15% and safeguarding against counterfeit automotive parts."
     ],
@@ -588,7 +588,7 @@ export const articlesEng: Record<string, ArticleDetail> = {
     image: "/images/news_workshop_records.jpg",
     author: "Technical & Vocational Training Unit",
     content: [
-      "Fleet maintenance in many mid-sized Ethiopian transport enterprises has historically relied on memory or scattered paper receipts. When an engine fails or a gearbox shears on a steep incline, finding out who serviced the component and when becomes nearly impossible.",
+      "Fleet maintenance in many mid-sized Ethiopian transport sectors has historically relied on memory or scattered paper receipts. When an engine fails or a gearbox shears on a steep incline, finding out who serviced the component and when becomes nearly impossible.",
       "ETEF is rolling out a free, simplified fleet maintenance ledger template for all affiliated operators. Designed for both desktop and mobile use, the ledger tracks oil changes, brake lining replacements, tire rotation intervals, and mechanic sign-offs per vehicle chassis number.",
       "Workshops that piloted the ledger reported a 28% decrease in repetitive breakdown repairs within three months, as recurring mechanical issues were diagnosed systematically before catastrophic failures occurred.",
       "Additionally, having documented maintenance records increases vehicle resale value by up to 20% when upgrading commercial fleet units."
@@ -773,16 +773,16 @@ export const jobsEng: Record<string, JobDetail> = {
     overview: "The Senior Policy & Advocacy Officer will lead ETEF's research and legislative representation, working directly with federal ministries, parliamentary committees, and regional transport bureaus to protect employer rights and foster modern logistics standards.",
     responsibilities: [
       "Analyze proposed federal and regional transport legislation, tax policies, and labor codes affecting commercial transport employers.",
-      "Draft policy briefs, whitepapers, and position statements on tariffs, road safety, and multimodal corridor operations.",
+      "Draft policy briefs, whitepapers, and position statements on tariffs, road safety, and commercial transport operations.",
       "Represent ETEF in tripartite consultative committees with government agencies and trade unions.",
       "Coordinate stakeholder workshops, consultative roundtables, and the annual National Transport Leadership Symposium.",
-      "Provide regulatory guidance to member regional associations and logistics enterprises."
+      "Provide regulatory guidance to member regional associations and logistics sectors."
     ],
     requirements: [
       "Master's or Bachelor's degree in Law (LL.B/LL.M), Public Policy, Transport Economics, or related fields.",
       "Minimum 5 years of progressive experience in policy advocacy, legal analysis, or association management in Ethiopia.",
       "Fluency in Amharic and English with outstanding legal drafting and presentation skills.",
-      "In-depth knowledge of Ethiopian transport laws, labor proclamations, and regional trade corridor protocols.",
+      "In-depth knowledge of Ethiopian transport laws, labor proclamations, and regional transport regulations.",
       "Proven ability to engage high-level government officials and industry executives diplomatically."
     ],
     applyEmail: "hr@etef.org.et"
@@ -791,7 +791,7 @@ export const jobsEng: Record<string, JobDetail> = {
     title: "Fleet Operations Manager",
     employer: "National Freight PLC (Member Organization)",
     type: "Full-Time",
-    location: "Adama Operations Base, Ethiopia (with corridor travel)",
+    location: "Adama Operations Base, Ethiopia (with regional travel)",
     category: "Logistics & Supply Chain Management",
     deadline: "20 October 2026",
     salary: "Attractive Corporate Package + Performance Incentives",
@@ -808,29 +808,29 @@ export const jobsEng: Record<string, JobDetail> = {
       "At least 6 years of experience managing heavy commercial freight truck fleets in Ethiopia.",
       "Proficiency with modern GPS fleet tracking and telematics software.",
       "Demonstrated leadership capabilities and operational crisis management skills.",
-      "Valid driving license and readiness to conduct regular corridor site inspections."
+      "Valid driving license and readiness to conduct regular route and fleet inspections."
     ],
     applyEmail: "hr@etef.org.et"
   },
   "customs-liaison": {
     title: "Cross-Border Customs Liaison Officer",
-    employer: "Ethio-Djibouti Logistics Corridor Desk (Partner Organization)",
+    employer: "Commercial Freight Operations Desk (Partner Organization)",
     type: "Contract (1 Year Renewable)",
-    location: "Dire Dawa / Dewele / Djibouti Corridor",
+    location: "Eastern Commercial Transport Operations",
     category: "Legal, Logistics & Customs Compliance",
     deadline: "18 October 2026",
-    salary: "Competitive Corridor Grade + Field Allowance",
+    salary: "Competitive Grade + Field Allowance",
     overview: "The Customs Liaison Officer serves as the vital on-the-ground bridge between commercial transport operators, Ethiopian Customs Commission, Djibouti Port Authority, and transit checkpoint authorities to expedite cargo movement and resolve compliance disputes.",
     responsibilities: [
       "Facilitate rapid resolution of customs documentation holds, transit seals verification, and cargo inspection delays for member convoys.",
       "Liaise with customs officers at border entry points (Galafi, Dewele) and dry port gates.",
-      "Report corridor bottlenecks, arbitrary inspection fees, or driver security concerns to ETEF's Central Corridor Taskforce.",
+      "Report corridor bottlenecks, arbitrary inspection fees, or driver security concerns to ETEF's Central Operations Taskforce.",
       "Assist carrier dispatchers in ensuring manifest accuracy and transit bond compliance.",
       "Conduct quarterly compliance orientation sessions for commercial cross-border truck drivers."
     ],
     requirements: [
       "Degree or Diploma in Customs Clearance, International Trade, Logistics, or Business Administration.",
-      "Minimum 4 years of operational experience working along the Ethio-Djibouti trade corridor.",
+      "Minimum 4 years of operational experience working along the Ethio-Djibouti commercial transport network.",
       "Deep understanding of ASYCUDA++, single-window customs systems, and transit bond procedures.",
       "Strong communication skills in Amharic, Afar/Somali, and working French is advantageous.",
       "High integrity and proactive dispute resolution skills."
@@ -845,7 +845,7 @@ export const jobsEng: Record<string, JobDetail> = {
     category: "Passenger Transit & Customer Operations",
     deadline: "25 October 2026",
     salary: "Competitive Base + Housing Allowance",
-    overview: "Safeway Bus Services, an established inter-city passenger carrier, requires a Regional Dispatch Coordinator at its Hawassa hub to manage schedule integrity, passenger safety, ticketing coordination, and driver rotations across southern transit corridors.",
+    overview: "Safeway Bus Services, an established inter-city passenger carrier, requires a Regional Dispatch Coordinator at its Hawassa hub to manage schedule integrity, passenger safety, ticketing coordination, and driver rotations across southern transit routes.",
     responsibilities: [
       "Coordinate departures, arrivals, and passenger boarding at Hawassa Central Bus Terminal.",
       "Monitor driver duty rosters, breathalyzer sobriety verifications, and speed compliance.",
@@ -1553,7 +1553,7 @@ export function openTalentModal(): void {
   const modalTitle = isAm ? "የግል መረጃዎን / ሲቪዎን ያስገቡ" : "Submit Your Profile / CV";
   const modalDesc = isAm
     ? "የፌዴሬሽኑ ማዕከላዊ የባለሙያዎች ማውጫን ይቀላቀሉ። አባል ድርጅቶች ብቁ ሠራተኞችን ሲፈልጉ ፌዴሬሽኑ የተረጋገጡ ባለሙያዎችን በቀጥታ ያገናኛል።"
-    : "Join our central candidate directory. When member freight, bus, or logistics operators seek qualified staff, ETEF connects verified talent directly.";
+    : "Join our central candidate directory. When member freight, bus, taxi, or towing operators seek qualified staff, ETEF connects verified talent directly.";
 
   const labelName = isAm ? "ሙሉ ስም" : "Full Name";
   const labelEmail = isAm ? "የኢሜይል አድራሻ" : "Email Address";
@@ -1563,7 +1563,7 @@ export function openTalentModal(): void {
   const labelNotes = isAm ? "አጭር የሙያ ማጠቃለያ እና ልዩ የምስክር ወረቀቶች" : "Professional Summary & Key Certifications";
   const placeholderNotes = isAm
     ? "የቅርብ ጊዜ የሥራ ኃላፊነቶችዎን፣ የመንጃ ፈቃድ ደረጃዎን (ለምሳሌ፡ ሕዝብ 2፣ ደረቅ 3) ወይም የኮሪደር ልምድዎን በአጭሩ ይግለጹ..."
-    : "Briefly describe your recent roles, licenses (e.g. Public 2, Heavy Freight), or special corridor experience...";
+    : "Briefly describe your recent roles, licenses (e.g. Public 2, Heavy Freight), or special commercial route experience...";
   const submitText = isAm ? "ወደ ባለሙያዎች ማውጫ አስገባ" : "Submit to Talent Registry";
 
   const fieldOptions = isAm
@@ -1704,12 +1704,12 @@ export function openCorridorModal(corridorId: string): void {
   if (!container) return;
 
   const closeAria = isAm ? "የኮሪደር መረጃ መስኮት ዝጋ" : "Close Modal";
-  const directorateTag = isAm ? "የኢትራአፌ ዋና ጽሕፈት ቤት የጭነት ሎጂስቲክስና የኮሪደር ክትትል ዳይሬክቶሬት" : "ETEF Secretariat Directorate of Freight Logistics & Corridor Watch";
+  const directorateTag = isAm ? "የኢትራአፌ ዋና ጽሕፈት ቤት የትራንስፖርት ኦፕሬሽንና አባላት ድጋፍ ዳይሬክቶሬት" : "ETEF Secretariat Directorate of Freight Logistics & Corridor Watch";
   const labelTransit = isAm ? "አማካይ የትራንዚት ጊዜ" : "Transit Benchmark";
   const labelClearance = isAm ? "የጉምሩክ ፍተሻ ጊዜ" : "Customs Clearance";
   const headingCheckpoints = isAm ? "የመስመሩ የፍተሻ ጣቢያዎች" : "Operational Route Checkpoints";
   const headingAdvisories = isAm ? "ንቁ የትራንዚት መመሪያዎች እና ማሳሰቢያዎች" : "Active Transit Directives & Advisories";
-  const labelHelpline = isAm ? "የኮሪደር ድንገተኛ አደጋ እና ብልሽት የእርዳታ መስመር" : "Corridor Incident & Breakdown Helpline";
+  const labelHelpline = isAm ? "የትራንስፖርት ድንገተኛ አደጋ እና ብልሽት የእርዳታ መስመር" : "Transport Incident & Breakdown Helpline";
   const callBtnText = isAm ? "ወደ ስምሪት ይደውሉ" : "Call Dispatch";
 
   container.innerHTML = `
@@ -1803,10 +1803,10 @@ export function openIncidentModal(): void {
   if (!container) return;
 
   const closeAria = isAm ? "መስኮት ዝጋ" : "Close Modal";
-  const modalTitle = isAm ? "የኢትራአፌ የኮሪደር አደጋ ሪፖርት ማቅረቢያ" : "ETEF Corridor Incident Report";
+  const modalTitle = isAm ? "የኢትራአፌ የትራንስፖርት አደጋ ሪፖርት ማቅረቢያ" : "ETEF Transport Incident Report";
   const modalSubtitle = isAm ? "የ24/7 ብሔራዊ ድንገተኛ አደጋ እና ብልሽት ክትትል" : "24/7 National Emergency & Breakdown Watch";
 
-  const labelCorridor = isAm ? "የኮሪደር መስመር *" : "Corridor Artery *";
+  const labelCorridor = isAm ? "የትራንስፖርት መስመር *" : "Transport Route Artery *";
   const labelCat = isAm ? "የአደጋው ዓይነት *" : "Incident Category *";
   const labelUrgency = isAm ? "የአስቸኳይነት ደረጃ *" : "Urgency Level *";
   const labelPlate = isAm ? "የተሽከርካሪ ታርጋ / የፍሊት ቁጥር *" : "Vehicle Plate / Fleet Number *";
@@ -1972,7 +1972,7 @@ export function openIncidentModal(): void {
             <i class="fa-solid fa-circle-check text-primary-600 text-lg mt-0.5 shrink-0"></i>
             <div>
               <span class="font-bold block text-primary-950 text-sm">Emergency Dispatch Alert Transmitted</span>
-              <p class="text-xs text-primary-800 mt-1">Your corridor incident report has been logged and dispatched to the ETEF National Logistics Rapid Response Desk. A duty coordinator is reviewing your report and will reach your contact number shortly.</p>
+              <p class="text-xs text-primary-800 mt-1">Your transport incident report has been logged and dispatched to the ETEF National Logistics Rapid Response Desk. A duty coordinator is reviewing your report and will reach your contact number shortly.</p>
             </div>
           `;
         feedback.classList.remove("hidden");
@@ -2092,7 +2092,7 @@ export function openPromotionModal(): void {
               </div>
               <div>
                 <span class="font-bold text-slate-900 text-xs sm:text-sm block mb-0.5">${isAm ? "የቴሌማቲክስ፣ የነዳጅ ቁጠባና የኮሪደር ቴክኖሎጂዎች" : "Fleet Telematics, Green Fuel & Corridor Watch"}</span>
-                <span class="text-xs text-slate-600 leading-relaxed block">${isAm ? "የጅቡቲና በርበራ መስመር የጂፒኤስ ክትትልና የፈጣን እርዳታ ስርዓቶች።" : "Real-time corridor telemetry, smart weighbridges, and emergency breakdown services."}</span>
+                <span class="text-xs text-slate-600 leading-relaxed block">${isAm ? "የትራንስፖርት መስመሮች የጂፒኤስ ክትትልና የፈጣን እርዳታ ስርዓቶች።" : "Real-time corridor telemetry, smart weighbridges, and emergency breakdown services."}</span>
               </div>
             </div>
           </div>
@@ -2124,4 +2124,361 @@ export function openPromotionModal(): void {
   container.querySelectorAll(".modal-cta-btn").forEach((btn) => {
     btn.addEventListener("click", closeModal);
   });
+}
+
+
+// ==========================================
+// 8. SERVICE DETAILS MODAL (ENGLISH & AMHARIC)
+// ==========================================
+export interface ServiceDetail {
+  id: string;
+  title: string;
+  subtitle: string;
+  image: string;
+  overview: string;
+  deliverables: string[];
+  legalBasis: string[];
+  howToAccess: string;
+}
+
+export const serviceDetailsEng: Record<string, ServiceDetail> = {
+  "advocacy-lobby": {
+    id: "advocacy-lobby",
+    title: "Advocacy & Lobby",
+    subtitle: "Court Representation, Legal Advisory & Regulatory Defense",
+    image: "/images/advocacyh.webp",
+    overview: "The Federation acts as the statutory collective voice defending commercial transport employers across federal tribunals, regional high courts, and government regulatory oversight bureaus. Our legal desk shields member associations against illegal tariff caps, unlawful vehicle detentions, and conflicting inter-regional transit mandates.",
+    deliverables: [
+      "Dedicated legal counsel representation before Federal Supreme Court Cassation benches and regional appellate divisions.",
+      "Statutory amicus briefs, petitions, and legal defense against arbitrary fines and unlawful mandates.",
+      "Direct intervention with the Federal Transport Authority, Customs Commission, and Traffic Safety Bureau.",
+      "Contractual defense during commercial shipping disputes, port demurrage conflicts, and cargo loss subrogation."
+    ],
+    legalBasis: [
+      "FDRE Constitution Article 31 (Right to Organize & Collective Representation)",
+      "Labour Proclamation No. 1156/2019 (Statutory Powers of Employers' Federations)",
+      "Commercial Code of Ethiopia (Carrier Liability & Transit Risk Standards)"
+    ],
+    howToAccess: "Federation member associations receive direct access through the ETEF Legal Support Desk. Submit certified case summaries via the Member Portal or contact the Secretariat directly."
+  },
+  "industrial-relations": {
+    id: "industrial-relations",
+    title: "Industrial Relations",
+    subtitle: "Bipartite & Tripartite Social Dialogue, Collective Bargaining & Labor Peace",
+    image: "/images/Collective Bargaining & Social Dialogue.webp",
+    overview: "We structure constructive, peaceful labor dialogue between commercial transport employers, driver labor syndicates, and the Federal Ministry of Labour and Skills (MoLS). By institutionalizing social dialogue, ETEF prevents wildcat strikes, harmonizes wage expectations, and stabilizes Ethiopia's commercial transport industry.",
+    deliverables: [
+      "National master collective bargaining framework tailored specifically for commercial freight and passenger operations.",
+      "Rapid-response labor dispute conciliation desk to resolve driver grievances before escalation to work stoppages.",
+      "Joint tripartite safety committees with the Confederation of Ethiopian Trade Unions (CETU) and MoLS.",
+      "Standardized driver employment contracts, hazard compensation protocols, and emergency medical repatriation."
+    ],
+    legalBasis: [
+      "ILO Convention No. 87 (Freedom of Association) & ILO Convention No. 98 (Right to Organise and Collective Bargaining)",
+      "Labour Proclamation No. 1156/2019, Section VI (Collective Bargaining Agreements)",
+      "National Tripartite Social Dialogue Charter of Ethiopia"
+    ],
+    howToAccess: "Access labor conciliation services by filing a dispute alert with the ETEF Industrial Relations Committee."
+  },
+  "global-linkages": {
+    id: "global-linkages",
+    title: "Global Linkages",
+    subtitle: "National & Global Industry Linkages, Exhibitions & Trade Symposiums",
+    image: "/images/Exhibitions & Experience Sharing.webp",
+    overview: "Connecting Ethiopian transport employers to national and international industry platforms, trade symposiums, exhibitions, and tripartite forums.",
+    deliverables: [
+      "Conducting exhibitions and symposiums, and organizing domestic and international experience-sharing programs.",
+      "AfCFTA trade in services collaboration and carrier standard harmonization.",
+      "Promoting market networking and bilateral social partnership accords.",
+      "Organizing trade fairs, experience-sharing delegations, and transport technology forums."
+    ],
+    legalBasis: [
+      "AfCFTA Protocol on Trade in Services",
+      "ILO Conventions on Tripartite Consultation and Social Dialogue",
+      "Commercial Code of Ethiopia"
+    ],
+    howToAccess: "Contact the ETEF Secretariat to register for trade exhibitions, symposiums, and experience-sharing programs."
+  },
+  "regulatory-reform": {
+    id: "regulatory-reform",
+    title: "Input for Regulatory Reform",
+    subtitle: "Policy Submissions, Cost-of-Operation Studies & Tariff Advocacy",
+    image: "/images/Policy Input & Law Enactment.jpg",
+    overview: "We conduct empirical economic research on fuel cost inflation, spare parts import tariffs, vehicle age limits, and excise taxation. Our evidence-based submissions provide national ministries with realistic operational parameters to prevent unviable regulatory mandates.",
+    deliverables: [
+      "Quarterly Commercial Transit Cost-of-Operation Index presented directly to the Ministry of Transport & Logistics.",
+      "Policy advocacy papers on spare parts import duty exemptions, foreign exchange prioritization, and tire subsidies.",
+      "Technical reform proposals on axle load limit enforcement, weighbridge calibration, and speed-limiter integration.",
+      "Representation on government advisory taskforces for multimodal transport logistics policy enactments."
+    ],
+    legalBasis: [
+      "Federal Transport Policy Proclamation No. 892/2015",
+      "Ministry of Transport Commercial Vehicle Fleet Accreditation Standards",
+      "Customs Proclamation No. 859/2014 & Logistics Sector Reform Roadmap"
+    ],
+    howToAccess: "Member associations can participate directly in ETEF Economic Research Taskforces and provide operational cost data."
+  },
+  "trainings": {
+    id: "trainings",
+    title: "Workforce Training & Capacity Building",
+    subtitle: "Professionalization Academy, Safety Certifications & Fleet Telematics",
+    image: "/images/Professional Capacity Building.png",
+    overview: "Empowering transport operators and technical staff with world-class operational methodologies. Through specialized academies and vocational partnerships, ETEF offers accredited training in defensive driving, fleet telematics, preventative mechanical checklists, and hazardous cargo safety.",
+    deliverables: [
+      "Renders trainings on Management, Kaizen (productivity improvement), Labour Law, and Corporate Good Governance.",
+      "Fleet Management Telematics & GPS Utilization Workshops for transport sector executives and dispatchers.",
+      "Preventative maintenance checklists, brake diagnostic protocols, and tire longevity management.",
+      "Dangerous Goods (HAZMAT) transport handling and emergency spillage containment certification."
+    ],
+    legalBasis: [
+      "Federal Road Transport Safety & Driver Accreditation Directives",
+      "Ministry of Labour & Skills Technical and Vocational Standards",
+      "United Nations Recommendations on the Transport of Dangerous Goods (UN RTDG)"
+    ],
+    howToAccess: "Enroll corporate fleets and association drivers through the ETEF Academy portal or by contacting the Training Directorate."
+  },
+  "sector-growth": {
+    id: "sector-growth",
+    title: "Sector Growth & Development",
+    subtitle: "Bulk Procurement Consortia, Fleet Financing & Commercial Contracts",
+    image: "/images/Market Networking & Commercial Contracts.jpg",
+    overview: "Leveraging the collective purchasing power of 17 member associations and over 6,652 operators to lower operational expenses. ETEF negotiates volume discounts for heavy-duty tires, genuine lubricants, and battery imports, while connecting operators to bank lease financing.",
+    deliverables: [
+      "Cooperative bulk purchasing agreements with authorized tire, lubricant, and spare parts distributors nationwide.",
+      "Institutional linkages with the Development Bank of Ethiopia and commercial banks for commercial truck lease finance.",
+      "Promotes market networking and facilitates the establishment of commercial contracts between members and partner organizations.",
+      "Incubation support for emerging transport cooperatives transitioning into modern corporate logistics sectors."
+    ],
+    legalBasis: [
+      "Commercial Code of Ethiopia (Cooperative Marketing & Joint Ventures)",
+      "National Bank of Ethiopia Directives on Commercial Capital Goods Financing",
+      "Federal Logistics Strategy 2030"
+    ],
+    howToAccess: "Active member associations in good standing can apply for bulk procurement consortia through the Member Portal."
+  }
+};
+
+export const serviceDetailsAm: Record<string, ServiceDetail> = {
+  "advocacy-lobby": {
+    id: "advocacy-lobby",
+    title: "የሕግና ፍርድ ቤት ውክልና",
+    subtitle: "የፍርድ ቤት ውክልና፣ የሕግ ድጋፍ ዴስክና የተቋማዊ መብት ጥበቃ",
+    image: "/images/advocacyh.webp",
+    overview: "ፌዴሬሽኑ የትራንስፖርት አሠሪዎችን ሕጋዊና ንግድ ጥቅሞች በፌዴራል ፍርድ ቤቶች፣ በክልል ከፍተኛ ፍርድ ቤቶች እና በመንግሥት ተቆጣጣሪ መሥሪያ ቤቶች ፊት በጽናት የሚሟገት ብሔራዊ ተቋም ነው። አባላትን ያለአግባብ ከሚጣሉ የትራፊክ ቅጣቶች፣ ያልተገቡ የተሽከርካሪ እገዳዎችና ሕገ-ወጥ የትራንዚት ገደቦች እንከላከላለን::",
+    deliverables: [
+      "በፌዴራል ጠቅላይ ፍርድ ቤት ሰበር ሰሚ ችሎትና በክልል ይግባኝ ሰሚ ችሎቶች የተሟላ የሕግ አማካሪነትና የውክልና አገልግሎት።",
+      "ያለአግባብ የሚጣሉ የትራፊክ ቅጣቶችንና ያልተገቡ የአስተዳደር ውሳኔዎችን የሚቃወሙ ይፋዊ የሕግ አቤቱታዎች ማቅረብ።",
+      "ከፌዴራል ትራንስፖርት ባለሥልጣን፣ ከጉምሩክ ኮሚሽንና ከትራፊክ ደህንነት መምሪያ ጋር ቀጥተኛ ተቋማዊ ድርድር ማካሄድ።",
+      "በትራንስፖርት ውል አፈጻጸም፣ በወደብ ዴመሬጅና በጭነት ጉዳት ላይ ለሚነሱ አለመግባባቶች ሙያዊ የሕግ ጥበቃ መስጠት።"
+    ],
+    legalBasis: [
+      "የኢፌዲሪ ሕገ-መንግሥት አንቀጽ 31 (የመደራጀት መብትና የጋራ ውክልና)",
+      "የሠራተኛ አዋጅ ቁጥር 1156/2011 (የአሠሪዎች ፌዴሬሽን ሥልጣንና ተግባር)",
+      "የኢትዮጵያ የንግድ ሕግ (የትራንስፖርት አጓጓዥ ኃላፊነትና የውል ስምምነቶች)"
+    ],
+    howToAccess: "የፌዴሬሽኑ አባል ማኅበራት በኢትራአፌ የሕግ ድጋፍ ዴስክ በኩል አገልግሎቱን ማግኘት ይችላሉ። የተረጋገጡ የጉዳይ ሰነዶችን በጽሕፈት ቤቱ ያቅርቡ::"
+  },
+  "industrial-relations": {
+    id: "industrial-relations",
+    title: "የኢንዱስትሪ ግንኙነት",
+    subtitle: "የሁለትዮሽና የሶስትዮሽ ማኅበራዊ ውይይት፣ የሕብረት ስምምነትና የሥራ ሰላም",
+    image: "/images/Collective Bargaining & Social Dialogue.webp",
+    overview: "በትራንስፖርት አሠሪዎች፣ በአሽከርካሪዎች ማኅበራትና በሥራና ክህሎት ሚኒስቴር (MoLS) መካከል የተረጋጋና ዘላቂ የሥራ ሰላም እንዲሰፍን ማኅበራዊ ውይይትን እናቀናጃለን። ያልተጠበቁ የስራ ማቆም አድማዎችን በመከላከል የአገሪቱን ዋና ዋና የንግድ መስመሮች እንቅስቃሴ አስተማማኝ እናደርጋለን::",
+    deliverables: [
+      "ለከባድ ጭነትና ለሕዝብ ትራንስፖርት ዘርፍ ተስማሚ የሆነ አገር አቀፍ የሕብረት ድርድር ማዕቀፍ ማዘጋጀት።",
+      "የአሽከርካሪዎች ቅሬታ ወደ ሥራ ማቆም ከማምራቱ በፊት በሰላማዊ መንገድ የሚፈታበት ፈጣን የውይይት አሰራር።",
+      "ከኢትዮጵያ ሠራተኛ ማኅበራት ኮንፌዴሬሽን (CETU) ጋር የጋራ የደህንነትና የሥራ ሁኔታ ኮሚቴዎችን ማቋቋም።",
+      "ደረጃውን የጠበቀ የአሽከርካሪዎች የቅጥር ውል፣ የአደጋ ካሳ መመሪያና የአስቸኳይ ጊዜ ድጋፍ ስርዓት።"
+    ],
+    legalBasis: [
+      "ዓለም አቀፍ የሥራ ድርጅት (ILO) ስምምነት ቁጥር 87 እና 98",
+      "የሥራ አዋጅ ቁጥር 1156/2011፣ ክፍል 6 (የሕብረት ስምምነቶች ድርድር)",
+      "የኢትዮጵያ ብሔራዊ የሶስትዮሽ ማኅበራዊ ውይይት ቻርተር"
+    ],
+    howToAccess: "አባል ማኅበራት ቅሬታዎችን ለኢትራአፌ የኢንዱስትሪ ግንኙነት ኮሚቴ በማቅረብ የማስታረቅ አገልግሎት ማግኘት ይችላሉ::"
+  },
+  "global-linkages": {
+    id: "global-linkages",
+    title: "ዓለም አቀፍ ትስስር",
+    subtitle: "አገር አቀፍና ዓለም አቀፍ የዘርፍ ትስስር፣ ኤግዚቢሽኖችና ሲምፖዚየሞች",
+    image: "/images/Exhibitions & Experience Sharing.webp",
+    overview: "የትራንስፖርት አሠሪዎችን ከአገር አቀፍና ከዓለም አቀፍ የዘርፉ ተቋማት ጋር እናስተሳስራለን። ኤግዚቢሽኖችንና ሲምፖዚየሞችን በማዘጋጀት፣ በአፍሪካ ነፃ ንግድ ቀጣና እና በዓለም አቀፍ መድረኮች ላይ የአሠሪዎችን ድምፅ እናሰማለን::",
+    deliverables: [
+      "ኤግዚቢሽኖችን እና ሲምፖዚየሞችን ማዘጋጀትና ማካሄድ፣ የአገር ውስጥና የውጭ ሀገራት የልምድ ልውውጥ መድረኮች።",
+      "አባላት ከድርጅቶችና ከአባላት ጋር የንግድ ውል እንዲፈጽሙ የገበያ ትስስር መፍጠር።",
+      "የኮሜሳ የቢጫ ካርድ (Yellow Card) መድን ስርዓትና የክብደት ልኬቶች የጋራ እውቅና እንዲያገኙ ማስቻል::",
+      "ዓለም አቀፍ የልምድ ልውውጥ ጉዞዎች፣ የቴክኖሎጂ ሽግግርና ዓለም አቀፍ የትራንስፖርት ጉባኤዎች ተሳትፎ::"
+    ],
+    legalBasis: [
+      "የአፍሪካ አህጉራዊ ነፃ ንግድ ቀጣና (AfCFTA) የትራንስፖርት ፕሮቶኮል",
+      "የኢትዮጵያ ንግድ ሕግ (የትራንስፖርትና ንግድ ትስስር)",
+      "የኮሜሳ የቀጣናዊ ትራንዚት ትራንስፖርት ማመቻቻ ስምምነት"
+    ],
+    howToAccess: "ለኤግዚቢሽኖች፣ ለሲምፖዚየሞችና ለልምድ ልውውጥ መድረኮች የኢትራአፌ ጽሕፈት ቤትን ያነጋግሩ::"
+  },
+  "regulatory-reform": {
+    id: "regulatory-reform",
+    title: "የሕግ ማሻሻያ ጥናት",
+    subtitle: "የፖሊሲ ግብአት፣ የተግባራዊ ወጪ ጥናትና የታሪፍ ማሻሻያ ጥብቅና",
+    image: "/images/Policy Input & Law Enactment.jpg",
+    overview: "በትራንስፖርት ዘርፉ ላይ በተጨባጭ ኢኮኖሚያዊ መረጃዎች ላይ የተመሰረተ ጥናት በማካሄድ ለመንግሥት አካላት የፖሊሲ ማሻሻያ ምክረ-ሃሳቦችን እናቀርባለን። የነዳጅ ዋጋ፣ የመለዋወጫ ቀረጥና የተሽከርካሪ እድሜ ገደብ የዘርፉን አዋጭነት እንዳይጎዳ እንከራከራለን::",
+    deliverables: [
+      "በየሩብ ዓመቱ የሚዘጋጅ የንግድ ተሽከርካሪዎች ኦፕሬሽን ወጪ መረጃ ለትራንስፖርትና ሎጅስቲክስ ሚኒስቴር ማቅረብ።",
+      "የመለዋወጫና የጎማ አስመጪዎች የቀረጥ ቅነሳ፣ የውጭ ምንዛሬ ቅድሚያና የድጎማ ፖሊሲ ምክረ-ሃሳብ ሰነዶች።",
+      "የተሽከርካሪዎች የክብደት ልኬት ማሻሻያና የፍጥነት መቆጣጠሪያ መመሪያዎችን አስመልክቶ የቴክኒክ ጥናት ማቅረብ።",
+      "በአገር አቀፍ የትራንስፖርት ፖሊሲ ማርቀቅና የሕግ ማሻሻያ የሥራ ግብረ-ኃይሎች ላይ ይፋዊ ውክልና ማከናወን።"
+    ],
+    legalBasis: [
+      "የፌዴራል ትራንስፖርት ፖሊሲ አዋጅ ቁጥር 892/2007",
+      "የትራንስፖርትና ሎጅስቲክስ ሚኒስቴር የተሽከርካሪዎች የብቃት ማረጋገጫ መመሪያ",
+      "የጉምሩክ አዋጅ ቁጥር 859/2006 እና የሎጅስቲክስ ዘርፍ የሪፎርም ፍኖተ-ካርታ"
+    ],
+    howToAccess: "አባል ማኅበራት በኢትራአፌ የኢኮኖሚ ጥናት ግብረ-ኃይል ውስጥ በመሳተፍ የወጪ መረጃዎችን ማጋራት ይችላሉ::"
+  },
+  "trainings": {
+    id: "trainings",
+    title: "የአቅም ግንባታ ስልጠና",
+    subtitle: "የሙያ ማሻሻያ አካዳሚ፣ የደህንነት ማረጋገጫና የተሽከርካሪ ቴሌማቲክስ",
+    image: "/images/Professional Capacity Building.png",
+    overview: "የትራንስፖርት ኦፕሬተሮችን፣ መካኒኮችንና የንግድ አሽከርካሪዎችን አቅም በዘመናዊ ስልጠናዎች እናጎለብታለን። ከተለያዩ የሙያ ማሰልጠኛዎችና የቴክኒክ ተቋማት ጋር በመተባበር የተሽከርካሪዎች ዕድሜ እንዲረዝም፣ አደጋዎች እንዲቀንሱና ነዳጅ እንዲቆጠብ እናስችላለን::",
+    deliverables: [
+      "በስራ አመራር፣ በካይዘን (የምርት ማሻሻል)፣ በአሰሪና ሠራተኛ ህግ እና በመልካም አስተዳደር ዙሪያ ስልጠናዎችን መስጠት።",
+      "የትራንስፖርት ድርጅት ሥራ አስኪያጆችና መላኪያዎች የጂፒኤስ (GPS) እና የቴሌማቲክስ ቁጥጥር ቴክኖሎጂ ስልጠና።",
+      "የቅድመ-ጉዞ የቴክኒክ ፍተሻ፣ የፍሬን ሲስተም ጥገናና የጎማ አጠቃቀም ማሻሻያ ተግባራዊ አውደ-ጥናት።",
+      "አደገኛና ፈንጂ ጭነቶችን (HAZMAT) በደህንነት የማጓጓዝ እና የአደጋ መቆጣጠሪያ ሙያዊ ስልጠና።"
+    ],
+    legalBasis: [
+      "የፌዴራል የመንገድ ደህንነትና የአሽከርካሪዎች ማረጋገጫ መመሪያዎች",
+      "የሥራና ክህሎት ሚኒስቴር የቴክኒክና ሙያ ብቃት ደረጃዎች (TVET)",
+      "የተባበሩት መንግሥታት የአደገኛ ጭነቶች ትራንስፖርት ደንብ (UN RTDG)"
+    ],
+    howToAccess: "ድርጅቶችና አሽከርካሪዎች በኢትራአፌ የስልጠና ዳይሬክቶሬት በኩል መመዝገብ ይችላሉ::"
+  },
+  "sector-growth": {
+    id: "sector-growth",
+    title: "የዘርፉ እድገትና ንግድ ትስስር",
+    subtitle: "የጋራ ግዥ፣ የሊዝ ፋይናንስ አመቻችነትና የንግድ ኮንትራቶች",
+    image: "/images/Market Networking & Commercial Contracts.jpg",
+    overview: "የ17 አባል ማኅበራትንና የ6,652 ኦፕሬተሮችን የጋራ አቅም በመጠቀም የሥራ ማስኬጃ ወጪዎችን እንቀንሳለን። ለከባድ ተሽከርካሪ ጎማዎች፣ ዘይቶችና ባትሪዎች የጅምላ ግዥዎችን በማመቻቸት እና ከባንኮች ጋር የሊዝ ፋይናንስ ግንኙነቶችን በመፍጠር አባላትን እንደግፋለን::",
+    deliverables: [
+      "ከአገር ውስጥና ከውጭ ጎማ፣ ዘይትና መለዋወጫ አከፋፋዮች ጋር የተደረጉ የጅምላ ቅናሽ ስምምነቶች ተጠቃሚ መሆን።",
+      "ከኢትዮጵያ ልማት ባንክና ከንግድ ባንኮች ጋር በመተባበር የንግድ ተሽከርካሪዎች የሊዝ ፋይናንስ ተጠቃሚ ማድረግ።",
+      "የገበያ ትስስርን ማበረታታትና አባላት ከሌሎች ድርጅቶች ጋር የንግድ ውል እንዲፈጽሙ ማመቻቸት።",
+      "አዳዲስ የትራንስፖርት ማኅበራት ወደ ዘመናዊ የኮርፖሬት ሎጅስቲክስ ተቋማት እንዲያድጉ የንግድ ማማከር ድጋፍ መስጠት።"
+    ],
+    legalBasis: [
+      "የኢትዮጵያ የንግድ ሕግ (የኅብረት ሽርክናና የጋራ የንግድ ስራዎች)",
+      "የብሔራዊ ባንክ የካፒታል እቃዎች ሊዝ ፋይናንስ መመሪያ",
+      "የኢትዮጵያ ብሔራዊ የሎጅስቲክስ ስትራቴጂ 2030"
+    ],
+    howToAccess: "ሕጋዊ አባል ማኅበራት በኢትራአፌ የአባላት ፖርታል በኩል ለጅምላ ግዥና ለፋይናንስ ትስስር ማመልከት ይችላሉ::"
+  }
+};
+
+export function openServiceModal(serviceId: string): void {
+  const lang = getCurrentLang();
+  const isAm = lang === "አማ";
+  const source = isAm ? serviceDetailsAm : serviceDetailsEng;
+  const detail = source[serviceId] || source["advocacy-lobby"];
+  if (!detail) return;
+
+  const container = document.getElementById("etef-modal-container");
+  if (!container) return;
+
+  container.innerHTML = `
+    <div class="bg-white rounded-2xl max-w-3xl w-full max-h-[92vh] overflow-y-auto shadow-2xl border border-slate-200 p-6 sm:p-10 relative animate-in fade-in zoom-in-95 duration-200">
+      <button type="button" class="modal-close-btn absolute top-5 right-5 w-10 h-10 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 hover:text-slate-900 flex items-center justify-center transition-colors cursor-pointer border-none z-10" aria-label="${isAm ? "ዝጋ" : "Close"}">
+        <i class="fa-solid fa-xmark text-lg"></i>
+      </button>
+
+      <div class="space-y-6">
+        <!-- Service Hero Image -->
+        <div class="aspect-[16/8] rounded-xl overflow-hidden bg-slate-100 shadow-xs relative">
+          <img src="${detail.image}" alt="${detail.title}" class="w-full h-full object-cover" />
+          <div class="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-transparent to-transparent flex items-end p-5">
+            <span class="px-3 py-1 rounded bg-[#2563eb] text-white font-bold text-xs uppercase tracking-wider">
+              ${isAm ? "የኢትራአፌ ይፋዊ አገልግሎት" : "Official ETEF Service"}
+            </span>
+          </div>
+        </div>
+
+        <!-- Service Titles -->
+        <div>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight mb-2">
+            ${detail.title}
+          </h2>
+          <p class="text-sm sm:text-base font-semibold text-[#2563eb]">
+            ${detail.subtitle}
+          </p>
+        </div>
+
+        <!-- Overview -->
+        <div class="bg-slate-50 border-l-4 border-[#2563eb] p-4 rounded-r-xl">
+          <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">
+            ${detail.overview}
+          </p>
+        </div>
+
+        <!-- Key Institutional Deliverables -->
+        <div>
+          <h3 class="text-xs font-bold text-slate-900 uppercase tracking-wider mb-3 flex items-center gap-2">
+            <i class="fa-solid fa-circle-check text-[#2563eb]"></i>
+            <span>${isAm ? "ዋና ዋና ተቋማዊ አገልግሎቶችና ውጤቶች፦" : "Key Institutional Deliverables & Scope:"}</span>
+          </h3>
+          <div class="grid grid-cols-1 gap-2.5">
+            ${detail.deliverables.map(d => `
+              <div class="flex items-start gap-2.5 bg-white p-3 rounded-xl border border-slate-200/80 text-xs text-slate-700">
+                <i class="fa-solid fa-check text-emerald-600 mt-0.5 shrink-0"></i>
+                <span class="leading-relaxed font-medium">${d}</span>
+              </div>
+            `).join("")}
+          </div>
+        </div>
+
+        <!-- Statutory Legal Basis -->
+        <div>
+          <h3 class="text-xs font-bold text-slate-900 uppercase tracking-wider mb-3 flex items-center gap-2">
+            <i class="fa-solid fa-scale-balanced text-[#2563eb]"></i>
+            <span>${isAm ? "ሕጋዊ ማዕቀፎችና አዋጆች፦" : "Statutory & Legal Basis:"}</span>
+          </h3>
+          <div class="space-y-1.5">
+            ${detail.legalBasis.map(b => `
+              <div class="text-xs text-slate-600 flex items-center gap-2">
+                <span class="w-1.5 h-1.5 rounded-full bg-blue-600 shrink-0"></span>
+                <span class="font-medium">${b}</span>
+              </div>
+            `).join("")}
+          </div>
+        </div>
+
+        <!-- Access instructions -->
+        <div class="border-t border-slate-100 pt-4">
+          <p class="text-xs text-slate-500 italic mb-4">
+            ${detail.howToAccess}
+          </p>
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+              <a href="/membership" class="modal-cta-btn bg-[#2563eb] hover:bg-[#1d4ed8] text-white font-bold text-xs px-5 py-2.5 rounded-lg shadow-sm transition no-underline">
+                ${isAm ? "አባል ለመሆን ያመልክቱ" : "Apply for Membership"}
+              </a>
+              <a href="/contact" class="modal-cta-btn bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 font-semibold text-xs px-4 py-2.5 rounded-lg transition no-underline">
+                ${isAm ? "ጽሕፈት ቤቱን ያነጋግሩ" : "Contact Secretariat"}
+              </a>
+            </div>
+            <button type="button" class="modal-close-btn px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold rounded-lg transition cursor-pointer">
+              ${isAm ? "ዝጋ" : "Close"}
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  `;
+
+  attachModalCloseHandlers(container);
+  container.querySelectorAll(".modal-cta-btn").forEach((btn) => {
+    btn.addEventListener("click", closeModal);
+  });
+  container.classList.remove("hidden");
+  container.classList.add("flex");
+  lockBodyScroll();
 }

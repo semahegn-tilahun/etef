@@ -1,458 +1,358 @@
 import { renderNavbar, renderFooter } from "../layout";
+import type { Lang } from "../i18n";
 
-const contactEng = `
-    ${renderNavbar("/contact", "ENG")}
+export function renderContact(lang: Lang): string {
+  const isAm = lang === "አማ";
 
-    <main class="flex-grow pb-24">
-        <div class="relative text-white pt-12 pb-16 overflow-hidden bg-primary-900 mb-10">
-            <div class="absolute inset-0 overflow-hidden pointer-events-none">
-                <img src="/images/contact_hero_secretariat.jpg" alt="ETEF Secretariat Contact & Transport Operations" class="w-full h-full object-cover object-center animate-slow-motion filter brightness-105" />
-                <div class="absolute inset-0 bg-gradient-to-r from-primary-900/75 via-blue-700/35 to-blue-400/15"></div>
-                <div class="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,_var(--tw-gradient-stops))] from-blue-400/25 via-transparent to-transparent"></div>
+  return `
+    ${renderNavbar("/contact", lang)}
+
+    <main class="figma-contact font-sans bg-slate-50/50 pb-16">
+      <!-- 1. HERO SECTION (Figma uniform 789px x 186px card + lavender lower strip + right text overlay) -->
+      <section class="relative h-[340px] sm:h-[380px] lg:h-[400px] flex items-end overflow-hidden bg-slate-900">
+        <img 
+          src="/images/contact_hero_secretariat.jpg" 
+          alt="ETEF Secretariat Office" 
+          class="absolute inset-0 w-full h-full object-cover object-center filter brightness-[0.90]" 
+        />
+        <div class="absolute inset-0 bg-gradient-to-r from-slate-950/60 via-slate-950/20 to-transparent"></div>
+
+        <!-- Horizontal light-lavender translucent accent strip below dark blue card (Figma exact) -->
+        <div class="absolute left-0 bottom-0 w-[50%] md:w-[44%] lg:w-[41%] h-6 sm:h-7 bg-[#8ea4d4]/70 backdrop-blur-xs z-10 pointer-events-none hidden sm:block"></div>
+
+        <!-- Left Blue Translucent Chamfered Card (Figma uniform: 789px width x 186px height) -->
+        <div class="absolute left-0 bottom-6 sm:bottom-7 z-20 pointer-events-auto">
+          <div class="w-full max-w-[789px] lg:w-[789px] h-[186px] bg-[#00158a]/45 backdrop-blur-[1px] text-white pl-6 sm:pl-10 lg:pl-16 pr-8 py-5 shadow-xl border-t border-r border-white/20 flex flex-col justify-between" style="clip-path: polygon(0 0, calc(100% - 90px) 0, 100% 50%, 100% 100%, 0 100%);">
+            <div>
+              <span class="text-xs font-medium uppercase tracking-wider text-white/90 block mb-1">
+                ${isAm ? "እርዳታ ወይም አስተያየት ይፈልጋሉ?" : "Need Help or any suggestion?"}
+              </span>
+              <h1 class="text-2xl sm:text-[28px] font-bold text-white tracking-tight leading-tight mb-2">
+                ${isAm ? "ያግኙን" : "Contact Us"}
+              </h1>
             </div>
-            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-                <nav class="flex text-sm text-blue-100 mb-6" aria-label="Breadcrumb">
-                    <ol class="inline-flex items-center space-x-1 md:space-x-3">
-                        <li class="inline-flex items-center">
-                            <a href="/" class="hover:text-white transition-colors flex items-center gap-1.5"><i class="fa-solid fa-house text-xs"></i> Home</a>
-                        </li>
-                        <li>
-                            <div class="flex items-center">
-                                <i class="fa-solid fa-chevron-right text-xs mx-2 text-blue-200"></i>
-                                <span class="text-white font-semibold">Contact Us</span>
-                            </div>
-                        </li>
-                    </ol>
-                </nav>
-
-                <h1 class="text-4xl md:text-5xl font-extrabold text-white tracking-tight mb-4 drop-shadow-md">Contact ETEF Secretariat</h1>
-                <p class="text-lg text-blue-100 max-w-3xl leading-relaxed">
-                    Have questions about membership, transport policy advocacy, or corridor assistance? Our Addis Ababa Secretariat team is here to support you.
-                </p>
+            
+            <!-- Social Icons Row (Figma exact: Telegram, Facebook, X, LinkedIn) -->
+            <div class="flex items-center gap-4 text-white text-sm sm:text-base pb-1">
+              <a href="https://t.me" target="_blank" rel="noopener noreferrer" class="hover:text-blue-200 transition" aria-label="Telegram"><i class="fa-brands fa-telegram"></i></a>
+              <a href="https://facebook.com" target="_blank" rel="noopener noreferrer" class="hover:text-blue-200 transition" aria-label="Facebook"><i class="fa-brands fa-facebook-f"></i></a>
+              <a href="https://x.com" target="_blank" rel="noopener noreferrer" class="hover:text-blue-200 transition" aria-label="X Twitter"><i class="fa-brands fa-x-twitter"></i></a>
+              <a href="https://linkedin.com" target="_blank" rel="noopener noreferrer" class="hover:text-blue-200 transition" aria-label="LinkedIn"><i class="fa-brands fa-linkedin-in"></i></a>
             </div>
+          </div>
         </div>
 
-        <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-12">
-            <!-- 3 Top Info Cards -->
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-8 mb-14">
-                <!-- Location Card -->
-                <div class="bg-white rounded-lg border border-slate-200 p-8 shadow-sm flex flex-col items-center text-center">
-                    <div class="w-14 h-14 rounded-lg bg-primary-50 text-primary-600 flex items-center justify-center text-2xl mb-5 border border-primary-100">
-                        <i class="fa-solid fa-location-dot"></i>
-                    </div>
-                    <span class="text-[11px] font-bold text-primary-600 uppercase tracking-wider mb-2">Secretariat Headquarters</span>
-                    <h3 class="text-lg font-bold text-slate-900 mb-2">Addis Ababa, Ethiopia</h3>
-                    <p class="text-xs text-slate-600 leading-relaxed mb-4">
-                        Kirkos Sub-City, Commercial Transportation District, Secretariat Office
-                    </p>
-                    <span class="text-xs text-slate-500 font-medium mt-auto bg-slate-50 px-3 py-1.5 rounded-lg border border-slate-200 w-full">
-                        Mon – Fri: 8:30 AM – 5:30 PM (EAT)
-                    </span>
-                </div>
-
-                <!-- Phone Card -->
-                <div class="bg-white rounded-lg border border-slate-200 p-8 shadow-sm flex flex-col items-center text-center">
-                    <div class="w-14 h-14 rounded-lg bg-primary-50 text-primary-600 flex items-center justify-center text-2xl mb-5 border border-primary-100">
-                        <i class="fa-solid fa-phone"></i>
-                    </div>
-                    <span class="text-[11px] font-bold text-primary-600 uppercase tracking-wider mb-2">Telephone Inquiries</span>
-                    <a href="tel:+251114717787" class="text-lg font-bold text-slate-900 hover:text-primary-600 transition-colors mb-1">
-                        +251 11 4717787
-                    </a>
-                    <a href="tel:+251911223344" class="text-sm font-semibold text-slate-700 hover:text-primary-600 transition-colors mb-2">
-                        +251 91 122 3344
-                    </a>
-                    <p class="text-xs text-slate-600 leading-relaxed mb-4">
-                        Direct Secretariat & Member Relations Switchboard
-                    </p>
-                    <span class="text-xs text-slate-500 font-medium mt-auto bg-slate-50 px-3 py-1.5 rounded-lg border border-slate-200 w-full">
-                        Available during official working hours
-                    </span>
-                </div>
-
-                <!-- Email Card -->
-                <div class="bg-white rounded-lg border border-slate-200 p-8 shadow-sm flex flex-col items-center text-center">
-                    <div class="w-14 h-14 rounded-lg bg-primary-50 text-primary-600 flex items-center justify-center text-2xl mb-5 border border-primary-100">
-                        <i class="fa-solid fa-envelope"></i>
-                    </div>
-                    <span class="text-[11px] font-bold text-primary-600 uppercase tracking-wider mb-2">Official Inboxes</span>
-                    <a href="mailto:info@etef.org.et" class="text-lg font-bold text-slate-900 hover:text-primary-600 transition-colors mb-1">
-                        info@etef.org.et
-                    </a>
-                    <a href="mailto:ethtransfed@gmail.com" class="text-sm font-semibold text-slate-700 hover:text-primary-600 transition-colors mb-2">
-                        ethtransfed@gmail.com
-                    </a>
-                    <p class="text-xs text-slate-600 leading-relaxed mb-4">
-                        General inquiries, submissions, and official communications
-                    </p>
-                    <span class="text-xs text-slate-500 font-medium mt-auto bg-slate-50 px-3 py-1.5 rounded-lg border border-slate-200 w-full">
-                        Typically answered within 24 hours
-                    </span>
-                </div>
-            </div>
-
-            <!-- Two-Column Contact Form and Directorate Directory -->
-            <div class="grid grid-cols-1 lg:grid-cols-12 gap-10">
-                <!-- Left: Interactive Form -->
-                <div class="lg:col-span-7 bg-white rounded-lg border border-slate-200 p-8 sm:p-10 shadow-sm">
-                    <div class="mb-6">
-                        <span class="text-xs font-bold text-primary-600 uppercase tracking-wider bg-primary-50 px-3 py-1 rounded-full border border-primary-100">Direct Communication</span>
-                        <h2 class="text-2xl font-bold text-slate-900 mt-2">Send a Message to the Secretariat</h2>
-                        <p class="text-slate-600 text-xs sm:text-sm mt-1">Fill out the form below and an ETEF officer will review your request and get back to you promptly.</p>
-                    </div>
-
-                    <div id="contact-form-feedback" class="hidden mb-6 p-4 rounded-lg border"></div>
-
-                    <form id="contact-form" class="space-y-5">
-                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
-                            <div>
-                                <label for="contact-name" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Full Name *</label>
-                                <input 
-                                    type="text" 
-                                    id="contact-name" 
-                                    name="name" 
-                                    required 
-                                    placeholder="e.g. Abebe Kebede" 
-                                    class="w-full px-4 py-3 bg-slate-50 border border-slate-300 rounded-lg text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-primary-500 transition-all"
-                                />
-                            </div>
-                            <div>
-                                <label for="contact-org" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Organization / Company</label>
-                                <input 
-                                    type="text" 
-                                    id="contact-org" 
-                                    name="organization" 
-                                    placeholder="e.g. Horn Freight Logistics" 
-                                    class="w-full px-4 py-3 bg-slate-50 border border-slate-300 rounded-lg text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-primary-500 transition-all"
-                                />
-                            </div>
-                        </div>
-
-                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
-                            <div>
-                                <label for="contact-email" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Email Address *</label>
-                                <input 
-                                    type="email" 
-                                    id="contact-email" 
-                                    name="email" 
-                                    required 
-                                    placeholder="name@company.com" 
-                                    class="w-full px-4 py-3 bg-slate-50 border border-slate-300 rounded-lg text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-primary-500 transition-all"
-                                />
-                            </div>
-                            <div>
-                                <label for="contact-phone" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Phone Number *</label>
-                                <input 
-                                    type="tel" 
-                                    id="contact-phone" 
-                                    name="phone" 
-                                    required 
-                                    placeholder="+251 91 123 4567" 
-                                    class="w-full px-4 py-3 bg-slate-50 border border-slate-300 rounded-lg text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-primary-500 transition-all"
-                                />
-                            </div>
-                        </div>
-
-                        <div>
-                            <label for="contact-subject" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Subject / Department *</label>
-                            <select 
-                                id="contact-subject" 
-                                name="subject" 
-                                required 
-                                class="w-full px-4 py-3 bg-slate-50 border border-slate-300 rounded-lg text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-primary-500 transition-all"
-                            >
-                                <option value="">Select an inquiry category</option>
-                                <option value="membership">Membership Application & Verification</option>
-                                <option value="legal">Legal Representation & Labor Arbitration</option>
-                                <option value="corridor">Corridor Advisory & Emergency Logistics</option>
-                                <option value="advocacy">Policy, Proclamations & Tariff Harmonization</option>
-                                <option value="general">General Federation Secretariat Inquiry</option>
-                            </select>
-                        </div>
-
-                        <div>
-                            <label for="contact-message" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Message / Case Details *</label>
-                            <textarea 
-                                id="contact-message" 
-                                name="message" 
-                                rows="5" 
-                                required 
-                                placeholder="Describe your question, request, or proposal in detail..." 
-                                class="w-full px-4 py-3 bg-slate-50 border border-slate-300 rounded-lg text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-primary-500 transition-all resize-none"
-                            ></textarea>
-                        </div>
-
-                        <button 
-                            type="submit" 
-                            id="contact-submit-btn" 
-                            class="w-full sm:w-auto px-8 py-3.5 bg-primary-600 hover:bg-primary-700 text-white font-bold rounded-lg shadow-md hover:shadow-lg transition-all flex items-center justify-center gap-2 cursor-pointer"
-                        >
-                            <span>Send Message</span>
-                            <i class="fa-solid fa-paper-plane text-xs"></i>
-                        </button>
-                    </form>
-                </div>
-
-                <!-- Right: Directorate Directory -->
-                <div class="lg:col-span-5 space-y-6">
-                    <div class="bg-white rounded-lg border border-slate-200 p-8 shadow-sm">
-                        <h3 class="text-lg font-bold text-slate-900 mb-4 pb-3 border-b border-slate-100">
-                            Secretariat Directorates
-                        </h3>
-                        <div class="space-y-4 text-xs">
-                            <div class="p-3.5 bg-slate-50 rounded-lg border border-slate-100">
-                                <span class="font-bold text-slate-800 block text-sm">Membership & Credentials</span>
-                                <p class="text-slate-500 mt-0.5">Association registration, dues calculations, and general assembly credentials.</p>
-                                <span class="text-primary-600 font-semibold block mt-1.5">membership@etef.org.et</span>
-                            </div>
-
-                            <div class="p-3.5 bg-slate-50 rounded-lg border border-slate-100">
-                                <span class="font-bold text-slate-800 block text-sm">Legal & Labor Relations</span>
-                                <p class="text-slate-500 mt-0.5">Collective bargaining agreements, labor arbitration, and court advocacy.</p>
-                                <span class="text-primary-600 font-semibold block mt-1.5">legal@etef.org.et</span>
-                            </div>
-
-                            <div class="p-3.5 bg-slate-50 rounded-lg border border-slate-100">
-                                <span class="font-bold text-slate-800 block text-sm">Corridors & Logistics Watch</span>
-                                <p class="text-slate-500 mt-0.5">Customs single-window clearance, border advisories, and breakdown support.</p>
-                                <span class="text-primary-600 font-semibold block mt-1.5">logistics@etef.org.et</span>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </section>
-    </main>
-
-    ${renderFooter("ENG")}
-`;
-
-const contactAm = `
-    ${renderNavbar("/contact", "አማ")}
-
-    <main class="flex-grow pb-24">
-        <div class="relative text-white pt-12 pb-16 overflow-hidden bg-primary-900 mb-10">
-            <div class="absolute inset-0 overflow-hidden pointer-events-none">
-                <img src="/images/contact_hero_secretariat.jpg" alt="የኢትዮጵያ ትራንስፖርት አሠሪዎች ፌዴሬሽን ሴክሬታሪያት" class="w-full h-full object-cover object-center animate-slow-motion filter brightness-105" />
-                <div class="absolute inset-0 bg-gradient-to-r from-primary-900/75 via-blue-700/35 to-blue-400/15"></div>
-                <div class="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,_var(--tw-gradient-stops))] from-blue-400/25 via-transparent to-transparent"></div>
-            </div>
-            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-                <nav class="flex text-sm text-blue-100 mb-6" aria-label="Breadcrumb">
-                    <ol class="inline-flex items-center space-x-1 md:space-x-3">
-                        <li class="inline-flex items-center">
-                            <a href="/" class="hover:text-white transition-colors flex items-center gap-1.5"><i class="fa-solid fa-house text-xs"></i> መነሻ</a>
-                        </li>
-                        <li>
-                            <div class="flex items-center">
-                                <i class="fa-solid fa-chevron-right text-xs mx-2 text-blue-200"></i>
-                                <span class="text-white font-semibold">ያግኙን</span>
-                            </div>
-                        </li>
-                    </ol>
-                </nav>
-
-                <h1 class="text-4xl md:text-5xl font-extrabold text-white tracking-tight mb-4 drop-shadow-md">የፌዴሬሽኑን ሴክሬታሪያት ያነጋግሩ</h1>
-                <p class="text-lg text-blue-100 max-w-3xl leading-relaxed">
-                    ስለ አባልነት፣ የሕግ ድጋፍ ወይም የኮሪደሮች ሁኔታ ጥያቄ ወይም አስተያየት ካለዎት የአዲስ አበባ ዋና መሥሪያ ቤታችን ዝግጁ ነው።
-                </p>
-            </div>
+        <!-- Right Hero Text Overlay (Figma Screenshot 1) -->
+        <div class="hidden lg:block absolute right-8 sm:right-12 bottom-12 z-20 max-w-md text-right pointer-events-none">
+          <p class="text-white/90 text-xs sm:text-[13px] font-medium leading-relaxed drop-shadow-md">
+            ${isAm 
+              ? "የወሰኑት የባለሙያዎች ቡድናችን የኢትዮጵያን የትራንስፖርት አሠሪዎች ለመደገፍ ዝግጁ ነው። ለአባልነት ጥያቄዎች፣ የሕግ ድጋፍ ወይም ጠቅላላ መረጃ ያግኙን።" 
+              : "Our Dedicated Team Is Here To Support Ethiopian Transport Employers. Reach Out For Membership Inquiries, Regulatory Support, Or General Questions"}
+          </p>
         </div>
+      </section>
 
-        <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-12">
-            <!-- 3 Top Info Cards -->
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-8 mb-14">
-                <!-- Location Card -->
-                <div class="bg-white rounded-lg border border-slate-200 p-8 shadow-sm flex flex-col items-center text-center">
-                    <div class="w-14 h-14 rounded-lg bg-primary-50 text-primary-600 flex items-center justify-center text-2xl mb-5 border border-primary-100">
-                        <i class="fa-solid fa-location-dot"></i>
+      <!-- 2. CHAMFERED BRIDGE SECTION HEADER CARD (Figma exact: Screenshot 1) -->
+      <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 -mt-6 sm:-mt-8 relative z-30 mb-8">
+        <div class="bg-white rounded-none p-6 sm:p-8 shadow-xs border border-slate-200/80" 
+             style="clip-path: polygon(0 0, calc(100% - 50px) 0, 100% 50px, 100% 100%, 0 100%);">
+          <h2 class="text-2xl sm:text-3xl font-bold text-slate-950 tracking-tight leading-tight">
+            ${isAm ? "ያግኙን" : "Contact Us"}
+          </h2>
+          <span class="text-sm sm:text-base font-semibold text-slate-700 block mt-0.5">
+            ${isAm ? "የቀጥታ ግንኙነት" : "Get In Touch"}
+          </span>
+          <p class="text-xs sm:text-sm text-slate-600 font-normal leading-relaxed mt-2 max-w-3xl">
+            ${isAm 
+              ? "ዋና መሥሪያ ቤታችንን በአካል መጎብኘት፣ በስልክ መደወል ወይም ኢሜይል መላክ ቢፈልጉ፣ እርስዎን ለማገልገል ሁልጊዜ ዝግጁ ነን።" 
+              : "Whether You Prefer To Visit Our Headquarters, Call Our Dedicated Lines, Or Send An Email, We Are Ready To Assist You."}
+          </p>
+        </div>
+      </section>
+
+      <!-- 3. TWO-COLUMN LAYOUT (Figma exact Left Sticky Sidebar + Right Rich Content: Screenshot 2 & 3) -->
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-6">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
+          
+          <!-- LEFT STICKY SIDEBAR (Figma exact 6 navigation buttons with down arrows) -->
+          <aside class="lg:col-span-3 space-y-2 sticky top-24 z-30">
+            <a href="#headquarters" class="w-full flex items-center justify-between p-3.5 bg-[#f8fafc] hover:bg-blue-50 border border-slate-200/90 rounded-xl text-xs font-bold text-slate-800 hover:text-[#00158a] shadow-2xs transition group no-underline">
+              <span class="group-hover:translate-x-0.5 transition-transform">${isAm ? "ዋናው መሥሪያ ቤት" : "Headquarters"}</span>
+              <span class="text-slate-500 group-hover:text-[#00158a] font-bold text-sm">↓</span>
+            </a>
+            <a href="#phone" class="w-full flex items-center justify-between p-3.5 bg-[#f8fafc] hover:bg-blue-50 border border-slate-200/90 rounded-xl text-xs font-bold text-slate-800 hover:text-[#00158a] shadow-2xs transition group no-underline">
+              <span class="group-hover:translate-x-0.5 transition-transform">${isAm ? "ስልክ" : "Phone"}</span>
+              <span class="text-slate-500 group-hover:text-[#00158a] font-bold text-sm">↓</span>
+            </a>
+            <a href="#email" class="w-full flex items-center justify-between p-3.5 bg-[#f8fafc] hover:bg-blue-50 border border-slate-200/90 rounded-xl text-xs font-bold text-slate-800 hover:text-[#00158a] shadow-2xs transition group no-underline">
+              <span class="group-hover:translate-x-0.5 transition-transform">${isAm ? "ኢሜይል" : "Email"}</span>
+              <span class="text-slate-500 group-hover:text-[#00158a] font-bold text-sm">↓</span>
+            </a>
+            <a href="#working-hours" class="w-full flex items-center justify-between p-3.5 bg-[#f8fafc] hover:bg-blue-50 border border-slate-200/90 rounded-xl text-xs font-bold text-slate-800 hover:text-[#00158a] shadow-2xs transition group no-underline">
+              <span class="group-hover:translate-x-0.5 transition-transform">${isAm ? "የሥራ ሰዓት" : "Working Hours"}</span>
+              <span class="text-slate-500 group-hover:text-[#00158a] font-bold text-sm">↓</span>
+            </a>
+            <a href="#send-message" class="w-full flex items-center justify-between p-3.5 bg-[#f8fafc] hover:bg-blue-50 border border-slate-200/90 rounded-xl text-xs font-bold text-slate-800 hover:text-[#00158a] shadow-2xs transition group no-underline">
+              <span class="group-hover:translate-x-0.5 transition-transform">${isAm ? "መልዕክት ይላኩ" : "Send Message"}</span>
+              <span class="text-slate-500 group-hover:text-[#00158a] font-bold text-sm">↓</span>
+            </a>
+            <a href="#location-map" class="w-full flex items-center justify-between p-3.5 bg-[#f8fafc] hover:bg-blue-50 border border-slate-200/90 rounded-xl text-xs font-bold text-slate-800 hover:text-[#00158a] shadow-2xs transition group no-underline">
+              <span class="group-hover:translate-x-0.5 transition-transform">${isAm ? "የካርታ አድራሻ" : "Location On Map"}</span>
+              <span class="text-slate-500 group-hover:text-[#00158a] font-bold text-sm">↓</span>
+            </a>
+          </aside>
+
+          <!-- RIGHT MAIN CONTENT AREA -->
+          <div class="lg:col-span-9 space-y-12">
+            
+            <!-- 2-COLUMN: Left 4 Info Cards + Right Send Message Form (Figma Screenshot 2) -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+              
+              <!-- Left Column: 4 Info Cards -->
+              <div class="lg:col-span-6 space-y-4">
+                <!-- Card 1: Headquarters -->
+                <div id="headquarters" class="bg-white rounded-xl border border-slate-200 p-5 shadow-xs scroll-mt-24">
+                  <div class="flex items-start gap-4">
+                    <div class="w-10 h-10 rounded-xl bg-blue-50 text-[#00158a] flex items-center justify-center text-lg shrink-0">
+                      <i class="fa-solid fa-location-dot"></i>
                     </div>
-                    <span class="text-[11px] font-bold text-primary-600 uppercase tracking-wider mb-2">ዋና መሥሪያ ቤት</span>
-                    <h3 class="text-lg font-bold text-slate-900 mb-2">አዲስ አበባ፣ ኢትዮጵያ</h3>
-                    <p class="text-xs text-slate-600 leading-relaxed mb-4">
-                        ቂርቆስ ክፍለ ከተማ፣ የንግድ ትራንስፖርት ማዕከል፣ የሴክሬታሪያት ቢሮ
-                    </p>
-                    <span class="text-xs text-slate-500 font-medium mt-auto bg-slate-50 px-3 py-1.5 rounded-lg border border-slate-200 w-full">
-                        ሰኞ – አርብ፡ ከጠዋቱ 2:30 – ከሰዓት 11:30
-                    </span>
+                    <div>
+                      <h3 class="text-sm font-bold text-slate-900 mb-1">
+                        ${isAm ? "ዋናው መሥሪያ ቤት" : "Headquarters"}
+                      </h3>
+                      <p class="text-xs text-slate-600 leading-relaxed font-normal">
+                        Shager City Building, 3rd Floor, B-No: 301<br />
+                        Akaki Kality, Addis Ababa<br />
+                        Ethiopia
+                      </p>
+                    </div>
+                  </div>
                 </div>
 
-                <!-- Phone Card -->
-                <div class="bg-white rounded-lg border border-slate-200 p-8 shadow-sm flex flex-col items-center text-center">
-                    <div class="w-14 h-14 rounded-lg bg-primary-50 text-primary-600 flex items-center justify-center text-2xl mb-5 border border-primary-100">
-                        <i class="fa-solid fa-phone"></i>
+                <!-- Card 2: Phone -->
+                <div id="phone" class="bg-white rounded-xl border border-slate-200 p-5 shadow-xs scroll-mt-24">
+                  <div class="flex items-start gap-4">
+                    <div class="w-10 h-10 rounded-xl bg-blue-50 text-[#00158a] flex items-center justify-center text-lg shrink-0">
+                      <i class="fa-solid fa-phone"></i>
                     </div>
-                    <span class="text-[11px] font-bold text-primary-600 uppercase tracking-wider mb-2">የስልክ አድራሻ</span>
-                    <a href="tel:+251114717787" class="text-lg font-bold text-slate-900 hover:text-primary-600 transition-colors mb-1">
-                        +251 11 4717787
-                    </a>
-                    <a href="tel:+251911223344" class="text-sm font-semibold text-slate-700 hover:text-primary-600 transition-colors mb-2">
-                        +251 91 122 3344
-                    </a>
-                    <p class="text-xs text-slate-600 leading-relaxed mb-4">
-                        የሴክሬታሪያትና የአባላት ግንኙነት ቀጥታ መስመር
-                    </p>
-                    <span class="text-xs text-slate-500 font-medium mt-auto bg-slate-50 px-3 py-1.5 rounded-lg border border-slate-200 w-full">
-                        በሥራ ሰዓት ጥሪዎችን ይቀበላል
-                    </span>
+                    <div>
+                      <h3 class="text-sm font-bold text-slate-900 mb-1">
+                        ${isAm ? "ስልክ" : "Phone"}
+                      </h3>
+                      <p class="text-xs text-slate-700 font-semibold space-y-1">
+                        <a href="tel:+251980724573" class="block hover:text-[#00158a] transition no-underline text-slate-700">+251980724573</a>
+                        <a href="tel:+251935986148" class="block hover:text-[#00158a] transition no-underline text-slate-700">+251935986148</a>
+                      </p>
+                    </div>
+                  </div>
                 </div>
 
-                <!-- Email Card -->
-                <div class="bg-white rounded-lg border border-slate-200 p-8 shadow-sm flex flex-col items-center text-center">
-                    <div class="w-14 h-14 rounded-lg bg-primary-50 text-primary-600 flex items-center justify-center text-2xl mb-5 border border-primary-100">
-                        <i class="fa-solid fa-envelope"></i>
+                <!-- Card 3: Email -->
+                <div id="email" class="bg-white rounded-xl border border-slate-200 p-5 shadow-xs scroll-mt-24">
+                  <div class="flex items-start gap-4">
+                    <div class="w-10 h-10 rounded-xl bg-blue-50 text-[#00158a] flex items-center justify-center text-lg shrink-0">
+                      <i class="fa-solid fa-envelope"></i>
                     </div>
-                    <span class="text-[11px] font-bold text-primary-600 uppercase tracking-wider mb-2">ይፋዊ የኢሜይል አድራሻ</span>
-                    <a href="mailto:info@etef.org.et" class="text-lg font-bold text-slate-900 hover:text-primary-600 transition-colors mb-1">
-                        info@etef.org.et
-                    </a>
-                    <a href="mailto:ethtransfed@gmail.com" class="text-sm font-semibold text-slate-700 hover:text-primary-600 transition-colors mb-2">
-                        ethtransfed@gmail.com
-                    </a>
-                    <p class="text-xs text-slate-600 leading-relaxed mb-4">
-                        አጠቃላይ ጥያቄዎችና ይፋዊ የደብዳቤ መላኪያ
-                    </p>
-                    <span class="text-xs text-slate-500 font-medium mt-auto bg-slate-50 px-3 py-1.5 rounded-lg border border-slate-200 w-full">
-                        በ24 ሰዓት ውስጥ ምላሽ ይሰጣል
-                    </span>
+                    <div>
+                      <h3 class="text-sm font-bold text-slate-900 mb-1">
+                        ${isAm ? "ኢሜይል" : "Email"}
+                      </h3>
+                      <p class="text-xs text-slate-700 font-medium space-y-1">
+                        <a href="mailto:etef@etef.org.et" class="block hover:text-[#00158a] transition no-underline text-slate-700">etef@etef.org.et</a>
+                        <a href="mailto:ethtransfed@gmail.com" class="block hover:text-[#00158a] transition no-underline text-slate-700">ethtransfed@gmail.com</a>
+                      </p>
+                    </div>
+                  </div>
                 </div>
+
+                <!-- Card 4: Working Hours -->
+                <div id="working-hours" class="bg-white rounded-xl border border-slate-200 p-5 shadow-xs scroll-mt-24">
+                  <div class="flex items-start gap-4">
+                    <div class="w-10 h-10 rounded-xl bg-blue-50 text-[#00158a] flex items-center justify-center text-lg shrink-0">
+                      <i class="fa-solid fa-clock"></i>
+                    </div>
+                    <div>
+                      <h3 class="text-sm font-bold text-slate-900 mb-1">
+                        ${isAm ? "የሥራ ሰዓት" : "Working Hours"}
+                      </h3>
+                      <div class="text-xs text-slate-600 space-y-1 leading-relaxed font-normal">
+                        <p class="mb-0">Monday - Friday: 8:30 AM - 5:30 PM</p>
+                        <p class="mb-0">Saturday : 8:30 AM - 12:00 PM</p>
+                        <p class="text-slate-400">Sunday: Closed</p>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Right Column: Send Message Form Card (Figma Screenshot 2) -->
+              <div id="send-message" class="lg:col-span-6 bg-white rounded-xl border border-slate-200 p-6 sm:p-7 shadow-xs scroll-mt-24">
+                <h3 class="text-lg font-bold text-slate-900 mb-1">
+                  ${isAm ? "መልዕክት ይላኩልን" : "Send Message"}
+                </h3>
+                <p class="text-xs text-slate-500 mb-6 font-normal">
+                  ${isAm 
+                    ? "ከታች ያለውን ቅጽ ይሙሉ፣ ቡድናችን በ24 ሰዓታት ውስጥ ምላሽ ይሰጥዎታል።" 
+                    : "Fill Out The Form Below And Our Team Will Get Back To You Within 24 Hours."}
+                </p>
+
+                <div id="contact-success-msg" class="hidden mb-5 p-3.5 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-900 text-xs font-medium">
+                  ${isAm ? "መልዕክትዎ በተሳካ ሁኔታ ደርሶናል። በቅርቡ ምላሽ እንሰጣለን!" : "Your message has been sent successfully. We will reply promptly!"}
+                </div>
+
+                <form id="contact-form" class="space-y-4">
+                  <!-- Row 1: Full Name & Phone -->
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                      <label for="contact-name" class="block text-xs font-semibold text-slate-700 mb-1.5">
+                        ${isAm ? "ሙሉ ስም" : "Full Name"}
+                      </label>
+                      <div class="relative">
+                        <input 
+                          type="text" 
+                          id="contact-name" 
+                          name="name" 
+                          required 
+                          placeholder="${isAm ? "ስምዎን ያስገቡ" : "Full Name"}"
+                          class="w-full pl-9 pr-3.5 py-2.5 bg-white border border-slate-300 rounded-lg text-xs text-slate-900 focus:outline-none focus:border-[#00158a] focus:ring-1 focus:ring-[#00158a]" 
+                        />
+                        <i class="fa-regular fa-user text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 text-xs"></i>
+                      </div>
+                    </div>
+                    <div>
+                      <label for="contact-phone" class="block text-xs font-semibold text-slate-700 mb-1.5">
+                        ${isAm ? "ስልክ" : "Phone"}
+                      </label>
+                      <div class="relative">
+                        <input 
+                          type="tel" 
+                          id="contact-phone" 
+                          name="phone" 
+                          required 
+                          placeholder="${isAm ? "+251 9..." : "Phone"}"
+                          class="w-full pl-9 pr-3.5 py-2.5 bg-white border border-slate-300 rounded-lg text-xs text-slate-900 focus:outline-none focus:border-[#00158a] focus:ring-1 focus:ring-[#00158a]" 
+                        />
+                        <i class="fa-solid fa-phone text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 text-xs"></i>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- Row 2: Email -->
+                  <div>
+                    <label for="contact-email" class="block text-xs font-semibold text-slate-700 mb-1.5">
+                      ${isAm ? "ኢሜይል" : "Email"}
+                    </label>
+                    <div class="relative">
+                      <input 
+                        type="email" 
+                        id="contact-email" 
+                        name="email" 
+                        required 
+                        placeholder="${isAm ? "ኢሜይል ያስገቡ" : "Email"}"
+                        class="w-full pl-9 pr-3.5 py-2.5 bg-white border border-slate-300 rounded-lg text-xs text-slate-900 focus:outline-none focus:border-[#00158a] focus:ring-1 focus:ring-[#00158a]" 
+                      />
+                      <i class="fa-regular fa-envelope text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 text-xs"></i>
+                    </div>
+                  </div>
+
+                  <!-- Row 3: Message -->
+                  <div>
+                    <label for="contact-message" class="block text-xs font-semibold text-slate-700 mb-1.5">
+                      ${isAm ? "መልዕክት" : "Message"}
+                    </label>
+                    <div class="relative">
+                      <textarea 
+                        id="contact-message" 
+                        name="message" 
+                        rows="4" 
+                        required 
+                        placeholder="${isAm ? "መልዕክትዎን እዚህ ይጻፉ..." : "Message"}"
+                        class="w-full pl-9 pr-3.5 py-2.5 bg-white border border-slate-300 rounded-lg text-xs text-slate-900 focus:outline-none focus:border-[#00158a] focus:ring-1 focus:ring-[#00158a]"
+                      ></textarea>
+                      <i class="fa-regular fa-comment-dots text-slate-400 absolute left-3 top-3 text-xs"></i>
+                    </div>
+                  </div>
+
+                  <!-- Send Button (Figma Screenshot 2: Full width dark blue #00158a) -->
+                  <button 
+                    type="submit" 
+                    id="contact-submit-btn" 
+                    class="w-full py-3 rounded-lg font-bold text-xs sm:text-sm text-white bg-[#00158a] hover:bg-[#00116e] shadow-xs transition cursor-pointer border-none flex items-center justify-center gap-2"
+                  >
+                    <span>${isAm ? "ላክ (Send)" : "Send"}</span>
+                  </button>
+                </form>
+              </div>
             </div>
 
-            <!-- Two-Column Contact Form and Directorate Directory -->
-            <div class="grid grid-cols-1 lg:grid-cols-12 gap-10">
-                <!-- Left: Interactive Form -->
-                <div class="lg:col-span-7 bg-white rounded-lg border border-slate-200 p-8 sm:p-10 shadow-sm">
-                    <div class="mb-6">
-                        <span class="text-xs font-bold text-primary-600 uppercase tracking-wider bg-primary-50 px-3 py-1 rounded-full border border-primary-100">ቀጥታ መልዕክት</span>
-                        <h2 class="text-2xl font-bold text-slate-900 mt-2">መልዕክትዎን ለሴክሬታሪያቱ ይላኩ</h2>
-                        <p class="text-slate-600 text-xs sm:text-sm mt-1">ከታች ያለውን ቅጽ ይሙሉ፤ የፌዴሬሽኑ የሥራ ኃላፊ ተመልክቶ ፈጣን ምላሽ ይሰጥዎታል።</p>
-                    </div>
-
-                    <div id="contact-form-feedback" class="hidden mb-6 p-4 rounded-lg border"></div>
-
-                    <form id="contact-form" class="space-y-5">
-                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
-                            <div>
-                                <label for="contact-name" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">ሙሉ ስም *</label>
-                                <input 
-                                    type="text" 
-                                    id="contact-name" 
-                                    name="name" 
-                                    required 
-                                    placeholder="ለምሳሌ፡ አበበ ከበደ" 
-                                    class="w-full px-4 py-3 bg-slate-50 border border-slate-300 rounded-lg text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-primary-500 transition-all"
-                                />
-                            </div>
-                            <div>
-                                <label for="contact-org" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">የድርጅቱ / ማኅበሩ ስም</label>
-                                <input 
-                                    type="text" 
-                                    id="contact-org" 
-                                    name="organization" 
-                                    placeholder="ለምሳሌ፡ ሆርን የጭነት ትራንስፖርት" 
-                                    class="w-full px-4 py-3 bg-slate-50 border border-slate-300 rounded-lg text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-primary-500 transition-all"
-                                />
-                            </div>
-                        </div>
-
-                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
-                            <div>
-                                <label for="contact-email" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">ኢሜይል አድራሻ *</label>
-                                <input 
-                                    type="email" 
-                                    id="contact-email" 
-                                    name="email" 
-                                    required 
-                                    placeholder="name@company.com" 
-                                    class="w-full px-4 py-3 bg-slate-50 border border-slate-300 rounded-lg text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-primary-500 transition-all"
-                                />
-                            </div>
-                            <div>
-                                <label for="contact-phone" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">ስልክ ቁጥር *</label>
-                                <input 
-                                    type="tel" 
-                                    id="contact-phone" 
-                                    name="phone" 
-                                    required 
-                                    placeholder="+251 91 123 4567" 
-                                    class="w-full px-4 py-3 bg-slate-50 border border-slate-300 rounded-lg text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-primary-500 transition-all"
-                                />
-                            </div>
-                        </div>
-
-                        <div>
-                            <label for="contact-subject" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">የጉዳዩ አይነት / ዳይሬክቶሬት *</label>
-                            <select 
-                                id="contact-subject" 
-                                name="subject" 
-                                required 
-                                class="w-full px-4 py-3 bg-slate-50 border border-slate-300 rounded-lg text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-primary-500 transition-all"
-                            >
-                                <option value="">የጉዳዩን ዘርፍ ይምረጡ</option>
-                                <option value="membership">የአባልነት ማመልከቻና ማረጋገጫ</option>
-                                <option value="legal">የሕግ ውክልናና የሠራተኛ ክርክር</option>
-                                <option value="corridor">የኮሪደር ክትትልና ድንገተኛ ድጋፍ</option>
-                                <option value="advocacy">የፖሊሲና የታሪፍ ጥናቶች</option>
-                                <option value="general">አጠቃላይ የሴክሬታሪያት ጉዳዮች</option>
-                            </select>
-                        </div>
-
-                        <div>
-                            <label for="contact-message" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">ዝርዝር መልዕክት *</label>
-                            <textarea 
-                                id="contact-message" 
-                                name="message" 
-                                rows="5" 
-                                required 
-                                placeholder="ጥያቄዎን ወይም ጉዳይዎን በዝርዝር እዚህ ይጻፉ..." 
-                                class="w-full px-4 py-3 bg-slate-50 border border-slate-300 rounded-lg text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-primary-500 transition-all resize-none"
-                            ></textarea>
-                        </div>
-
-                        <button 
-                            type="submit" 
-                            id="contact-submit-btn" 
-                            class="w-full sm:w-auto px-8 py-3.5 bg-primary-600 hover:bg-primary-700 text-white font-bold rounded-lg shadow-md hover:shadow-lg transition-all flex items-center justify-center gap-2 cursor-pointer"
-                        >
-                            <span>መልዕክት ላክ</span>
-                            <i class="fa-solid fa-paper-plane text-xs"></i>
-                        </button>
-                    </form>
+            <!-- CONNECT WITH US SOCIAL STRIP (Figma Screenshot 3) -->
+            <section class="bg-white rounded-xl border border-slate-200 p-5 shadow-xs flex items-center justify-between">
+              <div class="flex items-center gap-3">
+                <div class="w-8 h-8 rounded-lg bg-blue-50 text-[#00158a] flex items-center justify-center text-sm font-bold">
+                  <i class="fa-solid fa-comments"></i>
                 </div>
+                <span class="text-xs font-bold uppercase tracking-wider text-slate-800">
+                  ${isAm ? "በማኅበራዊ ገጾቻችን ያግኙን" : "CONNECT WITH US"}
+                </span>
+              </div>
+              <div class="flex items-center gap-4 text-slate-700 text-base">
+                <a href="https://t.me" target="_blank" rel="noopener noreferrer" class="hover:text-[#00158a] transition" aria-label="Telegram"><i class="fa-brands fa-telegram"></i></a>
+                <a href="https://x.com" target="_blank" rel="noopener noreferrer" class="hover:text-[#00158a] transition" aria-label="X Twitter"><i class="fa-brands fa-x-twitter"></i></a>
+                <a href="https://linkedin.com" target="_blank" rel="noopener noreferrer" class="hover:text-[#00158a] transition" aria-label="LinkedIn"><i class="fa-brands fa-linkedin-in"></i></a>
+                <a href="https://facebook.com" target="_blank" rel="noopener noreferrer" class="hover:text-[#00158a] transition" aria-label="Facebook"><i class="fa-brands fa-facebook-f"></i></a>
+              </div>
+            </section>
 
-                <!-- Right: Directorate Directory -->
-                <div class="lg:col-span-5 space-y-6">
-                    <div class="bg-white rounded-lg border border-slate-200 p-8 shadow-sm">
-                        <h3 class="text-lg font-bold text-slate-900 mb-4 pb-3 border-b border-slate-100">
-                            የሴክሬታሪያቱ ዳይሬክቶሬቶች
-                        </h3>
-                        <div class="space-y-4 text-xs">
-                            <div class="p-3.5 bg-slate-50 rounded-lg border border-slate-100">
-                                <span class="font-bold text-slate-800 block text-sm">የአባላትና ድርጅት ጉዳዮች</span>
-                                <p class="text-slate-500 mt-0.5">የማኅበራት ምዝገባ፣ ዓመታዊ መዋጮዎችና የጠቅላላ ጉባኤ ተወካዮች ማረጋገጫ።</p>
-                                <span class="text-primary-600 font-semibold block mt-1.5">membership@etef.org.et</span>
-                            </div>
-
-                            <div class="p-3.5 bg-slate-50 rounded-lg border border-slate-100">
-                                <span class="font-bold text-slate-800 block text-sm">የሕግና የኢንዱስትሪ ሰላም</span>
-                                <p class="text-slate-500 mt-0.5">የኅብረት ስምምነት ድርድር፣ የግልግል ዳኝነትና የፍርድ ቤት ውክልና።</p>
-                                <span class="text-primary-600 font-semibold block mt-1.5">legal@etef.org.et</span>
-                            </div>
-
-                            <div class="p-3.5 bg-slate-50 rounded-lg border border-slate-100">
-                                <span class="font-bold text-slate-800 block text-sm">የኮሪደሮችና ሎጂስቲክስ ክትትል</span>
-                                <p class="text-slate-500 mt-0.5">የጉምሩክ ክሊራንስ፣ የድንበር መረጃዎችና የ24/7 የድንገተኛ አደጋ እርዳታ መስመር።</p>
-                                <span class="text-primary-600 font-semibold block mt-1.5">logistics@etef.org.et</span>
-                            </div>
-                        </div>
-                    </div>
+            <!-- LOCATION ON MAP (Figma Screenshot 3 & 4) -->
+            <section id="location-map" class="scroll-mt-24 space-y-4">
+              <div class="flex items-center gap-3">
+                <div class="w-8 h-8 rounded-lg bg-blue-50 text-[#00158a] flex items-center justify-center text-sm">
+                  <i class="fa-solid fa-map-location-dot"></i>
                 </div>
-            </div>
-        </section>
+                <h3 class="text-base font-bold text-slate-900">
+                  ${isAm ? "በካርታ ላይ ይመልከቱ" : "Location On Map"}
+                </h3>
+              </div>
+              <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-xs h-80 sm:h-96 relative group">
+                <iframe 
+                  title="ETEF Headquarters Map"
+                  src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d15764.306067784384!2d38.7490!3d8.9300!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x164b850901e549bf%3A0xc3b98c69d80d2836!2sAkaki%20Kality%2C%20Addis%20Ababa%2C%20Ethiopia!5e0!3m2!1sen!2set!4v1710000000000!5m2!1sen!2set"
+                  class="w-full h-full border-0"
+                  allowfullscreen="" 
+                  loading="lazy" 
+                  referrerpolicy="no-referrer-when-downgrade"
+                ></iframe>
+                <!-- Open Button Floating Badge (Figma Screenshot 3) -->
+                <a 
+                  href="https://maps.google.com/?q=Akaki+Kality+Addis+Ababa" 
+                  target="_blank" 
+                  rel="noopener noreferrer" 
+                  class="absolute top-5 left-8 bg-white/95 hover:bg-white text-slate-900 border border-slate-300 font-bold text-xs px-3.5 py-1.5 rounded-full shadow-md transition flex items-center gap-1.5 no-underline z-10"
+                >
+                  <i class="fa-solid fa-arrow-up-right-from-square text-[10px] text-[#00158a]"></i>
+                  <span>${isAm ? "ካርታውን ክፈት" : "OPEN"}</span>
+                </a>
+              </div>
+            </section>
+
+            <!-- READY TO STRENGTHEN CTA BANNER (Figma Screenshot 4 & 5) -->
+            <section class="bg-white border border-slate-200 rounded-2xl p-6 sm:p-8 flex flex-col sm:flex-row items-center justify-between gap-6 shadow-xs">
+              <h3 class="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight text-center sm:text-left">
+                ${isAm ? "የትራንስፖርት ዘርፍዎን ለማጠናከር ዝግጁ ነዎት?" : "Ready To Strengthen<br class='hidden sm:block'/>Your Transport Sector?"}
+              </h3>
+              <a href="/signup" class="shrink-0 bg-[#00158a] hover:bg-[#00116e] text-white font-bold text-xs sm:text-sm px-7 py-3 rounded-md shadow-xs transition no-underline tracking-wide uppercase">
+                ${isAm ? "አሁኑኑ ይቀላቀሉ" : "JOIN NOW"}
+              </a>
+            </section>
+
+          </div>
+        </div>
+      </div>
     </main>
 
-    ${renderFooter("አማ")}
-`;
+    ${renderFooter(lang)}
+  `;
+}
 
 export default {
   title: {
@@ -460,7 +360,7 @@ export default {
     "አማ": "ያግኙን - የኢትዮጵያ ትራንስፖርት አሠሪዎች ፌዴሬሽን",
   },
   markup: {
-    ENG: contactEng,
-    "አማ": contactAm,
+    ENG: renderContact("ENG"),
+    "አማ": renderContact("አማ"),
   },
 };

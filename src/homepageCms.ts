@@ -52,9 +52,9 @@ export const fallback: Record<string, Block> = {
           'Structured negotiations under Proclamation 1156/2012 fostering workplace stability and commercial viability.',
       },
       {
-        title: 'Strategic Trade Corridor Watch',
+        title: 'Court Representation & Legal Support',
         description:
-          '24/7 telematics, dwell-time tracking, and emergency breakdown coordination across Djibouti, Modjo, and Moyale corridors.',
+          'Direct legal representation before courts, collective agreement advisory, and legal defense of transport employers.',
       },
       {
         title: 'Executive Training & Capacity Building',
@@ -97,7 +97,7 @@ export const fallback: Record<string, Block> = {
       {
         title: 'Who is eligible to join ETEF and what are the member tiers?',
         description:
-          'Membership is open to commercial dry and liquid cargo associations, cross-country passenger bus fleets, city transit operators, multimodal logistics providers, and private fleet enterprises.',
+          'Membership is open to commercial dry and liquid cargo associations, cross-country passenger bus fleets, city transit operators, multimodal logistics providers, and private fleet sectors.',
       },
       {
         title: 'What legal protection and court advocacy does ETEF provide to members?',
@@ -105,9 +105,9 @@ export const fallback: Record<string, Block> = {
           'ETEF maintains an experienced Legal Directorate providing direct representation before federal and regional judicial courts, administrative tribunals, and arbitration boards.',
       },
       {
-        title: 'How does ETEF monitor strategic trade corridors like Djibouti–Addis Ababa?',
+        title: 'What core services does ETEF provide for transport employer associations?',
         description:
-          'Our Corridor Watch Directorate operates 24/7 monitoring across four vital trade corridors: Djibouti–Addis Ababa, Modjo Dry Port, Moyale–Lamu, and Berbera–Dire Dawa.',
+          'ETEF provides court representation, collective bargaining negotiation, market networking, training on Kaizen and labor law, tax advisory, and policy advocacy.',
       },
       {
         title: 'How are collective bargaining agreements (CBAs) negotiated?',
@@ -172,42 +172,65 @@ export async function renderHomeCms(root: HTMLElement) {
   const faq = { ...fallback.faq, items: faqItems };
 
   mount.innerHTML = `
-    <!-- Services Section -->
-    <section id="home-services" class="py-20 bg-slate-50 border-t border-slate-200/80">
+    <!-- Services Section (Commercial Nominees Two-Column Header Style) -->
+    <section id="home-services" class="py-16 sm:py-20 bg-slate-50 border-t border-slate-200/80">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="text-center max-w-3xl mx-auto mb-14">
-          <span class="text-xs font-bold text-primary-600 uppercase tracking-wider bg-primary-50 px-3.5 py-1.5 rounded-full border border-primary-100 inline-block mb-3">
-            Federation Services
-          </span>
-          <h2 class="text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">${escapeHtml(service.title)}</h2>
-          <p class="text-slate-600 text-base mt-3 leading-relaxed">${escapeHtml(
-            service.intro || 'Comprehensive support and representation for transport employers.'
-          )}</p>
+        <!-- 2-Column Section Header -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-end pb-6">
+          <div class="lg:col-span-6">
+            <h2 class="text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight leading-tight">
+              We always provide the best statutory service
+            </h2>
+          </div>
+          <div class="lg:col-span-6">
+            <span class="text-xs font-bold text-[#0b63c5] uppercase tracking-wider block mb-1">
+              Apex Federation Services
+            </span>
+            <p class="text-sm sm:text-base text-slate-600 leading-relaxed font-normal">
+              ${escapeHtml(
+                service.intro ||
+                  'Comprehensive legal defense, collective bargaining conciliation, and market networking for commercial transport employers.'
+              )}
+            </p>
+          </div>
         </div>
+
+        <hr class="border-slate-200 mt-2 mb-12" />
+
         <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
           ${(service.items || [])
             .map(
               (item, idx) => `
-            <article class="etef-service-card rounded-2xl border border-slate-200/80 bg-white p-7 shadow-xs hover:shadow-xl transition-all duration-300 transform hover:-translate-y-1 relative overflow-hidden group">
-              <div class="w-12 h-12 rounded-xl bg-primary-50 text-primary-600 flex items-center justify-center text-xl mb-5 group-hover:bg-primary-600 group-hover:text-white transition-colors duration-300 shadow-xs">
-                <i class="${
-                  idx === 0
-                    ? 'fa-solid fa-scale-balanced'
-                    : idx === 1
-                    ? 'fa-solid fa-gavel'
-                    : idx === 2
-                    ? 'fa-solid fa-satellite-dish'
-                    : idx === 3
-                    ? 'fa-solid fa-graduation-cap'
-                    : idx === 4
-                    ? 'fa-solid fa-coins'
-                    : 'fa-solid fa-earth-africa'
-                }"></i>
+            <article class="rounded-2xl border border-slate-200 bg-white p-8 shadow-sm hover:shadow-xl transition-all duration-300 transform hover:-translate-y-1 relative group overflow-hidden flex flex-col justify-between">
+              <div>
+                <div class="w-14 h-14 rounded-2xl bg-blue-50 text-[#0b63c5] flex items-center justify-center text-2xl mb-6 group-hover:bg-[#0b63c5] group-hover:text-white transition-all duration-300 shadow-2xs">
+                  <i class="${
+                    idx === 0
+                      ? 'fa-solid fa-scale-balanced'
+                      : idx === 1
+                      ? 'fa-solid fa-gavel'
+                      : idx === 2
+                      ? 'fa-solid fa-satellite-dish'
+                      : idx === 3
+                      ? 'fa-solid fa-graduation-cap'
+                      : idx === 4
+                      ? 'fa-solid fa-coins'
+                      : 'fa-solid fa-earth-africa'
+                  }"></i>
+                </div>
+                <h3 class="font-bold text-slate-900 text-lg mb-3 group-hover:text-[#0b63c5] transition-colors">${escapeHtml(
+                  item.title
+                )}</h3>
+                <p class="text-xs sm:text-sm leading-relaxed text-slate-600 font-normal">${escapeHtml(item.description)}</p>
               </div>
-              <h3 class="font-bold text-slate-900 text-lg mb-3 group-hover:text-primary-700 transition-colors">${escapeHtml(
-                item.title
-              )}</h3>
-              <p class="text-sm leading-relaxed text-slate-600 font-normal">${escapeHtml(item.description)}</p>
+              <div class="mt-6 pt-4 border-t border-slate-100 flex items-center justify-between">
+                <a href="/contact" class="text-xs font-bold text-[#0b63c5] hover:text-[#0952a5] inline-flex items-center gap-1.5 transition-colors">
+                  <span>Inquire Service</span>
+                  <i class="fa-solid fa-arrow-right text-[10px] group-hover:translate-x-1 transition-transform"></i>
+                </a>
+                <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">ETEF Apex</span>
+              </div>
+              <div class="w-0 group-hover:w-full h-1 bg-[#0b63c5] transition-all duration-300 absolute bottom-0 left-0"></div>
             </article>`
             )
             .join('')}
@@ -215,18 +238,31 @@ export async function renderHomeCms(root: HTMLElement) {
       </div>
     </section>
 
-    <!-- Partners Section with Auto-Spinning Ticker -->
-    <section id="home-partners" class="py-20 bg-white overflow-hidden border-t border-slate-200/80">
+    <!-- Partners Section (Commercial Nominees Section Header + Auto-Spinning Ticker) -->
+    <section id="home-partners" class="py-16 sm:py-20 bg-white overflow-hidden border-t border-slate-200/80">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="text-center max-w-3xl mx-auto mb-12">
-          <span class="text-xs font-bold text-primary-600 uppercase tracking-wider bg-primary-50 px-3.5 py-1.5 rounded-full border border-primary-100 inline-block mb-3">
-            Collaborative Ecosystem
-          </span>
-          <h2 class="text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">${escapeHtml(partners.title)}</h2>
-          <p class="text-slate-600 text-base mt-3 leading-relaxed">${escapeHtml(
-            partners.intro || 'Organizations working collaboratively across Ethiopia’s commercial transport network.'
-          )}</p>
+        <!-- 2-Column Section Header -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-end pb-6">
+          <div class="lg:col-span-6">
+            <h2 class="text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight leading-tight">
+              Trusted Institutional Network
+            </h2>
+          </div>
+          <div class="lg:col-span-6">
+            <span class="text-xs font-bold text-[#0b63c5] uppercase tracking-wider block mb-1">
+              Collaborative Ecosystem
+            </span>
+            <p class="text-sm sm:text-base text-slate-600 leading-relaxed font-normal">
+              ${escapeHtml(
+                partners.intro ||
+                  'Public and commercial organizations working collaboratively across Ethiopia’s commercial transport industry.'
+              )}
+            </p>
+          </div>
         </div>
+
+        <hr class="border-slate-200 mt-2 mb-12" />
+
         <div class="etef-logo-marquee" aria-label="Partner organizations">
           <div class="etef-logo-track">
             ${[0, 1]
@@ -254,13 +290,13 @@ export async function renderHomeCms(root: HTMLElement) {
     </section>
 
     <!-- Two-Column Interactive FAQ Section -->
-    <section id="home-faq" class="py-20 bg-gradient-to-b from-slate-50 via-slate-50 to-slate-100 border-t border-slate-200/80">
+    <section id="home-faq" class="py-16 sm:py-20 bg-slate-50 border-t border-slate-200/80">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="grid lg:grid-cols-12 gap-10 lg:gap-14 items-start">
           
           <div class="lg:col-span-5 lg:sticky lg:top-28 space-y-6">
-            <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-bold uppercase tracking-wider bg-primary-50 text-primary-700 border border-primary-100">
-              <i class="fa-solid fa-circle-question text-primary-600"></i>
+            <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-extrabold uppercase tracking-wider bg-blue-50 text-[#0b63c5] border border-blue-100">
+              <i class="fa-solid fa-circle-question text-[#0b63c5]"></i>
               <span>Federation Knowledge Desk</span>
             </div>
 
@@ -268,25 +304,46 @@ export async function renderHomeCms(root: HTMLElement) {
               ${escapeHtml(faq.title || 'Frequently Asked Questions')}
             </h2>
 
-            <p class="text-slate-600 text-base sm:text-lg leading-relaxed font-normal">
-              Find authoritative answers regarding ETEF membership criteria, policy and regulatory advocacy,  and transport sector services.
+            <p class="text-slate-600 text-sm sm:text-base leading-relaxed font-normal">
+              Find authoritative answers regarding ETEF membership criteria, policy and regulatory advocacy, and commercial transport sector services.
             </p>
 
-            <div>
-              <a href="/faq#inquiry-form" id="faq-see-more-btn" class="group relative inline-flex items-center gap-3 px-6 py-3.5 rounded-xl font-bold text-sm text-white shadow-lg shadow-primary-600/30 hover:shadow-primary-600/50 bg-gradient-to-r from-primary-600 via-blue-600 to-indigo-600 hover:from-primary-500 hover:to-indigo-500 transition-all duration-300 transform hover:-translate-y-0.5 cursor-pointer border border-white/20">
-                <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-ping shrink-0"></span>
-                <span>If you do not find your question — See More</span>
-                <i class="fa-solid fa-arrow-right text-xs transition-transform duration-300 group-hover:translate-x-1.5 text-white/90"></i>
-              </a>
+            <!-- Direct Assistance Card -->
+            <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm space-y-4">
+              <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-blue-50 text-[#0b63c5] flex items-center justify-center text-lg shrink-0">
+                  <i class="fa-solid fa-headset"></i>
+                </div>
+                <div>
+                  <h4 class="text-sm font-bold text-slate-900">Need direct answers?</h4>
+                  <p class="text-xs text-slate-500">Contact our secretariat team directly</p>
+                </div>
+              </div>
+              <div class="space-y-2 text-xs text-slate-600 pt-1">
+                <div class="flex items-center gap-2">
+                  <i class="fa-solid fa-phone text-[#0b63c5]"></i>
+                  <a href="tel:+251114717787" class="hover:text-[#0b63c5] font-semibold">(+251) 011 4717787</a>
+                </div>
+                <div class="flex items-center gap-2">
+                  <i class="fa-solid fa-envelope text-[#0b63c5]"></i>
+                  <a href="mailto:ethtransfed@gmail.com" class="hover:text-[#0b63c5] font-semibold">ethtransfed@gmail.com</a>
+                </div>
+              </div>
+              <div class="pt-2">
+                <a href="/faq#inquiry-form" class="cn-pill-btn text-xs font-bold w-full justify-center shadow-xs">
+                  <span>If you do not find your question — See More</span>
+                  <i class="fa-solid fa-arrow-right text-[10px]"></i>
+                </a>
+              </div>
             </div>
           </div>
 
           <div class="lg:col-span-7 space-y-3.5" id="home-faq-accordions">
-            <div class="flex items-center justify-between pb-2 border-b border-slate-200/80 mb-2">
-              <span class="text-xs font-bold uppercase tracking-wider text-slate-500">
+            <div class="flex items-center justify-between pb-2 border-b border-slate-200 mb-2">
+              <span class="text-xs font-extrabold uppercase tracking-wider text-slate-500">
                 Frequently Asked Transport Questions
               </span>
-              <span class="text-xs font-bold text-primary-700 bg-primary-50 px-2.5 py-0.5 rounded-full border border-primary-100">
+              <span class="text-xs font-bold text-[#0b63c5] bg-blue-50 px-3 py-1 rounded-full border border-blue-100">
                 7 Core Q&amp;A
               </span>
             </div>
@@ -295,19 +352,19 @@ export async function renderHomeCms(root: HTMLElement) {
               .slice(0, 7)
               .map(
                 (item, idx) => `
-                <details class="etef-faq-card group bg-white border border-slate-200/90 hover:border-primary-300 rounded-xl p-5 shadow-xs hover:shadow-md transition-all duration-200" ${
+                <details class="etef-faq-card group bg-white border border-slate-200/90 hover:border-[#0b63c5]/50 rounded-2xl p-5 shadow-xs hover:shadow-md transition-all duration-200" ${
                   idx === 0 ? 'open' : ''
                 }>
                   <summary class="cursor-pointer font-bold text-slate-900 list-none flex items-center justify-between gap-4 select-none">
                     <div class="flex items-center gap-3.5">
-                      <span class="w-8 h-8 rounded-lg bg-primary-50 text-primary-700 font-mono text-xs font-extrabold flex items-center justify-center shrink-0 border border-primary-100/80 group-open:bg-primary-600 group-open:text-white transition-colors">
+                      <span class="w-8 h-8 rounded-xl bg-blue-50 text-[#0b63c5] font-mono text-xs font-extrabold flex items-center justify-center shrink-0 border border-blue-100/80 group-open:bg-[#0b63c5] group-open:text-white transition-colors">
                         ${String(idx + 1).padStart(2, '0')}
                       </span>
-                      <span class="text-sm sm:text-base text-slate-900 group-open:text-primary-700 transition-colors">
+                      <span class="text-sm sm:text-base text-slate-900 group-open:text-[#0b63c5] transition-colors">
                         ${escapeHtml(item.title)}
                       </span>
                     </div>
-                    <span class="w-8 h-8 rounded-full bg-slate-100 text-slate-500 group-hover:bg-primary-50 group-hover:text-primary-600 flex items-center justify-center shrink-0 transition-transform duration-300 group-open:rotate-180">
+                    <span class="w-8 h-8 rounded-full bg-slate-100 text-slate-500 group-hover:bg-blue-50 group-hover:text-[#0b63c5] flex items-center justify-center shrink-0 transition-transform duration-300 group-open:rotate-180">
                       <i class="fa-solid fa-chevron-down text-xs"></i>
                     </span>
                   </summary>
@@ -487,133 +544,339 @@ export const loginMarkup = `
 // ============================================================================
 
 export const adminCmsMarkup = `
-<div id="etef-admin-console" class="min-h-screen bg-slate-50 text-slate-900 flex font-sans antialiased">
+<div id="etef-admin-console" class="flex h-screen w-full bg-slate-50 overflow-hidden font-sans text-slate-800">
   
-  <!-- Left Sidebar Navigation -->
-  <aside id="admin-sidebar" class="w-64 bg-white border-r border-slate-200 flex flex-col shrink-0 min-h-screen z-30 select-none">
+  <!-- Mobile Sidebar Backdrop (Responsive Overlay) -->
+  <div id="admin-mobile-backdrop" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-40 hidden md:hidden transition-opacity"></div>
+
+  <!-- Left Sidebar Navigation (Unified, Grouped, Clean Corporate White & Royal Blue) -->
+  <aside id="admin-sidebar" class="w-64 bg-white border-r border-slate-200 flex flex-col shrink-0 h-screen z-50 fixed md:static inset-y-0 left-0 -translate-x-full md:translate-x-0 transition-transform duration-200 ease-in-out shadow-xl md:shadow-none select-none">
     
-    <!-- Sidebar Header (Pure Home Nav Blue: bg-primary-600) -->
-    <div class="h-16 bg-primary-600 px-5 flex items-center justify-between text-white shrink-0">
-      <div class="flex items-center gap-3">
-        <img id="admin-header-logo" src="/favicon.png" alt="ETEF Logo" class="w-8 h-8 object-contain rounded-full bg-white p-0.5 shrink-0" />
+    <!-- Sidebar Brand Header -->
+    <div class="h-16 flex items-center justify-between px-5 border-b border-slate-200 shrink-0">
+      <a href="/admin" class="flex items-center gap-3">
+        <img id="admin-header-logo" src="/favicon.png" alt="ETEF Logo" class="h-9 w-9 object-contain rounded-lg border border-slate-200 p-0.5 shrink-0" />
         <div>
-          <span class="font-bold text-sm tracking-tight text-white block leading-none">ETEF Admin</span>
-          <span class="text-[10px] text-white/80 block mt-0.5">Control Panel</span>
+          <div class="font-bold text-slate-900 text-sm tracking-tight leading-none">ETEF Admin</div>
+          <span class="text-[11px] text-slate-500 font-medium block mt-1">Management Studio</span>
         </div>
+      </a>
+      <button id="admin-mobile-close-btn" class="md:hidden text-slate-400 hover:text-slate-700 p-1.5 rounded-lg hover:bg-slate-100 transition-colors" aria-label="Close menu">
+        <i class="fa-solid fa-xmark text-base"></i>
+      </button>
+    </div>
+
+    <!-- Grouped Sidebar Navigation Menu -->
+    <div class="flex-grow overflow-y-auto px-3 py-4 space-y-5" id="admin-category-nav">
+      
+      <!-- Group 1: OVERVIEW -->
+      <div>
+        <span class="px-3 text-[11px] font-bold uppercase tracking-wider text-slate-400 block mb-1.5">Overview</span>
+        <nav class="space-y-0.5 text-xs font-semibold">
+          <button data-cat="dashboard" class="cat-nav-btn active w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-[#0b63c5] text-white shadow-xs transition-colors cursor-pointer text-left">
+            <span class="flex items-center gap-2.5">
+              <i class="fa-solid fa-chart-pie w-4 text-center text-xs"></i>
+              <span>Dashboard</span>
+            </span>
+          </button>
+        </nav>
       </div>
+
+      <!-- Group 2: CONTENT & MEDIA (Matching Management Studio Screenshot) -->
+      <div>
+        <span class="px-3 text-[11px] font-bold uppercase tracking-wider text-slate-400 block mb-1.5">Content &amp; Media</span>
+        <nav class="space-y-0.5 text-xs font-medium">
+          <button data-cat="heroes" class="cat-nav-btn w-full flex items-center justify-between px-3 py-2 rounded-xl text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-colors cursor-pointer text-left">
+            <span class="flex items-center gap-2.5">
+              <i class="fa-solid fa-image w-4 text-center text-xs"></i>
+              <span>Page Heroes</span>
+            </span>
+            <span id="nav-count-heroes" class="px-1.5 py-0.5 text-[10px] font-bold rounded bg-slate-100 text-slate-600">7</span>
+          </button>
+
+          <button data-cat="board" class="cat-nav-btn w-full flex items-center justify-between px-3 py-2 rounded-xl text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-colors cursor-pointer text-left">
+            <span class="flex items-center gap-2.5">
+              <i class="fa-solid fa-users w-4 text-center text-xs"></i>
+              <span>Board Members</span>
+            </span>
+            <span id="nav-count-board" class="px-1.5 py-0.5 text-[10px] font-bold rounded bg-slate-100 text-slate-600">13</span>
+          </button>
+
+          <button data-cat="vacancies" class="cat-nav-btn w-full flex items-center justify-between px-3 py-2 rounded-xl text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-colors cursor-pointer text-left">
+            <span class="flex items-center gap-2.5">
+              <i class="fa-solid fa-briefcase w-4 text-center text-xs"></i>
+              <span>Job Vacancies</span>
+            </span>
+            <span id="nav-count-vacancies" class="px-1.5 py-0.5 text-[10px] font-bold rounded bg-slate-100 text-slate-600">4</span>
+          </button>
+
+          <button data-cat="news" class="cat-nav-btn w-full flex items-center justify-between px-3 py-2 rounded-xl text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-colors cursor-pointer text-left">
+            <span class="flex items-center gap-2.5">
+              <i class="fa-solid fa-newspaper w-4 text-center text-xs"></i>
+              <span>News &amp; Bulletins</span>
+            </span>
+            <span id="nav-count-news" class="px-1.5 py-0.5 text-[10px] font-bold rounded bg-slate-100 text-slate-600">4</span>
+          </button>
+
+          <button data-cat="partners" class="cat-nav-btn w-full flex items-center justify-between px-3 py-2 rounded-xl text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-colors cursor-pointer text-left">
+            <span class="flex items-center gap-2.5">
+              <i class="fa-solid fa-handshake w-4 text-center text-xs"></i>
+              <span>Partners &amp; Sponsors</span>
+            </span>
+            <span id="nav-count-partners" class="px-1.5 py-0.5 text-[10px] font-bold rounded bg-slate-100 text-slate-600">4</span>
+          </button>
+
+          <button data-cat="services" class="cat-nav-btn w-full flex items-center justify-between px-3 py-2 rounded-xl text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-colors cursor-pointer text-left">
+            <span class="flex items-center gap-2.5">
+              <i class="fa-solid fa-sliders w-4 text-center text-xs"></i>
+              <span>Page Content</span>
+            </span>
+          </button>
+        </nav>
+      </div>
+
+      <!-- Group 3: MANAGEMENT -->
+      <div>
+        <span class="px-3 text-[11px] font-bold uppercase tracking-wider text-slate-400 block mb-1.5">Management</span>
+        <nav class="space-y-0.5 text-xs font-medium">
+          <button data-cat="memberships" class="cat-nav-btn w-full flex items-center justify-between px-3 py-2 rounded-xl text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-colors cursor-pointer text-left">
+            <span class="flex items-center gap-2.5">
+              <i class="fa-solid fa-id-card w-4 text-center text-xs"></i>
+              <span>Memberships</span>
+            </span>
+            <span id="nav-count-members" class="px-1.5 py-0.5 text-[10px] font-bold rounded bg-slate-100 text-slate-600">342</span>
+          </button>
+
+          <button data-cat="audit" class="cat-nav-btn w-full flex items-center justify-between px-3 py-2 rounded-xl text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-colors cursor-pointer text-left">
+            <span class="flex items-center gap-2.5">
+              <i class="fa-solid fa-clock-rotate-left w-4 text-center text-xs"></i>
+              <span>Activity Logs</span>
+            </span>
+            <span class="px-1.5 py-0.5 text-[10px] font-bold rounded bg-emerald-50 text-emerald-700 border border-emerald-200">Live</span>
+          </button>
+        </nav>
+      </div>
+
+      <!-- Group 4: SETTINGS -->
+      <div>
+        <span class="px-3 text-[11px] font-bold uppercase tracking-wider text-slate-400 block mb-1.5">Settings</span>
+        <nav class="space-y-0.5 text-xs font-medium">
+          <button data-cat="contact" class="cat-nav-btn w-full flex items-center justify-between px-3 py-2 rounded-xl text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-colors cursor-pointer text-left">
+            <span class="flex items-center gap-2.5">
+              <i class="fa-solid fa-sliders w-4 text-center text-xs"></i>
+              <span>Branding &amp; Contacts</span>
+            </span>
+          </button>
+        </nav>
+      </div>
+
     </div>
 
-    <!-- Navigation Menu Items -->
-    <div class="flex-1 overflow-y-auto px-3 py-4 space-y-1" id="admin-category-nav">
-      <button data-cat="dashboard" class="cat-nav-btn active w-full flex items-center justify-between px-3.5 py-2.5 rounded-lg text-xs font-semibold transition-all bg-primary-600 text-white cursor-pointer">
-        <span class="flex items-center gap-2.5">
-          <i class="fa-solid fa-table-columns text-xs w-4 text-center"></i>
-          <span>Dashboard</span>
-        </span>
-      </button>
-
-      <button data-cat="services" class="cat-nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-lg text-xs font-medium text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-all cursor-pointer">
-        <span class="flex items-center gap-2.5">
-          <i class="fa-solid fa-handshake-angle text-xs w-4 text-center"></i>
-          <span>Services</span>
-        </span>
-        <span id="nav-count-services" class="text-[10px] font-semibold bg-slate-100 text-slate-600 px-1.5 py-0.5 rounded-md">6</span>
-      </button>
-
-      <button data-cat="news" class="cat-nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-lg text-xs font-medium text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-all cursor-pointer">
-        <span class="flex items-center gap-2.5">
-          <i class="fa-solid fa-newspaper text-xs w-4 text-center"></i>
-          <span>News &amp; Bulletins</span>
-        </span>
-        <span id="nav-count-news" class="text-[10px] font-semibold bg-slate-100 text-slate-600 px-1.5 py-0.5 rounded-md">4</span>
-      </button>
-
-      <button data-cat="vacancies" class="cat-nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-lg text-xs font-medium text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-all cursor-pointer">
-        <span class="flex items-center gap-2.5">
-          <i class="fa-solid fa-briefcase text-xs w-4 text-center"></i>
-          <span>Job Vacancies</span>
-        </span>
-        <span id="nav-count-vacancies" class="text-[10px] font-semibold bg-slate-100 text-slate-600 px-1.5 py-0.5 rounded-md">4</span>
-      </button>
-
-      <button data-cat="partners" class="cat-nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-lg text-xs font-medium text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-all cursor-pointer">
-        <span class="flex items-center gap-2.5">
-          <i class="fa-solid fa-handshake text-xs w-4 text-center"></i>
-          <span>Partners &amp; Sponsors</span>
-        </span>
-        <span id="nav-count-partners" class="text-[10px] font-semibold bg-slate-100 text-slate-600 px-1.5 py-0.5 rounded-md">4</span>
-      </button>
-
-      <button data-cat="faqs" class="cat-nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-lg text-xs font-medium text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-all cursor-pointer">
-        <span class="flex items-center gap-2.5">
-          <i class="fa-solid fa-circle-question text-xs w-4 text-center"></i>
-          <span>FAQ Desk</span>
-        </span>
-        <span id="nav-count-faqs" class="text-[10px] font-semibold bg-slate-100 text-slate-600 px-1.5 py-0.5 rounded-md">7</span>
-      </button>
-
-      <button data-cat="heroes" class="cat-nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-lg text-xs font-medium text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-all cursor-pointer">
-        <span class="flex items-center gap-2.5">
-          <i class="fa-solid fa-image text-xs w-4 text-center"></i>
-          <span>Hero Banners</span>
-        </span>
-        <span class="text-[10px] font-semibold bg-slate-100 text-slate-600 px-1.5 py-0.5 rounded-md">7</span>
-      </button>
-
-      <button data-cat="contact" class="cat-nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-lg text-xs font-medium text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-all cursor-pointer">
-        <span class="flex items-center gap-2.5">
-          <i class="fa-solid fa-sliders text-xs w-4 text-center"></i>
-          <span>Branding &amp; Contacts</span>
-        </span>
-      </button>
-
-      <button data-cat="memberships" class="cat-nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-lg text-xs font-medium text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-all cursor-pointer">
-        <span class="flex items-center gap-2.5">
-          <i class="fa-solid fa-users text-xs w-4 text-center"></i>
-          <span>Memberships</span>
-        </span>
-        <span id="nav-count-members" class="text-[10px] font-semibold bg-slate-100 text-slate-600 px-1.5 py-0.5 rounded-md">6</span>
-      </button>
-
-      <button data-cat="audit" class="cat-nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-lg text-xs font-medium text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-all cursor-pointer">
-        <span class="flex items-center gap-2.5">
-          <i class="fa-solid fa-clock-rotate-left text-xs w-4 text-center"></i>
-          <span>Activity Log</span>
-        </span>
-      </button>
-    </div>
-
-    <!-- User / Session Footer -->
+    <!-- User / Session Footer (Matching Screenshot 1) -->
     <div class="p-3.5 border-t border-slate-200 bg-slate-50/80 shrink-0 space-y-2">
-      <div class="flex items-center justify-between text-xs text-slate-600 px-1">
-        <span class="truncate font-medium">admin@etef.com</span>
-        <button id="cms-logout" class="text-xs text-slate-500 hover:text-slate-900 font-semibold cursor-pointer" title="Sign out">
+      <div class="flex items-center justify-between px-1">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-8 h-8 rounded-full bg-[#0b63c5] text-white flex items-center justify-center font-bold text-xs shrink-0 shadow-2xs">
+            AD
+          </div>
+          <div class="min-w-0">
+            <div class="font-bold text-xs text-slate-900 truncate">admin@etef.com</div>
+            <div class="text-[10px] text-slate-500">Administrator</div>
+          </div>
+        </div>
+        <button id="cms-logout" class="text-xs text-slate-400 hover:text-slate-700 p-1.5 rounded-lg hover:bg-slate-200 transition-colors cursor-pointer" title="Sign Out">
           <i class="fa-solid fa-right-from-bracket"></i>
         </button>
       </div>
+      <a href="/" target="_blank" rel="noopener noreferrer" class="flex items-center justify-between w-full px-3 py-1.5 rounded-lg text-slate-600 hover:text-[#0b63c5] hover:bg-white text-[11px] font-semibold transition-colors border border-transparent hover:border-slate-200">
+        <span class="flex items-center gap-1.5">
+          <i class="fa-solid fa-globe text-[11px]"></i>
+          <span>View Public Website</span>
+        </span>
+        <i class="fa-solid fa-chevron-right text-[9px] text-slate-400"></i>
+      </a>
     </div>
   </aside>
 
   <!-- Right Main Workspace -->
-  <div class="flex-1 flex flex-col min-w-0 min-h-screen">
+  <div class="flex-1 flex flex-col min-w-0 h-screen overflow-hidden">
     
-    <!-- Top Bar -->
-    <header class="h-16 bg-white border-b border-slate-200 px-6 sm:px-8 flex items-center justify-between shrink-0 sticky top-0 z-20">
+    <!-- Top Bar (Matching Screenshot 1) -->
+    <header class="h-16 bg-white border-b border-slate-200 px-4 sm:px-8 flex items-center justify-between shrink-0 sticky top-0 z-20">
       <div class="flex items-center gap-3">
-        <h2 id="top-bar-title" class="font-bold text-slate-900 text-base">Dashboard</h2>
+        <button id="admin-mobile-toggle-btn" class="md:hidden text-slate-600 hover:text-slate-900 p-2 rounded-lg hover:bg-slate-100 transition-colors cursor-pointer" aria-label="Open navigation">
+          <i class="fa-solid fa-bars text-lg"></i>
+        </button>
+        <h2 id="top-bar-title" class="font-bold text-slate-900 text-sm sm:text-base">Admin Overview</h2>
       </div>
 
       <div class="flex items-center gap-3">
-        <a href="/" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-300 hover:border-slate-400 text-slate-700 text-xs font-semibold transition-colors bg-white">
-          <span>View Site</span>
+        <div class="relative hidden sm:block w-64 lg:w-80">
+          <input type="text" id="admin-global-search" placeholder="Search pages, vacancies, news..." class="w-full pl-8 pr-3 py-1.5 text-xs border border-slate-200 rounded-lg focus:ring-2 focus:ring-[#0b63c5] outline-none bg-slate-50 text-slate-900" />
+          <i class="fa-solid fa-magnifying-glass absolute left-2.5 top-2 text-slate-400 text-xs"></i>
+        </div>
+
+        <a href="/" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg border border-slate-300 hover:border-[#0b63c5] text-slate-700 hover:text-[#0b63c5] text-xs font-bold transition-colors bg-white shadow-2xs">
           <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i>
+          <span>Live Site</span>
         </a>
       </div>
     </header>
 
-    <!-- Workspace Content -->
-    <main class="flex-1 p-6 sm:p-8 max-w-6xl w-full mx-auto">
-      <div id="admin-workspace-content"></div>
+    <!-- Workspace Content (Scrollable) -->
+    <main class="flex-1 p-4 sm:p-8 max-w-7xl w-full mx-auto overflow-y-auto">
+      <div id="admin-workspace-content">
+        <div class="space-y-6">
+          
+          <!-- Welcome Banner (Matching Screenshot 1) -->
+          <div class="bg-white border border-slate-200 rounded-2xl p-6 sm:p-8 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-6 relative overflow-hidden">
+            <div class="max-w-2xl relative z-10">
+              <div class="flex items-center gap-2 mb-1.5">
+                <span class="w-2 h-2 rounded-full bg-[#0b63c5] animate-pulse"></span>
+                <span class="text-xs font-bold uppercase tracking-wider text-[#0b63c5]">ETEF Secretariat</span>
+              </div>
+              <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight leading-tight">
+                Welcome to the Administration Console
+              </h1>
+              <p class="text-xs sm:text-sm text-slate-600 mt-1.5 leading-relaxed">
+                Easily manage website cover photos, board leadership, job postings, bulletins, and registered members.
+              </p>
+            </div>
+            <div class="flex flex-wrap items-center gap-3 shrink-0 relative z-10">
+              <button id="quick-edit-covers-btn" class="px-5 py-2.5 rounded-xl bg-[#0b63c5] hover:bg-[#0952a5] text-white font-extrabold text-xs shadow-md transition-all cursor-pointer flex items-center gap-1.5">
+                <i class="fa-solid fa-image text-xs"></i>
+                <span>Edit Covers</span>
+              </button>
+              <button id="quick-add-news-btn" class="px-4 py-2.5 rounded-xl bg-white hover:bg-slate-50 text-slate-800 border border-slate-300 font-bold text-xs transition-colors cursor-pointer flex items-center gap-1.5 shadow-2xs">
+                <i class="fa-solid fa-plus text-xs"></i>
+                <span>+ New Article</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- KPI Metric Cards (Matching Screenshot 1) -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
+            <div class="bg-white border border-slate-200 rounded-2xl p-5 sm:p-6 shadow-xs hover:border-[#0b63c5] transition-all cursor-pointer group" data-goto="memberships">
+              <div class="flex items-center justify-between text-xs font-bold text-slate-500 mb-2">
+                <span>Total Members</span>
+                <span class="text-[10px] font-semibold text-slate-400">17 Associations</span>
+              </div>
+              <div class="text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight" id="kpi-total-members">342</div>
+              <div class="mt-3 flex items-center justify-between text-[11px] font-semibold text-[#0b63c5]">
+                <span>Review Applications</span>
+                <i class="fa-solid fa-arrow-right text-[10px] group-hover:translate-x-1 transition-transform"></i>
+              </div>
+            </div>
+
+            <div class="bg-white border border-slate-200 rounded-2xl p-5 sm:p-6 shadow-xs hover:border-[#0b63c5] transition-all cursor-pointer group" data-goto="heroes">
+              <div class="flex items-center justify-between text-xs font-bold text-slate-500 mb-2">
+                <span>Page Heroes</span>
+                <span class="text-[10px] font-semibold text-emerald-600 bg-emerald-50 px-1.5 py-0.5 rounded">All Active</span>
+              </div>
+              <div class="text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight" id="kpi-page-heroes">7</div>
+              <div class="mt-3 flex items-center justify-between text-[11px] font-semibold text-[#0b63c5]">
+                <span>Edit Covers</span>
+                <i class="fa-solid fa-arrow-right text-[10px] group-hover:translate-x-1 transition-transform"></i>
+              </div>
+            </div>
+
+            <div class="bg-white border border-slate-200 rounded-2xl p-5 sm:p-6 shadow-xs hover:border-[#0b63c5] transition-all cursor-pointer group" data-goto="board">
+              <div class="flex items-center justify-between text-xs font-bold text-slate-500 mb-2">
+                <span>Board Members</span>
+                <span class="text-[10px] font-semibold text-slate-400">Directory</span>
+              </div>
+              <div class="text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight" id="kpi-board-members">13</div>
+              <div class="mt-3 flex items-center justify-between text-[11px] font-semibold text-[#0b63c5]">
+                <span>Manage Board</span>
+                <i class="fa-solid fa-arrow-right text-[10px] group-hover:translate-x-1 transition-transform"></i>
+              </div>
+            </div>
+
+            <div class="bg-white border border-slate-200 rounded-2xl p-5 sm:p-6 shadow-xs hover:border-[#0b63c5] transition-all cursor-pointer group" data-goto="vacancies">
+              <div class="flex items-center justify-between text-xs font-bold text-slate-500 mb-2">
+                <span>Active Vacancies</span>
+                <span class="text-[10px] font-semibold text-blue-600 bg-blue-50 px-1.5 py-0.5 rounded">Recruiting</span>
+              </div>
+              <div class="text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight" id="kpi-active-vacancies">4</div>
+              <div class="mt-3 flex items-center justify-between text-[11px] font-semibold text-[#0b63c5]">
+                <span>Manage Jobs</span>
+                <i class="fa-solid fa-arrow-right text-[10px] group-hover:translate-x-1 transition-transform"></i>
+              </div>
+            </div>
+          </div>
+
+          <!-- Quick Actions Strip (Matching Screenshot 1) -->
+          <div class="bg-white border border-slate-200 rounded-2xl p-5 sm:p-6 shadow-xs">
+            <div class="text-xs font-extrabold uppercase tracking-wider text-slate-400 mb-3.5">Quick Actions</div>
+            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+              <button data-goto="heroes" class="p-3 rounded-xl border border-slate-200 hover:border-[#0b63c5] hover:bg-blue-50/50 text-slate-700 hover:text-[#0b63c5] font-bold text-xs flex items-center justify-center gap-2 transition-all cursor-pointer shadow-2xs">
+                <i class="fa-solid fa-image text-xs text-[#0b63c5]"></i>
+                <span>Page Covers</span>
+              </button>
+              <button data-goto="board" class="p-3 rounded-xl border border-slate-200 hover:border-[#0b63c5] hover:bg-blue-50/50 text-slate-700 hover:text-[#0b63c5] font-bold text-xs flex items-center justify-center gap-2 transition-all cursor-pointer shadow-2xs">
+                <i class="fa-solid fa-users text-xs text-[#0b63c5]"></i>
+                <span>Board Photos</span>
+              </button>
+              <button data-goto="vacancies" class="p-3 rounded-xl border border-slate-200 hover:border-[#0b63c5] hover:bg-blue-50/50 text-slate-700 hover:text-[#0b63c5] font-bold text-xs flex items-center justify-center gap-2 transition-all cursor-pointer shadow-2xs">
+                <i class="fa-solid fa-briefcase text-xs text-[#0b63c5]"></i>
+                <span>+ Vacancy</span>
+              </button>
+              <button data-goto="partners" class="p-3 rounded-xl border border-slate-200 hover:border-[#0b63c5] hover:bg-blue-50/50 text-slate-700 hover:text-[#0b63c5] font-bold text-xs flex items-center justify-center gap-2 transition-all cursor-pointer shadow-2xs">
+                <i class="fa-solid fa-handshake text-xs text-[#0b63c5]"></i>
+                <span>+ Partner</span>
+              </button>
+              <button data-goto="services" class="p-3 rounded-xl border border-slate-200 hover:border-[#0b63c5] hover:bg-blue-50/50 text-slate-700 hover:text-[#0b63c5] font-bold text-xs flex items-center justify-center gap-2 transition-all cursor-pointer shadow-2xs">
+                <i class="fa-solid fa-sliders text-xs text-[#0b63c5]"></i>
+                <span>Page Content</span>
+              </button>
+              <button data-goto="audit" class="p-3 rounded-xl border border-slate-200 hover:border-[#0b63c5] hover:bg-blue-50/50 text-slate-700 hover:text-[#0b63c5] font-bold text-xs flex items-center justify-center gap-2 transition-all cursor-pointer shadow-2xs">
+                <i class="fa-solid fa-clock-rotate-left text-xs text-[#0b63c5]"></i>
+                <span>Activity Logs</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Recent Actions (Matching Screenshot 1) -->
+          <div class="bg-white border border-slate-200 rounded-2xl shadow-xs overflow-hidden">
+            <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between">
+              <div class="flex items-center gap-2">
+                <i class="fa-solid fa-clock-rotate-left text-slate-400 text-xs"></i>
+                <h3 class="font-bold text-slate-900 text-sm">Recent Actions</h3>
+              </div>
+              <button data-goto="audit" class="text-xs font-bold text-[#0b63c5] hover:underline cursor-pointer">
+                View All
+              </button>
+            </div>
+            <div class="divide-y divide-slate-100" id="admin-recent-actions-list">
+              <div class="px-6 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs hover:bg-slate-50/60 transition-colors">
+                <div class="flex items-center gap-2.5">
+                  <span class="px-2 py-0.5 rounded text-[10px] font-extrabold uppercase bg-slate-100 text-slate-700 border border-slate-200 font-mono">STATUS_CHANGE</span>
+                  <span class="font-bold text-slate-900">FAQs:</span>
+                  <span class="text-slate-600 line-clamp-1">FAQ 'qsa' set to Published</span>
+                </div>
+                <span class="text-slate-400 font-mono text-[11px] shrink-0">Live</span>
+              </div>
+              <div class="px-6 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs hover:bg-slate-50/60 transition-colors">
+                <div class="flex items-center gap-2.5">
+                  <span class="px-2 py-0.5 rounded text-[10px] font-extrabold uppercase bg-slate-100 text-slate-700 border border-slate-200 font-mono">UPDATE</span>
+                  <span class="font-bold text-slate-900">Board:</span>
+                  <span class="text-slate-600 line-clamp-1">11 Board Photos Standardized (4:5 Uniform Executive Cover)</span>
+                </div>
+                <span class="text-slate-400 font-mono text-[11px] shrink-0">Live</span>
+              </div>
+              <div class="px-6 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs hover:bg-slate-50/60 transition-colors">
+                <div class="flex items-center gap-2.5">
+                  <span class="px-2 py-0.5 rounded text-[10px] font-extrabold uppercase bg-slate-100 text-slate-700 border border-slate-200 font-mono">CREATE</span>
+                  <span class="font-bold text-slate-900">Board:</span>
+                  <span class="text-slate-600 line-clamp-1">Ato Tadesse Ejegu & Ato Abeba Kassa State Placeholders Added</span>
+                </div>
+                <span class="text-slate-400 font-mono text-[11px] shrink-0">Live</span>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
     </main>
 
   </div>
@@ -644,6 +907,26 @@ export const adminCmsMarkup = `
         </div>
       </form>
 
+    </div>
+  </div>
+
+  <!-- Dedicated Full Document Viewer Modal (ቅጽ.doc) -->
+  <div id="admin-doc-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-xs p-4 overflow-y-auto">
+    <div class="bg-white rounded-3xl shadow-2xl border border-slate-200 w-full max-w-4xl overflow-hidden my-6">
+      <div class="px-6 py-4 bg-[#0b63c5] text-white flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <i class="fa-solid fa-file-shield text-lg text-blue-200"></i>
+          <div>
+            <h3 id="admin-doc-modal-title" class="font-extrabold text-sm sm:text-base text-white">Membership Registration Document (ቅጽ.doc)</h3>
+            <span id="admin-doc-modal-sub" class="text-[11px] text-blue-100 font-mono">Reference: ETEF-2026</span>
+          </div>
+        </div>
+        <button id="admin-doc-modal-close" class="text-white/80 hover:text-white w-8 h-8 rounded-lg flex items-center justify-center cursor-pointer transition-colors">
+          <i class="fa-solid fa-xmark text-base"></i>
+        </button>
+      </div>
+      <div id="admin-doc-modal-body" class="p-6 sm:p-8 space-y-6 max-h-[75vh] overflow-y-auto text-slate-800 text-xs"></div>
+      <div id="admin-doc-modal-actions" class="px-6 py-4 bg-slate-50 border-t border-slate-200 flex flex-wrap items-center justify-between gap-3"></div>
     </div>
   </div>
 
@@ -732,8 +1015,28 @@ export async function mountCmsAdmin(root: HTMLElement, onAuth: () => void) {
       partners: { search: '', tier: 'all', status: 'all', page: 1, pageSize: 5 },
       faqs: { search: '', category: 'all', status: 'all', page: 1, pageSize: 6 },
       members: { search: '', status: 'all', page: 1, pageSize: 6 },
+      membershipTab: 'applications' as 'applications' | 'directory',
+      applications: { search: '', status: 'all', page: 1, pageSize: 8 },
       audit: { search: '', category: 'all', page: 1, pageSize: 8 },
     };
+
+    const docModal = root.querySelector<HTMLElement>('#admin-doc-modal')!;
+    const docModalTitle = root.querySelector<HTMLElement>('#admin-doc-modal-title')!;
+    const docModalSub = root.querySelector<HTMLElement>('#admin-doc-modal-sub')!;
+    const docModalBody = root.querySelector<HTMLElement>('#admin-doc-modal-body')!;
+    const docModalActions = root.querySelector<HTMLElement>('#admin-doc-modal-actions')!;
+
+    const closeDocModal = () => {
+      if (docModal) {
+        docModal.classList.add('hidden');
+        docModal.classList.remove('flex');
+      }
+    };
+
+    root.querySelector('#admin-doc-modal-close')?.addEventListener('click', closeDocModal);
+    docModal?.addEventListener('click', (e) => {
+      if (e.target === docModal) closeDocModal();
+    });
 
     let onModalSubmit: ((fd: FormData) => Promise<void>) | null = null;
 
@@ -780,6 +1083,9 @@ export async function mountCmsAdmin(root: HTMLElement, onAuth: () => void) {
     });
 
     const updateNavBadges = () => {
+      const hrCount = root.querySelector('#nav-count-heroes');
+      if (hrCount) hrCount.textContent = String(adminStore.getHeroes().length || 7);
+
       const svCount = root.querySelector('#nav-count-services');
       if (svCount) svCount.textContent = String(adminStore.getServices().length);
 
@@ -861,84 +1167,157 @@ export async function mountCmsAdmin(root: HTMLElement, onAuth: () => void) {
     };
 
     // ------------------------------------------------------------------------
-    // TAB: DASHBOARD
+    // TAB: DASHBOARD (Unified, Human-Centered, Matching Screenshot 1)
     // ------------------------------------------------------------------------
-    const renderDashboard = () => {
-      topBarTitle.textContent = 'Dashboard';
+    const renderDashboard = async () => {
+      topBarTitle.textContent = 'Admin Overview';
       const services = adminStore.getServices();
       const news = adminStore.getNews();
       const vacancies = adminStore.getVacancies();
       const partners = adminStore.getPartners();
+      const heroes = adminStore.getHeroes();
       const logs = adminStore.getLogs();
 
+      let appCount = 0;
+      try {
+        const appRes = await api('/admin/applications');
+        appCount = (appRes.items || []).length;
+      } catch (e) {}
+
       const publishedServices = services.filter((s) => s.status === 'Published').length;
-      const publishedNews = news.filter((n) => n.status === 'Published').length;
       const activeVacancies = vacancies.filter((v) => v.status === 'Active').length;
-      const publishedPartners = partners.filter((p) => p.status !== 'Draft').length;
 
       workspace.innerHTML = `
         <div class="space-y-6">
           
-          <!-- Welcome Bar -->
-          <div class="bg-white border border-slate-200 rounded-xl p-6 flex flex-wrap items-center justify-between gap-4">
-            <div>
-              <h1 class="text-xl font-bold text-slate-900 tracking-tight">Overview</h1>
-              <p class="text-xs text-slate-500 mt-0.5">Welcome back. Select any section to update or publish content.</p>
+          <!-- Welcome Banner (Matching Screenshot 1) -->
+          <div class="bg-white border border-slate-200 rounded-2xl p-6 sm:p-8 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-6 relative overflow-hidden">
+            <div class="max-w-2xl relative z-10">
+              <div class="flex items-center gap-2 mb-1.5">
+                <span class="w-2 h-2 rounded-full bg-[#0b63c5] animate-pulse"></span>
+                <span class="text-xs font-bold uppercase tracking-wider text-[#0b63c5]">ETEF Secretariat</span>
+              </div>
+              <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight leading-tight">
+                Welcome to the Administration Console
+              </h1>
+              <p class="text-xs sm:text-sm text-slate-600 mt-1.5 leading-relaxed">
+                Easily manage website cover photos, board leadership, job postings, bulletins, and registered members.
+              </p>
             </div>
-            <div class="flex items-center gap-2">
-              <button id="quick-add-service-btn" class="px-3.5 py-2 rounded-lg bg-primary-600 hover:bg-primary-700 text-white font-semibold text-xs shadow-xs transition-colors cursor-pointer">
-                + New Service
+            <div class="flex flex-wrap items-center gap-3 shrink-0 relative z-10">
+              <button id="quick-edit-covers-btn" class="px-5 py-2.5 rounded-xl bg-[#0b63c5] hover:bg-[#0952a5] text-white font-extrabold text-xs shadow-md transition-all cursor-pointer flex items-center gap-1.5">
+                <i class="fa-solid fa-image text-xs"></i>
+                <span>Edit Covers</span>
               </button>
-              <button id="quick-add-news-btn" class="px-3.5 py-2 rounded-lg bg-white hover:bg-slate-50 text-slate-800 border border-slate-300 font-semibold text-xs transition-colors cursor-pointer">
-                + New Article
+              <button id="quick-add-news-btn" class="px-4 py-2.5 rounded-xl bg-white hover:bg-slate-50 text-slate-800 border border-slate-300 font-bold text-xs transition-colors cursor-pointer flex items-center gap-1.5 shadow-2xs">
+                <i class="fa-solid fa-plus text-xs"></i>
+                <span>+ New Article</span>
               </button>
             </div>
           </div>
 
-          <!-- KPI Metric Cards -->
-          <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
-            <div class="bg-white border border-slate-200 rounded-xl p-5 cursor-pointer hover:border-primary-600 transition-colors" data-goto="services">
-              <span class="text-xs font-semibold text-slate-500 block">Services</span>
-              <div class="text-2xl font-bold text-slate-900 mt-1">${publishedServices} <span class="text-xs font-normal text-slate-400">/ ${services.length}</span></div>
-              <span class="text-[11px] text-primary-600 font-medium mt-1 block">Manage services &rarr;</span>
+          <!-- KPI Metric Cards (Matching Screenshot 1) -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
+            <div class="bg-white border border-slate-200 rounded-2xl p-5 sm:p-6 shadow-xs hover:border-[#0b63c5] transition-all cursor-pointer group" data-goto="memberships">
+              <div class="flex items-center justify-between text-xs font-bold text-slate-500 mb-2">
+                <span>Total Members</span>
+                <span class="text-[10px] font-semibold text-slate-400">17 Associations</span>
+              </div>
+              <div class="text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">${342 + appCount}</div>
+              <div class="mt-3 flex items-center justify-between text-[11px] font-semibold text-[#0b63c5]">
+                <span>Manage Directory</span>
+                <i class="fa-solid fa-arrow-right text-[10px] group-hover:translate-x-1 transition-transform"></i>
+              </div>
             </div>
 
-            <div class="bg-white border border-slate-200 rounded-xl p-5 cursor-pointer hover:border-primary-600 transition-colors" data-goto="news">
-              <span class="text-xs font-semibold text-slate-500 block">News &amp; Articles</span>
-              <div class="text-2xl font-bold text-slate-900 mt-1">${publishedNews} <span class="text-xs font-normal text-slate-400">/ ${news.length}</span></div>
-              <span class="text-[11px] text-primary-600 font-medium mt-1 block">Manage news &rarr;</span>
+            <div class="bg-white border border-slate-200 rounded-2xl p-5 sm:p-6 shadow-xs hover:border-[#0b63c5] transition-all cursor-pointer group" data-goto="heroes">
+              <div class="flex items-center justify-between text-xs font-bold text-slate-500 mb-2">
+                <span>Page Heroes</span>
+                <span class="text-[10px] font-semibold text-emerald-600 bg-emerald-50 px-1.5 py-0.5 rounded">All Active</span>
+              </div>
+              <div class="text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">${heroes.length || 7}</div>
+              <div class="mt-3 flex items-center justify-between text-[11px] font-semibold text-[#0b63c5]">
+                <span>Edit Covers</span>
+                <i class="fa-solid fa-arrow-right text-[10px] group-hover:translate-x-1 transition-transform"></i>
+              </div>
             </div>
 
-            <div class="bg-white border border-slate-200 rounded-xl p-5 cursor-pointer hover:border-primary-600 transition-colors" data-goto="vacancies">
-              <span class="text-xs font-semibold text-slate-500 block">Vacancies</span>
-              <div class="text-2xl font-bold text-slate-900 mt-1">${activeVacancies} <span class="text-xs font-normal text-slate-400">/ ${vacancies.length}</span></div>
-              <span class="text-[11px] text-primary-600 font-medium mt-1 block">Manage jobs &rarr;</span>
+            <div class="bg-white border border-slate-200 rounded-2xl p-5 sm:p-6 shadow-xs hover:border-[#0b63c5] transition-all cursor-pointer group" data-goto="board">
+              <div class="flex items-center justify-between text-xs font-bold text-slate-500 mb-2">
+                <span>Board Members</span>
+                <span class="text-[10px] font-semibold text-slate-400">Directory</span>
+              </div>
+              <div class="text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">${adminStore.getBoard().length || 13}</div>
+              <div class="mt-3 flex items-center justify-between text-[11px] font-semibold text-[#0b63c5]">
+                <span>Manage Board</span>
+                <i class="fa-solid fa-arrow-right text-[10px] group-hover:translate-x-1 transition-transform"></i>
+              </div>
             </div>
 
-            <div class="bg-white border border-slate-200 rounded-xl p-5 cursor-pointer hover:border-primary-600 transition-colors" data-goto="partners">
-              <span class="text-xs font-semibold text-slate-500 block">Partners</span>
-              <div class="text-2xl font-bold text-slate-900 mt-1">${publishedPartners} <span class="text-xs font-normal text-slate-400">/ ${partners.length}</span></div>
-              <span class="text-[11px] text-primary-600 font-medium mt-1 block">Manage partners &rarr;</span>
+            <div class="bg-white border border-slate-200 rounded-2xl p-5 sm:p-6 shadow-xs hover:border-[#0b63c5] transition-all cursor-pointer group" data-goto="vacancies">
+              <div class="flex items-center justify-between text-xs font-bold text-slate-500 mb-2">
+                <span>Active Vacancies</span>
+                <span class="text-[10px] font-semibold text-blue-600 bg-blue-50 px-1.5 py-0.5 rounded">Recruiting</span>
+              </div>
+              <div class="text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">${activeVacancies}</div>
+              <div class="mt-3 flex items-center justify-between text-[11px] font-semibold text-[#0b63c5]">
+                <span>Manage Jobs</span>
+                <i class="fa-solid fa-arrow-right text-[10px] group-hover:translate-x-1 transition-transform"></i>
+              </div>
             </div>
           </div>
 
-          <!-- Recent Activity -->
-          <div class="bg-white border border-slate-200 rounded-xl overflow-hidden">
-            <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
-              <h3 class="font-bold text-slate-900 text-sm">Recent Activity</h3>
-              <button data-goto="audit" class="text-xs font-semibold text-primary-600 hover:text-primary-700 cursor-pointer">
+          <!-- Quick Actions Strip (Matching Screenshot 1) -->
+          <div class="bg-white border border-slate-200 rounded-2xl p-5 sm:p-6 shadow-xs">
+            <div class="text-xs font-extrabold uppercase tracking-wider text-slate-400 mb-3.5">Quick Actions</div>
+            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+              <button data-goto="heroes" class="p-3 rounded-xl border border-slate-200 hover:border-[#0b63c5] hover:bg-blue-50/50 text-slate-700 hover:text-[#0b63c5] font-bold text-xs flex items-center justify-center gap-2 transition-all cursor-pointer shadow-2xs">
+                <i class="fa-solid fa-image text-xs text-[#0b63c5]"></i>
+                <span>Page Covers</span>
+              </button>
+              <button data-goto="board" class="p-3 rounded-xl border border-slate-200 hover:border-[#0b63c5] hover:bg-blue-50/50 text-slate-700 hover:text-[#0b63c5] font-bold text-xs flex items-center justify-center gap-2 transition-all cursor-pointer shadow-2xs">
+                <i class="fa-solid fa-users text-xs text-[#0b63c5]"></i>
+                <span>Board Photos</span>
+              </button>
+              <button data-goto="vacancies" class="p-3 rounded-xl border border-slate-200 hover:border-[#0b63c5] hover:bg-blue-50/50 text-slate-700 hover:text-[#0b63c5] font-bold text-xs flex items-center justify-center gap-2 transition-all cursor-pointer shadow-2xs">
+                <i class="fa-solid fa-briefcase text-xs text-[#0b63c5]"></i>
+                <span>+ Vacancy</span>
+              </button>
+              <button data-goto="partners" class="p-3 rounded-xl border border-slate-200 hover:border-[#0b63c5] hover:bg-blue-50/50 text-slate-700 hover:text-[#0b63c5] font-bold text-xs flex items-center justify-center gap-2 transition-all cursor-pointer shadow-2xs">
+                <i class="fa-solid fa-handshake text-xs text-[#0b63c5]"></i>
+                <span>+ Partner</span>
+              </button>
+              <button data-goto="services" class="p-3 rounded-xl border border-slate-200 hover:border-[#0b63c5] hover:bg-blue-50/50 text-slate-700 hover:text-[#0b63c5] font-bold text-xs flex items-center justify-center gap-2 transition-all cursor-pointer shadow-2xs">
+                <i class="fa-solid fa-sliders text-xs text-[#0b63c5]"></i>
+                <span>Page Content</span>
+              </button>
+              <button data-goto="audit" class="p-3 rounded-xl border border-slate-200 hover:border-[#0b63c5] hover:bg-blue-50/50 text-slate-700 hover:text-[#0b63c5] font-bold text-xs flex items-center justify-center gap-2 transition-all cursor-pointer shadow-2xs">
+                <i class="fa-solid fa-clock-rotate-left text-xs text-[#0b63c5]"></i>
+                <span>Activity Logs</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Recent Activity (Matching Screenshot 1) -->
+          <div class="bg-white border border-slate-200 rounded-2xl shadow-xs overflow-hidden">
+            <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between">
+              <div class="flex items-center gap-2">
+                <i class="fa-solid fa-clock-rotate-left text-slate-400 text-xs"></i>
+                <h3 class="font-bold text-slate-900 text-sm">Recent Actions</h3>
+              </div>
+              <button data-goto="audit" class="text-xs font-bold text-[#0b63c5] hover:underline cursor-pointer">
                 View All
               </button>
             </div>
             <div class="divide-y divide-slate-100">
-              ${logs.slice(0, 5).map(l => `
-                <div class="px-5 py-3 flex items-center justify-between text-xs hover:bg-slate-50/50 transition-colors">
+              ${logs.slice(0, 6).map(l => `
+                <div class="px-6 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs hover:bg-slate-50/60 transition-colors">
                   <div class="flex items-center gap-2.5">
-                    <span class="px-2 py-0.5 rounded text-[10px] font-semibold bg-slate-100 text-slate-700">${l.action}</span>
-                    <span class="font-semibold text-slate-800">${l.category}:</span>
+                    <span class="px-2 py-0.5 rounded text-[10px] font-extrabold uppercase bg-slate-100 text-slate-700 border border-slate-200 font-mono">${l.action}</span>
+                    <span class="font-bold text-slate-900">${l.category}:</span>
                     <span class="text-slate-600 line-clamp-1">${escapeHtml(l.target)}</span>
                   </div>
-                  <span class="text-slate-400 font-mono text-[11px] shrink-0">${l.timestamp.split(' ')[0]}</span>
+                  <span class="text-slate-400 font-mono text-[11px] shrink-0">${l.timestamp}</span>
                 </div>
               `).join('')}
             </div>
@@ -954,13 +1333,12 @@ export async function mountCmsAdmin(root: HTMLElement, onAuth: () => void) {
         });
       });
 
-      workspace.querySelector('#quick-add-service-btn')?.addEventListener('click', () => {
-        switchCategory('services');
-        setTimeout(() => (workspace.querySelector('#btn-add-service') as HTMLElement)?.click(), 50);
+      workspace.querySelector('#quick-edit-covers-btn')?.addEventListener('click', () => {
+        switchCategory('heroes');
       });
       workspace.querySelector('#quick-add-news-btn')?.addEventListener('click', () => {
         switchCategory('news');
-        setTimeout(() => (workspace.querySelector('#btn-add-news') as HTMLElement)?.click(), 50);
+        setTimeout(() => (workspace.querySelector('#btn-add-news') as HTMLElement)?.click(), 60);
       });
     };
 
@@ -1371,7 +1749,7 @@ export async function mountCmsAdmin(root: HTMLElement, onAuth: () => void) {
           <div class="grid sm:grid-cols-2 gap-3">
             <div>
               <label class="block text-xs font-semibold text-slate-800 mb-1">Category</label>
-              <input name="category" required value="${escapeHtml(existing?.category || 'Corridor Intelligence')}" class="w-full px-3.5 py-2 bg-white border border-slate-300 rounded-xl text-xs text-slate-900 focus:outline-none focus:border-primary-600" />
+              <input name="category" required value="${escapeHtml(existing?.category || 'Transport Policy')}" class="w-full px-3.5 py-2 bg-white border border-slate-300 rounded-xl text-xs text-slate-900 focus:outline-none focus:border-primary-600" />
             </div>
 
             <div>
@@ -2233,7 +2611,7 @@ export async function mountCmsAdmin(root: HTMLElement, onAuth: () => void) {
 
               <!-- Hero Image File Upload -->
               ${renderImageUploadInput('image', 'Hero Background Image File', h.image, [
-                { label: 'Transport Hub & Corridor', value: '/images/hero_transport_hub.jpg' },
+                { label: 'Transport Fleet & Highway', value: '/images/hero_transport_hub.jpg' },
                 { label: 'Fleet & Logistics', value: '/images/about_hero_fleet.jpg' },
                 { label: 'Press & Media Hub', value: '/images/news_hero_press.jpg' },
                 { label: 'Careers & Transit', value: '/images/vacancies_hero_careers.jpg' },
@@ -2305,6 +2683,233 @@ export async function mountCmsAdmin(root: HTMLElement, onAuth: () => void) {
 
           showToast('Hero banner saved');
           draw();
+        });
+      };
+
+      draw();
+    };
+
+    // ------------------------------------------------------------------------
+    // TAB: BOARD MEMBERS & LEADERSHIP (13 Executive Board Members)
+    // ------------------------------------------------------------------------
+    const renderBoard = () => {
+      topBarTitle.textContent = 'Board Members & Leadership';
+      const draw = () => {
+        const board = adminStore.getBoard();
+        workspace.innerHTML = `
+          <div class="space-y-6">
+            <!-- Header Strip -->
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div>
+                <h1 class="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight">Board of Directors &amp; Leadership</h1>
+                <p class="text-xs sm:text-sm text-slate-500 mt-1">Manage executive board members, executive designations, photos, and biographies published on the public About page.</p>
+              </div>
+              <div class="flex items-center gap-3 shrink-0">
+                <span class="px-3 py-1.5 rounded-xl bg-blue-50 text-[#0b63c5] border border-blue-200 text-xs font-bold font-mono">
+                  ${board.length} Members Active
+                </span>
+                <button id="btn-add-board-member" class="px-4 py-2 bg-[#0b63c5] hover:bg-[#0952a5] text-white rounded-xl font-bold text-xs shadow-xs transition-colors cursor-pointer flex items-center gap-1.5">
+                  <i class="fa-solid fa-plus text-xs"></i>
+                  <span>Add Board Member</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Board Members Cards Grid -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+              ${board.map((m, idx) => `
+                <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs hover:border-[#0b63c5] transition-all flex flex-col justify-between group">
+                  <div>
+                    <div class="flex items-start gap-4 mb-4">
+                      <div class="w-16 h-20 rounded-xl overflow-hidden bg-slate-100 border border-slate-200 shrink-0 shadow-2xs">
+                        <img src="${escapeHtml(m.image || '/images/board/board_placeholder.jpg')}" alt="${escapeHtml(m.nameEng)}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" onerror="this.src='/images/board/board_placeholder.jpg'"/>
+                      </div>
+                      <div class="min-w-0 flex-1">
+                        <span class="inline-block px-2 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider bg-blue-50 text-[#0b63c5] border border-blue-100 mb-1">
+                          ${escapeHtml(m.roleBadgeEng || m.roleEng || 'Board Member')}
+                        </span>
+                        <h3 class="font-bold text-slate-900 text-sm truncate">${escapeHtml(m.nameEng)}</h3>
+                        <p class="text-xs text-slate-500 font-medium truncate">${escapeHtml(m.nameAm || '')}</p>
+                        <p class="text-[11px] text-[#0b63c5] font-semibold mt-0.5 truncate">${escapeHtml(m.roleEng)}</p>
+                      </div>
+                    </div>
+                    <p class="text-xs text-slate-600 line-clamp-3 leading-relaxed mb-4 font-normal">
+                      ${escapeHtml(m.descEng || m.descAm || 'Official executive representation before regulatory authorities.')}
+                    </p>
+                  </div>
+
+                  <div class="pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
+                    <span class="text-[11px] font-mono text-slate-400">#${idx + 1}</span>
+                    <div class="flex items-center gap-1.5">
+                      <button class="btn-edit-board px-3 py-1.5 rounded-lg border border-slate-200 hover:border-[#0b63c5] text-slate-700 hover:text-[#0b63c5] text-xs font-bold transition-colors cursor-pointer" data-key="${escapeHtml(m.bioKey)}">
+                        <i class="fa-solid fa-pen-to-square text-[11px] mr-1"></i> Edit
+                      </button>
+                      <button class="btn-delete-board p-1.5 rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-50 transition-colors cursor-pointer" data-key="${escapeHtml(m.bioKey)}" title="Delete member">
+                        <i class="fa-solid fa-trash-can text-xs"></i>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        `;
+
+        // Add Member Button
+        workspace.querySelector('#btn-add-board-member')?.addEventListener('click', () => {
+          openModal(
+            'Add Board Member',
+            `
+              ${renderImageUploadInput('image', 'Executive Photo', '', [
+                { label: 'Placeholder Silhouette', value: '/images/board/board_placeholder.jpg' },
+                { label: 'Board 1 (President)', value: '/images/board/board_1.jpg' },
+                { label: 'Board 2 (VP)', value: '/images/board/board_2.jpg' },
+              ])}
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-xs font-bold text-slate-700 mb-1">Full Name (ENG) *</label>
+                  <input name="nameEng" required placeholder="e.g. Ato Abebe Bikila" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-xs" />
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-slate-700 mb-1">ሙሉ ስም (አማርኛ) *</label>
+                  <input name="nameAm" required placeholder="e.g. አቶ አበበ ቢቂላ" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-xs" />
+                </div>
+              </div>
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-xs font-bold text-slate-700 mb-1">Role Title (ENG) *</label>
+                  <input name="roleEng" required placeholder="e.g. Executive Board Member" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-xs" />
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-slate-700 mb-1">የሥራ ድርሻ (አማርኛ) *</label>
+                  <input name="roleAm" required placeholder="e.g. የሥራ አመራር ቦርድ አባል" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-xs" />
+                </div>
+              </div>
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-xs font-bold text-slate-700 mb-1">Badge (ENG)</label>
+                  <input name="roleBadgeEng" placeholder="e.g. Board Member" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-xs" />
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-slate-700 mb-1">ባጅ (አማርኛ)</label>
+                  <input name="roleBadgeAm" placeholder="e.g. የቦርድ አባል" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-xs" />
+                </div>
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Biography / Summary (ENG)</label>
+                <textarea name="descEng" rows="3" placeholder="Executive responsibilities, carrier background..." class="w-full px-3 py-2 border border-slate-300 rounded-lg text-xs"></textarea>
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">የግለሰቡ መግለጫ (አማርኛ)</label>
+                <textarea name="descAm" rows="3" placeholder="የትራንስፖርት ዘርፍ የሥራ ልምድ..." class="w-full px-3 py-2 border border-slate-300 rounded-lg text-xs"></textarea>
+              </div>
+            `,
+            async (fd) => {
+              const nameEng = String(fd.get('nameEng') || '').trim();
+              const bioKey = 'board_' + Date.now();
+              adminStore.addBoardMember({
+                bioKey,
+                nameEng,
+                nameAm: String(fd.get('nameAm') || '').trim(),
+                roleEng: String(fd.get('roleEng') || '').trim(),
+                roleAm: String(fd.get('roleAm') || '').trim(),
+                roleBadgeEng: String(fd.get('roleBadgeEng') || 'Board Member').trim(),
+                roleBadgeAm: String(fd.get('roleBadgeAm') || 'የቦርድ አባል').trim(),
+                descEng: String(fd.get('descEng') || '').trim(),
+                descAm: String(fd.get('descAm') || '').trim(),
+                image: String(fd.get('image') || '/images/board/board_placeholder.jpg'),
+                isPlaceholder: false,
+              });
+              showToast('Board Member added successfully');
+              draw();
+            }
+          );
+        });
+
+        // Edit Member Buttons
+        workspace.querySelectorAll('.btn-edit-board').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const key = (btn as HTMLElement).dataset.key;
+            const m = board.find((b) => b.bioKey === key);
+            if (!m) return;
+            openModal(
+              'Edit Board Member: ' + m.nameEng,
+              `
+                ${renderImageUploadInput('image', 'Executive Photo', m.image, [
+                  { label: 'Placeholder Silhouette', value: '/images/board/board_placeholder.jpg' },
+                  { label: 'Current Photo', value: m.image },
+                ])}
+                <div class="grid grid-cols-2 gap-3">
+                  <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Full Name (ENG) *</label>
+                    <input name="nameEng" required value="${escapeHtml(m.nameEng)}" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-xs" />
+                  </div>
+                  <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">ሙሉ ስም (አማርኛ) *</label>
+                    <input name="nameAm" required value="${escapeHtml(m.nameAm)}" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-xs" />
+                  </div>
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                  <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Role Title (ENG) *</label>
+                    <input name="roleEng" required value="${escapeHtml(m.roleEng)}" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-xs" />
+                  </div>
+                  <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">የሥራ ድርሻ (አማርኛ) *</label>
+                    <input name="roleAm" required value="${escapeHtml(m.roleAm)}" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-xs" />
+                  </div>
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                  <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Badge (ENG)</label>
+                    <input name="roleBadgeEng" value="${escapeHtml(m.roleBadgeEng)}" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-xs" />
+                  </div>
+                  <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">ባጅ (አማርኛ)</label>
+                    <input name="roleBadgeAm" value="${escapeHtml(m.roleBadgeAm)}" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-xs" />
+                  </div>
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-slate-700 mb-1">Biography (ENG)</label>
+                  <textarea name="descEng" rows="3" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-xs">${escapeHtml(m.descEng)}</textarea>
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-slate-700 mb-1">የግለሰቡ መግለጫ (አማርኛ)</label>
+                  <textarea name="descAm" rows="3" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-xs">${escapeHtml(m.descAm)}</textarea>
+                </div>
+              `,
+              async (fd) => {
+                adminStore.updateBoardMember(m.bioKey, {
+                  nameEng: String(fd.get('nameEng') || '').trim(),
+                  nameAm: String(fd.get('nameAm') || '').trim(),
+                  roleEng: String(fd.get('roleEng') || '').trim(),
+                  roleAm: String(fd.get('roleAm') || '').trim(),
+                  roleBadgeEng: String(fd.get('roleBadgeEng') || '').trim(),
+                  roleBadgeAm: String(fd.get('roleBadgeAm') || '').trim(),
+                  descEng: String(fd.get('descEng') || '').trim(),
+                  descAm: String(fd.get('descAm') || '').trim(),
+                  image: String(fd.get('image') || m.image),
+                });
+                showToast('Board Member updated successfully');
+                draw();
+              }
+            );
+          });
+        });
+
+        // Delete Member Buttons
+        workspace.querySelectorAll('.btn-delete-board').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const key = (btn as HTMLElement).dataset.key;
+            if (!key) return;
+            const m = board.find((b) => b.bioKey === key);
+            if (!m) return;
+            if (confirm('Are you sure you want to delete board member "' + m.nameEng + '"?')) {
+              adminStore.deleteBoardMember(key);
+              showToast('Board Member removed');
+              draw();
+            }
+          });
         });
       };
 
@@ -2490,13 +3095,469 @@ export async function mountCmsAdmin(root: HTMLElement, onAuth: () => void) {
     };
 
     // ------------------------------------------------------------------------
-    // TAB: MEMBERSHIPS
+    // TAB: MEMBERSHIPS & SUBMITTED APPLICATIONS (ቅጽ.doc)
     // ------------------------------------------------------------------------
-    const renderMemberships = () => {
-      topBarTitle.textContent = 'Memberships';
-      const allMembers = adminStore.getMembers();
-      const st = state.members;
+    const openApplicationDocModal = (app: any) => {
+      if (!docModal || !docModalBody || !docModalActions) return;
 
+      const fd = app.form_data || {};
+      const gm = fd.generalManager || { name: app.general_manager_name, phone: app.general_manager_phone, altPhone: '', email: app.general_manager_email };
+      const rep = fd.representative || { name: app.federation_representative_name, phone: app.federation_representative_phone, altPhone: '', email: '' };
+      const board: Array<{ index: string; name: string; role: string; phone: string }> = fd.boardMembers || [];
+      const sectors = fd.sectors || [app.transport_sector || 'Commercial Transport'];
+
+      docModalTitle.textContent = `Official Registration Document • ${app.organization_name}`;
+      docModalSub.textContent = `Reference: ${app.reference || 'ETEF-2026'} | Submitted: ${new Date(app.submitted_at).toLocaleDateString()}`;
+
+      // Status indicator badge
+      const statusBadge = app.status === 'APPROVED'
+        ? '<span class="px-3 py-1 rounded-full text-xs font-extrabold uppercase bg-emerald-600 text-white">APPROVED • Official Member</span>'
+        : app.status === 'REVIEW'
+        ? '<span class="px-3 py-1 rounded-full text-xs font-extrabold uppercase bg-blue-600 text-white">UNDER REVIEW</span>'
+        : app.status === 'REJECTED'
+        ? '<span class="px-3 py-1 rounded-full text-xs font-extrabold uppercase bg-rose-600 text-white">REJECTED</span>'
+        : '<span class="px-3 py-1 rounded-full text-xs font-extrabold uppercase bg-amber-500 text-white">PENDING SECRETARIAT REVIEW</span>';
+
+      docModalBody.innerHTML = `
+        <!-- Document Header Branding -->
+        <div class="p-6 rounded-2xl bg-blue-50/70 border border-blue-200 text-center relative">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-[10px] font-mono font-bold text-slate-500">FDRE LABOUR PROC. NO. 1156/2012</span>
+            <div>${statusBadge}</div>
+          </div>
+          <h2 class="text-xl font-extrabold text-slate-900 tracking-tight">የኢትዮጵያ ትራንስፖርት አሠሪዎች ፌዴሬሽን</h2>
+          <h3 class="text-sm font-bold text-[#0b63c5] uppercase tracking-wide">Ethiopian Transport Employers Federation</h3>
+          <p class="text-xs font-semibold text-slate-600 mt-1">የትራንስፖርት ድርጅቶች የአባልነት መሙያ ቅጽ (ቅጽ.doc Record)</p>
+          <div class="mt-2 text-[11px] font-mono text-slate-500">Official Tracking Reference: <strong>${app.reference || 'ETEF-2026'}</strong></div>
+        </div>
+
+        <!-- Section 1: Sector Identification -->
+        <div class="p-5 rounded-2xl bg-white border border-slate-200 shadow-2xs space-y-2">
+          <h4 class="font-extrabold text-slate-900 text-xs uppercase tracking-wider text-[#0b63c5] border-b border-slate-100 pb-1.5 flex items-center justify-between">
+            <span>1. የአክሲዮን ማኅበሩ / ትራንስፖርት ድርጅቱ ስም (Sector Name)</span>
+            <span class="text-[10px] font-normal text-slate-500">Section 1</span>
+          </h4>
+          <div class="grid sm:grid-cols-2 gap-4 pt-1">
+            <div>
+              <span class="text-slate-500 block text-[11px]">Organization Legal Name:</span>
+              <span class="text-slate-900 font-bold text-sm">${escapeHtml(app.organization_name)}</span>
+            </div>
+            <div>
+              <span class="text-slate-500 block text-[11px]">Sector Legal Form:</span>
+              <span class="text-slate-800 font-medium">${escapeHtml(app.organization_type || 'Share Company')}</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Section 2: Registered Headquarters & Physical Location -->
+        <div class="p-5 rounded-2xl bg-white border border-slate-200 shadow-2xs space-y-3">
+          <h4 class="font-extrabold text-slate-900 text-xs uppercase tracking-wider text-[#0b63c5] border-b border-slate-100 pb-1.5 flex items-center justify-between">
+            <span>2. አድራሻና የመገኛ ቦታ ዝርዝር (Headquarters &amp; Physical Address)</span>
+            <span class="text-[10px] font-normal text-slate-500">Section 2</span>
+          </h4>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+            <div>
+              <span class="text-slate-500 block text-[11px]">ክልል (Region):</span>
+              <span class="text-slate-900 font-semibold">${escapeHtml(app.region || '-')}</span>
+            </div>
+            <div>
+              <span class="text-slate-500 block text-[11px]">ከተማ (City):</span>
+              <span class="text-slate-900 font-semibold">${escapeHtml(app.city || '-')}</span>
+            </div>
+            <div>
+              <span class="text-slate-500 block text-[11px]">ክ/ከተማ (Sub-City):</span>
+              <span class="text-slate-900 font-semibold">${escapeHtml(app.sub_city || fd.subCity || '-')}</span>
+            </div>
+            <div>
+              <span class="text-slate-500 block text-[11px]">ወረዳ (Woreda):</span>
+              <span class="text-slate-900 font-semibold">${escapeHtml(app.woreda || '-')}</span>
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs pt-2 border-t border-slate-100">
+            <div>
+              <span class="text-slate-500 block text-[11px]">ስልክ ቁጥር (Official Phone):</span>
+              <span class="text-slate-900 font-bold font-mono">${escapeHtml(app.phone || '-')}</span>
+            </div>
+            <div>
+              <span class="text-slate-500 block text-[11px]">ኢ-ሜይል (Corporate Email):</span>
+              <span class="text-slate-900 font-medium">${escapeHtml(app.email || '-')}</span>
+            </div>
+            <div>
+              <span class="text-slate-500 block text-[11px]">ልዩ ቦታ (Landmark):</span>
+              <span class="text-slate-900 font-medium">${escapeHtml(fd.landmark || app.office_address || '-')}</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Section 3 & 4: Transport Sector & Scale -->
+        <div class="grid sm:grid-cols-2 gap-4">
+          <!-- Section 3 -->
+          <div class="p-5 rounded-2xl bg-white border border-slate-200 shadow-2xs space-y-2">
+            <h4 class="font-extrabold text-slate-900 text-xs uppercase tracking-wider text-[#0b63c5] border-b border-slate-100 pb-1.5 flex items-center justify-between">
+              <span>3. የተሰማራበት ዘርፍ (Sectors)</span>
+              <span class="text-[10px] font-normal text-slate-500">Section 3</span>
+            </h4>
+            <div class="flex flex-wrap gap-1.5 pt-1">
+              ${sectors.map((s: string) => `<span class="px-2.5 py-1 rounded-lg bg-blue-50 text-[#0b63c5] font-bold text-xs border border-blue-200">${escapeHtml(s)}</span>`).join('')}
+            </div>
+          </div>
+
+          <!-- Section 4 -->
+          <div class="p-5 rounded-2xl bg-white border border-slate-200 shadow-2xs space-y-2">
+            <h4 class="font-extrabold text-slate-900 text-xs uppercase tracking-wider text-[#0b63c5] border-b border-slate-100 pb-1.5 flex items-center justify-between">
+              <span>4. የአባላትና ተሽከርካሪ ብዛት (Scale)</span>
+              <span class="text-[10px] font-normal text-slate-500">Section 4</span>
+            </h4>
+            <div class="grid grid-cols-2 gap-3 pt-1">
+              <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 text-center">
+                <span class="text-[11px] text-slate-500 block">የአባላት ብዛት</span>
+                <span class="text-base font-extrabold text-slate-900 font-mono">${app.member_count || 1} አባላት</span>
+              </div>
+              <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 text-center">
+                <span class="text-[11px] text-slate-500 block">የተሸከርካሪ ብዛት</span>
+                <span class="text-base font-extrabold text-[#0b63c5] font-mono">${app.vehicle_count || 1} ተሽከርካሪዎች</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Section 5: Official 7-Row Board of Directors Table (No 4.1 to 4.7 from ቅጽ.doc) -->
+        <div class="p-5 rounded-2xl bg-white border border-slate-200 shadow-2xs space-y-3">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-1.5">
+            <h4 class="font-extrabold text-slate-900 text-xs uppercase tracking-wider text-[#0b63c5]">
+              5. የዳይሬክተሮች ቦርድ አባላት ስም፣ የሥራ ድርሻና ስልክ (Board of Directors)
+            </h4>
+            <span class="text-[10px] font-mono text-slate-400">4.1 - 4.7 in ቅጽ.doc</span>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs border border-slate-200 rounded-xl overflow-hidden">
+              <thead class="bg-blue-50/80 text-[#0b63c5] uppercase tracking-wider font-extrabold text-[11px] border-b border-slate-200">
+                <tr>
+                  <th class="py-2.5 px-3 w-12 text-center">ተ.ቁ</th>
+                  <th class="py-2.5 px-3">የቦርድ አባሉ ሙሉ ስም (Full Name)</th>
+                  <th class="py-2.5 px-3">የሥራ ድርሻ (Role)</th>
+                  <th class="py-2.5 px-3">ስልክ ቁጥር (Phone Number)</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100">
+                ${
+                  board.length === 0
+                    ? `<tr><td colspan="4" class="py-4 text-center text-slate-400">Board directory details recorded in offline document archives.</td></tr>`
+                    : board.map((b) => `
+                      <tr class="hover:bg-slate-50/60">
+                        <td class="py-2 px-3 text-center font-mono font-bold text-slate-400">${escapeHtml(b.index || '-')}</td>
+                        <td class="py-2 px-3 font-bold text-slate-900">${escapeHtml(b.name || '-')}</td>
+                        <td class="py-2 px-3 text-slate-700">${escapeHtml(b.role || '-')}</td>
+                        <td class="py-2 px-3 font-mono text-slate-600">${escapeHtml(b.phone || '-')}</td>
+                      </tr>
+                    `).join('')
+                }
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Section 6 & 7: General Manager & Federation Representative -->
+        <div class="grid sm:grid-cols-2 gap-4">
+          <!-- GM -->
+          <div class="p-5 rounded-2xl bg-white border border-slate-200 shadow-2xs space-y-2">
+            <h4 class="font-extrabold text-slate-900 text-xs uppercase tracking-wider text-[#0b63c5] border-b border-slate-100 pb-1.5 flex items-center justify-between">
+              <span>6. የዋና ሥራ አስኪያጅ ስም (General Manager)</span>
+              <span class="text-[10px] font-normal text-slate-500">Section 6</span>
+            </h4>
+            <div class="space-y-1 pt-1">
+              <div class="font-bold text-slate-900 text-sm">${escapeHtml(gm.name || app.general_manager_name || '-')}</div>
+              <div class="text-xs text-slate-600 flex items-center gap-2">
+                <i class="fa-solid fa-phone text-slate-400"></i>
+                <span class="font-mono">${escapeHtml(gm.phone || app.general_manager_phone || '-')}</span>
+              </div>
+              ${gm.email ? `<div class="text-xs text-slate-600 flex items-center gap-2"><i class="fa-solid fa-envelope text-slate-400"></i><span>${escapeHtml(gm.email)}</span></div>` : ''}
+            </div>
+          </div>
+
+          <!-- Representative -->
+          <div class="p-5 rounded-2xl bg-white border border-slate-200 shadow-2xs space-y-2">
+            <h4 class="font-extrabold text-slate-900 text-xs uppercase tracking-wider text-[#0b63c5] border-b border-slate-100 pb-1.5 flex items-center justify-between">
+              <span>7. በፌዴሬሽኑ የሚወክል ኃላፊ (Designated Representative)</span>
+              <span class="text-[10px] font-normal text-slate-500">Section 7</span>
+            </h4>
+            <div class="space-y-1 pt-1">
+              <div class="font-bold text-slate-900 text-sm">${escapeHtml(rep.name || app.federation_representative_name || '-')}</div>
+              <div class="text-xs text-slate-600 flex items-center gap-2">
+                <i class="fa-solid fa-phone text-slate-400"></i>
+                <span class="font-mono">${escapeHtml(rep.phone || app.federation_representative_phone || '-')}</span>
+              </div>
+              ${rep.email ? `<div class="text-xs text-slate-600 flex items-center gap-2"><i class="fa-solid fa-envelope text-slate-400"></i><span>${escapeHtml(rep.email)}</span></div>` : ''}
+            </div>
+          </div>
+        </div>
+
+        <!-- Section 8: Authorized Signatory & Legal Declaration -->
+        <div class="p-5 rounded-2xl bg-white border border-slate-200 shadow-2xs space-y-2">
+          <h4 class="font-extrabold text-slate-900 text-xs uppercase tracking-wider text-[#0b63c5] border-b border-slate-100 pb-1.5 flex items-center justify-between">
+            <span>8. ማረጋገጫና ይፋዊ ፊርማ (Signatory &amp; Verification)</span>
+            <span class="text-[10px] font-normal text-slate-500">Section 8</span>
+          </h4>
+          <div class="grid sm:grid-cols-2 gap-4 pt-1">
+            <div>
+              <span class="text-slate-500 block text-[11px]">Authorized Signatory:</span>
+              <span class="text-slate-900 font-bold">${escapeHtml(fd.signatoryName || gm.name || 'Executive Signatory')}</span>
+            </div>
+            <div>
+              <span class="text-slate-500 block text-[11px]">Date of Application:</span>
+              <span class="text-slate-900 font-bold font-mono">${escapeHtml(fd.applicationDate || new Date(app.submitted_at).toLocaleDateString())}</span>
+            </div>
+          </div>
+          <div class="p-3 rounded-xl bg-slate-50 text-[11px] text-slate-600 italic border border-slate-200 mt-2">
+            "እኛ ከላይ ስማችን የተጠቀሰው ትራንስፖርት ድርጅት የኢትዮጵያ ትራንስፖርት አሠሪዎች ፌዴሬሽን መተዳደሪያ ደንብ እና የሀገሪቱን ሕጎች አክብረን በአባልነት ለመመዝገብ የቀረበውን መረጃ በሙሉ እውነተኛ መሆኑን እናረጋግጣለን።"
+          </div>
+        </div>
+      `;
+
+      // Modal Actions Toolbar
+      docModalActions.innerHTML = `
+        <div class="flex items-center gap-2">
+          <button type="button" id="doc-action-approve" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs shadow-md transition-all cursor-pointer flex items-center gap-1.5">
+            <i class="fa-solid fa-circle-check text-xs"></i>
+            <span>APPROVE APPLICATION</span>
+          </button>
+          <button type="button" id="doc-action-review" class="px-4 py-2.5 rounded-xl bg-[#0b63c5] hover:bg-[#0952a5] text-white font-bold text-xs shadow-md transition-all cursor-pointer flex items-center gap-1.5">
+            <i class="fa-solid fa-magnifying-glass text-xs"></i>
+            <span>Set Under Review</span>
+          </button>
+          <button type="button" id="doc-action-reject" class="px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs shadow-md transition-all cursor-pointer flex items-center gap-1.5">
+            <i class="fa-solid fa-ban text-xs"></i>
+            <span>Reject</span>
+          </button>
+        </div>
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="window.print()" class="px-4 py-2 rounded-xl bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 font-semibold text-xs cursor-pointer inline-flex items-center gap-1.5">
+            <i class="fa-solid fa-print"></i>
+            <span>Print / PDF</span>
+          </button>
+          <button type="button" id="doc-action-close" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs cursor-pointer">
+            Close
+          </button>
+        </div>
+      `;
+
+      const setStatus = async (newStatus: string) => {
+        try {
+          await api('/admin/applications/' + app.id, {
+            method: 'PATCH',
+            headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': csrf },
+            body: JSON.stringify({ status: newStatus }),
+          });
+          showToast(`Application marked as ${newStatus}`);
+          closeDocModal();
+          renderMemberships();
+        } catch (e: any) {
+          alert('Failed to update status: ' + e.message);
+        }
+      };
+
+      docModalActions.querySelector('#doc-action-approve')?.addEventListener('click', () => setStatus('APPROVED'));
+      docModalActions.querySelector('#doc-action-review')?.addEventListener('click', () => setStatus('REVIEW'));
+      docModalActions.querySelector('#doc-action-reject')?.addEventListener('click', () => setStatus('REJECTED'));
+      docModalActions.querySelector('#doc-action-close')?.addEventListener('click', closeDocModal);
+
+      docModal.classList.remove('hidden');
+      docModal.classList.add('flex');
+    };
+
+    const renderMemberships = async () => {
+      topBarTitle.textContent = 'Memberships & Applications';
+      const allMembers = adminStore.getMembers();
+      const currentTab = state.membershipTab || 'applications';
+
+      // Load applications from backend API
+      let applications: any[] = [];
+      try {
+        const res = await api('/admin/applications');
+        applications = res.items || [];
+      } catch (err) {
+        console.warn('Could not fetch server applications:', err);
+      }
+
+      const pendingCount = applications.filter((a) => a.status === 'PENDING' || a.status === 'REVIEW').length;
+
+      workspace.innerHTML = `
+        <div class="space-y-5">
+          <!-- Sub-Tab Navigation Strip (Commercial Nominees Style: White and Blue) -->
+          <div class="flex items-center gap-3 p-1.5 bg-slate-100 rounded-2xl max-w-md">
+            <button type="button" id="subtab-applications" class="flex-1 py-2 px-4 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center justify-center gap-2 ${
+              currentTab === 'applications' ? 'bg-[#0b63c5] text-white shadow-xs' : 'text-slate-700 hover:text-[#0b63c5]'
+            }">
+              <i class="fa-solid fa-file-shield text-xs"></i>
+              <span>Submitted Applications</span>
+              ${pendingCount > 0 ? `<span class="px-1.5 py-0.2 rounded-full text-[10px] font-extrabold ${currentTab === 'applications' ? 'bg-white text-[#0b63c5]' : 'bg-[#0b63c5] text-white'}">${pendingCount}</span>` : ''}
+            </button>
+            <button type="button" id="subtab-directory" class="flex-1 py-2 px-4 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center justify-center gap-2 ${
+              currentTab === 'directory' ? 'bg-[#0b63c5] text-white shadow-xs' : 'text-slate-700 hover:text-[#0b63c5]'
+            }">
+              <i class="fa-solid fa-building text-xs"></i>
+              <span>Enrolled Directory</span>
+              <span class="px-1.5 py-0.2 rounded-full text-[10px] font-extrabold ${currentTab === 'directory' ? 'bg-white text-[#0b63c5]' : 'bg-slate-300 text-slate-800'}">${allMembers.length}</span>
+            </button>
+          </div>
+
+          <div id="memberships-subtab-mount"></div>
+        </div>
+      `;
+
+      // Attach sub-tab switches
+      workspace.querySelector('#subtab-applications')?.addEventListener('click', () => {
+        state.membershipTab = 'applications';
+        renderMemberships();
+      });
+      workspace.querySelector('#subtab-directory')?.addEventListener('click', () => {
+        state.membershipTab = 'directory';
+        renderMemberships();
+      });
+
+      const subMount = workspace.querySelector<HTMLElement>('#memberships-subtab-mount')!;
+
+      // TAB 1: APPLICATIONS (ቅጽ.doc Submissions)
+      if (currentTab === 'applications') {
+        const appState = state.applications;
+        let filteredApps = applications.filter((a) => {
+          const matchQ = !appState.search ||
+            (a.organization_name || '').toLowerCase().includes(appState.search.toLowerCase()) ||
+            (a.reference || '').toLowerCase().includes(appState.search.toLowerCase()) ||
+            (a.city || '').toLowerCase().includes(appState.search.toLowerCase());
+          const matchStatus = appState.status === 'all' || a.status === appState.status;
+          return matchQ && matchStatus;
+        });
+
+        const totalPages = Math.max(1, Math.ceil(filteredApps.length / appState.pageSize));
+        if (appState.page > totalPages) appState.page = totalPages;
+        const start = (appState.page - 1) * appState.pageSize;
+        const pageItems = filteredApps.slice(start, start + appState.pageSize);
+
+        subMount.innerHTML = `
+          <div class="space-y-4">
+            <!-- Filter Bar -->
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div class="flex items-center gap-2">
+                <input id="app-search" type="text" placeholder="Search by organization or reference..." value="${escapeHtml(
+                  appState.search
+                )}" class="px-3 py-2 bg-white border border-slate-300 rounded-xl text-xs text-slate-900 focus:outline-none focus:border-[#0b63c5] focus:ring-1 focus:ring-[#0b63c5] w-64 sm:w-80" />
+
+                <select id="app-status-filter" class="px-3 py-2 bg-white border border-slate-300 rounded-xl text-xs text-slate-700 focus:outline-none focus:border-[#0b63c5]">
+                  <option value="all" ${appState.status === 'all' ? 'selected' : ''}>All Statuses</option>
+                  <option value="PENDING" ${appState.status === 'PENDING' ? 'selected' : ''}>Pending Review</option>
+                  <option value="REVIEW" ${appState.status === 'REVIEW' ? 'selected' : ''}>Under Review</option>
+                  <option value="APPROVED" ${appState.status === 'APPROVED' ? 'selected' : ''}>Approved</option>
+                  <option value="REJECTED" ${appState.status === 'REJECTED' ? 'selected' : ''}>Rejected</option>
+                </select>
+              </div>
+
+              <div class="text-xs text-slate-500 font-semibold">
+                ${filteredApps.length} Application${filteredApps.length === 1 ? '' : 's'} on record
+              </div>
+            </div>
+
+            <!-- Applications Table -->
+            <div class="bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-2xs">
+              <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse text-xs">
+                  <thead>
+                    <tr class="bg-slate-50 border-b border-slate-200 text-slate-500 uppercase tracking-wider font-extrabold text-[11px]">
+                      <th class="py-3 px-4 w-12">#</th>
+                      <th class="py-3 px-4">Tracking Reference</th>
+                      <th class="py-3 px-4">Organization &amp; Location</th>
+                      <th class="py-3 px-4">Sector</th>
+                      <th class="py-3 px-4">Fleet / Members</th>
+                      <th class="py-3 px-4 text-center">Status</th>
+                      <th class="py-3 px-4 text-right">Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-slate-100">
+                    ${
+                      pageItems.length === 0
+                        ? `<tr><td colspan="7" class="py-12 text-center text-slate-400">No membership applications found matching criteria.</td></tr>`
+                        : pageItems.map((app, idx) => {
+                            const badge = app.status === 'APPROVED'
+                              ? '<span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-50 text-emerald-700 border border-emerald-200">APPROVED</span>'
+                              : app.status === 'REVIEW'
+                              ? '<span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-blue-50 text-blue-700 border border-blue-200">REVIEW</span>'
+                              : app.status === 'REJECTED'
+                              ? '<span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-rose-50 text-rose-700 border border-rose-200">REJECTED</span>'
+                              : '<span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-50 text-amber-700 border border-amber-200">PENDING</span>';
+
+                            return `
+                              <tr class="hover:bg-blue-50/40 transition-colors">
+                                <td class="py-3.5 px-4 font-mono text-slate-400">${start + idx + 1}</td>
+                                <td class="py-3.5 px-4 font-mono font-bold text-[#0b63c5]">${escapeHtml(app.reference || 'ETEF-2026')}</td>
+                                <td class="py-3.5 px-4">
+                                  <div class="font-bold text-slate-900">${escapeHtml(app.organization_name)}</div>
+                                  <div class="text-slate-500 text-[11px]">${escapeHtml(app.city || app.region || 'Ethiopia')}</div>
+                                </td>
+                                <td class="py-3.5 px-4 text-slate-700 font-medium">${escapeHtml(app.transport_sector || 'Transport')}</td>
+                                <td class="py-3.5 px-4 font-mono text-slate-700">
+                                  <span class="font-bold text-[#0b63c5]">${app.vehicle_count || 1}</span> trucks / ${app.member_count || 1} members
+                                </td>
+                                <td class="py-3.5 px-4 text-center">${badge}</td>
+                                <td class="py-3.5 px-4 text-right">
+                                  <div class="flex items-center justify-end gap-1.5">
+                                    <button data-action="view-app-doc" data-id="${app.id}" class="px-3 py-1.5 bg-[#0b63c5] hover:bg-[#0952a5] text-white font-extrabold text-xs rounded-xl shadow-2xs transition-all cursor-pointer flex items-center gap-1">
+                                      <i class="fa-solid fa-file-lines text-[10px]"></i>
+                                      <span>View Document</span>
+                                    </button>
+                                  </div>
+                                </td>
+                              </tr>
+                            `;
+                          }).join('')
+                    }
+                  </tbody>
+                </table>
+              </div>
+
+              <div id="app-pagination-mount"></div>
+            </div>
+          </div>
+        `;
+
+        // Pagination for applications
+        const pMount = subMount.querySelector('#app-pagination-mount');
+        if (pMount) {
+          pMount.appendChild(
+            renderPaginationControls(filteredApps.length, appState.page, appState.pageSize, (newPage) => {
+              appState.page = newPage;
+              renderMemberships();
+            })
+          );
+        }
+
+        subMount.querySelector('#app-search')?.addEventListener('input', (e) => {
+          appState.search = (e.target as HTMLInputElement).value;
+          appState.page = 1;
+          renderMemberships();
+        });
+
+        subMount.querySelector('#app-status-filter')?.addEventListener('change', (e) => {
+          appState.status = (e.target as HTMLSelectElement).value;
+          appState.page = 1;
+          renderMemberships();
+        });
+
+        // View full document handler
+        subMount.querySelectorAll('[data-action="view-app-doc"]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const id = (btn as HTMLElement).dataset.id!;
+            const targetApp = applications.find((a) => a.id === id);
+            if (targetApp) {
+              openApplicationDocModal(targetApp);
+            }
+          });
+        });
+
+        return;
+      }
+
+      // TAB 2: ENROLLED MEMBER DIRECTORY
+      const st = state.members;
       let filtered = allMembers.filter((m) => {
         const matchesQuery =
           !st.search ||
@@ -2512,29 +3573,28 @@ export async function mountCmsAdmin(root: HTMLElement, onAuth: () => void) {
       const start = (st.page - 1) * st.pageSize;
       const pageItems = filtered.slice(start, start + st.pageSize);
 
-      workspace.innerHTML = `
+      subMount.innerHTML = `
         <div class="space-y-4">
-          
           <div class="flex flex-wrap items-center justify-between gap-3">
             <div class="flex items-center gap-2">
               <input id="mb-search" type="text" placeholder="Search members..." value="${escapeHtml(
                 st.search
-              )}" class="px-3 py-2 bg-white border border-slate-300 rounded-xl text-xs text-slate-900 focus:outline-none focus:border-primary-600 focus:ring-1 focus:ring-primary-600 w-48 sm:w-64" />
+              )}" class="px-3 py-2 bg-white border border-slate-300 rounded-xl text-xs text-slate-900 focus:outline-none focus:border-[#0b63c5] focus:ring-1 focus:ring-[#0b63c5] w-48 sm:w-64" />
 
-              <select id="mb-status-filter" class="px-3 py-2 bg-white border border-slate-300 rounded-xl text-xs text-slate-700 focus:outline-none focus:border-primary-600">
+              <select id="mb-status-filter" class="px-3 py-2 bg-white border border-slate-300 rounded-xl text-xs text-slate-700 focus:outline-none focus:border-[#0b63c5]">
                 <option value="all">All Status</option>
                 <option value="Active" ${st.status === 'Active' ? 'selected' : ''}>Active</option>
                 <option value="Suspended" ${st.status === 'Suspended' ? 'selected' : ''}>Suspended</option>
               </select>
             </div>
 
-            <button id="btn-add-member" class="px-4 py-2 rounded-xl bg-primary-600 hover:bg-primary-700 text-white font-semibold text-xs shadow-xs transition-colors flex items-center gap-1.5 cursor-pointer">
+            <button id="btn-add-member" class="px-4 py-2 rounded-xl bg-[#0b63c5] hover:bg-[#0952a5] text-white font-semibold text-xs shadow-xs transition-colors flex items-center gap-1.5 cursor-pointer">
               <i class="fa-solid fa-plus text-[10px]"></i>
               <span>New Member</span>
             </button>
           </div>
 
-          <div class="bg-white border border-slate-200 rounded-xl overflow-hidden shadow-2xs">
+          <div class="bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-2xs">
             <div class="overflow-x-auto">
               <table class="w-full text-left border-collapse text-xs">
                 <thead>
@@ -2565,7 +3625,7 @@ export async function mountCmsAdmin(root: HTMLElement, onAuth: () => void) {
                       <td class="py-3 px-4 text-center">
                         <button data-action="toggle-member" data-id="${m.id}" class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold cursor-pointer transition-colors ${
                               m.status === 'Active'
-                                ? 'bg-primary-50 text-primary-700 border border-primary-200'
+                                ? 'bg-blue-50 text-[#0b63c5] border border-blue-200'
                                 : 'bg-slate-100 text-slate-600 border border-slate-200'
                             }">
                           <i class="fa-solid ${m.status === 'Active' ? 'fa-check text-[10px]' : 'fa-minus text-[10px]'}"></i>
@@ -2574,7 +3634,7 @@ export async function mountCmsAdmin(root: HTMLElement, onAuth: () => void) {
                       </td>
                       <td class="py-3 px-4 text-right">
                         <div class="flex items-center justify-end gap-1">
-                          <button data-action="edit-member" data-id="${m.id}" class="px-2.5 py-1 text-slate-700 hover:text-primary-600 font-semibold cursor-pointer">
+                          <button data-action="edit-member" data-id="${m.id}" class="px-2.5 py-1 text-slate-700 hover:text-[#0b63c5] font-semibold cursor-pointer">
                             Edit
                           </button>
                           <button data-action="delete-member" data-id="${m.id}" class="px-2.5 py-1 text-slate-500 hover:text-slate-900 font-semibold cursor-pointer">
@@ -2595,7 +3655,7 @@ export async function mountCmsAdmin(root: HTMLElement, onAuth: () => void) {
         </div>
       `;
 
-      const mount = workspace.querySelector('#mb-pagination-mount');
+      const mount = subMount.querySelector('#mb-pagination-mount');
       if (mount) {
         mount.appendChild(
           renderPaginationControls(filtered.length, st.page, st.pageSize, (newPage) => {
@@ -2605,18 +3665,18 @@ export async function mountCmsAdmin(root: HTMLElement, onAuth: () => void) {
         );
       }
 
-      workspace.querySelector('#mb-search')?.addEventListener('input', (e) => {
+      subMount.querySelector('#mb-search')?.addEventListener('input', (e) => {
         st.search = (e.target as HTMLInputElement).value;
         st.page = 1;
         renderMemberships();
       });
-      workspace.querySelector('#mb-status-filter')?.addEventListener('change', (e) => {
+      subMount.querySelector('#mb-status-filter')?.addEventListener('change', (e) => {
         st.status = (e.target as HTMLSelectElement).value;
         st.page = 1;
         renderMemberships();
       });
 
-      workspace.querySelectorAll('[data-action="toggle-member"]').forEach((btn) => {
+      subMount.querySelectorAll('[data-action="toggle-member"]').forEach((btn) => {
         btn.addEventListener('click', () => {
           const id = (btn as HTMLElement).dataset.id!;
           const newStatus = adminStore.toggleMemberStatus(id);
@@ -2626,7 +3686,7 @@ export async function mountCmsAdmin(root: HTMLElement, onAuth: () => void) {
         });
       });
 
-      workspace.querySelectorAll('[data-action="delete-member"]').forEach((btn) => {
+      subMount.querySelectorAll('[data-action="delete-member"]').forEach((btn) => {
         btn.addEventListener('click', () => {
           const id = (btn as HTMLElement).dataset.id!;
           const item = allMembers.find((m) => m.id === id);
@@ -2643,30 +3703,30 @@ export async function mountCmsAdmin(root: HTMLElement, onAuth: () => void) {
         const fields = `
           <div>
             <label class="block text-xs font-semibold text-slate-800 mb-1">Organization Name</label>
-            <input name="name" required value="${escapeHtml(existing?.name || '')}" class="w-full px-3.5 py-2 bg-white border border-slate-300 rounded-xl text-xs text-slate-900 focus:outline-none focus:border-primary-600 focus:ring-1 focus:ring-primary-600" />
+            <input name="name" required value="${escapeHtml(existing?.name || '')}" class="w-full px-3.5 py-2 bg-white border border-slate-300 rounded-xl text-xs text-slate-900 focus:outline-none focus:border-[#0b63c5] focus:ring-1 focus:ring-[#0b63c5]" />
           </div>
 
           <div class="grid sm:grid-cols-2 gap-3">
             <div>
               <label class="block text-xs font-semibold text-slate-800 mb-1">Sector</label>
-              <input name="sector" required value="${escapeHtml(existing?.sector || 'Dry Cargo Transport')}" class="w-full px-3.5 py-2 bg-white border border-slate-300 rounded-xl text-xs text-slate-900 focus:outline-none focus:border-primary-600" />
+              <input name="sector" required value="${escapeHtml(existing?.sector || 'Dry Cargo Transport')}" class="w-full px-3.5 py-2 bg-white border border-slate-300 rounded-xl text-xs text-slate-900 focus:outline-none focus:border-[#0b63c5]" />
             </div>
 
             <div>
               <label class="block text-xs font-semibold text-slate-800 mb-1">Fleet Count</label>
-              <input name="fleetCount" required value="${escapeHtml(existing?.fleetCount || '150 Vehicles')}" class="w-full px-3.5 py-2 bg-white border border-slate-300 rounded-xl text-xs text-slate-900 focus:outline-none focus:border-primary-600" />
+              <input name="fleetCount" required value="${escapeHtml(existing?.fleetCount || '150 Vehicles')}" class="w-full px-3.5 py-2 bg-white border border-slate-300 rounded-xl text-xs text-slate-900 focus:outline-none focus:border-[#0b63c5]" />
             </div>
           </div>
 
           <div class="grid sm:grid-cols-2 gap-3">
             <div>
               <label class="block text-xs font-semibold text-slate-800 mb-1">Region</label>
-              <input name="region" required value="${escapeHtml(existing?.region || 'Addis Ababa')}" class="w-full px-3.5 py-2 bg-white border border-slate-300 rounded-xl text-xs text-slate-900 focus:outline-none focus:border-primary-600" />
+              <input name="region" required value="${escapeHtml(existing?.region || 'Addis Ababa')}" class="w-full px-3.5 py-2 bg-white border border-slate-300 rounded-xl text-xs text-slate-900 focus:outline-none focus:border-[#0b63c5]" />
             </div>
 
             <div>
               <label class="block text-xs font-semibold text-slate-800 mb-1">Status</label>
-              <select name="status" class="w-full px-3.5 py-2 bg-white border border-slate-300 rounded-xl text-xs text-slate-900 focus:outline-none focus:border-primary-600">
+              <select name="status" class="w-full px-3.5 py-2 bg-white border border-slate-300 rounded-xl text-xs text-slate-900 focus:outline-none focus:border-[#0b63c5]">
                 <option value="Active" ${existing?.status === 'Active' ? 'selected' : ''}>Active</option>
                 <option value="Suspended" ${existing?.status === 'Suspended' ? 'selected' : ''}>Suspended</option>
               </select>
@@ -2698,8 +3758,8 @@ export async function mountCmsAdmin(root: HTMLElement, onAuth: () => void) {
         });
       };
 
-      workspace.querySelector('#btn-add-member')?.addEventListener('click', () => openMemberForm());
-      workspace.querySelectorAll('[data-action="edit-member"]').forEach((btn) => {
+      subMount.querySelector('#btn-add-member')?.addEventListener('click', () => openMemberForm());
+      subMount.querySelectorAll('[data-action="edit-member"]').forEach((btn) => {
         btn.addEventListener('click', () => {
           const id = (btn as HTMLElement).dataset.id!;
           const item = allMembers.find((m) => m.id === id);
@@ -2822,32 +3882,56 @@ export async function mountCmsAdmin(root: HTMLElement, onAuth: () => void) {
       });
     };
 
+    // Responsive Mobile Drawer Setup
+    const sidebar = root.querySelector<HTMLElement>('#admin-sidebar');
+    const mobileBackdrop = root.querySelector<HTMLElement>('#admin-mobile-backdrop');
+    const mobileToggleBtn = root.querySelector<HTMLButtonElement>('#admin-mobile-toggle-btn');
+    const mobileCloseBtn = root.querySelector<HTMLButtonElement>('#admin-mobile-close-btn');
+
+    const openMobileMenu = () => {
+      sidebar?.classList.remove('-translate-x-full');
+      sidebar?.classList.add('translate-x-0');
+      mobileBackdrop?.classList.remove('hidden');
+    };
+
+    const closeMobileMenu = () => {
+      sidebar?.classList.add('-translate-x-full');
+      sidebar?.classList.remove('translate-x-0');
+      mobileBackdrop?.classList.add('hidden');
+    };
+
+    mobileToggleBtn?.addEventListener('click', openMobileMenu);
+    mobileCloseBtn?.addEventListener('click', closeMobileMenu);
+    mobileBackdrop?.addEventListener('click', closeMobileMenu);
+
     // Category Switching Router
     const switchCategory = (cat: string) => {
       activeCategory = cat;
+      closeMobileMenu();
 
       root.querySelectorAll<HTMLButtonElement>('.cat-nav-btn').forEach((btn) => {
         const isMatch = btn.dataset.cat === cat;
         if (isMatch) {
           btn.classList.remove('text-slate-600', 'hover:text-slate-900', 'hover:bg-slate-100', 'font-medium');
-          btn.classList.add('active', 'bg-primary-600', 'text-white', 'font-semibold');
+          btn.classList.add('active', 'bg-[#0b63c5]', 'text-white', 'font-semibold');
         } else {
-          btn.classList.remove('active', 'bg-primary-600', 'text-white', 'font-semibold');
+          btn.classList.remove('active', 'bg-[#0b63c5]', 'text-white', 'font-semibold');
           btn.classList.add('text-slate-600', 'hover:text-slate-900', 'hover:bg-slate-100', 'font-medium');
         }
       });
 
-      if (cat === 'dashboard') renderDashboard();
+      if (cat === 'dashboard') void renderDashboard();
+      else if (cat === 'heroes') renderHeroes();
+      else if (cat === 'board') renderBoard();
       else if (cat === 'services') renderServices();
       else if (cat === 'news') renderNews();
       else if (cat === 'vacancies') renderVacancies();
       else if (cat === 'partners') renderPartners();
       else if (cat === 'faqs') renderFaqs();
-      else if (cat === 'heroes') renderHeroes();
-      else if (cat === 'contact') renderContact();
-      else if (cat === 'memberships') renderMemberships();
+      else if (cat === 'memberships') void renderMemberships();
       else if (cat === 'audit') renderAudit();
-      else renderDashboard();
+      else if (cat === 'contact') renderContact();
+      else void renderDashboard();
     };
 
     // Nav click handlers
@@ -2856,6 +3940,17 @@ export async function mountCmsAdmin(root: HTMLElement, onAuth: () => void) {
         const cat = btn.dataset.cat || 'dashboard';
         switchCategory(cat);
       });
+    });
+
+    // Global Topbar Search Handler
+    const globalSearch = root.querySelector<HTMLInputElement>('#admin-global-search');
+    globalSearch?.addEventListener('input', () => {
+      const q = globalSearch.value;
+      const subSearch = workspace.querySelector<HTMLInputElement>('input[type="text"][id$="-search"]');
+      if (subSearch) {
+        subSearch.value = q;
+        subSearch.dispatchEvent(new Event('input', { bubbles: true }));
+      }
     });
 
     // Sign Out

@@ -2,21 +2,109 @@
 @import "@fortawesome/fontawesome-free/css/all.min.css";
 
 @theme {
-  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-sans: "Inter", "Noto Sans Ethiopic", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
 
-  --color-primary-50: #eff6ff;
-  --color-primary-100: #dbeafe;
-  --color-primary-200: #bfdbfe;
-  --color-primary-300: #93c5fd;
-  --color-primary-400: #60a5fa;
-  --color-primary-500: #3b82f6;
-  --color-primary-600: #1d64d6;
-  --color-primary-700: #1d4ed8;
-  --color-primary-800: #1e40af;
-  --color-primary-900: #1e3a8a;
+  /* Commercial Nominees Exact Corporate Royal Blue Palette */
+  --color-primary-50: #f0f6fd;
+  --color-primary-100: #e0eefc;
+  --color-primary-200: #b5d8fa;
+  --color-primary-300: #79b9f4;
+  --color-primary-400: #3b95eb;
+  --color-primary-500: #1676df;
+  --color-primary-600: #00158a;
+  --color-primary-700: #00106e;
+  --color-primary-800: #000c54;
+  --color-primary-900: #00083a;
+  --color-primary-950: #00041f;
 
-  --color-footer: #0f172a;
-  --color-sidebar: #0f172a;
+  --color-etef-blue: #00158a;
+  --color-footer: #00158a;
+  --color-sidebar: #00158a;
+}
+
+/* Commercial Nominees Signature Dot Pattern (as seen on https://commercialnominees.com/service/) */
+.cn-dot-pattern {
+  background-color: #0b63c5;
+  background-image: radial-gradient(rgba(255, 255, 255, 0.18) 1.5px, transparent 1.5px);
+  background-size: 24px 24px;
+}
+
+.cn-dot-pattern-dense {
+  background-color: #0b63c5;
+  background-image: radial-gradient(rgba(255, 255, 255, 0.22) 2px, transparent 2px), radial-gradient(rgba(255, 255, 255, 0.12) 2.5px, transparent 2.5px);
+  background-size: 28px 28px, 56px 56px;
+  background-position: 0 0, 14px 14px;
+}
+
+/* Commercial Nominees Signature Pill CTA Button */
+.cn-pill-btn {
+  background-color: #0b63c5;
+  color: #ffffff;
+  border-radius: 9999px;
+  padding: 0.625rem 1.625rem;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+  box-shadow: 0 4px 12px rgba(11, 99, 197, 0.2);
+}
+.cn-pill-btn:hover {
+  background-color: #0952a5;
+  transform: translateY(-1px);
+  box-shadow: 0 8px 20px rgba(11, 99, 197, 0.3);
+}
+
+/* Commercial Nominees Floating Capsule on Hero */
+.cn-floating-capsule {
+  border-radius: 28px;
+  background: linear-gradient(135deg, #0b63c5 0%, #0d6ecc 50%, #0952a5 100%);
+  box-shadow: 0 20px 40px -10px rgba(11, 99, 197, 0.45);
+}
+
+/* Floating Contact Us Badge (Commercial Nominees Signature) */
+#cn-floating-contact {
+  position: fixed;
+  bottom: 1.5rem;
+  left: 1.5rem;
+  z-index: 9990;
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  transition: all 0.25s ease;
+}
+#cn-floating-contact .cn-chat-bubble {
+  width: 3.25rem;
+  height: 3.25rem;
+  border-radius: 9999px;
+  background: #0b63c5;
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.25rem;
+  box-shadow: 0 10px 25px rgba(11, 99, 197, 0.4);
+  transition: transform 0.25s ease, background-color 0.2s ease;
+}
+#cn-floating-contact:hover .cn-chat-bubble {
+  transform: scale(1.08);
+  background: #0952a5;
+}
+#cn-floating-contact .cn-contact-pill {
+  background: #ffffff;
+  color: #0f172a;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  padding: 0.5rem 1rem;
+  border-radius: 9999px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
+  border: 1px solid #e2e8f0;
+  transition: all 0.2s ease;
+  white-space: nowrap;
+}
+#cn-floating-contact:hover .cn-contact-pill {
+  border-color: #0b63c5;
+  color: #0b63c5;
 }
 
 html {
@@ -248,28 +336,40 @@ html.lenis, html.lenis body {
   box-shadow: 0 15px 30px -5px rgba(29, 100, 214, 0.6), 0 10px 12px -5px rgba(29, 100, 214, 0.4);
 }
 
-/* About Us & Services dropdown menu hover & focus support */
+/* Dropdown menu hover & focus support (Commercial Nominees Mega-Menu Style) */
 .about-dropdown-container:not(.menu-closed):hover .about-dropdown-menu,
 .about-dropdown-container:not(.menu-closed):focus-within .about-dropdown-menu,
 .services-dropdown-container:not(.menu-closed):hover .services-dropdown-menu,
-.services-dropdown-container:not(.menu-closed):focus-within .services-dropdown-menu {
+.services-dropdown-container:not(.menu-closed):focus-within .services-dropdown-menu,
+.directory-dropdown-container:not(.menu-closed):hover .directory-dropdown-menu,
+.directory-dropdown-container:not(.menu-closed):focus-within .directory-dropdown-menu,
+.media-dropdown-container:not(.menu-closed):hover .media-dropdown-menu,
+.media-dropdown-container:not(.menu-closed):focus-within .media-dropdown-menu {
   display: block !important;
 }
 
 .about-dropdown-container.menu-closed .about-dropdown-menu,
 .services-dropdown-container.menu-closed .services-dropdown-menu,
+.directory-dropdown-container.menu-closed .directory-dropdown-menu,
+.media-dropdown-container.menu-closed .media-dropdown-menu,
 .about-dropdown-menu.force-hidden,
-.services-dropdown-menu.force-hidden {
+.services-dropdown-menu.force-hidden,
+.directory-dropdown-menu.force-hidden,
+.media-dropdown-menu.force-hidden {
   display: none !important;
 }
 
 .about-dropdown-container:not(.menu-closed):hover .dropdown-chevron,
-.services-dropdown-container:not(.menu-closed):hover .dropdown-chevron {
+.services-dropdown-container:not(.menu-closed):hover .dropdown-chevron,
+.directory-dropdown-container:not(.menu-closed):hover .dropdown-chevron,
+.media-dropdown-container:not(.menu-closed):hover .dropdown-chevron {
   transform: rotate(180deg);
 }
 
 .about-dropdown-container.menu-closed .dropdown-chevron,
-.services-dropdown-container.menu-closed .dropdown-chevron {
+.services-dropdown-container.menu-closed .dropdown-chevron,
+.directory-dropdown-container.menu-closed .dropdown-chevron,
+.media-dropdown-container.menu-closed .dropdown-chevron {
   transform: rotate(0deg) !important;
 }
 
@@ -413,17 +513,115 @@ html { scroll-behavior: smooth; scroll-padding-top: 85px; }
 }
 /* Off-canvas drawer matches the reference interaction, without changing the header alignment. */
 #etef-mobile-backdrop{position:fixed;inset:0;background:rgba(2,6,23,.64);z-index:9998;cursor:pointer}
-.etef-mobile-drawer{position:fixed;top:0;right:0;bottom:0;width:min(84vw,340px);z-index:9999;overflow-y:auto;background:#1767bd;color:white;box-shadow:-12px 0 40px #0003;animation:etef-drawer-in .25s ease-out}
-.etef-drawer-head{display:flex;align-items:center;justify-content:space-between;padding:24px 20px;border-bottom:1px solid #ffffff35}
+.etef-mobile-drawer{position:fixed;top:0;right:0;bottom:0;width:min(84vw,340px);z-index:9999;overflow-y:auto;background:#0b63c5;color:white;box-shadow:-12px 0 40px #0003;animation:etef-drawer-in .25s ease-out}
+.etef-drawer-head{display:flex;align-items:center;justify-content:space-between;padding:24px 20px;border-bottom:1px solid #ffffff25}
 .etef-drawer-head button{padding:8px}
 .etef-drawer-links{display:flex;flex-direction:column;padding:16px 20px 32px;gap:3px}
 .etef-drawer-links>a,.etef-drawer-links summary{display:block;padding:12px 10px;border-radius:8px;color:white;font-weight:500;cursor:pointer}
-.etef-drawer-links>a:hover,.etef-drawer-links summary:hover{background:#ffffff20}
+.etef-drawer-links>a:hover,.etef-drawer-links summary:hover{background:#ffffff15}
 .etef-drawer-links summary::marker{color:#fff}
-.etef-drawer-sub{display:flex;flex-direction:column;padding-left:17px;border-left:1px solid #ffffff55;margin:4px 0 10px 12px}
+.etef-drawer-sub{display:flex;flex-direction:column;padding-left:17px;border-left:1px solid #ffffff35;margin:4px 0 10px 12px}
 .etef-drawer-sub a{padding:10px;font-size:14px}
-.etef-drawer-join{background:#fff!important;color:#1456a0!important;text-align:center;font-weight:700!important;margin-top:12px}
+.etef-drawer-join{background:#ffffff!important;color:#0b63c5!important;border-radius:9999px!important;text-align:center;font-weight:700!important;margin-top:12px;padding:12px 16px;box-shadow:0 4px 12px rgba(0,0,0,0.15)}
 body.etef-menu-open{overflow:hidden}
 @keyframes etef-drawer-in{from{transform:translateX(100%)}to{transform:translateX(0)}}
 @media(min-width:1280px){#etef-mobile-drawer,#etef-mobile-backdrop{display:none!important}body.etef-menu-open{overflow:auto}}
 @media(prefers-reduced-motion:reduce){.etef-mobile-drawer{animation:none}}
+
+/* Auto-rotating continuous marquee for partner logos */
+@keyframes etef-marquee {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+.etef-marquee-container {
+  overflow: hidden;
+  position: relative;
+  width: 100%;
+}
+
+.etef-marquee-container::before,
+.etef-marquee-container::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 48px;
+  z-index: 10;
+  pointer-events: none;
+}
+
+.etef-marquee-container::before {
+  left: 0;
+  background: linear-gradient(to right, #ffffff, transparent);
+}
+
+.etef-marquee-container::after {
+  right: 0;
+  background: linear-gradient(to left, #ffffff, transparent);
+}
+
+.etef-marquee-track {
+  display: flex;
+  width: max-content;
+  align-items: center;
+  gap: 2.5rem;
+  animation: etef-marquee 24s linear infinite;
+}
+
+.etef-marquee-track:hover {
+  animation-play-state: paused;
+}
+
+/* Figma Exact: When hovering Resources dropdown, make Resources active with #9bb0db and deactivate all other tabs */
+#etef-sticky-nav:has(.resources-dropdown-container:hover) .nav-tab-active:not(.nav-tab-resources),
+#etef-sticky-nav.resources-nav-hovered .nav-tab-active:not(.nav-tab-resources) {
+  background-color: transparent !important;
+  color: rgba(255, 255, 255, 0.95) !important;
+  font-weight: 500 !important;
+  box-shadow: none !important;
+}
+
+#etef-sticky-nav:has(.resources-dropdown-container:hover) .nav-tab-resources,
+#etef-sticky-nav.resources-nav-hovered .nav-tab-resources,
+.resources-dropdown-container:hover .nav-tab-resources {
+  background-color: #9bb0db !important;
+  color: #00158a !important;
+  font-weight: 700 !important;
+  border-top-left-radius: 3px !important;
+  border-top-right-radius: 3px !important;
+  box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05) !important;
+}
+
+/* Figma Exact: When hovering More+ dropdown, make More+ active with #9bb0db and deactivate all other tabs */
+#etef-sticky-nav:has(.more-dropdown-container:hover) .nav-tab-active:not(.nav-tab-more),
+#etef-sticky-nav.more-nav-hovered .nav-tab-active:not(.nav-tab-more) {
+  background-color: transparent !important;
+  color: rgba(255, 255, 255, 0.95) !important;
+  font-weight: 500 !important;
+  box-shadow: none !important;
+}
+
+#etef-sticky-nav:has(.more-dropdown-container:hover) .nav-tab-more,
+#etef-sticky-nav.more-nav-hovered .nav-tab-more,
+.more-dropdown-container:hover .nav-tab-more {
+  background-color: #9bb0db !important;
+  color: #00158a !important;
+  font-weight: 700 !important;
+  border-top-left-radius: 3px !important;
+  border-top-right-radius: 3px !important;
+  box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05) !important;
+}
+
+/* Hide the sub-nav notch bar when Resources or More+ dropdown is hovered */
+#etef-sticky-nav:has(.resources-dropdown-container:hover) #etef-sub-notch,
+#etef-sticky-nav.resources-nav-hovered #etef-sub-notch,
+#etef-sticky-nav:has(.more-dropdown-container:hover) #etef-sub-notch,
+#etef-sticky-nav.more-nav-hovered #etef-sub-notch {
+  opacity: 0 !important;
+  pointer-events: none !important;
+}

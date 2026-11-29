@@ -1,854 +1,301 @@
 import { renderNavbar, renderFooter } from "../layout";
+import type { Lang } from "../i18n";
 
-const homeEng = `
-    ${renderNavbar("/", "ENG")}
+export function renderHome(lang: Lang): string {
+  const isAm = lang === "አማ";
 
-    <main class="flex-grow">
-        <!-- Hero Section (Auto-Rotating Transport Imagery) -->
-        <section id="hero-section" class="relative text-white pt-16 pb-14 sm:pt-20 sm:pb-16 border-b border-slate-800/40 overflow-hidden min-h-[640px] flex flex-col justify-between">
-            <!-- Background Image Slides -->
-            <div id="hero-slider-container" class="absolute inset-0 z-0 overflow-hidden pointer-events-none">
-                <div class="hero-bg-slide absolute inset-0 bg-cover bg-center transition-all duration-1000 ease-in-out opacity-100 scale-100" style="background-image: url('/images/hero_expressway.jpg');"></div>
-                <div class="hero-bg-slide absolute inset-0 bg-cover bg-center transition-all duration-1000 ease-in-out opacity-0 scale-105" style="background-image: url('/images/hero_truck.jpg');"></div>
-                <div class="hero-bg-slide absolute inset-0 bg-cover bg-center transition-all duration-1000 ease-in-out opacity-0 scale-105" style="background-image: url('/images/news_mountain_truck.jpg');"></div>
-                <div class="hero-bg-slide absolute inset-0 bg-cover bg-center transition-all duration-1000 ease-in-out opacity-0 scale-105" style="background-image: url('/images/news_logistics_hub.jpg');"></div>
-                <div class="hero-bg-slide absolute inset-0 bg-cover bg-center transition-all duration-1000 ease-in-out opacity-0 scale-105" style="background-image: url('/images/passenger_transit.jpg');"></div>
+  return `
+    ${renderNavbar("/", lang)}
 
-                <!-- Gradient Overlay -->
-                <div class="absolute inset-0 bg-gradient-to-b from-slate-950/80 via-slate-900/60 to-slate-950/85 backdrop-blur-[1px]"></div>
-                <div class="absolute inset-0 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-primary-600/25 via-transparent to-transparent"></div>
-            </div>
+    <main class="figma-home font-sans bg-white pb-16 overflow-x-clip">
+      <!-- 1. HERO SECTION (Figma exact: Vivid expressway photo + bottom-offset crisp translucent blue cover aligned with navbar container) -->
+      <section class="relative min-h-[360px] sm:min-h-[410px] lg:min-h-[430px] flex items-end overflow-hidden bg-slate-900">
+        <!-- Hero Expressway Image (Figma asset — full crisp daytime clarity) -->
+        <img 
+          src="/images/figma_hero_traffic.png" 
+          alt="Ethiopian Commercial Transport Expressway Traffic" 
+          class="absolute inset-0 w-full h-full object-cover object-center" 
+        />
 
-            <!-- Floating Slide Arrows -->
-            <button id="hero-slide-prev" class="hidden md:flex absolute left-4 sm:left-6 top-1/2 -translate-y-1/2 z-20 w-11 h-11 rounded-full bg-black/40 hover:bg-black/70 text-white/80 hover:text-white border border-white/20 items-center justify-center transition-all cursor-pointer backdrop-blur-sm shadow-lg hover:scale-105" aria-label="Previous Slide">
-                <i class="fa-solid fa-chevron-left text-sm"></i>
-            </button>
-            <button id="hero-slide-next" class="hidden md:flex absolute right-4 sm:right-6 top-1/2 -translate-y-1/2 z-20 w-11 h-11 rounded-full bg-black/40 hover:bg-black/70 text-white/80 hover:text-white border border-white/20 items-center justify-center transition-all cursor-pointer backdrop-blur-sm shadow-lg hover:scale-105" aria-label="Next Slide">
-                <i class="fa-solid fa-chevron-right text-sm"></i>
-            </button>
+        <!-- Left Translucent Blue Cover (Figma exact: Aligned left text column, subtle road gap below, clear royal blue glass gradient without muddy blur) -->
+        <div class="relative z-10 w-full pb-4 sm:pb-6">
+          <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
+            <div class="relative max-w-[540px] sm:max-w-[600px] lg:max-w-[640px] py-5 sm:py-6">
+              <!-- Translucent Sloped Blue Polygon Background extending cleanly from viewport left edge -->
+              <div class="absolute inset-y-0 pointer-events-none transition-opacity duration-300"
+                   style="left: -100vw; right: 0; clip-path: polygon(0 0, calc(100% - 54px) 0, 100% 100%, 0 100%); background: linear-gradient(90deg, rgba(0, 21, 138, 0.58) 0%, rgba(0, 26, 155, 0.44) 100%);"></div>
 
-            <!-- Foreground Content -->
-            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center relative z-10 w-full">
-                <!-- Fancy Promotional Banner -->
-                <a href="#promotion" class="promo-modal-trigger inline-flex items-center p-1 sm:p-1.5 pr-4 rounded-full bg-slate-900/80 border border-amber-400/50 shadow-[0_0_25px_rgba(245,158,11,0.25)] hover:shadow-[0_0_35px_rgba(245,158,11,0.4)] backdrop-blur-xl mb-6 transition-all group cursor-pointer hover:border-amber-300 transform hover:-translate-y-0.5">
-                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-extrabold uppercase tracking-wider bg-gradient-to-r from-amber-500 to-orange-500 text-slate-950 shadow-md">
-                        <span class="w-2 h-2 rounded-full bg-white animate-ping"></span>
-                        <i class="fa-solid fa-bullhorn text-[10px]"></i>
-                        <span>PROMOTION 2026</span>
-                    </span>
-                    <span class="mx-3 text-xs sm:text-sm font-semibold text-white/95 group-hover:text-amber-200 transition-colors flex items-center gap-2">
-                        <span>National Commercial Transport Summit & Fleet Innovation Expo • Registration Open</span>
-                        <i class="fa-solid fa-arrow-right text-[11px] text-amber-400 group-hover:translate-x-1 transition-transform"></i>
-                    </span>
-                </a>
-
-                <!-- Headline -->
-                <h1 class="text-4xl sm:text-6xl lg:text-7xl font-extrabold text-white tracking-tight leading-[1.08] max-w-4xl mx-auto mb-6 drop-shadow-md">
-                    A stronger voice for<br />
-                    Ethiopia's transport<br />
-                    employers.
-                </h1>
-
-                <!-- Subtitle -->
-                <p class="text-base sm:text-lg text-slate-200 max-w-2xl mx-auto leading-relaxed mb-8 drop-shadow">
-                    Connecting transport employers, protecting member interests and supporting a stronger, sustainable and peaceful transport industry.
-                </p>
-
-                <!-- Action Buttons -->
-                <div class="flex flex-wrap items-center justify-center gap-4 mb-10 sm:mb-12">
-                    <a href="/about" class="inline-flex items-center gap-2 bg-white/10 hover:bg-white/20 text-white border border-white/30 backdrop-blur-md px-6 py-3.5 rounded-lg font-semibold text-sm shadow-lg transition-all hover:border-white/50">
-                        <span>Explore About Us</span>
-                        <i class="fa-solid fa-arrow-right text-xs"></i>
-                    </a>
-                    <a href="/membership" class="inline-flex items-center gap-2 bg-primary-600 hover:bg-primary-500 text-white px-7 py-3.5 rounded-lg font-bold text-sm shadow-xl shadow-primary-600/40 transition-all transform hover:-translate-y-0.5">
-                        <span>Become a Member</span>
-                        <i class="fa-solid fa-user-plus text-xs"></i>
-                    </a>
-                </div>
-
-                <!-- Floating Glassmorphic Institutional Stats -->
-                <div class="max-w-5xl mx-auto">
-                    <div class="grid grid-cols-2 md:grid-cols-4 gap-4 sm:gap-6">
-                        <div class="bg-white/95 hover:bg-white p-6 rounded-lg border border-white/50 shadow-2xl hover:shadow-cyan-500/10 transition-all card-hover-fx text-left backdrop-blur-md">
-                            <div class="w-11 h-11 rounded-lg bg-primary-100 text-primary-600 flex items-center justify-center mb-3.5 text-lg">
-                                <i class="fa-solid fa-users-viewfinder"></i>
-                            </div>
-                            <span class="text-2xl sm:text-3xl font-extrabold text-slate-900 block">6,652+</span>
-                            <span class="text-xs font-semibold text-slate-700 block mt-1">Registered Members</span>
-                            <span class="text-[11px] text-slate-500 block mt-0.5">Commercial Transporters</span>
-                        </div>
-
-                        <div class="bg-white/95 hover:bg-white p-6 rounded-lg border border-white/50 shadow-2xl hover:shadow-cyan-500/10 transition-all card-hover-fx text-left backdrop-blur-md">
-                            <div class="w-11 h-11 rounded-lg bg-primary-100 text-primary-600 flex items-center justify-center mb-3.5 text-lg">
-                                <i class="fa-solid fa-sitemap"></i>
-                            </div>
-                            <span class="text-2xl sm:text-3xl font-extrabold text-slate-900 block">17</span>
-                            <span class="text-xs font-semibold text-slate-700 block mt-1">Employers' Associations</span>
-                            <span class="text-[11px] text-slate-500 block mt-0.5">Regional & Sector Unions</span>
-                        </div>
-
-                        <div class="bg-white/95 hover:bg-white p-6 rounded-lg border border-white/50 shadow-2xl hover:shadow-cyan-500/10 transition-all card-hover-fx text-left backdrop-blur-md">
-                            <div class="w-11 h-11 rounded-lg bg-primary-100 text-primary-600 flex items-center justify-center mb-3.5 text-lg">
-                                <i class="fa-solid fa-route"></i>
-                            </div>
-                            <span class="text-2xl sm:text-3xl font-extrabold text-slate-900 block">4</span>
-                            <span class="text-xs font-semibold text-slate-700 block mt-1">Transport Industry Connections</span>
-                            <span class="text-[11px] text-slate-500 block mt-0.5">Across Transport Sub-Sectors</span>
-                        </div>
-
-                        <div class="bg-white/95 hover:bg-white p-6 rounded-lg border border-white/50 shadow-2xl hover:shadow-cyan-500/10 transition-all card-hover-fx text-left backdrop-blur-md">
-                            <div class="w-11 h-11 rounded-lg bg-primary-100 text-primary-600 flex items-center justify-center mb-3.5 text-lg">
-                                <i class="fa-solid fa-certificate"></i>
-                            </div>
-                            <span class="text-xl sm:text-2xl font-extrabold text-slate-900 block">May 12, 2018</span>
-                            <span class="text-xs font-semibold text-slate-700 block mt-1">Charter Certification Date</span>
-                            <span class="text-[11px] text-slate-500 block mt-0.5">Ministry of Labor Recognition</span>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-
-        <!-- INSTITUTIONAL CHARTER, MISSION & VISION (Pure English) -->
-        <section class="py-20 bg-slate-50 border-b border-slate-200">
-            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                <div class="text-center max-w-3xl mx-auto mb-16">
-                    <span class="text-xs font-bold text-primary-600 uppercase tracking-wider bg-primary-50 px-3.5 py-1.5 rounded-full border border-primary-100">
-                        Institutional Mandate
-                    </span>
-                    <h2 class="text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight mt-3">
-                        A Statutory Apex Body For Ethiopian Transport Employers
-                    </h2>
-                    <p class="text-slate-600 text-sm mt-3 leading-relaxed">
-                        Founded through the historic 2016 Dry Cargo Associations Union and certified on May 12, 2018 (Ginbot 4, 2010 E.C.) under FDRE Constitution Article 31 and Labor Proclamation No. 1156/2012.
-                    </p>
-                </div>
-
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-8 mb-12">
-                    <!-- Strategic Mission Card -->
-                    <div class="bg-white rounded-lg p-8 border border-slate-200 shadow-sm hover:shadow-md transition-all relative overflow-hidden group">
-                        <div class="w-14 h-14 rounded-lg bg-primary-50 text-primary-600 flex items-center justify-center text-2xl mb-6 group-hover:bg-primary-600 group-hover:text-white transition-colors">
-                            <i class="fa-solid fa-compass"></i>
-                        </div>
-                        <h3 class="text-2xl font-bold text-slate-900 mb-2">Our Mission</h3>
-                        <p class="text-primary-700 text-xs font-bold uppercase tracking-wider mb-3">
-                            Protecting Transport Employers & Fostering Sustainable Growth
-                        </p>
-                        <p class="text-sm text-slate-600 leading-relaxed mb-6">
-                            "To protect the statutory rights and business interests of member employers, establish industrial peace, provide legal and dispute mediation, and advocate for progressive transport policies."
-                        </p>
-                        <ul class="space-y-2.5 text-xs text-slate-700">
-                            <li class="flex items-center gap-2">
-                                <i class="fa-solid fa-circle-check text-primary-600"></i>
-                                <span>Legal protection & high-level court advocacy</span>
-                            </li>
-                            <li class="flex items-center gap-2">
-                                <i class="fa-solid fa-circle-check text-primary-600"></i>
-                                <span>Collective bargaining & sustainable industrial peace</span>
-                            </li>
-                            <li class="flex items-center gap-2">
-                                <i class="fa-solid fa-circle-check text-primary-600"></i>
-                                <span>Policy dialogue with federal and international bodies</span>
-                            </li>
-                        </ul>
-                    </div>
-
-                    <!-- Strategic Vision Card -->
-                    <div class="bg-white rounded-lg p-8 border border-slate-200 shadow-sm hover:shadow-md transition-all relative overflow-hidden group">
-                        <div class="w-14 h-14 rounded-lg bg-sky-50 text-sky-600 flex items-center justify-center text-2xl mb-6 group-hover:bg-sky-600 group-hover:text-white transition-colors">
-                            <i class="fa-solid fa-eye"></i>
-                        </div>
-                        <h3 class="text-2xl font-bold text-slate-900 mb-2">Our Vision</h3>
-                        <p class="text-sky-700 text-xs font-bold uppercase tracking-wider mb-3">
-                            Strong & Influential Voice in Ethiopia's Transport Sector
-                        </p>
-                        <p class="text-sm text-slate-600 leading-relaxed mb-6">
-                            "To become a strong and influential representative within Ethiopia's transport sector, driving national competitiveness, fleet modernization, and tripartite social dialogue."
-                        </p>
-                        <ul class="space-y-2.5 text-xs text-slate-700">
-                            <li class="flex items-center gap-2">
-                                <i class="fa-solid fa-circle-check text-sky-600"></i>
-                                <span>Unified statutory voice for 17 employers' associations</span>
-                            </li>
-                            <li class="flex items-center gap-2">
-                                <i class="fa-solid fa-circle-check text-sky-600"></i>
-                                <span>Primary value: Member Satisfaction</span>
-                            </li>
-                            <li class="flex items-center gap-2">
-                                <i class="fa-solid fa-circle-check text-sky-600"></i>
-                                <span>National impact on economic, social, and trade development</span>
-                            </li>
-                        </ul>
-                    </div>
-                </div>
-
-                <div class="text-center">
-                    <a href="/about" class="inline-flex items-center gap-2.5 bg-primary-600 hover:bg-primary-700 text-white font-bold px-8 py-3.5 rounded-lg shadow-md transition-all text-sm">
-                        <span>Explore More About ETEF</span>
-                        <i class="fa-solid fa-arrow-right"></i>
-                    </a>
-                </div>
-            </div>
-        </section>
-
-        <!-- Commercial Sector Representation -->
-        <section class="py-20 bg-white border-b border-slate-200">
-            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                <div class="text-center max-w-3xl mx-auto mb-14">
-                    <span class="text-xs font-bold text-primary-600 uppercase tracking-wider bg-primary-50 px-3.5 py-1.5 rounded-full border border-primary-100">
-                        Sector Representation
-                    </span>
-                    <h2 class="text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight mt-3">
-                        <span id="home-coverage-heading">Comprehensive Transport Sub-Sector Coverage</span>
-                    </h2>
-                    <p class="text-slate-600 text-sm mt-3">
-                        From heavy cross-border freight convoys to nationwide inter-city passenger transit and multimodal dry port logistics terminals.
-                    </p>
-                </div>
-
-                <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
-                    <!-- Sector 1: Freight & Heavy Cargo -->
-                    <div class="card-hover-fx bg-white rounded-lg overflow-hidden border border-slate-200 shadow-sm flex flex-col justify-between group">
-                        <div>
-                            <div class="h-52 w-full overflow-hidden relative">
-                                <img src="/images/hero_truck.jpg" alt="Commercial Heavy Freight Truck" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
-                                <span class="absolute top-4 left-4 bg-primary-600/90 backdrop-blur-md text-white font-bold text-xs px-3 py-1 rounded-full shadow-sm">
-                                    Heavy Freight
-                                </span>
-                            </div>
-                            <div class="p-6">
-                                <h3 class="text-xl font-bold text-slate-900 mb-2">Freight & Heavy Cargo Transport</h3>
-                                <p class="text-xs text-slate-600 leading-relaxed mb-4">
-                                    Advocating for dry bulk, containerized flatbeds, and liquid fuel carriers operating along the vital Addis Ababa–Djibouti, Modjo, and regional distribution routes.
-                                </p>
-                                <div class="space-y-1.5 text-xs text-slate-700">
-                                    <div class="flex items-center gap-2">
-                                        <i class="fa-solid fa-check text-primary-600 text-[11px]"></i>
-                                        <span>Axle load & transit tariff standard facilitation</span>
-                                    </div>
-                                    <div class="flex items-center gap-2">
-                                        <i class="fa-solid fa-check text-primary-600 text-[11px]"></i>
-                                        <span>Corridor security and fuel transport protocols</span>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="p-6 pt-0">
-                            <a href="/about" class="text-xs font-bold text-primary-600 hover:text-primary-700 inline-flex items-center gap-1.5">
-                                <span>Learn Freight Mandate</span>
-                                <i class="fa-solid fa-arrow-right text-[10px]"></i>
-                            </a>
-                        </div>
-                    </div>
-
-                    <!-- Sector 2: Passenger Transit -->
-                    <div class="card-hover-fx bg-white rounded-lg overflow-hidden border border-slate-200 shadow-sm flex flex-col justify-between group">
-                        <div>
-                            <div class="h-52 w-full overflow-hidden relative">
-                                <img src="/images/passenger_transit.jpg" alt="Passenger Bus Fleet" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
-                                <span class="absolute top-4 left-4 bg-primary-600/90 backdrop-blur-md text-white font-bold text-xs px-3 py-1 rounded-full shadow-sm">
-                                    Public Transit
-                                </span>
-                            </div>
-                            <div class="p-6">
-                                <h3 class="text-xl font-bold text-slate-900 mb-2">Public & Inter-City Passenger Transit</h3>
-                                <p class="text-xs text-slate-600 leading-relaxed mb-4">
-                                    Representing regional bus associations, cross-country passenger fleets, and urban transit operators serving millions of citizens daily.
-                                </p>
-                                <div class="space-y-1.5 text-xs text-slate-700">
-                                    <div class="flex items-center gap-2">
-                                        <i class="fa-solid fa-check text-primary-600 text-[11px]"></i>
-                                        <span>Terminal safety & passenger service regulations</span>
-                                    </div>
-                                    <div class="flex items-center gap-2">
-                                        <i class="fa-solid fa-check text-primary-600 text-[11px]"></i>
-                                        <span>Cross-regional route licensing standardization</span>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="p-6 pt-0">
-                            <a href="/about" class="text-xs font-bold text-primary-600 hover:text-primary-700 inline-flex items-center gap-1.5">
-                                <span>Learn Transit Mandate</span>
-                                <i class="fa-solid fa-arrow-right text-[10px]"></i>
-                            </a>
-                        </div>
-                    </div>
-
-                    <!-- Sector 3: Multimodal Logistics -->
-                    <div class="card-hover-fx bg-white rounded-lg overflow-hidden border border-slate-200 shadow-sm flex flex-col justify-between group">
-                        <div>
-                            <div class="h-52 w-full overflow-hidden relative">
-                                <img src="/images/about_vision.jpg" alt="Dry Port Cargo Logistics" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
-                                <span class="absolute top-4 left-4 bg-primary-600/90 backdrop-blur-md text-white font-bold text-xs px-3 py-1 rounded-full shadow-sm">
-                                    Multimodal Hubs
-                                </span>
-                            </div>
-                            <div class="p-6">
-                                <h3 class="text-xl font-bold text-slate-900 mb-2">Logistics & Multimodal Operators</h3>
-                                <p class="text-xs text-slate-600 leading-relaxed mb-4">
-                                    Supporting freight forwarders, dry port cargo handlers, warehouse operators, and modern supply chain technology service providers.
-                                </p>
-                                <div class="space-y-1.5 text-xs text-slate-700">
-                                    <div class="flex items-center gap-2">
-                                        <i class="fa-solid fa-check text-primary-600 text-[11px]"></i>
-                                        <span>Modjo dry port dwell time reduction advocacy</span>
-                                    </div>
-                                    <div class="flex items-center gap-2">
-                                        <i class="fa-solid fa-check text-primary-600 text-[11px]"></i>
-                                        <span>Multimodal trade digitization & AfCFTA readiness</span>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="p-6 pt-0">
-                            <a href="/about" class="text-xs font-bold text-primary-600 hover:text-primary-700 inline-flex items-center gap-1.5">
-                                <span>Learn Logistics Mandate</span>
-                                <i class="fa-solid fa-arrow-right text-[10px]"></i>
-                            </a>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <!-- 6 Core Federation Services -->
-        <section class="py-20 bg-slate-50 border-b border-slate-200">
-            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                <div class="text-center max-w-3xl mx-auto mb-16">
-                    <span class="text-xs font-bold text-primary-600 uppercase tracking-wider bg-primary-50 px-3.5 py-1.5 rounded-full border border-primary-100">
-                        Core Services
-                    </span>
-                    <h2 class="text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight mt-3">
-                        How We Empower Transport Employers
-                    </h2>
-                    <p class="text-slate-600 text-sm mt-3">
-                        Six official statutory service pillars established to protect employers' legal and commercial interests nationwide.
-                    </p>
-                </div>
-
-                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-                    <div class="bg-white p-7 rounded-lg border border-slate-200 shadow-sm hover:shadow-md transition-all">
-                        <div class="w-12 h-12 rounded-lg bg-primary-50 text-primary-600 flex items-center justify-center text-xl mb-5">
-                            <i class="fa-solid fa-scale-balanced"></i>
-                        </div>
-                        <h3 class="font-bold text-slate-900 text-lg mb-2">Legal Representation & Defense</h3>
-                        <p class="text-xs text-slate-600 leading-relaxed">
-                            Representing transport employers before judicial courts, administrative tribunals, and arbitration boards to protect business assets and contractual rights.
-                        </p>
-                    </div>
-
-                    <div class="bg-white p-7 rounded-lg border border-slate-200 shadow-sm hover:shadow-md transition-all">
-                        <div class="w-12 h-12 rounded-lg bg-primary-50 text-primary-600 flex items-center justify-center text-xl mb-5">
-                            <i class="fa-solid fa-handshake-angle"></i>
-                        </div>
-                        <h3 class="font-bold text-slate-900 text-lg mb-2">Collective Bargaining</h3>
-                        <p class="text-xs text-slate-600 leading-relaxed">
-                            Leading structured negotiations with transport labor unions to establish fair, productive, and balanced collective agreements under Proclamation No. 1156/2012.
-                        </p>
-                    </div>
-
-                    <div class="bg-white p-7 rounded-lg border border-slate-200 shadow-sm hover:shadow-md transition-all">
-                        <div class="w-12 h-12 rounded-lg bg-primary-50 text-primary-600 flex items-center justify-center text-xl mb-5">
-                            <i class="fa-solid fa-scroll"></i>
-                        </div>
-                        <h3 class="font-bold text-slate-900 text-lg mb-2">Policy & Regulatory Reform</h3>
-                        <p class="text-xs text-slate-600 leading-relaxed">
-                            Conducting empirical research and consulting with federal ministries on transit tariffs, taxation, customs checkpoints, and logistics master plans.
-                        </p>
-                    </div>
-
-                    <div class="bg-white p-7 rounded-lg border border-slate-200 shadow-sm hover:shadow-md transition-all">
-                        <div class="w-12 h-12 rounded-lg bg-primary-50 text-primary-600 flex items-center justify-center text-xl mb-5">
-                            <i class="fa-solid fa-user-graduate"></i>
-                        </div>
-                        <h3 class="font-bold text-slate-900 text-lg mb-2">Professional Training</h3>
-                        <p class="text-xs text-slate-600 leading-relaxed">
-                            Delivering specialized leadership, fleet management, logistics technology, and workplace occupational safety programs for enterprise members.
-                        </p>
-                    </div>
-
-                    <div class="bg-white p-7 rounded-lg border border-slate-200 shadow-sm hover:shadow-md transition-all">
-                        <div class="w-12 h-12 rounded-lg bg-primary-50 text-primary-600 flex items-center justify-center text-xl mb-5">
-                            <i class="fa-solid fa-network-wired"></i>
-                        </div>
-                        <h3 class="font-bold text-slate-900 text-lg mb-2">Freight Market Networking</h3>
-                        <p class="text-xs text-slate-600 leading-relaxed">
-                            Connecting member fleets with domestic and cross-border commercial opportunities, industrial parks, and agricultural export corridors.
-                        </p>
-                    </div>
-
-                    <div class="bg-white p-7 rounded-lg border border-slate-200 shadow-sm hover:shadow-md transition-all">
-                        <div class="w-12 h-12 rounded-lg bg-primary-50 text-primary-600 flex items-center justify-center text-xl mb-5">
-                            <i class="fa-solid fa-globe"></i>
-                        </div>
-                        <h3 class="font-bold text-slate-900 text-lg mb-2">Exhibitions & Symposia</h3>
-                        <p class="text-xs text-slate-600 leading-relaxed">
-                            Hosting nationwide transport expos, vehicle technology showcases, and high-level tripartite conferences on logistics modernization.
-                        </p>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <!-- CTA Section (Clean White / Light Brand Card) -->
-        <section class="py-20 bg-white border-t border-slate-200 text-slate-900 relative">
-            <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-center relative z-10">
-                <span class="text-xs font-bold text-primary-700 uppercase tracking-wider bg-primary-50 px-4 py-1.5 rounded-full border border-primary-200 inline-block mb-4">
-                    Join the Apex National Voice
+              <!-- Crisp Foreground Text & CTA Buttons aligned directly beneath Logo & Home Tab -->
+              <div class="relative z-10 pr-14 sm:pr-20">
+                <span class="inline-block text-xs sm:text-[13px] font-medium text-white/95 mb-1">
+                  ${isAm ? "አዲስ መረጃ" : "New Update"}
                 </span>
-                <h2 class="text-3xl sm:text-5xl font-extrabold tracking-tight text-slate-900 mb-4">
-                    Ready to Strengthen Your Transport Enterprise?
-                </h2>
-                <p class="text-slate-600 text-base max-w-2xl mx-auto mb-8 leading-relaxed">
-                    Join 17 employers' associations and over 6,652 commercial operators. Benefit from collective legal representation, dispute resolution, and regulatory advocacy.
-                </p>
-                <div class="flex flex-wrap items-center justify-center gap-4">
-                    <a href="/membership" class="px-8 py-4 bg-primary-600 hover:bg-primary-700 text-white font-bold rounded-lg text-sm shadow-md hover:shadow-lg transition-all">
-                        Apply for Membership
-                    </a>
-                    <a href="/contact" class="px-8 py-4 bg-slate-900 hover:bg-slate-800 text-white font-semibold rounded-lg text-sm shadow-sm transition-all">
-                        Contact Secretariat
-                    </a>
+                <h1 class="text-2xl sm:text-[27px] lg:text-[30px] font-bold text-white tracking-[-0.015em] leading-[1.2] mb-5 max-w-[440px]">
+                  ${isAm ? "የኢትዮጵያ ትራንስፖርት አሠሪዎች የጋራ ድምፅ።" : "Voice of Ethiopia's transport employers."}
+                </h1>
+                
+                <div class="pl-2 sm:pl-3 flex flex-wrap items-center gap-5 sm:gap-12">
+                  <!-- Join Now Button (Figma exact: Solid deep royal blue #00158a; navigates to Sign Up) -->
+                  <a href="/signup" class="bg-[#00158a] hover:bg-[#0020b8] text-white font-semibold text-xs sm:text-sm min-w-[140px] sm:min-w-[152px] h-[42px] px-6 rounded-[7px] shadow-sm transition no-underline inline-flex items-center justify-center">
+                    ${isAm ? "አሁን ይቀላቀሉ" : "Join Now"}
+                  </a>
+                  <!-- Explorer About Us Button (Figma exact: Crisp 1.5px white outline) -->
+                  <a href="/about" class="border-[1.5px] border-white bg-transparent text-white hover:bg-white hover:text-[#00158a] font-semibold text-xs sm:text-sm min-w-[140px] sm:min-w-[152px] h-[42px] px-5 rounded-[7px] transition no-underline inline-flex items-center justify-center">
+                    ${isAm ? "ስለ እኛ ይወቁ" : "Explorer About Us"}
+                  </a>
                 </div>
+              </div>
             </div>
-        </section>
-        <!-- Sections hydrated by the authenticated publishing CMS -->
-        <div id="homepage-cms-sections"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. FOUR NEWS HIGHLIGHT CARDS (Figma Screenshot 2: Elevated white container below hero) -->
+      <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-8 sm:mt-10 mb-16 relative z-20">
+        <div class="bg-white rounded-[10px] shadow-[0_4px_24px_rgba(0,0,0,0.08)] border border-slate-100 p-6 sm:p-8">
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
+            <!-- Card 1: Conference Hall -->
+            <article class="bg-white rounded-[7px] overflow-hidden shadow-xs flex flex-col group hover:-translate-y-1 transition-transform">
+              <div class="aspect-[16/10] overflow-hidden bg-slate-100">
+                <img src="/images/news_conference.jpg" alt="News Update" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />
+              </div>
+              <div class="bg-[#00158a] text-white p-4 flex-1 flex flex-col justify-start rounded-b-[7px] min-h-[112px]">
+                <span class="text-[10.5px] font-medium text-blue-100/95 block mb-1.5">
+                  ${isAm ? "አዲስ ማስታወቂያ" : "New Update"}
+                </span>
+                <p class="text-xs font-medium leading-[1.45] line-clamp-3">
+                  ${isAm 
+                    ? "በትራንስፖርት ዘርፉ የቅድመ-ጉዞ ጥገና ማረጋገጫና የተሽከርካሪ ደህንነት አሰራርን በተመለከተ የተዘጋጀ ተግባራዊ መመሪያ..." 
+                    : "A practical look at preventative maintenance checklists and developing an sector-wide..."}
+                </p>
+              </div>
+            </article>
+
+            <!-- Card 2: Association Meeting -->
+            <article class="bg-white rounded-[7px] overflow-hidden shadow-xs flex flex-col group hover:-translate-y-1 transition-transform">
+              <div class="aspect-[16/10] overflow-hidden bg-slate-100">
+                <img src="/images/news_association_meeting.jpg" alt="Association Meeting" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />
+              </div>
+              <div class="bg-[#00158a] text-white p-4 flex-1 flex flex-col justify-start rounded-b-[7px] min-h-[112px]">
+                <span class="text-[10.5px] font-medium text-blue-100/95 block mb-1.5">
+                  ${isAm ? "ጥቅምት 10፣ 2019" : "Oct 20, 2026"}
+                </span>
+                <p class="text-xs font-medium leading-[1.45] line-clamp-3">
+                  ${isAm 
+                    ? "የአባላት አስተያየት መስጫ መድረኮች በሶስትዮሽ የሥራ ውይይቶች ወቅት ጠንካራ የፖሊሲ ግብአቶችን ለማቅረብ ያላቸው ሚና..." 
+                    : "How active member feedback channels help craft effective submissions during tripartite labor..."}
+                </p>
+              </div>
+            </article>
+
+            <!-- Card 3: Mechanic Tire & Safety -->
+            <article class="bg-white rounded-[7px] overflow-hidden shadow-xs flex flex-col group hover:-translate-y-1 transition-transform">
+              <div class="aspect-[16/10] overflow-hidden bg-slate-100">
+                <img src="/images/news_mechanic_tire.jpg" alt="Safety and Training" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />
+              </div>
+              <div class="bg-[#00158a] text-white p-4 flex-1 flex flex-col justify-start rounded-b-[7px] min-h-[112px]">
+                <span class="text-[10.5px] font-medium text-blue-100/95 block mb-1.5">
+                  ${isAm ? "ደህንነትና ስልጠና፣ መስከረም 17" : "Safety & Skills,Training, Sep 27, 2026"}
+                </span>
+                <p class="text-xs font-medium leading-[1.45] line-clamp-3">
+                  ${isAm 
+                    ? "የከባድ ጭነት ተሽከርካሪ ጎማዎችና ብሬክ ጥገና ደንቦችን ተግባራዊ በማድረግ የኮሪደር አደጋዎችን በከፍተኛ ሁኔታ መቀነስ..." 
+                    : "A practical look at preventative maintenance checklists and developing an sector-wide..."}
+                </p>
+              </div>
+            </article>
+
+            <!-- Card 4: Mountain Truck Transit -->
+            <article class="bg-white rounded-[7px] overflow-hidden shadow-xs flex flex-col group hover:-translate-y-1 transition-transform">
+              <div class="aspect-[16/10] overflow-hidden bg-slate-100">
+                <img src="/images/news_mountain_truck.jpg" alt="Transit Report" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />
+              </div>
+              <div class="bg-[#00158a] text-white p-4 flex-1 flex flex-col justify-start rounded-b-[7px] min-h-[112px]">
+                <span class="text-[10.5px] font-medium text-blue-100/95 block mb-1.5">
+                  ${isAm ? "ሪፖርት፣ ነሐሴ 9፣ 2018" : "Report, Aug 15, 2026"}
+                </span>
+                <p class="text-xs font-medium leading-[1.45] line-clamp-3">
+                  ${isAm 
+                    ? "ገንቢ የሶስትዮሽ ውይይቶች፣ የተጠናከረ የትራንዚት ደህንነት እና ተቋማዊ የሕግ ጥበቃ ለትራንስፖርት አሠሪዎች ያላቸው ጠቀሜታ..." 
+                    : "Why constructive dialogue, safer transit operations, and institutional legal defense matter for transport employers and the..."}
+                </p>
+              </div>
+            </article>
+          </div>
+
+          <!-- Centered Read More Button (Figma Screenshot 2) -->
+          <div class="text-center mt-6">
+            <a href="/news" class="inline-block bg-[#00158a] hover:bg-[#00106e] text-white font-semibold text-xs sm:text-sm px-6 py-2.5 rounded-[7px] shadow-xs transition no-underline">
+              ${isAm ? "ተጨማሪ አንብብ &gt;&gt;" : "Read More &gt;&gt;"}
+            </a>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. WHO WE ARE? SECTION (Figma Screenshot 2 & 3) -->
+      <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-14">
+        <div>
+          <span class="text-[11px] font-medium text-slate-600 uppercase tracking-wide block mb-1">
+            ${isAm ? "ስለ እኛ" : "ABOUT US"}
+          </span>
+          <h2 class="text-2xl sm:text-[28px] font-medium text-slate-950 tracking-tight mb-3">
+            ${isAm ? "እኛ ማን ነን?" : "Who We Are?"}
+          </h2>
+          <p class="text-sm text-slate-800 leading-relaxed max-w-2xl mb-6 font-normal">
+            ${isAm 
+              ? "ግንቦት 4 ቀን 2010 ዓ.ም ከ6,652 በላይ አባላትን ባቀፉ 17 የአሠሪ ማኅበራት የተመሠረተ። በኢትዮጵያ የትራንስፖርት ዘርፍ የኢንዱስትሪ ሰላምን፣ የሕግ ድጋፍንና የአሰራር ቅልጥፍናን ለማረጋገጥ የሚሰራ ብሔራዊ ፌዴሬሽን ነው።" 
+              : "Established on May 12, 2018 (Ginbot 4, 2010 E.C.) by 17 employers' associations comprising over 6,652 members. Dedicated to industrial peace, legal advocacy, and operational efficiency across Ethiopia's transport sector."}
+          </p>
+          <div class="text-center">
+            <a href="/about" class="inline-block bg-[#00158a] hover:bg-[#00106e] text-white font-semibold text-xs sm:text-sm px-6 py-2.5 rounded-[7px] shadow-xs transition no-underline">
+              ${isAm ? "ስለ እኛ ይወቁ &gt;&gt;" : "Explorer About Us &gt;&gt;"}
+            </a>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. WHY WE EXIST? SECTION (Figma Screenshot 3: 6 compact cards in #eaf2ff) -->
+      <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-16">
+        <div>
+          <span class="text-[11px] font-medium text-slate-600 uppercase tracking-wide block mb-1">
+            ${isAm ? "አገልግሎቶች" : "SERVICES"}
+          </span>
+          <h2 class="text-2xl sm:text-[28px] font-medium text-slate-950 tracking-tight mb-7">
+            ${isAm ? "ለምን እንኖራለን?" : "Why We Exist?"}
+          </h2>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-10 max-w-5xl">
+            <!-- 1. Advocacy & Lobby -->
+            <div class="bg-[#eaf2ff] px-5 py-5 rounded-[7px] flex flex-col items-center justify-center text-center gap-2 border border-blue-100/50 shadow-2xs hover:shadow-xs transition">
+              <i class="fa-solid fa-handshake text-2xl text-[#00158a]"></i>
+              <span class="text-sm font-bold text-[#00158a]">${isAm ? "ጥብቅና እና ተሟጋችነት" : "Advocacy & Lobby"}</span>
+            </div>
+
+            <!-- 2. Industrial Relations -->
+            <div class="bg-[#eaf2ff] px-5 py-5 rounded-[7px] flex flex-col items-center justify-center text-center gap-2 border border-blue-100/50 shadow-2xs hover:shadow-xs transition">
+              <i class="fa-solid fa-users text-2xl text-[#00158a]"></i>
+              <span class="text-sm font-bold text-[#00158a]">${isAm ? "የኢንዱስትሪ ግንኙነት" : "Industrial Relations"}</span>
+            </div>
+
+            <!-- 3. Global Linkages -->
+            <div class="bg-[#eaf2ff] px-5 py-5 rounded-[7px] flex flex-col items-center justify-center text-center gap-2 border border-blue-100/50 shadow-2xs hover:shadow-xs transition">
+              <i class="fa-solid fa-globe text-2xl text-[#00158a]"></i>
+              <span class="text-sm font-bold text-[#00158a]">${isAm ? "ዓለም አቀፍ ትስስር" : "Global Linkages"}</span>
+            </div>
+
+            <!-- 4. Input for Regulatory Reform -->
+            <div class="bg-[#eaf2ff] px-5 py-5 rounded-[7px] flex flex-col items-center justify-center text-center gap-2 border border-blue-100/50 shadow-2xs hover:shadow-xs transition">
+              <i class="fa-solid fa-scale-balanced text-2xl text-[#00158a]"></i>
+              <span class="text-sm font-bold text-[#00158a]">${isAm ? "የሕግና ፖሊሲ ግብአት" : "Input for Regulatory Reform"}</span>
+            </div>
+
+            <!-- 5. Training -->
+            <div class="bg-[#eaf2ff] px-5 py-5 rounded-[7px] flex flex-col items-center justify-center text-center gap-2 border border-blue-100/50 shadow-2xs hover:shadow-xs transition">
+              <i class="fa-solid fa-chalkboard-user text-2xl text-[#00158a]"></i>
+              <span class="text-sm font-bold text-[#00158a]">${isAm ? "ስልጠናና አቅም ግንባታ" : "Training"}</span>
+            </div>
+
+            <!-- 6. Sector Growth -->
+            <div class="bg-[#eaf2ff] px-5 py-5 rounded-[7px] flex flex-col items-center justify-center text-center gap-2 border border-blue-100/50 shadow-2xs hover:shadow-xs transition">
+              <i class="fa-solid fa-chart-line text-2xl text-[#00158a]"></i>
+              <span class="text-sm font-bold text-[#00158a]">${isAm ? "የዘርፉ ሁለንተናዊ እድገት" : "Sector Growth"}</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. COLLABORATIVE ECOSYSTEM: WHO WORKS WITH US? (Figma Screenshot 4: Full-color partner & sponsor logos) -->
+      <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-14">
+        <div>
+          <span class="text-[11px] font-medium text-slate-600 uppercase tracking-wide block mb-1">
+            ${isAm ? "የትብብር ስነ-ምህዳር" : "COLLABORATIVE ECOSYSTEM"}
+          </span>
+          <h2 class="text-2xl sm:text-[28px] font-medium text-slate-950 tracking-tight mb-2">
+            ${isAm ? "ከእኛ ጋር ማን ይሰራል?" : "Who Works With Us ?"}
+          </h2>
+          <p class="text-xs sm:text-sm text-slate-700 font-normal mb-6">
+            ${isAm 
+              ? "የኢትዮጵያን የትራንስፖርት ዘርፍ የሚያሳድጉ ስትራቴጂካዊ ተቋማትና የንግድ አጋሮች፣ እንዲሁም ስፖንሰሮች።" 
+              : "Strategic Institutional And Commercial Partners Driving Ethiopia's Transport Sector Forward. And Sponsors."}
+          </p>
+
+          <!-- Full-Color Partner & Sponsor Logos Bar (Figma Screenshot 4) -->
+          <div class="bg-white py-5 px-4">
+            <div class="flex items-center justify-between gap-6 sm:gap-8 overflow-x-auto py-2">
+              <img src="/images/sponsors/4 Awash-Insurance-Company-SC-Ethiopia.jpg" alt="Awash Insurance Company" class="h-11 sm:h-13 object-contain shrink-0 hover:scale-105 transition" />
+              <img src="/images/sponsors/6 Tsehay-Insurance-SC.jpg" alt="Tsehay Insurance S.C." class="h-11 sm:h-13 object-contain shrink-0 hover:scale-105 transition" />
+              <img src="/images/sponsors/Equatorial-Business-Group-Vacancy-e1712672358649.webp" alt="Equatorial Business Group" class="h-11 sm:h-13 object-contain shrink-0 hover:scale-105 transition" />
+              <img src="/images/partner_era.png" alt="Ethiopian Roads Administration" class="h-11 sm:h-13 object-contain shrink-0 hover:scale-105 transition" />
+              <img src="/images/sponsors/1 nile isc.png" alt="Nile Insurance Company" class="h-11 sm:h-13 object-contain shrink-0 hover:scale-105 transition" />
+              <img src="/images/partner_cbe.png" alt="Commercial Bank of Ethiopia" class="h-11 sm:h-13 object-contain shrink-0 hover:scale-105 transition" />
+              <img src="/images/sponsors/2 ESL_Logo.png" alt="Ethiopian Shipping and Logistics" class="h-11 sm:h-13 object-contain shrink-0 hover:scale-105 transition" />
+              <img src="/images/sponsors/3  AfICh.png" alt="Africa Insurance Company" class="h-11 sm:h-13 object-contain shrink-0 hover:scale-105 transition" />
+              <img src="/images/sponsors/5 global isc.webp" alt="Global Insurance Company" class="h-11 sm:h-13 object-contain shrink-0 hover:scale-105 transition" />
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 6. WHY AND HOW TO BECOME A MEMBER OR PARTNER? (Figma Screenshot 4 & 5: Slanted pale-blue banner + bottom CTA strip below it) -->
+      <section class="relative bg-[#eef5fd] border-y border-blue-100/70 py-10 sm:py-12 overflow-hidden mb-10">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative">
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+            <!-- Watermark Question Mark in Background -->
+            <span class="absolute left-12 -top-6 text-[220px] font-black text-white/80 select-none pointer-events-none leading-none z-0">?</span>
+
+            <!-- Left Title & Chevrons (Figma Screenshot 4) -->
+            <div class="lg:col-span-7 relative z-10 flex items-center gap-6">
+              <div>
+                <h2 class="text-3xl sm:text-4xl lg:text-[42px] font-normal text-[#00158a] tracking-tight leading-[1.15]">
+                  ${isAm ? "እንዴት እና ለምን<br/>አባል ወይም አጋር መሆን ይቻላል?" : "WHY AND HOW<br/>TO BECOME"}
+                </h2>
+                <span class="block text-base sm:text-xl font-semibold text-[#00158a] mt-1 tracking-wide">
+                  ${isAm ? "" : "A MEMBER OR PARTNER?"}
+                </span>
+              </div>
+              <div class="hidden sm:flex items-center text-4xl font-light text-[#00158a]/70 tracking-tighter select-none">&gt;&gt;</div>
+            </div>
+
+            <!-- Right Video Player Container (Figma Screenshot 4 & 5: Play And Watch The Video! + Peach player inside grey frame) -->
+            <div class="lg:col-span-5 relative z-10 flex flex-col items-center">
+              <div class="flex items-center gap-2 font-medium text-sm sm:text-base text-[#00158a] mb-2.5 self-start sm:self-center">
+                <i class="fa-solid fa-clapperboard"></i>
+                <span>${isAm ? "ቪዲዮውን ይመልከቱ!" : "Play And Watch The Video!"}</span>
+              </div>
+              <a href="/about" class="w-full max-w-md bg-[#cfcfcf] p-4 sm:p-5 shadow-xs block no-underline group">
+                <div class="w-full aspect-[16/10] bg-[#fbebe1] shadow-sm flex items-center justify-center p-6 group-hover:brightness-95 transition">
+                  <img src="/images/windows-media-player.avif" alt="Play Video" class="w-16 h-16 sm:w-20 sm:h-20 object-contain drop-shadow group-hover:scale-110 transition-transform" />
+                </div>
+              </a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Ready To Strengthen CTA Strip below pale blue section (Figma Screenshot 5 & 6) -->
+      <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-2 pb-4">
+        <div class="flex flex-col sm:flex-row items-center justify-around gap-6">
+          <h3 class="text-2xl sm:text-[26px] font-normal text-slate-900 tracking-tight leading-snug text-center sm:text-left">
+            ${isAm ? "የትራንስፖርት ዘርፍዎን<br/>ለማጠናከር ዝግጁ ነዎት?" : "Ready To Strengthen<br/>Your Transport Sector?"}
+          </h3>
+          <a href="/signup" class="inline-block bg-[#00158a] hover:bg-[#00106e] text-white font-semibold text-xs sm:text-sm px-8 py-3 rounded-[7px] shadow-sm transition no-underline shrink-0">
+            ${isAm ? "አሁን ይቀላቀሉ" : "JOIN NOW"}
+          </a>
+        </div>
+      </section>
     </main>
 
-    ${renderFooter("ENG")}
-`;
-
-const homeAm = `
-    ${renderNavbar("/", "አማ")}
-
-    <main class="flex-grow">
-        <!-- Hero Section (Auto-Rotating Transport Imagery) -->
-        <section id="hero-section" class="relative text-white pt-16 pb-14 sm:pt-20 sm:pb-16 border-b border-slate-800/40 overflow-hidden min-h-[640px] flex flex-col justify-between">
-            <!-- Background Image Slides -->
-            <div id="hero-slider-container" class="absolute inset-0 z-0 overflow-hidden pointer-events-none">
-                <div class="hero-bg-slide absolute inset-0 bg-cover bg-center transition-all duration-1000 ease-in-out opacity-100 scale-100" style="background-image: url('/images/hero_expressway.jpg');"></div>
-                <div class="hero-bg-slide absolute inset-0 bg-cover bg-center transition-all duration-1000 ease-in-out opacity-0 scale-105" style="background-image: url('/images/hero_truck.jpg');"></div>
-                <div class="hero-bg-slide absolute inset-0 bg-cover bg-center transition-all duration-1000 ease-in-out opacity-0 scale-105" style="background-image: url('/images/news_mountain_truck.jpg');"></div>
-                <div class="hero-bg-slide absolute inset-0 bg-cover bg-center transition-all duration-1000 ease-in-out opacity-0 scale-105" style="background-image: url('/images/news_logistics_hub.jpg');"></div>
-                <div class="hero-bg-slide absolute inset-0 bg-cover bg-center transition-all duration-1000 ease-in-out opacity-0 scale-105" style="background-image: url('/images/passenger_transit.jpg');"></div>
-
-                <!-- Gradient Overlay -->
-                <div class="absolute inset-0 bg-gradient-to-b from-slate-950/80 via-slate-900/60 to-slate-950/85 backdrop-blur-[1px]"></div>
-                <div class="absolute inset-0 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-primary-600/25 via-transparent to-transparent"></div>
-            </div>
-
-            <!-- Floating Slide Arrows -->
-            <button id="hero-slide-prev" class="hidden md:flex absolute left-4 sm:left-6 top-1/2 -translate-y-1/2 z-20 w-11 h-11 rounded-full bg-black/40 hover:bg-black/70 text-white/80 hover:text-white border border-white/20 items-center justify-center transition-all cursor-pointer backdrop-blur-sm shadow-lg hover:scale-105" aria-label="ቀዳሚ ምስል">
-                <i class="fa-solid fa-chevron-left text-sm"></i>
-            </button>
-            <button id="hero-slide-next" class="hidden md:flex absolute right-4 sm:right-6 top-1/2 -translate-y-1/2 z-20 w-11 h-11 rounded-full bg-black/40 hover:bg-black/70 text-white/80 hover:text-white border border-white/20 items-center justify-center transition-all cursor-pointer backdrop-blur-sm shadow-lg hover:scale-105" aria-label="ቀጣይ ምስል">
-                <i class="fa-solid fa-chevron-right text-sm"></i>
-            </button>
-
-            <!-- Foreground Content -->
-            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center relative z-10 w-full">
-                <!-- Fancy Promotional Banner -->
-                <a href="#promotion" class="promo-modal-trigger inline-flex items-center p-1 sm:p-1.5 pr-4 rounded-full bg-slate-900/80 border border-amber-400/50 shadow-[0_0_25px_rgba(245,158,11,0.25)] hover:shadow-[0_0_35px_rgba(245,158,11,0.4)] backdrop-blur-xl mb-6 transition-all group cursor-pointer hover:border-amber-300 transform hover:-translate-y-0.5">
-                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-extrabold uppercase tracking-wider bg-gradient-to-r from-amber-500 to-orange-500 text-slate-950 shadow-md">
-                        <span class="w-2 h-2 rounded-full bg-white animate-ping"></span>
-                        <i class="fa-solid fa-bullhorn text-[10px]"></i>
-                        <span>ልዩ ማስተዋወቂያ 2026</span>
-                    </span>
-                    <span class="mx-3 text-xs sm:text-sm font-semibold text-white/95 group-hover:text-amber-200 transition-colors flex items-center gap-2">
-                        <span>ብሔራዊ የንግድ ትራንስፖርት ጉባኤና የፍሊት ኤክስፖ • ምዝገባ ተጀመረ</span>
-                        <i class="fa-solid fa-arrow-right text-[11px] text-amber-400 group-hover:translate-x-1 transition-transform"></i>
-                    </span>
-                </a>
-
-                <!-- Headline -->
-                <h1 class="text-4xl sm:text-6xl lg:text-7xl font-extrabold text-white tracking-tight leading-[1.12] max-w-4xl mx-auto mb-6 drop-shadow-md">
-                    ለኢትዮጵያ የትራንስፖርት<br />
-                    አሠሪዎች ጠንካራና<br />
-                    ተደማጭ የጋራ ድምፅ።
-                </h1>
-
-                <!-- Subtitle -->
-                <p class="text-base sm:text-lg text-slate-200 max-w-2xl mx-auto leading-relaxed mb-8 drop-shadow">
-                    የትራንስፖርት አሠሪዎችን በአንድነት በማስተባበር፣ የአባላትን የጋራ መብትና ጥቅም በማስጠበቅ ለዘላቂና ሰላማዊ የትራንስፖርት ኢንዱስትሪ እንሰራለን።
-                </p>
-
-                <!-- Action Buttons -->
-                <div class="flex flex-wrap items-center justify-center gap-4 mb-10 sm:mb-12">
-                    <a href="/about" class="inline-flex items-center gap-2 bg-white/10 hover:bg-white/20 text-white border border-white/30 backdrop-blur-md px-6 py-3.5 rounded-lg font-semibold text-sm shadow-lg transition-all hover:border-white/50">
-                        <span>ስለ ፌዴሬሽኑ ይወቁ</span>
-                        <i class="fa-solid fa-arrow-right text-xs"></i>
-                    </a>
-                    <a href="/membership" class="inline-flex items-center gap-2 bg-primary-600 hover:bg-primary-500 text-white px-7 py-3.5 rounded-lg font-bold text-sm shadow-xl shadow-primary-600/40 transition-all transform hover:-translate-y-0.5">
-                        <span>አባል ይሁኑ</span>
-                        <i class="fa-solid fa-user-plus text-xs"></i>
-                    </a>
-                </div>
-
-                <!-- Floating Glassmorphic Institutional Stats -->
-                <div class="max-w-5xl mx-auto">
-                    <div class="grid grid-cols-2 md:grid-cols-4 gap-4 sm:gap-6">
-                        <div class="bg-white/95 hover:bg-white p-6 rounded-lg border border-white/50 shadow-2xl hover:shadow-cyan-500/10 transition-all card-hover-fx text-left backdrop-blur-md">
-                            <div class="w-11 h-11 rounded-lg bg-primary-100 text-primary-600 flex items-center justify-center mb-3.5 text-lg">
-                                <i class="fa-solid fa-users-viewfinder"></i>
-                            </div>
-                            <span class="text-2xl sm:text-3xl font-extrabold text-slate-900 block">6,652+</span>
-                            <span class="text-xs font-semibold text-slate-700 block mt-1">የተመዘገቡ አባላት</span>
-                            <span class="text-[11px] text-slate-500 block mt-0.5">የትራንስፖርት ኦፕሬተሮች</span>
-                        </div>
-
-                        <div class="bg-white/95 hover:bg-white p-6 rounded-lg border border-white/50 shadow-2xl hover:shadow-cyan-500/10 transition-all card-hover-fx text-left backdrop-blur-md">
-                            <div class="w-11 h-11 rounded-lg bg-primary-100 text-primary-600 flex items-center justify-center mb-3.5 text-lg">
-                                <i class="fa-solid fa-sitemap"></i>
-                            </div>
-                            <span class="text-2xl sm:text-3xl font-extrabold text-slate-900 block">17</span>
-                            <span class="text-xs font-semibold text-slate-700 block mt-1">የአሠሪ ማኅበራት</span>
-                            <span class="text-[11px] text-slate-500 block mt-0.5">ብሔራዊና ክልላዊ ማኅበራት</span>
-                        </div>
-
-                        <div class="bg-white/95 hover:bg-white p-6 rounded-lg border border-white/50 shadow-2xl hover:shadow-cyan-500/10 transition-all card-hover-fx text-left backdrop-blur-md">
-                            <div class="w-11 h-11 rounded-lg bg-primary-100 text-primary-600 flex items-center justify-center mb-3.5 text-lg">
-                                <i class="fa-solid fa-route"></i>
-                            </div>
-                            <span class="text-2xl sm:text-3xl font-extrabold text-slate-900 block">4</span>
-                            <span class="text-xs font-semibold text-slate-700 block mt-1">ስትራቴጂካዊ የንግድ ኮሪደሮች</span>
-                            <span class="text-[11px] text-slate-500 block mt-0.5">ጅቡቲ፣ ሞጆ፣ ሞያሌ፣ በርበራ</span>
-                        </div>
-
-                        <div class="bg-white/95 hover:bg-white p-6 rounded-lg border border-white/50 shadow-2xl hover:shadow-cyan-500/10 transition-all card-hover-fx text-left backdrop-blur-md">
-                            <div class="w-11 h-11 rounded-lg bg-primary-100 text-primary-600 flex items-center justify-center mb-3.5 text-lg">
-                                <i class="fa-solid fa-certificate"></i>
-                            </div>
-                            <span class="text-xl sm:text-2xl font-extrabold text-slate-900 block">ግንቦት 04/2010</span>
-                            <span class="text-xs font-semibold text-slate-700 block mt-1">ሕጋዊ የትራንስፖርት አሰሪዎች ፌዴሬሽን የምስረታ ጊዜ</span>
-                            <span class="text-[11px] text-slate-500 block mt-0.5">የሰራተኛና ማህበራዊ ጉዳይ ሚኒስቴር እውቅና</span>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-
-        <!-- INSTITUTIONAL CHARTER, MISSION & VISION (Pure Amharic) -->
-        <section class="py-20 bg-slate-50 border-b border-slate-200">
-            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                <div class="text-center max-w-3xl mx-auto mb-16">
-                    <span class="text-xs font-bold text-primary-600 uppercase tracking-wider bg-primary-50 px-3.5 py-1.5 rounded-full border border-primary-100">
-                        ሕጋዊ የፌዴሬሽኑ መተዳደሪያ ደንብ
-                    </span>
-                    <h2 class="text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight mt-3">
-                        የኢትዮጵያ የትራንስፖርት አሠሪዎች ከፍተኛ ብሔራዊ ተቋም
-                    </h2>
-                    <p class="text-slate-600 text-sm mt-3 leading-relaxed">
-                        በኅዳር 2009 ዓ/ም በ39 ማኅበራት ውሳኔ ተመስርቶ በኢፌዲሪ ሕገ-መንግሥት አንቀጽ 31 እና በአዋጅ ቁጥር 1156/2012 መሠረት ግንቦት 04 ቀን 2010 ዓ/ም ሕጋዊ የዕውቅና ምስክር ወረቀት ያገኘ ብሔራዊ ፌዴሬሽን።
-                    </p>
-                </div>
-
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-8 mb-12">
-                    <!-- Strategic Mission Card -->
-                    <div class="bg-white rounded-lg p-8 border border-slate-200 shadow-sm hover:shadow-md transition-all relative overflow-hidden group">
-                        <div class="w-14 h-14 rounded-lg bg-primary-50 text-primary-600 flex items-center justify-center text-2xl mb-6 group-hover:bg-primary-600 group-hover:text-white transition-colors">
-                            <i class="fa-solid fa-compass"></i>
-                        </div>
-                        <h3 class="text-2xl font-bold text-slate-900 mb-2">ተልዕኳችን</h3>
-                        <p class="text-primary-700 text-xs font-bold uppercase tracking-wider mb-3">
-                            የትራንስፖርት አሠሪዎችን መብት ማስከበርና ዘላቂ ዕድገትን ማረጋገጥ
-                        </p>
-                        <p class="text-sm text-slate-600 leading-relaxed mb-6">
-                            "የአባላት አሠሪዎችን ሕጋዊና ኢኮኖሚያዊ መብትና ጥቅም ማስጠበቅ፣ በዘርፉ አስተማማኝ የኢንዱስትሪ ሰላም መገንባት፣ የሕግና የሙያ ድጋፍ መስጠት እንዲሁም ለትራንስፖርት ፖሊሲዎች መሻሻል መሟገት።"
-                        </p>
-                        <ul class="space-y-2.5 text-xs text-slate-700">
-                            <li class="flex items-center gap-2">
-                                <i class="fa-solid fa-circle-check text-primary-600"></i>
-                                <span>የሕግ ከለላና የፍርድ ቤት ጠበቃ ውክልና መስጠት</span>
-                            </li>
-                            <li class="flex items-center gap-2">
-                                <i class="fa-solid fa-circle-check text-primary-600"></i>
-                                <span>የኅብረት ስምምነት ድርድርና የኢንዱስትሪ ሰላም ማረጋገጥ</span>
-                            </li>
-                            <li class="flex items-center gap-2">
-                                <i class="fa-solid fa-circle-check text-primary-600"></i>
-                                <span>ከመንግሥትና ዓለም አቀፍ ተቋማት ጋር የፖሊሲ ውይይት ማካሄድ</span>
-                            </li>
-                        </ul>
-                    </div>
-
-                    <!-- Strategic Vision Card -->
-                    <div class="bg-white rounded-lg p-8 border border-slate-200 shadow-sm hover:shadow-md transition-all relative overflow-hidden group">
-                        <div class="w-14 h-14 rounded-lg bg-sky-50 text-sky-600 flex items-center justify-center text-2xl mb-6 group-hover:bg-sky-600 group-hover:text-white transition-colors">
-                            <i class="fa-solid fa-eye"></i>
-                        </div>
-                        <h3 class="text-2xl font-bold text-slate-900 mb-2">ራዕያችን</h3>
-                        <p class="text-sky-700 text-xs font-bold uppercase tracking-wider mb-3">
-                            በኢትዮጵያ የትራንስፖርት ዘርፍ ጠንካራና ተደማጭ ተወካይ መሆን
-                        </p>
-                        <p class="text-sm text-slate-600 leading-relaxed mb-6">
-                            "በኢትዮጵያ የትራንስፖርት ዘርፍ ጠንካራና ተደማጭ የሆኑ አሠሪዎችን በብሔራዊና በዓለም አቀፍ ደረጃ በብቃት የሚወክል ተቋም ሆኖ ማየት።"
-                        </p>
-                        <ul class="space-y-2.5 text-xs text-slate-700">
-                            <li class="flex items-center gap-2">
-                                <i class="fa-solid fa-circle-check text-sky-600"></i>
-                                <span>የ17 አሠሪ ማኅበራት ብቸኛ ሕጋዊ የጋራ ድምፅ</span>
-                            </li>
-                            <li class="flex items-center gap-2">
-                                <i class="fa-solid fa-circle-check text-sky-600"></i>
-                                <span>ዋነኛ መርህ፡ የአባላቱ ርካታ</span>
-                            </li>
-                            <li class="flex items-center gap-2">
-                                <i class="fa-solid fa-circle-check text-sky-600"></i>
-                                <span>ለሀገራዊ ኢኮኖሚና ማኅበራዊ ዕድገት ቁልፍ አስተዋጽዖ ማበርከት</span>
-                            </li>
-                        </ul>
-                    </div>
-                </div>
-
-                <div class="text-center">
-                    <a href="/about" class="inline-flex items-center gap-2.5 bg-primary-600 hover:bg-primary-700 text-white font-bold px-8 py-3.5 rounded-lg shadow-md transition-all text-sm">
-                        <span>ስለ ፌዴሬሽኑ በዝርዝር ያንብቡ</span>
-                        <i class="fa-solid fa-arrow-right"></i>
-                    </a>
-                </div>
-            </div>
-        </section>
-
-        <!-- Commercial Sector Representation -->
-        <section class="py-20 bg-white border-b border-slate-200">
-            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                <div class="text-center max-w-3xl mx-auto mb-14">
-                    <span class="text-xs font-bold text-primary-600 uppercase tracking-wider bg-primary-50 px-3.5 py-1.5 rounded-full border border-primary-100">
-                        የትራንስፖርት ዘርፍ ውክልና
-                    </span>
-                    <h2 class="text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight mt-3">
-                        ሁሉን አቀፍ የትራንስፖርት ዘርፎች ሽፋን
-                    </h2>
-                    <p class="text-slate-600 text-sm mt-3">
-                        ከከባድ የድንበር ተሻጋሪ የጭነት ኮንቮዮች አንስቶ እስከ ሀገር አቀፍ የሕዝብ ትራንስፖርትና የመልቲሞዳል ደረቅ ወደብ ሎጂስቲክስ ድረስ።
-                    </p>
-                </div>
-
-                <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
-                    <!-- Sector 1: Freight & Heavy Cargo -->
-                    <div class="card-hover-fx bg-white rounded-lg overflow-hidden border border-slate-200 shadow-sm flex flex-col justify-between group">
-                        <div>
-                            <div class="h-52 w-full overflow-hidden relative">
-                                <img src="/images/hero_truck.jpg" alt="የከባድ ጭነት ትራንስፖርት" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
-                                <span class="absolute top-4 left-4 bg-primary-600/90 backdrop-blur-md text-white font-bold text-xs px-3 py-1 rounded-full shadow-sm">
-                                    የከባድ ጭነት
-                                </span>
-                            </div>
-                            <div class="p-6">
-                                <h3 class="text-xl font-bold text-slate-900 mb-2">የደረቅና የፈሳሽ ከባድ ጭነት ትራንስፖርት</h3>
-                                <p class="text-xs text-slate-600 leading-relaxed mb-4">
-                                    በአዲስ አበባ–ጅቡቲ፣ ሞጆና በክልል ዋና የንግድ መስመሮች የሚንቀሳቀሱ የደረቅ ጭነትና የፈሳሽ ነዳጅ ጫኝ ማኅበራትን መብት ማስጠበቅ።
-                                </p>
-                                <div class="space-y-1.5 text-xs text-slate-700">
-                                    <div class="flex items-center gap-2">
-                                        <i class="fa-solid fa-check text-primary-600 text-[11px]"></i>
-                                        <span>የትራንዚት ታሪፍና የክብደት ልኬት ማስተካከያ</span>
-                                    </div>
-                                    <div class="flex items-center gap-2">
-                                        <i class="fa-solid fa-check text-primary-600 text-[11px]"></i>
-                                        <span>የኮሪደር ደህንነትና የነዳጅ ማጓጓዣ ጥበቃ</span>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="p-6 pt-0">
-                            <a href="/about" class="text-xs font-bold text-primary-600 hover:text-primary-700 inline-flex items-center gap-1.5">
-                                <span>የጭነት ዘርፉን ተግባር ይወቁ</span>
-                                <i class="fa-solid fa-arrow-right text-[10px]"></i>
-                            </a>
-                        </div>
-                    </div>
-
-                    <!-- Sector 2: Passenger Transit -->
-                    <div class="card-hover-fx bg-white rounded-lg overflow-hidden border border-slate-200 shadow-sm flex flex-col justify-between group">
-                        <div>
-                            <div class="h-52 w-full overflow-hidden relative">
-                                <img src="/images/passenger_transit.jpg" alt="የሕዝብ ትራንስፖርት አውቶቡሶች" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
-                                <span class="absolute top-4 left-4 bg-primary-600/90 backdrop-blur-md text-white font-bold text-xs px-3 py-1 rounded-full shadow-sm">
-                                    የሕዝብ ትራንስፖርት
-                                </span>
-                            </div>
-                            <div class="p-6">
-                                <h3 class="text-xl font-bold text-slate-900 mb-2">የከተማና የሀገር አቋራጭ ሕዝብ ትራንስፖርት</h3>
-                                <p class="text-xs text-slate-600 leading-relaxed mb-4">
-                                    በየዕለቱ ለሚሊዮኖች ፈጣንና አስተማማኝ አገልግሎት የሚሰጡ የክልልና የሀገር አቋራጭ አውቶቡስ አሠሪዎችን መወከልና መደገፍ።
-                                </p>
-                                <div class="space-y-1.5 text-xs text-slate-700">
-                                    <div class="flex items-center gap-2">
-                                        <i class="fa-solid fa-check text-primary-600 text-[11px]"></i>
-                                        <span>የተርሚናል ደህንነትና የተሳፋሪ አገልግሎት ደንቦች</span>
-                                    </div>
-                                    <div class="flex items-center gap-2">
-                                        <i class="fa-solid fa-check text-primary-600 text-[11px]"></i>
-                                        <span>የመስመር ፈቃድ አሰጣጥና ቅንጅታዊ አሰራር</span>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="p-6 pt-0">
-                            <a href="/about" class="text-xs font-bold text-primary-600 hover:text-primary-700 inline-flex items-center gap-1.5">
-                                <span>የሕዝብ ትራንስፖርትን ተግባር ይወቁ</span>
-                                <i class="fa-solid fa-arrow-right text-[10px]"></i>
-                            </a>
-                        </div>
-                    </div>
-
-                    <!-- Sector 3: Multimodal Logistics -->
-                    <div class="card-hover-fx bg-white rounded-lg overflow-hidden border border-slate-200 shadow-sm flex flex-col justify-between group">
-                        <div>
-                            <div class="h-52 w-full overflow-hidden relative">
-                                <img src="/images/about_vision.jpg" alt="የደረቅ ወደብ ጭነት ሎጂስቲክስ" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
-                                <span class="absolute top-4 left-4 bg-primary-600/90 backdrop-blur-md text-white font-bold text-xs px-3 py-1 rounded-full shadow-sm">
-                                    መልቲሞዳል ማዕከላት
-                                </span>
-                            </div>
-                            <div class="p-6">
-                                <h3 class="text-xl font-bold text-slate-900 mb-2">የሎጂስቲክስና ደረቅ ወደብ ኦፕሬተሮች</h3>
-                                <p class="text-xs text-slate-600 leading-relaxed mb-4">
-                                    የዕቃ አስተላላፊዎችን፣ የመጋዘንና የደረቅ ወደብ ጭነት ተርሚናል ኦፕሬተሮችን እንዲሁም የዘመናዊ አቅርቦት ሰንሰለት ቴክኖሎጂዎችን ማስተባበር።
-                                </p>
-                                <div class="space-y-1.5 text-xs text-slate-700">
-                                    <div class="flex items-center gap-2">
-                                        <i class="fa-solid fa-check text-primary-600 text-[11px]"></i>
-                                        <span>የሞጆ ደረቅ ወደብ የዕቃዎች ቆይታ ቅነሳ</span>
-                                    </div>
-                                    <div class="flex items-center gap-2">
-                                        <i class="fa-solid fa-check text-primary-600 text-[11px]"></i>
-                                        <span>የዲጂታል ጉምሩክና የአፍሪካ ነፃ ንግድ ዝግጁነት</span>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="p-6 pt-0">
-                            <a href="/about" class="text-xs font-bold text-primary-600 hover:text-primary-700 inline-flex items-center gap-1.5">
-                                <span>የሎጂስቲክስ ዘርፉን ተግባር ይወቁ</span>
-                                <i class="fa-solid fa-arrow-right text-[10px]"></i>
-                            </a>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <!-- 6 Core Federation Services -->
-        <section class="py-20 bg-slate-50 border-b border-slate-200">
-            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                <div class="text-center max-w-3xl mx-auto mb-16">
-                    <span class="text-xs font-bold text-primary-600 uppercase tracking-wider bg-primary-50 px-3.5 py-1.5 rounded-full border border-primary-100">
-                        ዋና ዋና አገልግሎቶች
-                    </span>
-                    <h2 class="text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight mt-3">
-                        የትራንስፖርት አሠሪዎችን እንዴት እንደግፋለን?
-                    </h2>
-                    <p class="text-slate-600 text-sm mt-3">
-                        የአባላትን ሕጋዊና ንግድ ጥቅሞች ለማስከበር በመተዳደሪያ ደንቡ መሰረት የተቋቋሙ ስድስት ቁልፍ ምሰሶዎች።
-                    </p>
-                </div>
-
-                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-                    <div class="bg-white p-7 rounded-lg border border-slate-200 shadow-sm hover:shadow-md transition-all">
-                        <div class="w-12 h-12 rounded-lg bg-primary-50 text-primary-600 flex items-center justify-center text-xl mb-5">
-                            <i class="fa-solid fa-scale-balanced"></i>
-                        </div>
-                        <h3 class="font-bold text-slate-900 text-lg mb-2">የሕግ ከለላና የፍርድ ቤት ውክልና</h3>
-                        <p class="text-xs text-slate-600 leading-relaxed">
-                            የትራንስፖርት አሠሪዎችን በፍርድ ቤቶች፣ በአስተዳደራዊ አካላትና በግልግል ጉባኤዎች ፊት በመወከል የንግድ ሀብታቸውንና የውል መብታቸውን ማስከበር።
-                        </p>
-                    </div>
-
-                    <div class="bg-white p-7 rounded-lg border border-slate-200 shadow-sm hover:shadow-md transition-all">
-                        <div class="w-12 h-12 rounded-lg bg-primary-50 text-primary-600 flex items-center justify-center text-xl mb-5">
-                            <i class="fa-solid fa-handshake-angle"></i>
-                        </div>
-                        <h3 class="font-bold text-slate-900 text-lg mb-2">የኅብረት ስምምነት ድርድር</h3>
-                        <p class="text-xs text-slate-600 leading-relaxed">
-                            ከሠራተኛ ማኅበራት ጋር በጋራ በመደራደር ፍትሃዊ፣ ሚዛናዊና ዘላቂ የሆነ የኢንዱስትሪ ሰላም በአዋጅ ቁጥር 1156/2012 መሠረት መገንባት።
-                        </p>
-                    </div>
-
-                    <div class="bg-white p-7 rounded-lg border border-slate-200 shadow-sm hover:shadow-md transition-all">
-                        <div class="w-12 h-12 rounded-lg bg-primary-50 text-primary-600 flex items-center justify-center text-xl mb-5">
-                            <i class="fa-solid fa-scroll"></i>
-                        </div>
-                        <h3 class="font-bold text-slate-900 text-lg mb-2">የፖሊሲና መመሪያዎች ማሻሻያ</h3>
-                        <p class="text-xs text-slate-600 leading-relaxed">
-                            በዘርፉ ላይ በጥናት የተደገፉ የውሳኔ ሃሳቦችን በማዘጋጀት ከመንግሥት አስፈፃሚ አካላት ጋር በታሪፍ፣ ታክስና ፍተሻ ጣቢያዎች ዙሪያ መወያየት።
-                        </p>
-                    </div>
-
-                    <div class="bg-white p-7 rounded-lg border border-slate-200 shadow-sm hover:shadow-md transition-all">
-                        <div class="w-12 h-12 rounded-lg bg-primary-50 text-primary-600 flex items-center justify-center text-xl mb-5">
-                            <i class="fa-solid fa-user-graduate"></i>
-                        </div>
-                        <h3 class="font-bold text-slate-900 text-lg mb-2">የሙያና አመራር አቅም ግንባታ</h3>
-                        <p class="text-xs text-slate-600 leading-relaxed">
-                            ለአባላትና አመራሮች የተሽከርካሪ ስምሪት አስተዳደር፣ አዳዲስ ቴክኖሎጂዎችና የሥራ ቦታ ደህንነት ዙሪያ ተግባራዊ ስልጠናዎችን መስጠት።
-                        </p>
-                    </div>
-
-                    <div class="bg-white p-7 rounded-lg border border-slate-200 shadow-sm hover:shadow-md transition-all">
-                        <div class="w-12 h-12 rounded-lg bg-primary-50 text-primary-600 flex items-center justify-center text-xl mb-5">
-                            <i class="fa-solid fa-network-wired"></i>
-                        </div>
-                        <h3 class="font-bold text-slate-900 text-lg mb-2">የገበያና የጭነት ትስስር ማመቻቸት</h3>
-                        <p class="text-xs text-slate-600 leading-relaxed">
-                            የአባላትን ተሽከርካሪዎች ከሀገር ውስጥና ከድንበር ተሻጋሪ የንግድ ዕድሎች፣ ከኢንዱስትሪ ፓርኮችና ከወጪ ንግድ ዘርፎች ጋር ማስተሳሰር።
-                        </p>
-                    </div>
-
-                    <div class="bg-white p-7 rounded-lg border border-slate-200 shadow-sm hover:shadow-md transition-all">
-                        <div class="w-12 h-12 rounded-lg bg-primary-50 text-primary-600 flex items-center justify-center text-xl mb-5">
-                            <i class="fa-solid fa-globe"></i>
-                        </div>
-                        <h3 class="font-bold text-slate-900 text-lg mb-2">ዓውደ ርዕዮችና ዓለም አቀፍ ሲምፖዚየሞች</h3>
-                        <p class="text-xs text-slate-600 leading-relaxed">
-                            ሀገራዊ የትራንስፖርት ኤክስፖዎችን፣ የተሽከርካሪ ቴክኖሎጂ ትርዒቶችንና የሦስትዮሽ የዘርፍ ውይይት መድረኮችን በበላይነት ማዘጋጀት።
-                        </p>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <!-- CTA Section (Clean White / Light Brand Card) -->
-        <section class="py-20 bg-white border-t border-slate-200 text-slate-900 relative">
-            <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-center relative z-10">
-                <span class="text-xs font-bold text-primary-700 uppercase tracking-wider bg-primary-50 px-4 py-1.5 rounded-full border border-primary-200 inline-block mb-4">
-                    የከፍተኛው ብሔራዊ ድምፅ አባል ይሁኑ
-                </span>
-                <h2 class="text-3xl sm:text-5xl font-extrabold tracking-tight text-slate-900 mb-4">
-                    የትራንስፖርት ድርጅትዎን አቅም ለማጠናከር ዝግጁ ነዎት?
-                </h2>
-                <p class="text-slate-600 text-base max-w-2xl mx-auto mb-8 leading-relaxed">
-                    ከ17 አሠሪ ማኅበራትና ከ6,652 በላይ የትራንስፖርት ባለቤቶች ጋር ይቀላቀሉ። የሕግ ጥበቃ፣ የውል ድርድርና ተደማጭ የጋራ ድምፅ ባለቤት ይሁኑ።
-                </p>
-                <div class="flex flex-wrap items-center justify-center gap-4">
-                    <a href="/membership" class="px-8 py-4 bg-primary-600 hover:bg-primary-700 text-white font-bold rounded-lg text-sm shadow-md hover:shadow-lg transition-all">
-                        የአባልነት ማመልከቻ ያስገቡ
-                    </a>
-                    <a href="/contact" class="px-8 py-4 bg-slate-900 hover:bg-slate-800 text-white font-semibold rounded-lg text-sm shadow-sm transition-all">
-                        ዋና መሥሪያ ቤቱን ያነጋግሩ
-                    </a>
-                </div>
-            </div>
-        </section>
-        <!-- Sections hydrated by the authenticated publishing CMS -->
-        <div id="homepage-cms-sections"></div>
-    </main>
-
-    ${renderFooter("አማ")}
-`;
+    ${renderFooter(lang)}
+  `;
+}
 
 export default {
   title: {
-    ENG: "Ethiopian Transport Employers Federation - Official National Platform",
-    "አማ": "የኢትዮጵያ ትራንስፖርት አሠሪዎች ፌዴሬሽን - ይፋዊ ብሔራዊ መድረክ",
+    ENG: "Ethiopian Transport Employers’ Federation | ETEF",
+    "አማ": "የኢትዮጵያ ትራንስፖርት አሠሪዎች ፌዴሬሽን | ETEF",
   },
   markup: {
-    ENG: homeEng,
-    "አማ": homeAm,
+    ENG: renderHome("ENG"),
+    "አማ": renderHome("አማ"),
   },
 };

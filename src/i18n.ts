@@ -62,7 +62,7 @@ export const commonText = {
     footer: {
       orgName: "ETHIOPIAN TRANSPORT",
       orgSub: "EMPLOYERS FEDERATION",
-      desc: "The premier statutory national federation representing commercial transport employers, regional associations, and logistics operators across Ethiopia. Certified May 12, 2018 (Ginbot 4, 2010 E.C.).",
+      desc: "The premier statutory national federation representing commercial transport employers across freight, public transport, taxi, and towing associations in Ethiopia. Certified May 12, 2018 (Ginbot 4, 2010 E.C.).",
       preTitle: "Official ETEF Platform",
       preHeading: "One federation. One trusted digital home.",
       connectBtn: "Connect with ETEF",
@@ -106,7 +106,7 @@ export const commonText = {
     footer: {
       orgName: "የኢትዮጵያ ትራንስፖርት",
       orgSub: "አሠሪዎች ፌዴሬሽን",
-      desc: "በኢትዮጵያ የንግድ ትራንስፖርት አሠሪዎችን፣ የክልል ማኅበራትንና የሎጂስቲክስ ኦፕሬተሮችን የሚወክል ብሔራዊ ፌዴሬሽን። በሕግ የተመዘገበው ግንቦት 04 ቀን 2010 ዓ/ም ነው።",
+      desc: "በኢትዮጵያ የንግድ ትራንስፖርት አሠሪዎችን፣ የደረቅ ጭነት፣ የሕዝብ ትራንስፖርት፣ የታክሲ እንዲሁም የመኪና መጎተትና ማንሳት ማኅበራትን የሚወክል ብሔራዊ ፌዴሬሽን። በሕግ የተመዘገበው ግንቦት 04 ቀን 2010 ዓ/ም ነው።",
       preTitle: "ይፋዊ የፌዴሬሽኑ መድረክ",
       preHeading: "አንድ ፌዴሬሽን። አንድ የታመነ የጋራ ድምፅ።",
       connectBtn: "ከፌዴሬሽኑ ጋር ይገናኙ",

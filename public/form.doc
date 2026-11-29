@@ -1,0 +1,241 @@
+<html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'>
+<head>
+<meta charset="utf-8">
+<title>የኢትዮጵያ ትራንስፖርት አሠሪዎች ፌዴሬሽን - የአባልነት መሙያ ቅጽ</title>
+<!--[if gte mso 9]>
+<xml>
+ <w:WordDocument>
+  <w:View>Print</w:View>
+  <w:Zoom>100</w:Zoom>
+  <w:DoNotOptimizeForBrowser/>
+ </w:WordDocument>
+</xml>
+<![endif]-->
+<style>
+  @page {
+    size: A4 portrait;
+    margin: 2cm 2cm 2cm 2cm;
+    mso-page-orientation: portrait;
+  }
+  body {
+    font-family: 'Nyala', 'Power Geez', 'Arial', sans-serif;
+    font-size: 11pt;
+    line-height: 1.5;
+    color: #111827;
+  }
+  h1 {
+    font-size: 16pt;
+    font-weight: bold;
+    text-align: center;
+    color: #0b63c5;
+    margin-bottom: 4px;
+  }
+  h2 {
+    font-size: 13pt;
+    font-weight: bold;
+    text-align: center;
+    color: #1f2937;
+    margin-top: 0;
+    margin-bottom: 20px;
+    border-bottom: 2px solid #0b63c5;
+    padding-bottom: 6px;
+  }
+  h3 {
+    font-size: 12pt;
+    font-weight: bold;
+    color: #0b63c5;
+    margin-top: 16px;
+    margin-bottom: 8px;
+    border-left: 4px solid #0b63c5;
+    padding-left: 8px;
+  }
+  .form-row {
+    margin-bottom: 12px;
+  }
+  .dotted-line {
+    border-bottom: 1px dotted #4b5563;
+    display: inline-block;
+  }
+  table.board-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 12px 0 20px 0;
+  }
+  table.board-table th, table.board-table td {
+    border: 1px solid #9ca3af;
+    padding: 6px 10px;
+    font-size: 10pt;
+    text-align: left;
+  }
+  table.board-table th {
+    background-color: #f0f6fd;
+    color: #0b63c5;
+    font-weight: bold;
+  }
+  .sector-box {
+    display: inline-block;
+    width: 14px;
+    height: 14px;
+    border: 1px solid #374151;
+    margin-right: 4px;
+    vertical-align: middle;
+  }
+  .sector-item {
+    margin-right: 20px;
+    display: inline-block;
+  }
+  .stamp-box {
+    width: 160px;
+    height: 90px;
+    border: 2px dashed #9ca3af;
+    text-align: center;
+    line-height: 90px;
+    color: #9ca3af;
+    font-size: 10pt;
+    margin-top: 10px;
+  }
+  .section-divider {
+    border-top: 2px solid #e5e7eb;
+    margin: 30px 0 20px 0;
+  }
+</style>
+</head>
+<body>
+
+<h1>የኢትዮጵያ ትራንስፖርት አሠሪዎች ፌዴሬሽን</h1>
+<h2>የትራንስፖርት ድርጅቶች የአባልነት መሙያ ቅጽ</h2>
+
+<div class="form-row">
+  <strong>1. የአክሲዮን ማኅበሩ/ትራንስፖርት ድርጅቱ ስም፡</strong> ____________________________________________________________________
+</div>
+
+<div class="form-row">
+  <strong>2. አድራሻ፡</strong><br/>
+  &nbsp;&nbsp;&nbsp;&nbsp;ክልል፡ ______________________________ &nbsp;&nbsp;&nbsp;&nbsp; ከተማ፡ ______________________________<br/>
+  &nbsp;&nbsp;&nbsp;&nbsp;ክ/ከተማ፡ ______________________________ &nbsp;&nbsp;&nbsp;&nbsp; ወረዳ፡ ______________________________<br/>
+  &nbsp;&nbsp;&nbsp;&nbsp;ስልክ፡ ______________________________ &nbsp;&nbsp;&nbsp;&nbsp; ኢ-ሜይል፡ ______________________________<br/>
+  &nbsp;&nbsp;&nbsp;&nbsp;ልዩ ቦታ፡ ____________________________________________________________
+</div>
+
+<div class="form-row">
+  <strong>3. የተሰማራበት የትራንስፖርት ዘርፍ፡</strong><br/>
+  &nbsp;&nbsp;&nbsp;&nbsp;<span class="sector-item"><span class="sector-box"></span> ደረቅ ጭነት</span>
+  <span class="sector-item"><span class="sector-box"></span> አገር አቋራጭ የሕዝብ</span>
+  <span class="sector-item"><span class="sector-box"></span> ፈሳሽ ጭነት</span>
+  <span class="sector-item"><span class="sector-box"></span> ታክሲ</span>
+  <span class="sector-item"><span class="sector-box"></span> ማንሻና መጎተቻ</span>
+  <span class="sector-item"><span class="sector-box"></span> ሌላ፡ _____________</span>
+</div>
+
+<div class="form-row">
+  <strong>4. የአባላቱ ብዛት፡</strong> _________________________ &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; <strong>የተሸከርካሪ ብዛት፡</strong> _________________________
+</div>
+
+<div class="form-row">
+  <strong>5. የድርጅቱ የዳይሬክተሮች ቦርድ አባላት ስም፣ የሥራ ድርሻና ስልክ ቁጥር፡</strong>
+  <table class="board-table">
+    <thead>
+      <tr>
+        <th style="width: 10%;">ተ.ቁ</th>
+        <th style="width: 40%;">የቦርድ አባሉ ሙሉ ስም</th>
+        <th style="width: 25%;">የሥራ ድርሻ</th>
+        <th style="width: 25%;">ስልክ ቁጥር</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td>4.1</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td></tr>
+      <tr><td>4.2</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td></tr>
+      <tr><td>4.3</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td></tr>
+      <tr><td>4.4</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td></tr>
+      <tr><td>4.5</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td></tr>
+      <tr><td>4.6</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td></tr>
+      <tr><td>4.7</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<div class="form-row">
+  <strong>6. የዋና ሥራ አስኪያጅ ስም፡</strong> ____________________________________________________<br/>
+  &nbsp;&nbsp;&nbsp;&nbsp;ስልክ፡ _________________________ &nbsp;&nbsp;&nbsp;&nbsp; ተለዋጭ ስልክ፡ _________________________<br/>
+  &nbsp;&nbsp;&nbsp;&nbsp;ኢ-ሜይል፡ ____________________________________________________
+</div>
+
+<div class="form-row">
+  <strong>7. የአክሲዮን ማኅበሩን/ድርጅቱን በፌዴሬሽኑ የሚወክል የሥራ ኃላፊ ስም፡</strong> ___________________________________<br/>
+  &nbsp;&nbsp;&nbsp;&nbsp;ስልክ፡ _________________________ &nbsp;&nbsp;&nbsp;&nbsp; ተለዋጭ ስልክ፡ _________________________<br/>
+  &nbsp;&nbsp;&nbsp;&nbsp;ኢ-ሜይል፡ ____________________________________________________
+</div>
+
+<table style="width: 100%; margin-top: 25px;">
+  <tr>
+    <td style="width: 60%; vertical-align: top;">
+      <strong>የአክሲዮን ማኅበሩ/ትራንስፖርት ድርጅቱ ስም፡</strong> _______________________________<br/><br/>
+      <strong>የኃላፊው ፊርማ፡</strong> _______________________________<br/><br/>
+      <strong>ቀን፡</strong> _______________________________
+    </td>
+    <td style="width: 40%; text-align: center; vertical-align: top;">
+      <strong>የድርጅቱ ማኅተም</strong>
+      <div class="stamp-box" style="margin: 8px auto;">የማኅተም ቦታ</div>
+    </td>
+  </tr>
+</table>
+
+<div class="section-divider"></div>
+
+<!-- Institutional Profile Reference Included in ቅጽ.doc -->
+<h1 style="margin-top: 30px;">ስለ ኢትዮጵያ ትራንስፖርት አሠሪዎች ፌዴሬሽን</h1>
+<h2>Ethiopian Transport Employers Federation (ETEF)</h2>
+
+<h3>ቅድመ ታሪክ / Background</h3>
+<p><strong>ትራንስፖርተሩ በተናጠል ከመንቀሳቀስ ይልቅ አስፈላጊነት በማመን ድርጅት የመመስረት ጥረቱን አደራጅ ኮሚቴ በማቋቋም በ1993 ዓ.ም. ጀመረ። 39 ማኅበራት በመንግሥት እውቅና እንዲያገኙ፣ ችግሮቻቸው ተለይተው እንዲታወቁና ድምፃቸው እንዲሰማ በመንቀሳቀስ «የደረቅ ጭነት ማኅበራት ኀብረት»ን በኅዳር ወር 2009 ዓ/ም መሠረቱ።</strong></p>
+<p><em>Recognizing the need to move beyond operating individually, transporters initiated efforts to establish an organization by forming an organizing committee in 1993 E.C. Through their efforts to secure government recognition, identify their challenges, and ensure their voices were heard, 39 associations founded the "Dry Cargo Associations Union" in Hidar 2009 E.C.</em></p>
+
+<h3>ምሥረታ / Establishment</h3>
+<p><strong>የኢትዮጵያ ትራንስፖርት አሠሪዎች ፌዴሬሽን፣ በኢ.ፌ.ዲ.ሪ. ሕገ መንግሥት አንቀጽ 31 የመደራጀት መብት መሠረት፤ በአሠሪና ሠራተኛ ዐዋጅ ቁጥር 1156/2012 የአሠሪዎና ሠራተኛ ጉዳይ አዋጅ፤ ኢትዮጵያ በሕገ መንግሥቱ አንቀጽ 9 ንዑስ አንቀጽ 9.4 መሠረት የሕገ መንግሥቷ አካል በማድረግ ዕውቅና ሰጥታ በተቀበለቻቸውና ባጸደቀቻቸው ዓለም አቀፍ ኮንቬንሽኖች እና ሬኮማንዴሽኖች መሠረት በስሩ 6652 በላይ አባላት ያሏቸውን 17 የአሠሪ ማኅበራትን በማቀፍ ተመስርቶ ከቀድሞው የሠራተኛ እና ማኅበራዊ ጉዳይ ሚኒስቴር ሕጋዊ የምሥክር ግንቦት 04 ቀን 2010 ዓ/ም የእውቅና ምስክር ወረቀት ተቀብሏል።</strong></p>
+<p><em>The Ethiopian Transport Employers' Federation was established by bringing together 17 employers' associations—comprising over 6,652 members—in accordance with the right to organize enshrined in Article 31 of the FDRE Constitution, the Labor Proclamation No. 1156/2012, and relevant international conventions and recommendations ratified by Ethiopia (which, pursuant to Article 9, Sub-article 9.4 of the Constitution, form an integral part of the country's legal framework). The Federation received its legal certificate of recognition from the former Ministry of Labor and Social Affairs on May 12, 2018 (Ginbot 4, 2010 E.C.).</em></p>
+
+<h3>የፌዴሬሽኑ ራዕይ / Vision</h3>
+<p><strong>‘’በኢትዮጵያ የትራንስፖርት ዘርፍ ጠንካራ እና ተደማጭ ወኪል ሆኖ ማየት’’</strong><br/>
+<em>"To become a strong and influential representative within Ethiopia’s transport sector / Seeing strong and representing voice in Ethiopian transport industry"</em></p>
+
+<h3>የፌዴሬሽኑ ተልዕኮ / Mission</h3>
+<p><strong>የኢትዮጵያ ትራንስፖርት አሰሪዎች ፌዴሬሽን የአባላቱን ሕጋዊ፣ ምጣኔ-ሃብታዊ እና ሌሎችንም መብቶቻቸውን ለማስከበር ሥራቸውም ውጤታማና ቀልጣፋ እንዲሆን በተለያየ ዘርፎች የአቅም ማጎልበቻ ስልጠናዎችን እና ትምህርቶችን እንዲሁም የሕግ ድጋፍ እና ምክር አገልግሎት በመስጠት ራሱን እና አባላቱን አልፎም ዘርፉን ዘመኑ ባፈራቸው የቴክኖሎጂ ውጤቶች በማደራጀት እና ከዓለም አቀፍ እና ሃገር አቀፍ ከማህበራዊ አጋሮች ጋር በትብብር በመስራት የኢንዱስትሪው ሰላም እንዲረጋገጥ መስራት፡፡</strong></p>
+<p><em>ETEF will work to safeguard the Economical, legal, social and other rights and benefits of its members and supporting the performance of its members by delivering different trainings, education and legal support using current technologies and working with its local, international and social partners towards Industrial peace.</em></p>
+
+<h3>ግብ / Goal</h3>
+<p><strong>በኢትዮጵያ ትራንስፖርት ዘርፍ የተሰማሩ አባላቱን መብት እና ጥቅም ከማስከበር እና ድምፃቸውን ከማሰማት ባለፈ በሃገራችን ምጣኔ-ሃብታዊ፣ ማህበራዊ፣ ፖለቲካዊ እና ታሪካዊ እድገት ላይ የራሱን አሻራ ማሳረፍ እና ጉልህ ሚናን መጫወት፡፡</strong></p>
+<p><em>Beyond advocating for the rights and interests of its members engaged in Ethiopia’s transport sector and giving voice to their concerns, to leave a lasting mark and play a significant role in the country’s economic, social, political, and historical development.</em></p>
+
+<h3>እሴቶች / Values</h3>
+<p><strong>የፌዴሬሽኑ መሪ እሴት የአባላቱ ርካታ ሲሆን ዋነኛ እሴቱ፡ ታማኝነት፣ ክብር፣ ትጋት፣ ታማኝነት እና የቡድን ስራ ለየኢንዱስትሪ ሰላም መትጋት፡፡</strong></p>
+<p><em>The Federation's primary value is member satisfaction, while its core values are: Integrity, Respect, Diligence, Loyalty, Teamwork, and Striving for industrial peace.</em></p>
+
+<h3>የሥራ አስፈጻሚ ቦርድ አባላት / Executive Board of Directors</h3>
+<table class="board-table">
+  <thead>
+    <tr>
+      <th>ተ.ቁ</th>
+      <th>የአመራሩ ስም</th>
+      <th>የሥራ ኃላፊነት</th>
+      <th>English Name & Title</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td>1</td><td>አቶ ብርሃኔ ዘርዑ</td><td>የቦርድ ፕሬዚዳንት</td><td>Ato Berehane Zeru - President Board of Directors</td></tr>
+    <tr><td>2</td><td>አቶ መሠለ ሐጎስ</td><td>የቦርድ ም/ፕሬዚዳንት</td><td>Ato Mesele Hagos - Vice President Board of Directors</td></tr>
+    <tr><td>3</td><td>አቶ ደረጀ ለገሠ</td><td>የቦርድ ዋና ፀሐፊ</td><td>Ato Derje Legesse - Secretary Board of Directors</td></tr>
+    <tr><td>4</td><td>አቶ ታደሰ እጅጉ</td><td>የቦርድ አባል</td><td>Ato Taddese Ejegu - Member Board of Directors</td></tr>
+    <tr><td>5</td><td>አቶ ደጀኔ ሉጬ</td><td>የቦርድ አባል</td><td>Ato Dejene Luchie - Member Board of Directors</td></tr>
+    <tr><td>6</td><td>አቶ ኑረዲን ዲታሞ</td><td>የቦርድ አባል</td><td>Ato Nuredin Ditamo - Member Board of Directors</td></tr>
+    <tr><td>7</td><td>አቶ መኮንን ወርቄ</td><td>የቦርድ አባል</td><td>Ato Mekonnen Workie - Member Board of Directors</td></tr>
+    <tr><td>8</td><td>አቶ ሰዒድ ኢብራሂም</td><td>የቦርድ አባል</td><td>Ato Seid Ibrahim - Member Board of Directors</td></tr>
+    <tr><td>9</td><td>አቶ መስፍን እሸቱ</td><td>የቦርድ አባል</td><td>Ato Mesfin Eshetu - Member Board of Directors</td></tr>
+    <tr><td>10</td><td>አቶ መሐመድ ሀሰን</td><td>የቦርድ አባል</td><td>Ato Mohammed Hassan - Member Board of Directors</td></tr>
+    <tr><td>11</td><td>አቶ አበባው ካሣ</td><td>የቦርድ አባል</td><td>Ato Abeba Kassa - Member Board of Directors</td></tr>
+    <tr><td>12</td><td>አቶ ይርጋዓለም ሰፋኒ</td><td>የቦርድ አባል</td><td>Ato Yergalem Sefani - Member Board of Directors</td></tr>
+    <tr><td>13</td><td>አቶ እንግዳ ኃ/ማርያም</td><td>የቦርድ አባል</td><td>Ato Engeda H/Maryam - Member Board of Directors</td></tr>
+  </tbody>
+</table>
+
+</body>
+</html>

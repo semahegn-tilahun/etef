@@ -60,7 +60,7 @@ const termsEng = `
                             3. Intellectual Property & Official Publications
                         </h2>
                         <p>
-                            All publications, policy advisories, tariff schedules, corridor benchmark reports, and official branding hosted on this platform are the statutory intellectual property of the Ethiopian Transport Employers Federation. Unauthorized reproduction or commercial distribution without written consent is strictly prohibited.
+                            All publications, policy advisories, tariff schedules, research reports, and official branding hosted on this platform are the statutory intellectual property of the Ethiopian Transport Employers Federation. Unauthorized reproduction or commercial distribution without written consent is strictly prohibited.
                         </p>
                     </section>
 

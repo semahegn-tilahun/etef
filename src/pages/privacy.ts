@@ -63,7 +63,7 @@ const privacyEng = `
                         <p class="mb-3">All collected data is utilized exclusively for genuine Federation mandates:</p>
                         <ul class="list-disc pl-6 space-y-2 text-slate-600">
                             <li>Representing transport employers in tripartite policy consultations with federal regulatory bodies.</li>
-                            <li>Distributing regulatory alerts, customs updates, road safety guidelines, and emergency corridor notifications.</li>
+                            <li>Distributing regulatory alerts, customs updates, road safety guidelines, and emergency operational notices.</li>
                             <li>Processing membership renewals, issuing official accreditation letters, and organizing annual general assemblies.</li>
                         </ul>
                     </section>
