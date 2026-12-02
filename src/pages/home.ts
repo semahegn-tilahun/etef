@@ -49,22 +49,21 @@ export function renderHome(lang: Lang): string {
           </div>
         </div>
       </section>
-      </section>
 
-      <!-- 2. FOUR NEWS HIGHLIGHT CARDS (Figma Screenshot 2: Elevated white container below hero) -->
-      <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-8 sm:mt-10 mb-16 relative z-20">
-        <div class="bg-white rounded-[10px] shadow-[0_4px_24px_rgba(0,0,0,0.08)] border border-slate-100 p-6 sm:p-8">
-          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
+      <!-- 2. FOUR NEWS HIGHLIGHT CARDS (Figma Screenshot 2: 2 compact columns on mobile, 4 columns on desktop) -->
+      <section class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 mt-6 sm:mt-10 mb-12 sm:mb-16 relative z-20">
+        <div class="bg-white rounded-[10px] shadow-[0_4px_24px_rgba(0,0,0,0.08)] border border-slate-100 p-3 sm:p-8">
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-5">
             <!-- Card 1: Conference Hall -->
             <article class="bg-white rounded-[7px] overflow-hidden shadow-xs flex flex-col group hover:-translate-y-1 transition-transform">
               <div class="aspect-[16/10] overflow-hidden bg-slate-100">
                 <img src="/images/news_conference.jpg" alt="News Update" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />
               </div>
-              <div class="bg-[#00158a] text-white p-4 flex-1 flex flex-col justify-start rounded-b-[7px] min-h-[112px]">
-                <span class="text-[10.5px] font-medium text-blue-100/95 block mb-1.5">
+              <div class="bg-[#00158a] text-white p-2.5 sm:p-4 flex-1 flex flex-col justify-start rounded-b-[7px] min-h-[78px] sm:min-h-[112px]">
+                <span class="text-[9px] sm:text-[10.5px] font-medium text-blue-100/95 block mb-1 sm:mb-1.5 truncate">
                   ${isAm ? "አዲስ ማስታወቂያ" : "New Update"}
                 </span>
-                <p class="text-xs font-medium leading-[1.45] line-clamp-3">
+                <p class="text-[10.5px] sm:text-xs font-medium leading-[1.35] sm:leading-[1.45] line-clamp-3">
                   ${isAm 
                     ? "በትራንስፖርት ዘርፉ የቅድመ-ጉዞ ጥገና ማረጋገጫና የተሽከርካሪ ደህንነት አሰራርን በተመለከተ የተዘጋጀ ተግባራዊ መመሪያ..." 
                     : "A practical look at preventative maintenance checklists and developing an sector-wide..."}
@@ -77,11 +76,11 @@ export function renderHome(lang: Lang): string {
               <div class="aspect-[16/10] overflow-hidden bg-slate-100">
                 <img src="/images/news_association_meeting.jpg" alt="Association Meeting" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />
               </div>
-              <div class="bg-[#00158a] text-white p-4 flex-1 flex flex-col justify-start rounded-b-[7px] min-h-[112px]">
-                <span class="text-[10.5px] font-medium text-blue-100/95 block mb-1.5">
+              <div class="bg-[#00158a] text-white p-2.5 sm:p-4 flex-1 flex flex-col justify-start rounded-b-[7px] min-h-[78px] sm:min-h-[112px]">
+                <span class="text-[9px] sm:text-[10.5px] font-medium text-blue-100/95 block mb-1 sm:mb-1.5 truncate">
                   ${isAm ? "ጥቅምት 10፣ 2019" : "Oct 20, 2026"}
                 </span>
-                <p class="text-xs font-medium leading-[1.45] line-clamp-3">
+                <p class="text-[10.5px] sm:text-xs font-medium leading-[1.35] sm:leading-[1.45] line-clamp-3">
                   ${isAm 
                     ? "የአባላት አስተያየት መስጫ መድረኮች በሶስትዮሽ የሥራ ውይይቶች ወቅት ጠንካራ የፖሊሲ ግብአቶችን ለማቅረብ ያላቸው ሚና..." 
                     : "How active member feedback channels help craft effective submissions during tripartite labor..."}
@@ -94,11 +93,11 @@ export function renderHome(lang: Lang): string {
               <div class="aspect-[16/10] overflow-hidden bg-slate-100">
                 <img src="/images/news_mechanic_tire.jpg" alt="Safety and Training" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />
               </div>
-              <div class="bg-[#00158a] text-white p-4 flex-1 flex flex-col justify-start rounded-b-[7px] min-h-[112px]">
-                <span class="text-[10.5px] font-medium text-blue-100/95 block mb-1.5">
+              <div class="bg-[#00158a] text-white p-2.5 sm:p-4 flex-1 flex flex-col justify-start rounded-b-[7px] min-h-[78px] sm:min-h-[112px]">
+                <span class="text-[9px] sm:text-[10.5px] font-medium text-blue-100/95 block mb-1 sm:mb-1.5 truncate">
                   ${isAm ? "ደህንነትና ስልጠና፣ መስከረም 17" : "Safety & Skills,Training, Sep 27, 2026"}
                 </span>
-                <p class="text-xs font-medium leading-[1.45] line-clamp-3">
+                <p class="text-[10.5px] sm:text-xs font-medium leading-[1.35] sm:leading-[1.45] line-clamp-3">
                   ${isAm 
                     ? "የከባድ ጭነት ተሽከርካሪ ጎማዎችና ብሬክ ጥገና ደንቦችን ተግባራዊ በማድረግ የኮሪደር አደጋዎችን በከፍተኛ ሁኔታ መቀነስ..." 
                     : "A practical look at preventative maintenance checklists and developing an sector-wide..."}
@@ -111,11 +110,11 @@ export function renderHome(lang: Lang): string {
               <div class="aspect-[16/10] overflow-hidden bg-slate-100">
                 <img src="/images/news_mountain_truck.jpg" alt="Transit Report" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />
               </div>
-              <div class="bg-[#00158a] text-white p-4 flex-1 flex flex-col justify-start rounded-b-[7px] min-h-[112px]">
-                <span class="text-[10.5px] font-medium text-blue-100/95 block mb-1.5">
+              <div class="bg-[#00158a] text-white p-2.5 sm:p-4 flex-1 flex flex-col justify-start rounded-b-[7px] min-h-[78px] sm:min-h-[112px]">
+                <span class="text-[9px] sm:text-[10.5px] font-medium text-blue-100/95 block mb-1 sm:mb-1.5 truncate">
                   ${isAm ? "ሪፖርት፣ ነሐሴ 9፣ 2018" : "Report, Aug 15, 2026"}
                 </span>
-                <p class="text-xs font-medium leading-[1.45] line-clamp-3">
+                <p class="text-[10.5px] sm:text-xs font-medium leading-[1.35] sm:leading-[1.45] line-clamp-3">
                   ${isAm 
                     ? "ገንቢ የሶስትዮሽ ውይይቶች፣ የተጠናከረ የትራንዚት ደህንነት እና ተቋማዊ የሕግ ጥበቃ ለትራንስፖርት አሠሪዎች ያላቸው ጠቀሜታ..." 
                     : "Why constructive dialogue, safer transit operations, and institutional legal defense matter for transport employers and the..."}
@@ -165,41 +164,41 @@ export function renderHome(lang: Lang): string {
             ${isAm ? "ለምን እንኖራለን?" : "Why We Exist?"}
           </h2>
 
-          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-10 max-w-5xl">
+          <div class="grid grid-cols-3 gap-2 sm:gap-6 lg:gap-10 max-w-5xl">
             <!-- 1. Advocacy & Lobby -->
-            <div class="bg-[#eaf2ff] px-5 py-5 rounded-[7px] flex flex-col items-center justify-center text-center gap-2 border border-blue-100/50 shadow-2xs hover:shadow-xs transition">
-              <i class="fa-solid fa-handshake text-2xl text-[#00158a]"></i>
-              <span class="text-sm font-bold text-[#00158a]">${isAm ? "ጥብቅና እና ተሟጋችነት" : "Advocacy & Lobby"}</span>
+            <div class="bg-[#eaf2ff] px-2 py-3 sm:px-5 sm:py-5 rounded-[7px] flex flex-col items-center justify-center text-center gap-1.5 sm:gap-2 border border-blue-100/50 shadow-2xs hover:shadow-xs transition">
+              <i class="fa-solid fa-handshake text-lg sm:text-2xl text-[#00158a]"></i>
+              <span class="text-[10.5px] sm:text-sm font-bold text-[#00158a] leading-tight">${isAm ? "ጥብቅና እና ተሟጋችነት" : "Advocacy & Lobby"}</span>
             </div>
 
             <!-- 2. Industrial Relations -->
-            <div class="bg-[#eaf2ff] px-5 py-5 rounded-[7px] flex flex-col items-center justify-center text-center gap-2 border border-blue-100/50 shadow-2xs hover:shadow-xs transition">
-              <i class="fa-solid fa-users text-2xl text-[#00158a]"></i>
-              <span class="text-sm font-bold text-[#00158a]">${isAm ? "የኢንዱስትሪ ግንኙነት" : "Industrial Relations"}</span>
+            <div class="bg-[#eaf2ff] px-2 py-3 sm:px-5 sm:py-5 rounded-[7px] flex flex-col items-center justify-center text-center gap-1.5 sm:gap-2 border border-blue-100/50 shadow-2xs hover:shadow-xs transition">
+              <i class="fa-solid fa-users text-lg sm:text-2xl text-[#00158a]"></i>
+              <span class="text-[10.5px] sm:text-sm font-bold text-[#00158a] leading-tight">${isAm ? "የኢንዱስትሪ ግንኙነት" : "Industrial Relations"}</span>
             </div>
 
             <!-- 3. Global Linkages -->
-            <div class="bg-[#eaf2ff] px-5 py-5 rounded-[7px] flex flex-col items-center justify-center text-center gap-2 border border-blue-100/50 shadow-2xs hover:shadow-xs transition">
-              <i class="fa-solid fa-globe text-2xl text-[#00158a]"></i>
-              <span class="text-sm font-bold text-[#00158a]">${isAm ? "ዓለም አቀፍ ትስስር" : "Global Linkages"}</span>
+            <div class="bg-[#eaf2ff] px-2 py-3 sm:px-5 sm:py-5 rounded-[7px] flex flex-col items-center justify-center text-center gap-1.5 sm:gap-2 border border-blue-100/50 shadow-2xs hover:shadow-xs transition">
+              <i class="fa-solid fa-globe text-lg sm:text-2xl text-[#00158a]"></i>
+              <span class="text-[10.5px] sm:text-sm font-bold text-[#00158a] leading-tight">${isAm ? "ዓለም አቀፍ ትስስር" : "Global Linkages"}</span>
             </div>
 
             <!-- 4. Input for Regulatory Reform -->
-            <div class="bg-[#eaf2ff] px-5 py-5 rounded-[7px] flex flex-col items-center justify-center text-center gap-2 border border-blue-100/50 shadow-2xs hover:shadow-xs transition">
-              <i class="fa-solid fa-scale-balanced text-2xl text-[#00158a]"></i>
-              <span class="text-sm font-bold text-[#00158a]">${isAm ? "የሕግና ፖሊሲ ግብአት" : "Input for Regulatory Reform"}</span>
+            <div class="bg-[#eaf2ff] px-2 py-3 sm:px-5 sm:py-5 rounded-[7px] flex flex-col items-center justify-center text-center gap-1.5 sm:gap-2 border border-blue-100/50 shadow-2xs hover:shadow-xs transition">
+              <i class="fa-solid fa-scale-balanced text-lg sm:text-2xl text-[#00158a]"></i>
+              <span class="text-[10.5px] sm:text-sm font-bold text-[#00158a] leading-tight">${isAm ? "የሕግና ፖሊሲ ግብአት" : "Input for Regulatory Reform"}</span>
             </div>
 
             <!-- 5. Training -->
-            <div class="bg-[#eaf2ff] px-5 py-5 rounded-[7px] flex flex-col items-center justify-center text-center gap-2 border border-blue-100/50 shadow-2xs hover:shadow-xs transition">
-              <i class="fa-solid fa-chalkboard-user text-2xl text-[#00158a]"></i>
-              <span class="text-sm font-bold text-[#00158a]">${isAm ? "ስልጠናና አቅም ግንባታ" : "Training"}</span>
+            <div class="bg-[#eaf2ff] px-2 py-3 sm:px-5 sm:py-5 rounded-[7px] flex flex-col items-center justify-center text-center gap-1.5 sm:gap-2 border border-blue-100/50 shadow-2xs hover:shadow-xs transition">
+              <i class="fa-solid fa-chalkboard-user text-lg sm:text-2xl text-[#00158a]"></i>
+              <span class="text-[10.5px] sm:text-sm font-bold text-[#00158a] leading-tight">${isAm ? "ስልጠናና አቅም ግንባታ" : "Training"}</span>
             </div>
 
             <!-- 6. Sector Growth -->
-            <div class="bg-[#eaf2ff] px-5 py-5 rounded-[7px] flex flex-col items-center justify-center text-center gap-2 border border-blue-100/50 shadow-2xs hover:shadow-xs transition">
-              <i class="fa-solid fa-chart-line text-2xl text-[#00158a]"></i>
-              <span class="text-sm font-bold text-[#00158a]">${isAm ? "የዘርፉ ሁለንተናዊ እድገት" : "Sector Growth"}</span>
+            <div class="bg-[#eaf2ff] px-2 py-3 sm:px-5 sm:py-5 rounded-[7px] flex flex-col items-center justify-center text-center gap-1.5 sm:gap-2 border border-blue-100/50 shadow-2xs hover:shadow-xs transition">
+              <i class="fa-solid fa-chart-line text-lg sm:text-2xl text-[#00158a]"></i>
+              <span class="text-[10.5px] sm:text-sm font-bold text-[#00158a] leading-tight">${isAm ? "የዘርፉ ሁለንተናዊ እድገት" : "Sector Growth"}</span>
             </div>
           </div>
         </div>

@@ -109,6 +109,8 @@
 
 html {
   scroll-behavior: smooth !important;
+  overflow-x: clip;
+  max-width: 100%;
 }
 
 body {
@@ -117,6 +119,8 @@ body {
   background-color: #f8fafc;
   color: #0f172a;
   -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
+  max-width: 100%;
 }
 
 /* Navigation item whitespace & wrapping protection */
@@ -513,19 +517,22 @@ html { scroll-behavior: smooth; scroll-padding-top: 85px; }
 }
 /* Off-canvas drawer matches the reference interaction, without changing the header alignment. */
 #etef-mobile-backdrop{position:fixed;inset:0;background:rgba(2,6,23,.64);z-index:9998;cursor:pointer}
-.etef-mobile-drawer{position:fixed;top:0;right:0;bottom:0;width:min(84vw,340px);z-index:9999;overflow-y:auto;background:#0b63c5;color:white;box-shadow:-12px 0 40px #0003;animation:etef-drawer-in .25s ease-out}
-.etef-drawer-head{display:flex;align-items:center;justify-content:space-between;padding:24px 20px;border-bottom:1px solid #ffffff25}
-.etef-drawer-head button{padding:8px}
-.etef-drawer-links{display:flex;flex-direction:column;padding:16px 20px 32px;gap:3px}
-.etef-drawer-links>a,.etef-drawer-links summary{display:block;padding:12px 10px;border-radius:8px;color:white;font-weight:500;cursor:pointer}
-.etef-drawer-links>a:hover,.etef-drawer-links summary:hover{background:#ffffff15}
-.etef-drawer-links summary::marker{color:#fff}
-.etef-drawer-sub{display:flex;flex-direction:column;padding-left:17px;border-left:1px solid #ffffff35;margin:4px 0 10px 12px}
-.etef-drawer-sub a{padding:10px;font-size:14px}
-.etef-drawer-join{background:#ffffff!important;color:#0b63c5!important;border-radius:9999px!important;text-align:center;font-weight:700!important;margin-top:12px;padding:12px 16px;box-shadow:0 4px 12px rgba(0,0,0,0.15)}
+.etef-mobile-drawer{position:fixed;top:0;right:0;bottom:0;width:min(84vw,320px);z-index:9999;overflow-y:auto;background:#00158a;color:white;box-shadow:-12px 0 40px #0004;animation:etef-drawer-in .25s ease-out}
+.etef-drawer-head{display:flex;align-items:center;justify-content:space-between;padding:18px 20px;background:#00106e;border-bottom:1px solid #ffffff20}
+.etef-drawer-head button{padding:8px;color:#ffffff;border-radius:8px}
+.etef-drawer-head button:hover{background:#ffffff18}
+.etef-drawer-links{display:flex;flex-direction:column;padding:14px 16px 28px;gap:2px}
+.etef-drawer-links>a,.etef-drawer-links summary{display:flex;align-items:center;justify-content:space-between;padding:11px 12px;border-radius:8px;color:#ffffff;font-weight:600;font-size:14px;cursor:pointer;transition:background .15s ease}
+.etef-drawer-links>a:hover,.etef-drawer-links summary:hover{background:#0523a9}
+.etef-drawer-links>a.is-active{background:#ffffff22;font-weight:700}
+.etef-drawer-links summary::marker{color:#9bb0db}
+.etef-drawer-sub{display:flex;flex-direction:column;padding-left:14px;border-left:2px solid #8ea4d4;margin:4px 0 8px 12px;gap:2px}
+.etef-drawer-sub a{padding:8px 10px;font-size:13px;color:#eaf2ff;border-radius:6px;font-weight:500}
+.etef-drawer-sub a:hover{background:#0523a9;color:#ffffff}
+.etef-drawer-join{background:#ffffff!important;color:#00158a!important;border-radius:8px!important;justify-content:center!important;text-align:center;font-weight:700!important;margin-top:12px;padding:11px 16px!important;box-shadow:0 4px 12px rgba(0,0,0,0.18)}
 body.etef-menu-open{overflow:hidden}
 @keyframes etef-drawer-in{from{transform:translateX(100%)}to{transform:translateX(0)}}
-@media(min-width:1280px){#etef-mobile-drawer,#etef-mobile-backdrop{display:none!important}body.etef-menu-open{overflow:auto}}
+@media(min-width:768px){#etef-mobile-drawer,#etef-mobile-backdrop{display:none!important}body.etef-menu-open{overflow:auto}}
 @media(prefers-reduced-motion:reduce){.etef-mobile-drawer{animation:none}}
 
 /* Auto-rotating continuous marquee for partner logos */
@@ -577,7 +584,7 @@ body.etef-menu-open{overflow:hidden}
   animation-play-state: paused;
 }
 
-/* "Who Works With Us ?" logo bar: spins horizontally automatically on hover, stops when not hovered */
+/* "Who Works With Us ?" logo bar: auto-rotates continuously, stops when hovered */
 .who-works-marquee-container {
   overflow: hidden;
   position: relative;
@@ -590,11 +597,11 @@ body.etef-menu-open{overflow:hidden}
   align-items: center;
   gap: 2rem;
   animation: etef-marquee 22s linear infinite;
-  animation-play-state: paused;
+  animation-play-state: running;
 }
 
 .who-works-marquee-container:hover .who-works-marquee-track {
-  animation-play-state: running;
+  animation-play-state: paused;
 }
 
 /* Figma Exact: When hovering Resources dropdown, make Resources active with #9bb0db and deactivate all other tabs */

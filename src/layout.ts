@@ -25,22 +25,22 @@ export function renderNavbar(activePath: string, lang: Lang, breadcrumbLabel?: s
 
   return `
     <!-- TOP STRIP: Emblem, Name, Tagline & Language (Flush top edge, no top padding on logo & lang, padded above second nav) -->
-    <div id="etef-top-strip" class="relative w-full min-h-[90px] sm:min-h-[96px] pt-0 pb-3 sm:pb-3.5 bg-[#00158a] text-white flex items-start border-b border-white/10 overflow-x-clip z-40">
+    <div id="etef-top-strip" class="relative w-full min-h-[76px] sm:min-h-[96px] pt-0 pb-2.5 sm:pb-3.5 bg-[#00158a] text-white flex items-start border-b border-white/10 overflow-x-clip z-40">
       <!-- Content Row: Logo, Title, Language Tab & 2-Line Slogan -->
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full flex items-start justify-between gap-4 relative pt-0">
+      <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 w-full flex items-start justify-between gap-2 sm:gap-4 relative pt-0">
         <!-- Left: Logo & Organization Title (Flush to top, no top padding) -->
-        <a href="/" class="flex items-center gap-3.5 text-white no-underline group shrink-0 pt-0">
-          <div class="w-[70px] h-[70px] sm:w-[74px] sm:h-[74px] rounded-full bg-white flex items-center justify-center p-0.5 border-2 border-white shadow-xs group-hover:scale-105 transition-transform shrink-0">
+        <a href="/" class="flex items-center gap-2.5 sm:gap-3.5 text-white no-underline group shrink-0 pt-0">
+          <div class="w-[54px] h-[54px] sm:w-[74px] sm:h-[74px] rounded-full bg-white flex items-center justify-center p-0.5 border-2 border-white shadow-xs group-hover:scale-105 transition-transform shrink-0">
             <img src="/images/etef_logo_round.png" alt="ETEF Emblem" class="w-full h-full rounded-full object-contain" />
           </div>
-          <div class="leading-[1.2]">
-            <span class="block text-sm sm:text-[15px] font-bold tracking-tight">
+          <div class="leading-[1.15] sm:leading-[1.2]">
+            <span class="block text-xs sm:text-[15px] font-bold tracking-tight">
               ${isAm ? "የኢትዮጵያ ትራንስፖርት" : "Ethiopian Transport"}
             </span>
-            <span class="block text-xs sm:text-[13px] font-semibold opacity-95">
+            <span class="block text-[11px] sm:text-[13px] font-semibold opacity-95">
               ${isAm ? "አሠሪዎች" : "Employers'"}
             </span>
-            <span class="block text-xs sm:text-[13px] font-semibold opacity-95">
+            <span class="block text-[11px] sm:text-[13px] font-semibold opacity-95">
               ${isAm ? "ፌዴሬሽን" : "Federation"}
             </span>
           </div>
@@ -189,8 +189,14 @@ export function renderNavbar(activePath: string, lang: Lang, breadcrumbLabel?: s
             </div>
           </nav>
 
+          <!-- Mobile Active Page Indicator (Left side on mobile) -->
+          <a href="/" class="md:hidden flex items-center gap-2 text-white font-semibold text-xs no-underline">
+            <i class="fa-solid fa-house text-xs text-blue-200"></i>
+            <span>${breadcrumbLabel || (isAm ? "መነሻ" : "ETEF Portal")}</span>
+          </a>
+
           <!-- Right Action: Sign In & Search Bar (Figma exact) -->
-          <div class="flex items-center gap-3">
+          <div class="flex items-center gap-2.5 sm:gap-3">
             ${
               isSignupActive
                 ? `<a href="/signup" class="bg-white text-[#00158a] font-bold text-xs px-4 py-1.5 rounded-[7px] shadow-xs transition no-underline flex items-center gap-1.5">
@@ -264,77 +270,6 @@ export function renderNavbar(activePath: string, lang: Lang, breadcrumbLabel?: s
         </div>
       </div>
     </header>
-
-    <!-- MOBILE DRAWER -->
-    <div id="etef-mobile-drawer" class="fixed inset-y-0 right-0 w-72 bg-white text-slate-800 shadow-2xl z-50 transform translate-x-full transition-transform duration-300 md:hidden flex flex-col">
-      <div class="p-4 bg-[#2563eb] text-white flex items-center justify-between">
-        <div class="flex items-center gap-2">
-          <img src="/etef-logo.jpg" alt="Logo" class="w-8 h-8 rounded-full bg-white p-0.5 object-cover" />
-          <span class="font-bold text-sm">ETEF Navigation</span>
-        </div>
-        <button id="etef-mobile-menu-close" type="button" class="text-white hover:text-blue-200 p-1">
-          <i class="fa-solid fa-xmark text-lg"></i>
-        </button>
-      </div>
-
-      <div class="flex-1 overflow-y-auto p-4 space-y-1 text-sm font-semibold">
-        <a href="/" class="flex items-center gap-2.5 px-3 py-2.5 rounded-lg ${isHomeActive ? "bg-blue-50 text-[#2563eb] font-bold" : "text-slate-700 hover:bg-slate-50"}">
-          <i class="fa-solid fa-house text-xs w-4"></i>
-          <span>${isAm ? "መነሻ (Home)" : "Home"}</span>
-        </a>
-        <a href="/about" class="flex items-center gap-2.5 px-3 py-2.5 rounded-lg ${isAboutActive ? "bg-blue-50 text-[#2563eb] font-bold" : "text-slate-700 hover:bg-slate-50"}">
-          <i class="fa-solid fa-circle-info text-xs w-4"></i>
-          <span>${isAm ? "ስለ እኛ (About)" : "About"}</span>
-        </a>
-        <a href="/services" class="flex items-center gap-2.5 px-3 py-2.5 rounded-lg ${isServicesActive ? "bg-blue-50 text-[#2563eb] font-bold" : "text-slate-700 hover:bg-slate-50"}">
-          <i class="fa-solid fa-truck-fast text-xs w-4"></i>
-          <span>${isAm ? "አገልግሎቶች (Services)" : "Services"}</span>
-        </a>
-        <a href="/documents" class="flex items-center gap-2.5 px-3 py-2.5 rounded-lg ${isResourcesActive ? "bg-blue-50 text-[#2563eb] font-bold" : "text-slate-700 hover:bg-slate-50"}">
-          <i class="fa-solid fa-file-shield text-xs w-4"></i>
-          <span>${isAm ? "ሀብቶች (Resources)" : "Resources"}</span>
-        </a>
-        <a href="/membership" class="flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-slate-700 hover:bg-slate-50">
-          <i class="fa-solid fa-id-card text-xs w-4"></i>
-          <span>${isAm ? "አባልነት (Membership)" : "Membership Portal"}</span>
-        </a>
-        <a href="/news" class="flex items-center gap-2.5 px-3 py-2.5 rounded-lg ${isMediaActive ? "bg-blue-50 text-[#2563eb] font-bold" : "text-slate-700 hover:bg-slate-50"}">
-          <i class="fa-solid fa-newspaper text-xs w-4"></i>
-          <span>${isAm ? "ሚዲያ (Media)" : "Media & News"}</span>
-        </a>
-        <a href="/faq" class="flex items-center gap-2.5 px-3 py-2.5 rounded-lg ${isFaqActive ? "bg-blue-50 text-[#2563eb] font-bold" : "text-slate-700 hover:bg-slate-50"}">
-          <i class="fa-solid fa-circle-question text-xs w-4"></i>
-          <span>${isAm ? "ተደጋጋሚ ጥያቄዎች (FAQ)" : "FAQ"}</span>
-        </a>
-        <a href="/contact" class="flex items-center gap-2.5 px-3 py-2.5 rounded-lg ${isContactActive ? "bg-blue-50 text-[#2563eb] font-bold" : "text-slate-700 hover:bg-slate-50"}">
-          <i class="fa-solid fa-envelope text-xs w-4"></i>
-          <span>${isAm ? "ያግኙን (Contact)" : "Contact"}</span>
-        </a>
-        
-        <hr class="border-slate-100 my-2" />
-
-        <a href="/directors" class="flex items-center gap-2.5 px-3 py-2 text-xs text-slate-600 hover:text-[#2563eb]">
-          <i class="fa-solid fa-users text-xs w-4"></i>
-          <span>${isAm ? "የዳይሬክተሮች ቦርድ" : "Board of Directors"}</span>
-        </a>
-        <a href="/partners" class="flex items-center gap-2.5 px-3 py-2 text-xs text-slate-600 hover:text-[#2563eb]">
-          <i class="fa-solid fa-handshake text-xs w-4"></i>
-          <span>${isAm ? "አጋሮችና ስፖንሰሮች" : "Partners & Sponsors"}</span>
-        </a>
-        <a href="/vacancies" class="flex items-center gap-2.5 px-3 py-2 text-xs text-slate-600 hover:text-[#2563eb]">
-          <i class="fa-solid fa-briefcase text-xs w-4"></i>
-          <span>${isAm ? "የሥራ ዕድሎች" : "Vacancies"}</span>
-        </a>
-
-        <div class="pt-4">
-          <a href="/signin" class="w-full py-2.5 bg-[#2563eb] text-white font-bold rounded-lg flex items-center justify-center gap-2 shadow-sm text-xs">
-            <i class="fa-solid fa-lock text-xs"></i>
-            <span>${isAm ? "የአባላት መግቢያ" : "Member Sign In"}</span>
-          </a>
-        </div>
-      </div>
-    </div>
-    <div id="etef-mobile-backdrop" class="fixed inset-0 bg-slate-900/50 z-40 hidden md:hidden"></div>
   `;
 }
 

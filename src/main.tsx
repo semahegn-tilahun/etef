@@ -2425,26 +2425,47 @@ function Page({ page }: { page: PageData }) {
         if (close || (toggle && existing)) { event.preventDefault(); dismiss(); return; }
         if (toggle) {
           event.preventDefault();
-          const t = commonText[getCurrentLang()].nav;
-          const sub = t.aboutSub || {history:"History",vision:"Vision & Mission",missionValues:"Core Value",service:"Service"};
-          const sSub = t.servicesSub || {vacancies:"Vacancy",partnership:"Partnership",becomeMember:"Become Member",blogs:"Blogs",promotion:"Promotion"};
+          const isAm = getCurrentLang() === "አማ";
+          const curPath = location.pathname;
           const drawer = document.createElement("aside");
           drawer.id = "etef-mobile-drawer";
           drawer.className = "etef-mobile-drawer";
           drawer.setAttribute("aria-label", "Mobile navigation");
           drawer.innerHTML = `
-            <div class="etef-drawer-head"><a href="/" class="flex items-center gap-3 font-bold"><img src="/favicon.png" alt="" class="w-10 h-10 object-contain bg-white rounded-full p-0.5 shadow-sm"/><span>ETEF</span></a><button id="etef-mobile-close" aria-label="Close navigation" type="button"><i class="fa-solid fa-xmark text-2xl"></i></button></div>
+            <div class="etef-drawer-head">
+              <a href="/" class="flex items-center gap-2.5 font-bold text-white no-underline">
+                <img src="/images/etef_logo_round.png" alt="ETEF" class="w-9 h-9 object-contain bg-white rounded-full p-0.5 shadow-sm"/>
+                <span class="text-sm tracking-tight">${isAm ? "ኢትራአፌ (ETEF)" : "ETEF Navigation"}</span>
+              </a>
+              <button id="etef-mobile-close" aria-label="Close navigation" type="button"><i class="fa-solid fa-xmark text-xl"></i></button>
+            </div>
             <nav class="etef-drawer-links" aria-label="Main menu">
-              <a href="/">${t.home}</a>
-              <details><summary>${t.about}</summary><div class="etef-drawer-sub"><a href="/about">${t.about}</a><a href="/about#history">${sub.history}</a><a href="/about#vision">${sub.vision}</a><a href="/about#mission-values">${sub.missionValues}</a><a href="/about#services-section">${sub.service}</a></div></details>
-              <details><summary>${t.services || 'Services'}</summary><div class="etef-drawer-sub">
-                <a href="/vacancies"><i class="fa-solid fa-briefcase mr-1.5 text-xs text-primary-300"></i> ${sSub.vacancies || 'Vacancy'}</a>
-                <a href="/partners"><i class="fa-solid fa-handshake mr-1.5 text-xs text-primary-300"></i> ${sSub.partnership || 'Partnership'}</a>
-                <a href="/membership"><i class="fa-solid fa-id-card mr-1.5 text-xs text-primary-300"></i> ${sSub.becomeMember || 'Become Member'}</a>
-                <a href="/news"><i class="fa-solid fa-newspaper mr-1.5 text-xs text-primary-300"></i> ${sSub.blogs || 'Blogs'}</a>
-                <a href="/#promotion"><i class="fa-solid fa-bullhorn mr-1.5 text-xs text-amber-300"></i> ${sSub.promotion || 'Promotion'}</a>
-              </div></details>
-              <a href="/news">${t.news}</a><a href="/services">${t.services || 'Services'}</a><a href="/partners">${t.partners}</a><a href="/faq">${t.faq}</a><a href="/contact">${t.contact}</a><a href="/signin">${getCurrentLang() === "አማ" ? "የአባላት መግቢያ (Sign In)" : "Sign In"}</a><a class="etef-drawer-join" href="/membership">${t.join}</a>
+              <a href="/" class="${curPath === "/" ? "is-active" : ""}"><span>${isAm ? "መነሻ (Home)" : "Home"}</span><i class="fa-solid fa-house text-xs opacity-80"></i></a>
+              <a href="/about" class="${curPath.startsWith("/about") ? "is-active" : ""}"><span>${isAm ? "ስለ እኛ (About)" : "About"}</span><i class="fa-solid fa-circle-info text-xs opacity-80"></i></a>
+              <a href="/services" class="${curPath.startsWith("/services") ? "is-active" : ""}"><span>${isAm ? "አገልግሎቶች (Services)" : "Services"}</span><i class="fa-solid fa-truck-fast text-xs opacity-80"></i></a>
+              <details>
+                <summary><span>${isAm ? "ሀብቶች (Resources)" : "Resources"}</span></summary>
+                <div class="etef-drawer-sub">
+                  <a href="/documents">${isAm ? "ሰነዶች (Documents)" : "Documents & Downloads"}</a>
+                  <a href="/directors">${isAm ? "የዳይሬክተሮች ቦርድ" : "Board of Directors"}</a>
+                  <a href="/vacancies">${isAm ? "የሥራ ዕድሎች (Vacancy)" : "Vacancies"}</a>
+                  <a href="/gallery">${isAm ? "ሚዲያና ጋለሪ (Gallery)" : "Media & Gallery"}</a>
+                  <a href="/download-status">${isAm ? "የውርድ ሁኔታ (Downloads)" : "Download Status"}</a>
+                </div>
+              </details>
+              <a href="/faq" class="${curPath.startsWith("/faq") ? "is-active" : ""}"><span>${isAm ? "ጥያቄዎች (FAQ)" : "FAQ"}</span><i class="fa-solid fa-circle-question text-xs opacity-80"></i></a>
+              <a href="/contact" class="${curPath.startsWith("/contact") ? "is-active" : ""}"><span>${isAm ? "ያግኙን (Contact)" : "Contact"}</span><i class="fa-solid fa-envelope text-xs opacity-80"></i></a>
+              <details>
+                <summary><span>${isAm ? "ተጨማሪ (More +)" : "More +"}</span></summary>
+                <div class="etef-drawer-sub">
+                  <a href="/signup">${isAm ? "አባልነት (Membership)" : "Membership"}</a>
+                  <a href="/partners">${isAm ? "አጋርነት (Partnership)" : "Partnership"}</a>
+                  <a href="/news">${isAm ? "ብሎጎች (Blogs)" : "Blogs & News"}</a>
+                  <a href="/services#sign-up-for-paid-promotion">${isAm ? "ማስተዋወቂያ (Promotion)" : "Promotion"}</a>
+                </div>
+              </details>
+              <a href="/signin" class="${curPath.startsWith("/signin") ? "is-active" : ""}"><span>${isAm ? "ግባ (Sign In)" : "Sign In"}</span><i class="fa-solid fa-right-to-bracket text-xs opacity-80"></i></a>
+              <a class="etef-drawer-join" href="/signup">${isAm ? "አሁን ይቀላቀሉ (Join Now)" : "Join Now"}</a>
             </nav>`;
           const backdrop = document.createElement("button");
           backdrop.id = "etef-mobile-backdrop";
