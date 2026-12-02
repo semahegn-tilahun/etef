@@ -8,8 +8,8 @@ export function renderHome(lang: Lang): string {
     ${renderNavbar("/", lang)}
 
     <main class="figma-home font-sans bg-white pb-16 overflow-x-clip">
-      <!-- 1. HERO SECTION (Figma exact node 921-10: Matching uploaded Image 1 without lavender strip & with social links removed) -->
-      <section class="relative min-h-[360px] sm:min-h-[400px] lg:min-h-[420px] flex items-end overflow-hidden bg-slate-900">
+      <!-- 1. HERO SECTION (Figma exact node 921-10: Increased height while preserving card & buttons) -->
+      <section class="relative min-h-[410px] sm:min-h-[460px] lg:min-h-[500px] flex items-end overflow-hidden bg-slate-900">
         <!-- Hero Expressway Image (Figma asset — full crisp daytime clarity) -->
         <img 
           src="/images/figma_hero_traffic.png" 

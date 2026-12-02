@@ -169,7 +169,7 @@ export function renderDownloadStatus(lang: Lang): string {
                   </h4>
                   <p class="text-emerald-800 leading-relaxed font-normal">
                     ${isAm 
-                      ? "ሰነዱ በኮምፒውተርዎ ወይም ስልክዎ የማውረጃ ፎልደር (Downloads folder) ውስጥ ተቀምጧል። ማውረዱ በራሱ ካልጀመረ ከላይ ያለውን \"በድጋሚ አውርድ\" የሚለውን ቁልፍ ይጫኑ።" 
+                      ? "ሰነዱ በኮምፒውተርዎ ወይም ስልክዎ የማውረጃ አቃፊ ውስጥ ተቀምጧል። ማውረዱ በራሱ ካልጀመረ ከላይ ያለውን \"በድጋሚ አውርድ\" የሚለውን ቁልፍ ይጫኑ።" 
                       : "The official resource file has been transferred to your device's Downloads directory. If your browser blocked the prompt, click \"Download Now\" above to retrieve it directly."}
                   </p>
                 </div>

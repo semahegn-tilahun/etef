@@ -1,4 +1,4 @@
-import { renderNavbar, renderFooter } from "../layout";
+import { renderNavbar, renderFooter, renderMobileToc } from "../layout";
 import type { Lang } from "../i18n";
 
 export function renderPartners(lang: Lang): string {
@@ -54,8 +54,16 @@ export function renderPartners(lang: Lang): string {
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14">
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
           
-          <!-- LEFT STICKY SIDEBAR -->
-          <aside class="lg:col-span-3 space-y-2 sticky top-24 z-30">
+          <!-- MOBILE TABLE OF CONTENTS (Condensed button matching ILO mobile template) -->
+          ${renderMobileToc(lang, [
+            { href: "#strategic-partners", label: isAm ? "የመንግሥትና የቁጥጥር አጋሮች" : "Strategic Partners" },
+            { href: "#affiliated-associations", label: isAm ? "አባል የአሠሪ ማኅበራት" : "Affiliated Associations" },
+            { href: "#commercial-sponsors", label: isAm ? "የንግድ አጋሮችና ስፖንሰሮች" : "Commercial Sponsors" },
+            { href: "#become-partner", label: isAm ? "አጋር ይሁኑ" : "Become a Partner" },
+          ])}
+
+          <!-- LEFT STICKY SIDEBAR (Desktop only) -->
+          <aside class="hidden lg:block lg:col-span-3 space-y-2 sticky top-24 z-30">
             <a href="#strategic-partners" class="w-full flex items-center justify-between p-3.5 bg-[#f8fafc] hover:bg-blue-50 border border-slate-200/90 rounded-xl text-xs font-bold text-slate-800 hover:text-[#00158a] shadow-2xs transition group no-underline">
               <span class="group-hover:translate-x-0.5 transition-transform">${isAm ? "የመንግሥትና የቁጥጥር አጋሮች" : "Strategic Partners"}</span>
               <span class="text-slate-500 group-hover:text-[#00158a] font-bold text-sm">↓</span>

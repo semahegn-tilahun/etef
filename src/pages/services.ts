@@ -1,4 +1,4 @@
-import { renderNavbar, renderFooter } from "../layout";
+import { renderNavbar, renderFooter, renderMobileToc } from "../layout";
 import type { Lang } from "../i18n";
 
 export interface ServiceDetailItem {
@@ -614,7 +614,7 @@ export function renderServicesMain(lang: Lang): string {
                   ${isAm ? "ዋና አገልግሎቶቻችን" : "Our Core Services"}
                 </span>
                 <h1 class="text-2xl sm:text-[28px] font-bold text-white tracking-tight leading-tight mb-2">
-                  ${isAm ? "አገልግሎት (Service)" : "Service"}
+                  ${isAm ? "አገልግሎቶች" : "Service"}
                 </h1>
               </div>
               
@@ -634,8 +634,18 @@ export function renderServicesMain(lang: Lang): string {
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14">
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
           
-          <!-- LEFT STICKY SIDEBAR (Figma exact menu cards with down arrows) -->
-          <aside class="lg:col-span-3 space-y-2 sticky top-24 z-30">
+          <!-- MOBILE TABLE OF CONTENTS (Condensed button matching ILO mobile template) -->
+          ${renderMobileToc(lang, [
+            { href: "#core-services", label: isAm ? "የኢትራአፌ ዋና አገልግሎቶች" : "ETEF Core Services" },
+            { href: "/vacancies", label: isAm ? "የሥራ ዕድሎችን ይመልከቱ" : "Looking Vacancy" },
+            { href: "/contact?subject=promotion", label: isAm ? "ለተከፈለ ማስታወቂያ ይመዝገቡ" : "Sign Up For Paid Promotion" },
+            { href: "/partners", label: isAm ? "አጋር ይሁኑ" : "Become Partnership" },
+            { href: "/contact?subject=feedback", label: isAm ? "አስተያየት ይስጡ" : "Feedback" },
+            { href: "#services-faq", label: isAm ? "ተደጋጋሚ ጥያቄዎችን ያግኙ" : "Find Frequently Asked Questions" },
+          ])}
+
+          <!-- LEFT STICKY SIDEBAR (Desktop only; Figma exact menu cards with down arrows) -->
+          <aside class="hidden lg:block lg:col-span-3 space-y-2 sticky top-24 z-30">
             <a href="#core-services" class="w-full flex items-center justify-between p-3.5 bg-[#f8fafc] hover:bg-blue-50 border border-slate-200/90 rounded-xl text-xs font-bold text-slate-800 hover:text-[#00158a] shadow-2xs transition group no-underline">
               <span class="group-hover:translate-x-0.5 transition-transform">${isAm ? "የኢትራአፌ ዋና አገልግሎቶች" : "ETEF Core Services"}</span>
               <span class="text-slate-500 group-hover:text-[#00158a] font-bold text-sm">↓</span>

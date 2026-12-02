@@ -2434,38 +2434,38 @@ function Page({ page }: { page: PageData }) {
           drawer.innerHTML = `
             <div class="etef-drawer-head">
               <a href="/" class="flex items-center gap-2.5 font-bold text-white no-underline">
-                <img src="/images/etef_logo_round.png" alt="ETEF" class="w-9 h-9 object-contain bg-white rounded-full p-0.5 shadow-sm"/>
-                <span class="text-sm tracking-tight">${isAm ? "ኢትራአፌ (ETEF)" : "ETEF Navigation"}</span>
+                <img src="/images/etef_logo_round.png" alt="ETEF" class="w-10 h-10 object-cover rounded-full shadow-sm shrink-0"/>
+                <span class="text-sm tracking-tight">${isAm ? "የኢትራአፌ ማውጫ" : "ETEF Navigation"}</span>
               </a>
               <button id="etef-mobile-close" aria-label="Close navigation" type="button"><i class="fa-solid fa-xmark text-xl"></i></button>
             </div>
             <nav class="etef-drawer-links" aria-label="Main menu">
-              <a href="/" class="${curPath === "/" ? "is-active" : ""}"><span>${isAm ? "መነሻ (Home)" : "Home"}</span><i class="fa-solid fa-house text-xs opacity-80"></i></a>
-              <a href="/about" class="${curPath.startsWith("/about") ? "is-active" : ""}"><span>${isAm ? "ስለ እኛ (About)" : "About"}</span><i class="fa-solid fa-circle-info text-xs opacity-80"></i></a>
-              <a href="/services" class="${curPath.startsWith("/services") ? "is-active" : ""}"><span>${isAm ? "አገልግሎቶች (Services)" : "Services"}</span><i class="fa-solid fa-truck-fast text-xs opacity-80"></i></a>
+              <a href="/" class="${curPath === "/" ? "is-active" : ""}"><span>${isAm ? "መነሻ" : "Home"}</span><i class="fa-solid fa-house text-xs opacity-80"></i></a>
+              <a href="/about" class="${curPath.startsWith("/about") ? "is-active" : ""}"><span>${isAm ? "ስለ እኛ" : "About"}</span><i class="fa-solid fa-circle-info text-xs opacity-80"></i></a>
+              <a href="/services" class="${curPath.startsWith("/services") ? "is-active" : ""}"><span>${isAm ? "አገልግሎቶች" : "Services"}</span><i class="fa-solid fa-truck-fast text-xs opacity-80"></i></a>
               <details>
-                <summary><span>${isAm ? "ሀብቶች (Resources)" : "Resources"}</span></summary>
+                <summary><span>${isAm ? "ሀብቶች" : "Resources"}</span></summary>
                 <div class="etef-drawer-sub">
-                  <a href="/documents">${isAm ? "ሰነዶች (Documents)" : "Documents & Downloads"}</a>
+                  <a href="/documents">${isAm ? "ሰነዶችና ማውረጃዎች" : "Documents & Downloads"}</a>
                   <a href="/directors">${isAm ? "የዳይሬክተሮች ቦርድ" : "Board of Directors"}</a>
-                  <a href="/vacancies">${isAm ? "የሥራ ዕድሎች (Vacancy)" : "Vacancies"}</a>
-                  <a href="/gallery">${isAm ? "ሚዲያና ጋለሪ (Gallery)" : "Media & Gallery"}</a>
-                  <a href="/download-status">${isAm ? "የውርድ ሁኔታ (Downloads)" : "Download Status"}</a>
+                  <a href="/vacancies">${isAm ? "ክፍት የሥራ ቦታዎች" : "Vacancies"}</a>
+                  <a href="/gallery">${isAm ? "ሚዲያና ጋለሪ" : "Media & Gallery"}</a>
+                  <a href="/download-status">${isAm ? "የማውረድ ሁኔታ" : "Download Status"}</a>
                 </div>
               </details>
-              <a href="/faq" class="${curPath.startsWith("/faq") ? "is-active" : ""}"><span>${isAm ? "ጥያቄዎች (FAQ)" : "FAQ"}</span><i class="fa-solid fa-circle-question text-xs opacity-80"></i></a>
-              <a href="/contact" class="${curPath.startsWith("/contact") ? "is-active" : ""}"><span>${isAm ? "ያግኙን (Contact)" : "Contact"}</span><i class="fa-solid fa-envelope text-xs opacity-80"></i></a>
+              <a href="/faq" class="${curPath.startsWith("/faq") ? "is-active" : ""}"><span>${isAm ? "ተደጋጋሚ ጥያቄዎች" : "FAQ"}</span><i class="fa-solid fa-circle-question text-xs opacity-80"></i></a>
+              <a href="/contact" class="${curPath.startsWith("/contact") ? "is-active" : ""}"><span>${isAm ? "ያግኙን" : "Contact"}</span><i class="fa-solid fa-envelope text-xs opacity-80"></i></a>
               <details>
-                <summary><span>${isAm ? "ተጨማሪ (More +)" : "More +"}</span></summary>
+                <summary><span>${isAm ? "ተጨማሪ" : "More +"}</span></summary>
                 <div class="etef-drawer-sub">
-                  <a href="/signup">${isAm ? "አባልነት (Membership)" : "Membership"}</a>
-                  <a href="/partners">${isAm ? "አጋርነት (Partnership)" : "Partnership"}</a>
-                  <a href="/news">${isAm ? "ብሎጎች (Blogs)" : "Blogs & News"}</a>
-                  <a href="/services#sign-up-for-paid-promotion">${isAm ? "ማስተዋወቂያ (Promotion)" : "Promotion"}</a>
+                  <a href="/signup">${isAm ? "አባልነት" : "Membership"}</a>
+                  <a href="/partners">${isAm ? "አጋርነት" : "Partnership"}</a>
+                  <a href="/news">${isAm ? "ብሎጎችና ዜናዎች" : "Blogs & News"}</a>
+                  <a href="/services#sign-up-for-paid-promotion">${isAm ? "ማስተዋወቂያ" : "Promotion"}</a>
                 </div>
               </details>
-              <a href="/signin" class="${curPath.startsWith("/signin") ? "is-active" : ""}"><span>${isAm ? "ግባ (Sign In)" : "Sign In"}</span><i class="fa-solid fa-right-to-bracket text-xs opacity-80"></i></a>
-              <a class="etef-drawer-join" href="/signup">${isAm ? "አሁን ይቀላቀሉ (Join Now)" : "Join Now"}</a>
+              <a href="/signin" class="${curPath.startsWith("/signin") ? "is-active" : ""}"><span>${isAm ? "ግባ" : "Sign In"}</span><i class="fa-solid fa-right-to-bracket text-xs opacity-80"></i></a>
+              <a class="etef-drawer-join" href="/signup">${isAm ? "አሁን ይቀላቀሉ" : "Join Now"}</a>
             </nav>`;
           const backdrop = document.createElement("button");
           backdrop.id = "etef-mobile-backdrop";

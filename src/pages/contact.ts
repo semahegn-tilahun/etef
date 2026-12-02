@@ -1,4 +1,4 @@
-import { renderNavbar, renderFooter } from "../layout";
+import { renderNavbar, renderFooter, renderMobileToc } from "../layout";
 import type { Lang } from "../i18n";
 
 export function renderContact(lang: Lang): string {
@@ -81,8 +81,18 @@ export function renderContact(lang: Lang): string {
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-6">
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
           
-          <!-- LEFT STICKY SIDEBAR (Figma exact 6 navigation buttons with down arrows) -->
-          <aside class="lg:col-span-3 space-y-2 sticky top-24 z-30">
+          <!-- MOBILE TABLE OF CONTENTS (Condensed button matching ILO mobile template) -->
+          ${renderMobileToc(lang, [
+            { href: "#headquarters", label: isAm ? "ዋናው መሥሪያ ቤት" : "Headquarters" },
+            { href: "#phone", label: isAm ? "ስልክ" : "Phone" },
+            { href: "#email", label: isAm ? "ኢሜይል" : "Email" },
+            { href: "#working-hours", label: isAm ? "የሥራ ሰዓት" : "Working Hours" },
+            { href: "#send-message", label: isAm ? "መልዕክት ይላኩ" : "Send Message" },
+            { href: "#location-map", label: isAm ? "የካርታ አድራሻ" : "Location On Map" },
+          ])}
+
+          <!-- LEFT STICKY SIDEBAR (Desktop only; Figma exact 6 navigation buttons with down arrows) -->
+          <aside class="hidden lg:block lg:col-span-3 space-y-2 sticky top-24 z-30">
             <a href="#headquarters" class="w-full flex items-center justify-between p-3.5 bg-[#f8fafc] hover:bg-blue-50 border border-slate-200/90 rounded-xl text-xs font-bold text-slate-800 hover:text-[#00158a] shadow-2xs transition group no-underline">
               <span class="group-hover:translate-x-0.5 transition-transform">${isAm ? "ዋናው መሥሪያ ቤት" : "Headquarters"}</span>
               <span class="text-slate-500 group-hover:text-[#00158a] font-bold text-sm">↓</span>
@@ -286,7 +296,7 @@ export function renderContact(lang: Lang): string {
                     id="contact-submit-btn" 
                     class="w-full py-3 rounded-lg font-bold text-xs sm:text-sm text-white bg-[#00158a] hover:bg-[#00116e] shadow-xs transition cursor-pointer border-none flex items-center justify-center gap-2"
                   >
-                    <span>${isAm ? "ላክ (Send)" : "Send"}</span>
+                    <span>${isAm ? "ላክ" : "Send"}</span>
                   </button>
                 </form>
               </div>

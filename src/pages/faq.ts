@@ -1,4 +1,4 @@
-import { renderNavbar, renderFooter } from "../layout";
+import { renderNavbar, renderFooter, renderMobileToc } from "../layout";
 import type { Lang } from "../i18n";
 
 export function renderFaq(lang: Lang): string {
@@ -54,8 +54,18 @@ export function renderFaq(lang: Lang): string {
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14">
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
           
-          <!-- LEFT STICKY SIDEBAR (Exact Figma: Category Lists + Quick Links) -->
-          <aside class="lg:col-span-3 space-y-2 sticky top-24 z-30" aria-label="FAQ Category Lists">
+          <!-- MOBILE TABLE OF CONTENTS (Condensed button matching ILO mobile template) -->
+          ${renderMobileToc(lang, [
+            { href: "#all-faq", label: isAm ? "ሁሉም ጥያቄዎች" : "All FAQ", extraClass: "faq-category-btn", attrs: 'data-cat="all"' },
+            { href: "#membership-dues", label: isAm ? "አባልነትና ክፍያዎች" : "Membership & Dues", extraClass: "faq-category-btn", attrs: 'data-cat="membership"' },
+            { href: "#advocacy-policy", label: isAm ? "ውትወታና ፖሊሲ" : "Advocacy & Policy", extraClass: "faq-category-btn", attrs: 'data-cat="advocacy"' },
+            { href: "#partnership-policy", label: isAm ? "አጋርነትና ትብብር" : "Partnership & Poicy", extraClass: "faq-category-btn", attrs: 'data-cat="partnership"' },
+            { href: "#training-network", label: isAm ? "ስልጠናና ትስስር" : "Training and Network", extraClass: "faq-category-btn", attrs: 'data-cat="training"' },
+            { href: "#others-faq", label: isAm ? "ሌሎች ጥያቄዎች" : "Others", extraClass: "faq-category-btn", attrs: 'data-cat="others"' },
+          ])}
+
+          <!-- LEFT STICKY SIDEBAR (Desktop only; Exact Figma: Category Lists + Quick Links) -->
+          <aside class="hidden lg:block lg:col-span-3 space-y-2 sticky top-24 z-30" aria-label="FAQ Category Lists">
             <!-- Category Header Badge -->
             <div class="p-3.5 bg-blue-50 border border-blue-200/80 rounded-xl text-xs font-bold text-[#2563eb] uppercase tracking-wider text-center shadow-2xs">
               ${isAm ? "የጥያቄዎች ምድብ ዝርዝር" : "Category Lists"}
@@ -99,7 +109,7 @@ export function renderFaq(lang: Lang): string {
                     ${isAm ? "የኢትራአፌ የዕውቀት ማዕከል" : "Federation Knowledge Desk"}
                   </span>
                   <h2 class="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">
-                    ${isAm ? "ተደጋግመው የሚጠየቁ ጥያቄዎች (Frequently Asked Questions)" : "Frequently Asked Questions"}
+                    ${isAm ? "ተደጋግመው የሚጠየቁ ጥያቄዎች" : "Frequently Asked Questions"}
                   </h2>
                 </div>
 
@@ -181,7 +191,7 @@ export function renderFaq(lang: Lang): string {
               <div data-category="advocacy" class="faq-item bg-white rounded-2xl border border-slate-200/90 shadow-2xs overflow-hidden transition-all duration-200">
                 <button type="button" class="faq-accordion-header w-full text-left p-4 sm:p-5 flex items-center justify-between gap-4 hover:bg-slate-50/70 transition cursor-pointer border-none bg-transparent">
                   <span class="text-xs sm:text-sm font-bold text-slate-900 leading-snug">
-                    ${isAm ? "የጋራ ድርድር ስምምነቶች (Collective Bargaining) እንዴት ይደራደራሉ?" : "How are collective bargaining arguments negotiated?"}
+                    ${isAm ? "የጋራ ድርድር ስምምነቶች እንዴት ይደራደራሉ?" : "How are collective bargaining arguments negotiated?"}
                   </span>
                   <div class="faq-icon w-7 h-7 rounded-full bg-slate-100 text-slate-500 flex items-center justify-center shrink-0 transition-transform duration-200">
                     <i class="fa-solid fa-chevron-down text-xs"></i>
@@ -232,7 +242,7 @@ export function renderFaq(lang: Lang): string {
               <div id="others-faq" data-category="others" class="faq-item bg-white rounded-2xl border border-slate-200/90 shadow-2xs overflow-hidden transition-all duration-200">
                 <button type="button" class="faq-accordion-header w-full text-left p-4 sm:p-5 flex items-center justify-between gap-4 hover:bg-slate-50/70 transition cursor-pointer border-none bg-transparent">
                   <span class="text-xs sm:text-sm font-bold text-slate-900 leading-snug">
-                    ${isAm ? "የአባልነት ማመልከቻን በበይነመረብ (Online) ሙሉ በሙሉ ማጠናቀቅ ይቻላል?" : "Can transport employers complete the membership application online?"}
+                    ${isAm ? "የአባልነት ማመልከቻን በበይነመረብ ሙሉ በሙሉ ማጠናቀቅ ይቻላል?" : "Can transport employers complete the membership application online?"}
                   </span>
                   <div class="faq-icon w-7 h-7 rounded-full bg-slate-100 text-slate-500 flex items-center justify-center shrink-0 transition-transform duration-200">
                     <i class="fa-solid fa-chevron-down text-xs"></i>

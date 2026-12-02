@@ -189,7 +189,7 @@ function renderSignInStep(container: HTMLElement, isAm: boolean) {
         <div class="mt-4 text-center">
           <span class="text-xs text-slate-500">${isAm ? "አዲስ ተጠቃሚ ነዎት? " : "Don't have an account? "}</span>
           <a href="/signup" id="create-account-link" class="text-xs font-bold text-[#00158a] hover:underline no-underline">
-            ${isAm ? "አካውንት ይፍጠሩ (Create Account)" : "Create Account"}
+            ${isAm ? "አካውንት ይፍጠሩ" : "Create Account"}
           </a>
         </div>
 
@@ -332,7 +332,7 @@ function renderEligibilityStep(container: HTMLElement, isAm: boolean) {
               <span class="text-slate-300">|</span>
               <a href="/download-status?file=%2FETEF-Membership-Form.pdf&title=ETEF%20Membership%20Application%20Form&format=PDF&size=2.6%20KB&category=Membership%20Forms" class="text-xs font-bold text-slate-700 hover:underline inline-flex items-center gap-1.5 no-underline">
                 <i class="fa-solid fa-file-pdf text-red-600"></i>
-                <span>${isAm ? "የማመልከቻ ቅጹን አውርድ (PDF)" : "Download PDF Form"}</span>
+                <span>${isAm ? "የማመልከቻ ቅጹን በፒዲኤፍ አውርድ" : "Download PDF Form"}</span>
               </a>
             </div>
           </div>
@@ -475,7 +475,7 @@ function renderCreateAccountStep(container: HTMLElement, isAm: boolean) {
           <div class="mt-5 text-center text-xs text-slate-500">
             <span>${isAm ? "አካውንት አለዎት? " : "Have an account? "}</span>
             <a href="/signin" class="create-account-to-signin-link font-bold text-[#00158a] hover:underline no-underline">
-              <span>${isAm ? "ይግቡ (Sign in)" : "Sign in"}</span>
+              <span>${isAm ? "ይግቡ" : "Sign in"}</span>
             </a>
           </div>
         </form>

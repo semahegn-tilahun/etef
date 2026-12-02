@@ -1,4 +1,4 @@
-import { renderNavbar, renderFooter } from "../layout";
+import { renderNavbar, renderFooter, renderMobileToc } from "../layout";
 import type { Lang } from "../i18n";
 
 export function renderNews(lang: Lang): string {
@@ -53,8 +53,18 @@ export function renderNews(lang: Lang): string {
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14">
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
           
-          <!-- LEFT STICKY SIDEBAR (Exact Figma Quick-Jump Pills) -->
-          <aside class="lg:col-span-3 space-y-2 sticky top-24 z-30" aria-label="Media Quick Links">
+          <!-- MOBILE TABLE OF CONTENTS (Condensed button matching ILO mobile template) -->
+          ${renderMobileToc(lang, [
+            { href: "#news-section", label: isAm ? "ዜናዎች" : "News" },
+            { href: "#articles-section", label: isAm ? "ጽሑፎችና ዕይታዎች" : "Articles" },
+            { href: "#policies-section", label: isAm ? "ፖሊሲዎችና መግለጫዎች" : "Policies & Statements" },
+            { href: "#multimedia-section", label: isAm ? "ቪዲዮዎችና ፎቶዎች" : "Videos & Photos" },
+            { href: "#media-contact-section", label: isAm ? "የሚዲያ ግንኙነት" : "Contact for Media" },
+            { href: "#newsletter-section", label: isAm ? "የዜና መጽሔት" : "News Letters" },
+          ])}
+
+          <!-- LEFT STICKY SIDEBAR (Desktop only; Exact Figma Quick-Jump Pills) -->
+          <aside class="hidden lg:block lg:col-span-3 space-y-2 sticky top-24 z-30" aria-label="Media Quick Links">
             <a href="#news-section" class="w-full flex items-center justify-between p-3.5 bg-[#f8fafc] hover:bg-blue-50 border border-slate-200/90 rounded-xl text-xs font-bold text-slate-800 hover:text-[#2563eb] shadow-2xs transition group no-underline">
               <span class="group-hover:translate-x-0.5 transition-transform">${isAm ? "ዜናዎች" : "News"}</span>
               <span class="text-slate-500 group-hover:text-[#2563eb] font-bold text-sm">↓</span>
@@ -76,7 +86,7 @@ export function renderNews(lang: Lang): string {
               <span class="text-slate-500 group-hover:text-[#2563eb] font-bold text-sm">↓</span>
             </a>
             <a href="#newsletter-section" class="w-full flex items-center justify-between p-3.5 bg-[#f8fafc] hover:bg-blue-50 border border-slate-200/90 rounded-xl text-xs font-bold text-slate-800 hover:text-[#2563eb] shadow-2xs transition group no-underline">
-              <span class="group-hover:translate-x-0.5 transition-transform">${isAm ? "የዜና መጽሔት (Newsletters)" : "News Letters"}</span>
+              <span class="group-hover:translate-x-0.5 transition-transform">${isAm ? "የዜና መጽሔት" : "News Letters"}</span>
               <span class="text-slate-500 group-hover:text-[#2563eb] font-bold text-sm">↓</span>
             </a>
           </aside>
@@ -92,7 +102,7 @@ export function renderNews(lang: Lang): string {
                     ${isAm ? "ይፋዊ መረጃዎች" : "OFFICIAL BULLETINS"}
                   </span>
                   <h2 class="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight">
-                    ${isAm ? "ወቅታዊ ዜናዎች (Latest News)" : "Latest News"}
+                    ${isAm ? "ወቅታዊ ዜናዎች" : "Latest News"}
                   </h2>
                 </div>
 
@@ -225,7 +235,7 @@ export function renderNews(lang: Lang): string {
                   ${isAm ? "ጥልቅ የዘርፍ ትንታኔዎች" : "THOUGHT LEADERSHIP"}
                 </span>
                 <h2 class="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight">
-                  ${isAm ? "ወቅታዊ ጽሑፎች (Latest articles)" : "Latest articles"}
+                  ${isAm ? "ወቅታዊ ጽሑፎች" : "Latest articles"}
                 </h2>
               </div>
 
@@ -318,7 +328,7 @@ export function renderNews(lang: Lang): string {
                   ${isAm ? "ይፋዊ የሕግና የፖሊሲ መግለጫዎች" : "REGULATORY & TRIPARTITE RELEASES"}
                 </span>
                 <h2 class="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight">
-                  ${isAm ? "ወቅታዊ የፖሊሲ መግለጫዎች (Latest Policies statements)" : "Latest Policies statements"}
+                  ${isAm ? "ወቅታዊ የፖሊሲ መግለጫዎች" : "Latest Policies statements"}
                 </h2>
                 <p class="text-xs sm:text-sm text-slate-600 mt-1">
                   ${isAm ? "በፌዴሬሽኑ የተዘጋጁ ይፋዊ የፖሊሲ ማቅረቢያዎች፣ የሦስትዮሽ ውሳኔዎችና የትራንስፖርት ሕግ ማሻሻያ ሰነዶች።" : "Statutory submissions, national tripartite consensus declarations, and transport regulatory circulars."}
@@ -343,7 +353,7 @@ export function renderNews(lang: Lang): string {
                   </div>
                   <a href="/documents/Labor_Proclamation_1156_2019.pdf" download="Labor_Proclamation_1156_2019.pdf" class="shrink-0 px-4 py-2 bg-slate-50 hover:bg-blue-50 text-slate-700 hover:text-[#2563eb] border border-slate-200 hover:border-blue-200 rounded-xl text-xs font-bold transition inline-flex items-center gap-2 no-underline">
                     <i class="fa-solid fa-file-pdf text-red-500 text-sm"></i>
-                    <span>${isAm ? "ሰነድ አውርድ (PDF)" : "Download Statement (PDF)"}</span>
+                    <span>${isAm ? "መግለጫውን በፒዲኤፍ አውርድ" : "Download Statement (PDF)"}</span>
                   </a>
                 </div>
 
@@ -363,7 +373,7 @@ export function renderNews(lang: Lang): string {
                   </div>
                   <a href="/documents/ETEF_Fuel_Tariff_Position_Paper.pdf" download="ETEF_Fuel_Tariff_Position_Paper.pdf" class="shrink-0 px-4 py-2 bg-slate-50 hover:bg-blue-50 text-slate-700 hover:text-[#2563eb] border border-slate-200 hover:border-blue-200 rounded-xl text-xs font-bold transition inline-flex items-center gap-2 no-underline">
                     <i class="fa-solid fa-file-pdf text-red-500 text-sm"></i>
-                    <span>${isAm ? "ሰነድ አውርድ (PDF)" : "Download Statement (PDF)"}</span>
+                    <span>${isAm ? "መግለጫውን በፒዲኤፍ አውርድ" : "Download Statement (PDF)"}</span>
                   </a>
                 </div>
 
@@ -383,7 +393,7 @@ export function renderNews(lang: Lang): string {
                   </div>
                   <a href="/documents/Commercial_Transport_Directive_45.pdf" download="Commercial_Transport_Directive_45.pdf" class="shrink-0 px-4 py-2 bg-slate-50 hover:bg-blue-50 text-slate-700 hover:text-[#2563eb] border border-slate-200 hover:border-blue-200 rounded-xl text-xs font-bold transition inline-flex items-center gap-2 no-underline">
                     <i class="fa-solid fa-file-pdf text-red-500 text-sm"></i>
-                    <span>${isAm ? "ሰነድ አውርድ (PDF)" : "Download Statement (PDF)"}</span>
+                    <span>${isAm ? "መግለጫውን በፒዲኤፍ አውርድ" : "Download Statement (PDF)"}</span>
                   </a>
                 </div>
               </div>
@@ -396,7 +406,7 @@ export function renderNews(lang: Lang): string {
                   ${isAm ? "የቪዲዮና የምስል ማዕከል" : "AUDIOVISUAL ARCHIVES"}
                 </span>
                 <h2 class="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight">
-                  ${isAm ? "መልቲሚዲያ ሀብቶች (Multimedia Resource)" : "Multimedia Resource"}
+                  ${isAm ? "የመልቲሚዲያ ሀብቶች" : "Multimedia Resource"}
                 </h2>
               </div>
 
@@ -470,7 +480,7 @@ export function renderNews(lang: Lang): string {
                   ${isAm ? "የፕሬስና የሚዲያ ዴስክ" : "PRESS OFFICE & ACCREDITATION"}
                 </span>
                 <h2 class="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight">
-                  ${isAm ? "የሚዲያ ግንኙነት (Contact for Media)" : "Contact for Media"}
+                  ${isAm ? "የሚዲያ ግንኙነት" : "Contact for Media"}
                 </h2>
                 <p class="text-xs sm:text-sm text-slate-600 mt-1">
                   ${isAm ? "ለጋዜጠኞች፣ ለሚዲያ ተቋማትና ለዘርፍ ተመራማሪዎች የተዘጋጀ ይፋዊ የመገናኛ ዴስክ።" : "Direct inquiries, interview requests, and official statements for journalists and industry analysts."}
@@ -542,7 +552,7 @@ export function renderNews(lang: Lang): string {
                     ${isAm ? "ወቅታዊ መረጃዎችን ያግኙ" : "Official Federation Newsletter"}
                   </span>
                   <h3 class="text-2xl sm:text-3xl font-bold tracking-tight mb-2">
-                    ${isAm ? "የኢትራአፌ የዜና መጽሔት (Newsletters)" : "Subscribe to ETEF Monthly Bulletins"}
+                    ${isAm ? "የኢትራአፌ የዜና መጽሔት" : "Subscribe to ETEF Monthly Bulletins"}
                   </h3>
                   <p class="text-xs sm:text-sm text-blue-100 leading-relaxed mb-6">
                     ${isAm 
@@ -559,7 +569,7 @@ export function renderNews(lang: Lang): string {
                     />
                     <button type="submit" class="px-6 py-3 bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-bold rounded-xl transition shadow-md cursor-pointer border-none shrink-0 flex items-center justify-center gap-2">
                       <i class="fa-solid fa-paper-plane text-xs"></i>
-                      <span>${isAm ? "ተመዝገብ (Subscribe)" : "Subscribe"}</span>
+                      <span>${isAm ? "ተመዝገብ" : "Subscribe"}</span>
                     </button>
                   </form>
                   <p id="newsletter-feedback" class="hidden text-xs font-bold text-emerald-200 mt-3 flex items-center gap-1.5">

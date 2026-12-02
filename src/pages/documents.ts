@@ -1,4 +1,4 @@
-import { renderNavbar, renderFooter } from "../layout";
+import { renderNavbar, renderFooter, renderMobileToc } from "../layout";
 import type { Lang } from "../i18n";
 
 export function renderDocuments(lang: Lang): string {
@@ -55,8 +55,18 @@ export function renderDocuments(lang: Lang): string {
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-16">
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
           
-          <!-- LEFT SIDEBAR: Sticky Category Navigation (Figma node 2544:1279 Group 179) -->
-          <aside class="lg:col-span-3 sticky top-20 z-20">
+          <!-- MOBILE TABLE OF CONTENTS (Condensed button matching ILO mobile template) -->
+          ${renderMobileToc(lang, [
+            { href: "#latest-proclamation", label: isAm ? "አዳዲስ አዋጆች" : "Latest Proclamation" },
+            { href: "#rules-command-post", label: isAm ? "መመሪያዎችና ደንቦች" : "Rules & command post" },
+            { href: "#policies-statements", label: isAm ? "ፖሊሲዎችና መግለጫዎች" : "Policies & Statements" },
+            { href: "#membership-rules", label: isAm ? "የአባልነት ደንቦች" : "Membership rules" },
+            { href: "#contact-media", label: isAm ? "የሚዲያ ግንኙነት" : "Contact for Media" },
+            { href: "#other-resources", label: isAm ? "ሌሎች ማጣቀሻዎች" : "others" },
+          ])}
+
+          <!-- LEFT SIDEBAR: Sticky Category Navigation (Desktop only; Figma node 2544:1279 Group 179) -->
+          <aside class="hidden lg:block lg:col-span-3 sticky top-20 z-20">
             <div class="bg-white rounded-xl shadow-lg border border-slate-200/80 p-2 overflow-hidden">
               <div class="px-3.5 py-2.5 font-bold text-xs uppercase tracking-wider text-slate-500 border-b border-slate-100">
                 ${isAm ? "የሰነድ ክፍሎች" : "Category Lists"}
@@ -130,7 +140,7 @@ export function renderDocuments(lang: Lang): string {
                   </div>
                   <a href="/download-status?file=%2Fdocuments%2FLabor_Proclamation_1156_2019.pdf&title=Labor%20Proclamation%20No.%201156%2F2019&size=3.2%20MB&format=PDF&category=Federal%20Proclamation" class="inline-flex items-center justify-center gap-2 bg-[#2563eb] hover:bg-[#1d4ed8] text-white text-xs font-bold px-4 py-2.5 rounded-lg transition no-underline">
                     <i class="fa-solid fa-file-arrow-down"></i>
-                    <span>${isAm ? "አዋጁን ያውርዱ (Download PDF)" : "Download Proclamation PDF"}</span>
+                    <span>${isAm ? "አዋጁን በፒዲኤፍ ያውርዱ" : "Download Proclamation PDF"}</span>
                   </a>
                 </div>
 
@@ -154,7 +164,7 @@ export function renderDocuments(lang: Lang): string {
                   </div>
                   <a href="/download-status?file=%2Fdocuments%2FCommercial_Transport_Directive_45.pdf&title=Commercial%20Transport%20Operations%20Directive%20No.%2045%2F2021&size=2.8%20MB&format=PDF&category=Transport%20Directive" class="inline-flex items-center justify-center gap-2 bg-[#2563eb] hover:bg-[#1d4ed8] text-white text-xs font-bold px-4 py-2.5 rounded-lg transition no-underline">
                     <i class="fa-solid fa-file-arrow-down"></i>
-                    <span>${isAm ? "መመሪያውን ያውርዱ (Download PDF)" : "Download Directive PDF"}</span>
+                    <span>${isAm ? "መመሪያውን በፒዲኤፍ ያውርዱ" : "Download Directive PDF"}</span>
                   </a>
                 </div>
               </div>
@@ -194,7 +204,7 @@ export function renderDocuments(lang: Lang): string {
                   </div>
                   <a href="/download-status?file=%2Fdocuments%2FOccupational_Safety_Guidelines.pdf&title=Transport%20Sector%20Occupational%20Health%20%26%20Safety%20Directive&size=1.9%20MB&format=PDF&category=Occupational%20Safety" class="inline-flex items-center justify-center gap-2 bg-[#2563eb] hover:bg-[#1d4ed8] text-white text-xs font-bold px-4 py-2.5 rounded-lg transition no-underline">
                     <i class="fa-solid fa-file-arrow-down"></i>
-                    <span>${isAm ? "ሰነዱን ያውርዱ (Download)" : "Download Safety Directive"}</span>
+                    <span>${isAm ? "ሰነዱን ያውርዱ" : "Download Safety Directive"}</span>
                   </a>
                 </div>
 
@@ -218,7 +228,7 @@ export function renderDocuments(lang: Lang): string {
                   </div>
                   <a href="/download-status?file=%2Fdocuments%2FAxle_Load_Limits_Standard.pdf&title=Axle%20Load%20Limits%20%26%20Weighbridge%20Operating%20Standard&size=1.4%20MB&format=PDF&category=Axle%20Load%20Rules" class="inline-flex items-center justify-center gap-2 bg-[#2563eb] hover:bg-[#1d4ed8] text-white text-xs font-bold px-4 py-2.5 rounded-lg transition no-underline">
                     <i class="fa-solid fa-file-arrow-down"></i>
-                    <span>${isAm ? "ሰነዱን ያውርዱ (Download)" : "Download Axle Load Standard"}</span>
+                    <span>${isAm ? "ሰነዱን ያውርዱ" : "Download Axle Load Standard"}</span>
                   </a>
                 </div>
               </div>
@@ -258,7 +268,7 @@ export function renderDocuments(lang: Lang): string {
                   </div>
                   <a href="/download-status?file=%2Fdocuments%2FETEF_Fuel_Tariff_Position_Paper.pdf&title=ETEF%20Position%20Paper%20on%20Fuel%20Subsidies%20and%20Tariff%20Rationalization&size=2.1%20MB&format=PDF&category=Position%20Paper" class="inline-flex items-center justify-center gap-2 bg-[#2563eb] hover:bg-[#1d4ed8] text-white text-xs font-bold px-4 py-2.5 rounded-lg transition no-underline">
                     <i class="fa-solid fa-file-arrow-down"></i>
-                    <span>${isAm ? "ሰነዱን ያውርዱ (Download)" : "Download Position Paper"}</span>
+                    <span>${isAm ? "ሰነዱን ያውርዱ" : "Download Position Paper"}</span>
                   </a>
                 </div>
 
@@ -282,7 +292,7 @@ export function renderDocuments(lang: Lang): string {
                   </div>
                   <a href="/download-status?file=%2Fdocuments%2FTripartite_Social_Dialogue_Declaration.pdf&title=Tripartite%20Social%20Dialogue%20Declaration%20on%20Transit%20Labor%20Peace&size=1.6%20MB&format=PDF&category=Tripartite%20Accord" class="inline-flex items-center justify-center gap-2 bg-[#2563eb] hover:bg-[#1d4ed8] text-white text-xs font-bold px-4 py-2.5 rounded-lg transition no-underline">
                     <i class="fa-solid fa-file-arrow-down"></i>
-                    <span>${isAm ? "ሰነዱን ያውርዱ (Download)" : "Download Tripartite Declaration"}</span>
+                    <span>${isAm ? "ሰነዱን ያውርዱ" : "Download Tripartite Declaration"}</span>
                   </a>
                 </div>
               </div>
@@ -322,7 +332,7 @@ export function renderDocuments(lang: Lang): string {
                   </div>
                   <a href="/download-status?file=%2Fdocuments%2FETEF_Constitution_Charter.pdf&title=ETEF%20Constitution%20and%20Operational%20Charter&size=4.5%20MB&format=PDF&category=Constitution" class="inline-flex items-center justify-center gap-2 bg-[#2563eb] hover:bg-[#1d4ed8] text-white text-xs font-bold px-4 py-2.5 rounded-lg transition no-underline">
                     <i class="fa-solid fa-file-arrow-down"></i>
-                    <span>${isAm ? "ደንቡን ያውርዱ (Download PDF)" : "Download Charter PDF"}</span>
+                    <span>${isAm ? "ደንቡን በፒዲኤፍ ያውርዱ" : "Download Charter PDF"}</span>
                   </a>
                 </div>
 
@@ -346,7 +356,7 @@ export function renderDocuments(lang: Lang): string {
                   </div>
                   <a href="/download-status?file=%2Fdocuments%2FETEF_Membership_Guidelines_Dues.pdf&title=Membership%20Eligibility%20Guidelines%20and%20Dues%20Schedule&size=1.2%20MB&format=PDF&category=Membership%20Criteria" class="inline-flex items-center justify-center gap-2 bg-[#2563eb] hover:bg-[#1d4ed8] text-white text-xs font-bold px-4 py-2.5 rounded-lg transition no-underline">
                     <i class="fa-solid fa-file-arrow-down"></i>
-                    <span>${isAm ? "መመሪያውን ያውርዱ (Download PDF)" : "Download Guidelines PDF"}</span>
+                    <span>${isAm ? "መመሪያውን በፒዲኤፍ ያውርዱ" : "Download Guidelines PDF"}</span>
                   </a>
                 </div>
 
@@ -375,7 +385,7 @@ export function renderDocuments(lang: Lang): string {
                     </a>
                     <a href="/download-status?file=%2FETEF-Membership-Form.pdf&title=ETEF%20Membership%20Application%20Form&format=PDF&size=1.0%20MB&category=Membership%20Forms" class="inline-flex items-center justify-center gap-2 bg-red-600 hover:bg-red-700 text-white text-xs font-bold px-4 py-2.5 rounded-lg shadow-xs transition no-underline">
                       <i class="fa-solid fa-file-pdf"></i>
-                      <span>${isAm ? "ቅጹን ያውርዱ (PDF)" : "Download Form (PDF)"}</span>
+                      <span>${isAm ? "ቅጹን በፒዲኤፍ ያውርዱ" : "Download Form (PDF)"}</span>
                     </a>
                   </div>
                 </div>

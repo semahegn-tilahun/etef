@@ -1,4 +1,4 @@
-import { renderNavbar, renderFooter } from "../layout";
+import { renderNavbar, renderFooter, renderMobileToc } from "../layout";
 import type { Lang } from "../i18n";
 
 export function renderAbout(lang: Lang): string {
@@ -111,8 +111,18 @@ export function renderAbout(lang: Lang): string {
       <!-- 2. TWO-COLUMN LAYOUT (Left Sticky Sidebar + Right Rich Content) -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-16 sm:pt-20 pb-16">
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-          <!-- LEFT STICKY SIDEBAR (Figma: 6 Menu Cards with Downward Arrows) -->
-          <aside class="lg:col-span-3 space-y-2 sticky top-20 z-30">
+          <!-- MOBILE TABLE OF CONTENTS (Condensed button matching ILO mobile template) -->
+          ${renderMobileToc(lang, [
+            { href: "#history", label: isAm ? "የኢትራአፌ ታሪክ" : "ETEF History" },
+            { href: "#mission", label: isAm ? "ተልዕኮ፣ ራዕይና ግብ" : "ETEF Mission, Vision, Goal" },
+            { href: "#tripartism", label: isAm ? "የሶስትዮሽ ግንኙነትና አጋርነት" : "ETEF Tripartism & Partnership" },
+            { href: "#directors", label: isAm ? "የዳይሬክተሮች ቦርድ" : "ETEF Board Directorates" },
+            { href: "#management", label: isAm ? "የሥራ አመራር" : "ETEF Management" },
+            { href: "#work-with-us", label: isAm ? "ከእኛ ጋር ይስሩ" : "Working With US" },
+          ])}
+
+          <!-- LEFT STICKY SIDEBAR (Desktop only; Figma: 6 Menu Cards with Downward Arrows) -->
+          <aside class="hidden lg:block lg:col-span-3 space-y-2 sticky top-20 z-30">
             <a href="#history" class="w-full flex items-center justify-between px-4 py-3 bg-[#f8f9fa] hover:bg-blue-50/90 rounded-[4px] text-xs font-bold text-slate-900 hover:text-[#00158a] shadow-2xs transition no-underline border border-transparent hover:border-blue-100">
               <span>${isAm ? "የኢትራአፌ ታሪክ" : "ETEF History"}</span>
               <span class="text-slate-800 font-bold text-xs">↓</span>

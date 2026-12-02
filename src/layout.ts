@@ -1,5 +1,39 @@
 import type { Lang } from "./i18n";
 
+export interface TocItem {
+  href: string;
+  label: string;
+  extraClass?: string;
+  attrs?: string;
+}
+
+export function renderMobileToc(lang: Lang, items: TocItem[]): string {
+  const isAm = lang === "አማ";
+  return `
+    <div class="lg:hidden col-span-1">
+      <details class="etef-toc-details bg-white border border-slate-200/80 rounded-lg shadow-2xs">
+        <summary class="etef-toc-summary list-none cursor-pointer flex items-center justify-center py-3.5 px-4 select-none">
+          <span class="inline-flex items-center justify-center gap-2 border border-slate-300 bg-white hover:bg-slate-50 text-[#00158a] font-bold text-sm px-6 py-2 rounded-[4px] shadow-2xs transition">
+            ${isAm ? "የይዘት ማውጫ" : "Table of contents"}
+          </span>
+        </summary>
+        <nav class="px-4 pb-4 pt-1 flex flex-col gap-1.5 border-t border-slate-100" aria-label="Table of contents">
+          ${items
+            .map(
+              (item) => `
+            <a href="${item.href}" ${item.attrs || ""} class="${item.extraClass || ""} flex items-center justify-between px-3.5 py-2.5 bg-[#f8fafc] hover:bg-blue-50 border border-slate-200/80 rounded-lg text-xs font-bold text-slate-800 hover:text-[#00158a] transition no-underline">
+              <span>${item.label}</span>
+              <span class="text-slate-500 font-bold text-xs">↓</span>
+            </a>
+          `
+            )
+            .join("")}
+        </nav>
+      </details>
+    </div>
+  `;
+}
+
 export function renderNavbar(activePath: string, lang: Lang, breadcrumbLabel?: string): string {
   const isAm = lang === "አማ";
 
@@ -28,11 +62,9 @@ export function renderNavbar(activePath: string, lang: Lang, breadcrumbLabel?: s
     <div id="etef-top-strip" class="relative w-full min-h-[76px] sm:min-h-[96px] pt-0 pb-2.5 sm:pb-3.5 bg-[#00158a] text-white flex items-start border-b border-white/10 overflow-x-clip z-40">
       <!-- Content Row: Logo, Title, Language Tab & 2-Line Slogan -->
       <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 w-full flex items-start justify-between gap-2 sm:gap-4 relative pt-0">
-        <!-- Left: Logo & Organization Title (Flush to top, no top padding) -->
+        <!-- Left: Bold Edge-to-Edge Logo & Organization Title (No white padding) -->
         <a href="/" class="flex items-center gap-2.5 sm:gap-3.5 text-white no-underline group shrink-0 pt-0">
-          <div class="w-[54px] h-[54px] sm:w-[74px] sm:h-[74px] rounded-full bg-white flex items-center justify-center p-0.5 border-2 border-white shadow-xs group-hover:scale-105 transition-transform shrink-0">
-            <img src="/images/etef_logo_round.png" alt="ETEF Emblem" class="w-full h-full rounded-full object-contain" />
-          </div>
+          <img src="/images/etef_logo_round.png" alt="ETEF Emblem" class="w-[58px] h-[58px] sm:w-[78px] sm:h-[78px] rounded-full object-cover shadow-sm group-hover:scale-105 transition-transform shrink-0" />
           <div class="leading-[1.15] sm:leading-[1.2]">
             <span class="block text-xs sm:text-[15px] font-bold tracking-tight">
               ${isAm ? "የኢትዮጵያ ትራንስፖርት" : "Ethiopian Transport"}
@@ -108,27 +140,27 @@ export function renderNavbar(activePath: string, lang: Lang, breadcrumbLabel?: s
                           <div class="pl-[260px] sm:pl-[285px] lg:pl-[315px] space-y-7 sm:space-y-8">
                             <div>
                               <a href="/documents" class="text-sm sm:text-base font-bold text-slate-900 hover:text-[#00158a] transition-colors no-underline block tracking-tight">
-                                ${isAm ? "የሰነድ ማዕከል (Document Resource)" : "Document Resource"}
+                                ${isAm ? "የሰነድ ማዕከል" : "Document Resource"}
                               </a>
                             </div>
                             <div>
                               <a href="/news" class="text-sm sm:text-base font-bold text-slate-900 hover:text-[#00158a] transition-colors no-underline block tracking-tight">
-                                ${isAm ? "ዜና እና ወቅታዊ መረጃ (News & Updated)" : "News & Updated"}
+                                ${isAm ? "ዜና እና ወቅታዊ መረጃ" : "News & Updated"}
                               </a>
                             </div>
                             <div>
                               <a href="/gallery" class="text-sm sm:text-base font-bold text-slate-900 hover:text-[#00158a] transition-colors no-underline block tracking-tight">
-                                ${isAm ? "የፎቶ ጋለሪ (Gallery & Albume)" : "Gallery & Albume"}
+                                ${isAm ? "የፎቶና ቪዲዮ ጋለሪ" : "Gallery & Albume"}
                               </a>
                             </div>
                             <div>
                               <a href="/vacancies" class="text-sm sm:text-base font-bold text-slate-900 hover:text-[#00158a] transition-colors no-underline block tracking-tight">
-                                ${isAm ? "ክፍት የሥራ ቦታዎች (Job Vacancy)" : "Job Vacancy"}
+                                ${isAm ? "ክፍት የሥራ ቦታዎች" : "Job Vacancy"}
                               </a>
                             </div>
                             <div>
                               <a href="/contact#headquarters" class="text-sm sm:text-base font-bold text-slate-900 hover:text-[#00158a] transition-colors no-underline block tracking-tight">
-                                ${isAm ? "ማህበራዊ ሚዲያ (Social Media)" : "Social Media"}
+                                ${isAm ? "ማህበራዊ ሚዲያ" : "Social Media"}
                               </a>
                             </div>
                           </div>
@@ -165,22 +197,22 @@ export function renderNavbar(activePath: string, lang: Lang, breadcrumbLabel?: s
                   <div class="pl-[340px] sm:pl-[400px] lg:pl-[460px] space-y-7 sm:space-y-8">
                     <div>
                       <a href="/signup" class="text-sm sm:text-base font-bold text-slate-900 hover:text-[#00158a] transition-colors no-underline block tracking-tight">
-                        ${isAm ? "አባልነት (Membership)" : "Membership"}
+                        ${isAm ? "አባልነት" : "Membership"}
                       </a>
                     </div>
                     <div>
                       <a href="/partners" class="text-sm sm:text-base font-bold text-slate-900 hover:text-[#00158a] transition-colors no-underline block tracking-tight">
-                        ${isAm ? "አጋርነት (Partnership)" : "Partnership"}
+                        ${isAm ? "አጋርነት" : "Partnership"}
                       </a>
                     </div>
                     <div>
                       <a href="/news" class="text-sm sm:text-base font-bold text-slate-900 hover:text-[#00158a] transition-colors no-underline block tracking-tight">
-                        ${isAm ? "ብሎጎች (Blogs)" : "Blogs"}
+                        ${isAm ? "ብሎጎች" : "Blogs"}
                       </a>
                     </div>
                     <div>
                       <a href="/services#sign-up-for-paid-promotion" class="text-sm sm:text-base font-bold text-slate-900 hover:text-[#00158a] transition-colors no-underline block tracking-tight">
-                        ${isAm ? "ማስተዋወቂያ (Promotion)" : "Promotion"}
+                        ${isAm ? "ማስተዋወቂያ" : "Promotion"}
                       </a>
                     </div>
                   </div>
@@ -225,8 +257,11 @@ export function renderNavbar(activePath: string, lang: Lang, breadcrumbLabel?: s
         </div>
       </div>
 
-      <!-- SUB-NAV NOTCH BAR (Figma exact: light ice-blue #eaf2ff notch holding blue Home icon centered/right inside Home tab, extending to screen left) -->
-      <div id="etef-sub-notch" class="transition-opacity duration-150 relative w-full h-[28px] z-30 pointer-events-none -mb-[28px] hidden md:block">
+      <!-- SUB-NAV NOTCH BAR (Hidden on homepage; shown on secondary & auth pages) -->
+      ${
+        isHomeActive && !breadcrumbLabel && !isSignupActive && !isSigninActive
+          ? ""
+          : `<div id="etef-sub-notch" class="transition-opacity duration-150 relative w-full h-[28px] z-30 pointer-events-none -mb-[28px] hidden md:block">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-full relative">
           ${
             breadcrumbLabel
@@ -268,7 +303,8 @@ export function renderNavbar(activePath: string, lang: Lang, breadcrumbLabel?: s
                 </div>`
           }
         </div>
-      </div>
+      </div>`
+      }
     </header>
   `;
 }
@@ -316,7 +352,7 @@ export function renderFooter(lang: Lang): string {
           <!-- Column 1: Logo & Statutory Mission Statement -->
           <div class="md:col-span-4 space-y-4">
             <div class="flex items-center gap-3">
-              <img src="/etef-logo.jpg" alt="ETEF Logo" class="w-12 h-12 rounded-full bg-white p-0.5 object-cover" />
+              <img src="/images/etef_logo_round.png" alt="ETEF Logo" class="w-14 h-14 rounded-full object-cover shadow-sm shrink-0" />
               <div class="text-xs sm:text-sm font-extrabold uppercase tracking-wide leading-tight">
                 ${isAm ? "የኢትዮጵያ ትራንስፖርት<br/>አሠሪዎች ፌዴሬሽን" : "ETHIOPIAN TRANSPORT<br/>EMPLOYERS FEDERATION"}
               </div>
@@ -331,7 +367,7 @@ export function renderFooter(lang: Lang): string {
           <!-- Column 2: | EXPLORER -->
           <div class="md:col-span-3 space-y-2 text-xs">
             <h4 class="font-extrabold text-white uppercase tracking-wider mb-3">
-              ${isAm ? "| ማውጫ (EXPLORER)" : "| EXPLORER"}
+              ${isAm ? "| ማውጫ" : "| EXPLORER"}
             </h4>
             <ul class="space-y-2 text-white/90 font-medium">
               <li><a href="/about" class="hover:text-white transition flex items-center gap-1.5"><span>&gt;</span> <span>${isAm ? "ስለ ኢትራአፌ" : "About ETEF"}</span></a></li>
@@ -345,7 +381,7 @@ export function renderFooter(lang: Lang): string {
           <!-- Column 3: | DISCOVER -->
           <div class="md:col-span-2 space-y-2 text-xs">
             <h4 class="font-extrabold text-white uppercase tracking-wider mb-3">
-              ${isAm ? "| መረጃ (DISCOVER)" : "| DISCOVER"}
+              ${isAm ? "| መረጃ" : "| DISCOVER"}
             </h4>
             <ul class="space-y-2 text-white/90 font-medium">
               <li><a href="/news" class="hover:text-white transition flex items-center gap-1.5"><span>&gt;</span> <span>${isAm ? "የዘርፉ ዜናዎች" : "Industry News"}</span></a></li>
@@ -357,7 +393,7 @@ export function renderFooter(lang: Lang): string {
           <!-- Column 4: | CONNECT -->
           <div class="md:col-span-3 space-y-2 text-xs">
             <h4 class="font-extrabold text-white uppercase tracking-wider mb-3">
-              ${isAm ? "| ግንኙነት (CONNECT)" : "| CONNECT"}
+              ${isAm ? "| ግንኙነት" : "| CONNECT"}
             </h4>
             <ul class="space-y-2 text-white/90 font-medium">
               <li><a href="/news" class="hover:text-white transition flex items-center gap-1.5"><span>&gt;</span> <span>${isAm ? "የዘርፉ ዜናዎች" : "Industry News"}</span></a></li>
