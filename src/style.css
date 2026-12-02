@@ -577,6 +577,26 @@ body.etef-menu-open{overflow:hidden}
   animation-play-state: paused;
 }
 
+/* "Who Works With Us ?" logo bar: spins horizontally automatically on hover, stops when not hovered */
+.who-works-marquee-container {
+  overflow: hidden;
+  position: relative;
+  width: 100%;
+}
+
+.who-works-marquee-track {
+  display: flex;
+  width: max-content;
+  align-items: center;
+  gap: 2rem;
+  animation: etef-marquee 22s linear infinite;
+  animation-play-state: paused;
+}
+
+.who-works-marquee-container:hover .who-works-marquee-track {
+  animation-play-state: running;
+}
+
 /* Figma Exact: When hovering Resources dropdown, make Resources active with #9bb0db and deactivate all other tabs */
 #etef-sticky-nav:has(.resources-dropdown-container:hover) .nav-tab-active:not(.nav-tab-resources),
 #etef-sticky-nav.resources-nav-hovered .nav-tab-active:not(.nav-tab-resources) {

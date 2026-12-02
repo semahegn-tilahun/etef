@@ -257,18 +257,30 @@ export function renderPartners(lang: Lang): string {
                 </p>
               </div>
 
-              <!-- Full Color Partner & Sponsor Logos Bar -->
+              <!-- Full Color Partner & Sponsor Logos Bar (Spins horizontally on hover, stops when not hovered) -->
               <div class="py-4">
-                <div class="flex items-center justify-between gap-6 sm:gap-8 overflow-x-auto py-2">
-                  <img src="/images/sponsors/4 Awash-Insurance-Company-SC-Ethiopia.jpg" alt="Awash Insurance" class="h-10 sm:h-12 object-contain shrink-0 hover:scale-105 transition" />
-                  <img src="/images/sponsors/6 Tsehay-Insurance-SC.jpg" alt="Tsehay Insurance" class="h-10 sm:h-12 object-contain shrink-0 hover:scale-105 transition" />
-                  <img src="/images/sponsors/Equatorial-Business-Group-Vacancy-e1712672358649.webp" alt="Equatorial Business Group" class="h-10 sm:h-12 object-contain shrink-0 hover:scale-105 transition" />
-                  <img src="/images/partner_era.png" alt="Ethiopian Roads Administration" class="h-10 sm:h-12 object-contain shrink-0 hover:scale-105 transition" />
-                  <img src="/images/sponsors/1 nile isc.png" alt="Nile Insurance" class="h-10 sm:h-12 object-contain shrink-0 hover:scale-105 transition" />
-                  <img src="/images/partner_cbe.png" alt="Commercial Bank of Ethiopia" class="h-10 sm:h-12 object-contain shrink-0 hover:scale-105 transition" />
-                  <img src="/images/sponsors/2 ESL_Logo.png" alt="Ethiopian Shipping and Logistics" class="h-10 sm:h-12 object-contain shrink-0 hover:scale-105 transition" />
-                  <img src="/images/sponsors/3  AfICh.png" alt="Africa Insurance" class="h-10 sm:h-12 object-contain shrink-0 hover:scale-105 transition" />
-                  <img src="/images/sponsors/5 global isc.webp" alt="Global Insurance" class="h-10 sm:h-12 object-contain shrink-0 hover:scale-105 transition" />
+                <div class="who-works-marquee-container py-2" aria-label="Partner and Sponsor Logos">
+                  <div class="who-works-marquee-track">
+                    <img src="/images/sponsors/partner_awash_ins.png" alt="Awash Insurance" class="w-[130px] sm:w-[144px] h-[65px] sm:h-[72px] object-contain shrink-0 transition-transform duration-200 hover:scale-105" />
+                    <img src="/images/sponsors/partner_tsehay_ins.png" alt="Tsehay Insurance" class="w-[130px] sm:w-[144px] h-[65px] sm:h-[72px] object-contain shrink-0 transition-transform duration-200 hover:scale-105" />
+                    <img src="/images/sponsors/partner_ebg.png" alt="Equatorial Business Group" class="w-[130px] sm:w-[144px] h-[65px] sm:h-[72px] object-contain shrink-0 transition-transform duration-200 hover:scale-105" />
+                    <img src="/images/sponsors/partner_era.png" alt="Ethiopian Roads Administration" class="w-[130px] sm:w-[144px] h-[65px] sm:h-[72px] object-contain shrink-0 transition-transform duration-200 hover:scale-105" />
+                    <img src="/images/sponsors/partner_nile.png" alt="Nile Insurance" class="w-[130px] sm:w-[144px] h-[65px] sm:h-[72px] object-contain shrink-0 transition-transform duration-200 hover:scale-105" />
+                    <img src="/images/sponsors/partner_cbe.png" alt="Commercial Bank of Ethiopia" class="w-[130px] sm:w-[144px] h-[65px] sm:h-[72px] object-contain shrink-0 transition-transform duration-200 hover:scale-105" />
+                    <img src="/images/sponsors/partner_esl.png" alt="Ethiopian Shipping and Logistics" class="w-[130px] sm:w-[144px] h-[65px] sm:h-[72px] object-contain shrink-0 transition-transform duration-200 hover:scale-105" />
+                    <img src="/images/sponsors/partner_africa_ins.png" alt="Africa Insurance" class="w-[130px] sm:w-[144px] h-[65px] sm:h-[72px] object-contain shrink-0 transition-transform duration-200 hover:scale-105" />
+                    <img src="/images/sponsors/partner_global_ins.png" alt="Global Insurance" class="w-[130px] sm:w-[144px] h-[65px] sm:h-[72px] object-contain shrink-0 transition-transform duration-200 hover:scale-105" />
+                    <!-- Duplicated set for seamless horizontal marquee loop on hover -->
+                    <img src="/images/sponsors/partner_awash_ins.png" alt="" aria-hidden="true" class="w-[130px] sm:w-[144px] h-[65px] sm:h-[72px] object-contain shrink-0 transition-transform duration-200 hover:scale-105" />
+                    <img src="/images/sponsors/partner_tsehay_ins.png" alt="" aria-hidden="true" class="w-[130px] sm:w-[144px] h-[65px] sm:h-[72px] object-contain shrink-0 transition-transform duration-200 hover:scale-105" />
+                    <img src="/images/sponsors/partner_ebg.png" alt="" aria-hidden="true" class="w-[130px] sm:w-[144px] h-[65px] sm:h-[72px] object-contain shrink-0 transition-transform duration-200 hover:scale-105" />
+                    <img src="/images/sponsors/partner_era.png" alt="" aria-hidden="true" class="w-[130px] sm:w-[144px] h-[65px] sm:h-[72px] object-contain shrink-0 transition-transform duration-200 hover:scale-105" />
+                    <img src="/images/sponsors/partner_nile.png" alt="" aria-hidden="true" class="w-[130px] sm:w-[144px] h-[65px] sm:h-[72px] object-contain shrink-0 transition-transform duration-200 hover:scale-105" />
+                    <img src="/images/sponsors/partner_cbe.png" alt="" aria-hidden="true" class="w-[130px] sm:w-[144px] h-[65px] sm:h-[72px] object-contain shrink-0 transition-transform duration-200 hover:scale-105" />
+                    <img src="/images/sponsors/partner_esl.png" alt="" aria-hidden="true" class="w-[130px] sm:w-[144px] h-[65px] sm:h-[72px] object-contain shrink-0 transition-transform duration-200 hover:scale-105" />
+                    <img src="/images/sponsors/partner_africa_ins.png" alt="" aria-hidden="true" class="w-[130px] sm:w-[144px] h-[65px] sm:h-[72px] object-contain shrink-0 transition-transform duration-200 hover:scale-105" />
+                    <img src="/images/sponsors/partner_global_ins.png" alt="" aria-hidden="true" class="w-[130px] sm:w-[144px] h-[65px] sm:h-[72px] object-contain shrink-0 transition-transform duration-200 hover:scale-105" />
+                  </div>
                 </div>
               </div>
             </section>

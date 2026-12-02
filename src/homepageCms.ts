@@ -77,7 +77,7 @@ export const fallback: Record<string, Block> = {
     title: 'Our Partners',
     intro: 'Strategic institutional and commercial partners driving Ethiopia’s transport sector forward.',
     items: [
-      { title: 'Commercial Bank of Ethiopia', logo: '/images/partner_cbe.svg' },
+      { title: 'Commercial Bank of Ethiopia', logo: '/images/sponsors/partner_cbe.png' },
       { title: 'Ethiopian Roads Administration', logo: '/images/partner_era.png' },
       { title: 'Ministry of Transport and Logistics', logo: '/images/partner_mot.png' },
       { title: 'Addis Ababa Transport Bureau', logo: '/images/partner_aartb.png' },
@@ -2260,7 +2260,7 @@ export async function mountCmsAdmin(root: HTMLElement, onAuth: () => void) {
 
           <!-- File Upload for Partner Logo -->
           ${renderImageUploadInput('logo', 'Partner Logo Image File', existing?.logo || '', [
-            { label: 'CBE Bank Logo', value: '/images/partner_cbe.svg' },
+            { label: 'CBE Bank Logo', value: '/images/sponsors/partner_cbe.png' },
             { label: 'Roads Admin Logo', value: '/images/partner_era.png' },
             { label: 'Ministry Transport Logo', value: '/images/partner_mot.png' },
             { label: 'ETEF Emblem', value: '/images/etef_logo.png' },

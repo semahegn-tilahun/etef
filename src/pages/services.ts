@@ -592,7 +592,7 @@ export function renderServicesMain(lang: Lang): string {
       <section class="relative h-[340px] sm:h-[380px] lg:h-[400px] flex items-end overflow-hidden bg-slate-900">
         <!-- Handshake Background Image -->
         <img 
-          src="/images/service.jpg" 
+          src="/images/service_hero_handshake_clean.jpg" 
           alt="Transport Core Services Handshake" 
           class="absolute inset-0 w-full h-full object-cover object-center filter brightness-[0.95]" 
         />
