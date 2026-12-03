@@ -11,7 +11,7 @@ export function renderPartners(lang: Lang): string {
       <!-- 1. HERO SECTION (Figma uniform 789px x 186px card + lavender lower strip) -->
       <section class="relative h-[210px] sm:h-[380px] lg:h-[400px] flex items-end overflow-hidden bg-slate-900">
         <img 
-          src="/images/partners_hero_network.jpg" 
+          src="/images/partners_hero_torso.jpg" 
           alt="ETEF Institutional Partners" 
           class="absolute inset-0 w-full h-full object-cover object-center filter brightness-[0.90]" 
         />

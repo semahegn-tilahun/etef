@@ -11,7 +11,7 @@ export function renderContact(lang: Lang): string {
       <!-- 1. HERO SECTION (Figma uniform 789px x 186px card + lavender lower strip + right text overlay) -->
       <section class="relative h-[210px] sm:h-[380px] lg:h-[400px] flex items-end overflow-hidden bg-slate-900">
         <img 
-          src="/images/contact_hero_clean.jpg" 
+          src="/images/contact_hero_torso.jpg" 
           alt="ETEF Secretariat Office" 
           class="absolute inset-0 w-full h-full object-cover object-center filter brightness-[0.90]" 
         />
