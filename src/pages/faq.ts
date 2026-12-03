@@ -9,11 +9,11 @@ export function renderFaq(lang: Lang): string {
 
     <main class="figma-faq font-sans bg-slate-50/50 pb-20">
       <!-- 1. HERO SECTION (Figma uniform 789px x 186px card + lavender lower strip) -->
-      <section class="relative h-[340px] sm:h-[380px] lg:h-[400px] flex items-end overflow-hidden bg-slate-900">
+      <section class="relative flex flex-col sm:flex-row sm:items-end sm:h-[380px] lg:h-[400px] overflow-hidden bg-slate-900">
         <img 
           src="/images/faq_hero_clean.jpg" 
           alt="ETEF Advisory and FAQ Center" 
-          class="absolute inset-0 w-full h-full object-cover object-center filter brightness-[0.88]" 
+          class="w-full aspect-[16/9] sm:aspect-auto sm:absolute sm:inset-0 sm:h-full object-cover object-center filter brightness-[0.88]" 
         />
         <div class="absolute inset-0 bg-gradient-to-r from-slate-950/60 via-slate-950/20 to-transparent"></div>
 
@@ -21,25 +21,25 @@ export function renderFaq(lang: Lang): string {
         <div class="absolute left-0 bottom-0 w-[50%] md:w-[44%] lg:w-[41%] h-6 sm:h-7 bg-[#8ea4d4]/70 backdrop-blur-xs z-10 pointer-events-none hidden sm:block"></div>
 
         <!-- Hero Content Wrapper aligned flush with max-w-7xl container (matching user uploaded image) -->
-        <div class="relative z-20 w-full pb-6 sm:pb-7 pointer-events-auto">
+        <div class="relative z-20 w-full sm:pb-7 bg-[#00158a] sm:bg-transparent pointer-events-auto">
           <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
-            <div class="relative w-full max-w-[680px] lg:max-w-[730px] h-[186px] text-white flex flex-col justify-between py-5 pr-12 sm:pr-20">
+            <div class="relative w-full max-w-[295px] sm:max-w-[680px] lg:max-w-[730px] h-auto sm:h-[186px] text-white flex flex-col justify-between py-2.5 sm:py-5 pr-8 sm:pr-20">
               <!-- Left Blue Translucent Chamfered Background extending from viewport left edge to right chamfer -->
               <div class="absolute inset-y-0 bg-[#00158a]/45 backdrop-blur-[1px] border-t border-r border-white/20 shadow-xl pointer-events-none"
                    style="left: -100vw; right: 0; clip-path: polygon(0 0, calc(100% - 90px) 0, 100% 50%, 100% 100%, 0 100%);"></div>
 
               <!-- Top Content -->
               <div class="relative z-10">
-                <span class="inline-block text-xs font-medium uppercase tracking-wider text-white/90 mb-1">
+                <span class="inline-block text-[9.5px] sm:text-xs font-medium uppercase tracking-wider text-white/90 mb-0.5 sm:mb-1">
                   ${isAm ? "ትክክለኛና ይፋዊ መረጃዎች" : "Find authoritative answers"}
                 </span>
-                <h1 class="text-2xl sm:text-[28px] font-bold text-white tracking-tight leading-tight mb-2">
+                <h1 class="text-sm sm:text-[28px] font-bold text-white tracking-tight leading-tight mb-1.5 sm:mb-2">
                   ${isAm ? "ተደጋጋሚ ጥያቄዎች" : "Frequently Asked Questions"}
                 </h1>
               </div>
               
               <!-- Social Media Icons Row (Figma exact: Telegram, Facebook, X, LinkedIn) -->
-              <div class="relative z-10 flex items-center gap-4 text-white text-sm sm:text-base pb-1">
+              <div class="relative z-10 flex items-center gap-4 text-white text-xs sm:text-base pb-0.5 sm:pb-1">
                 <a href="https://t.me" target="_blank" rel="noopener noreferrer" class="hover:text-blue-200 transition" aria-label="Telegram"><i class="fa-brands fa-telegram"></i></a>
                 <a href="https://facebook.com" target="_blank" rel="noopener noreferrer" class="hover:text-blue-200 transition" aria-label="Facebook"><i class="fa-brands fa-facebook-f"></i></a>
                 <a href="https://x.com" target="_blank" rel="noopener noreferrer" class="hover:text-blue-200 transition" aria-label="X Twitter"><i class="fa-brands fa-x-twitter"></i></a>

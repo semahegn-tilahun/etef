@@ -8,8 +8,8 @@ export function renderHome(lang: Lang): string {
     ${renderNavbar("/", lang)}
 
     <main class="figma-home font-sans bg-white pb-16 overflow-x-clip">
-      <!-- 1. HERO SECTION (Figma exact node 921-10: Increased height while preserving card & buttons) -->
-      <section class="relative min-h-[410px] sm:min-h-[460px] lg:min-h-[500px] flex items-end overflow-hidden bg-slate-900">
+      <!-- 1. HERO SECTION (Figma exact node 921-10: Full widescreen framing on mobile + taller desktop) -->
+      <section class="relative min-h-[225px] sm:min-h-[460px] lg:min-h-[500px] flex items-end overflow-hidden bg-slate-900">
         <!-- Hero Expressway Image (Figma asset — full crisp daytime clarity) -->
         <img 
           src="/images/figma_hero_traffic.png" 
@@ -17,30 +17,30 @@ export function renderHome(lang: Lang): string {
           class="absolute inset-0 w-full h-full object-cover object-center" 
         />
 
-        <!-- Left Translucent Blue Cover (Figma exact: Aligned left text column, subtle road gap below, no lavender strip) -->
-        <div class="relative z-10 w-full pb-4 sm:pb-5">
-          <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
-            <div class="relative max-w-[540px] sm:max-w-[600px] lg:max-w-[640px] py-5 sm:py-6">
-              <!-- Translucent Sloped Blue Polygon Background (Figma exact node 1331:356: M789 89.8533V186H0V0H723.815L789 89.8533Z) -->
+        <!-- Left Translucent Blue Cover (Compact small bold card on mobile, Figma full size on desktop) -->
+        <div class="relative z-10 w-full pb-2.5 sm:pb-5">
+          <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 w-full">
+            <div class="relative max-w-[295px] sm:max-w-[600px] lg:max-w-[640px] py-2.5 sm:py-6">
+              <!-- Translucent Sloped Blue Polygon Background (Figma exact node 1331:356) -->
               <div class="absolute inset-y-0 pointer-events-none transition-opacity duration-300"
                    style="left: -100vw; right: 0; clip-path: polygon(0 0, calc(100% - 65px) 0, 100% 48.3%, 100% 100%, 0 100%); background: linear-gradient(90deg, rgba(0, 21, 138, 0.56) 0%, rgba(0, 21, 138, 0.52) 100%);"></div>
 
-              <!-- Crisp Foreground Text & CTA Buttons (Social links removed per user marked screenshot) -->
-              <div class="relative z-10 pr-12 sm:pr-20">
-                <span class="inline-block text-xs sm:text-[13px] font-medium text-white/95 mb-1.5">
+              <!-- Crisp Foreground Text & CTA Buttons -->
+              <div class="relative z-10 pr-8 sm:pr-20">
+                <span class="inline-block text-[10px] sm:text-[13px] font-medium text-white/95 mb-0.5 sm:mb-1.5">
                   ${isAm ? "አዲስ መረጃ" : "New Update"}
                 </span>
-                <h1 class="text-2xl sm:text-[27px] lg:text-[31px] font-bold text-white tracking-[-0.015em] leading-[1.2] mb-5 max-w-[450px]">
+                <h1 class="text-sm sm:text-[27px] lg:text-[31px] font-bold text-white tracking-[-0.015em] leading-[1.15] sm:leading-[1.2] mb-2.5 sm:mb-5 max-w-[240px] sm:max-w-[450px]">
                   ${isAm ? "የኢትዮጵያ ትራንስፖርት አሠሪዎች የጋራ ድምፅ።" : "Voice of Ethiopia's transport employers."}
                 </h1>
                 
-                <div class="flex flex-wrap items-center gap-4 sm:gap-6 pt-1">
-                  <!-- Join Now Button (Figma exact: Solid deep royal blue #00158a; navigates to Sign Up) -->
-                  <a href="/signup" class="bg-[#00158a] hover:bg-[#0020b8] text-white font-bold text-xs sm:text-sm min-w-[130px] sm:min-w-[145px] h-[40px] px-6 rounded-[7px] shadow-sm transition no-underline inline-flex items-center justify-center">
+                <div class="flex flex-wrap items-center gap-2 sm:gap-6 pt-0.5 sm:pt-1">
+                  <!-- Join Now Button -->
+                  <a href="/signup" class="bg-[#00158a] hover:bg-[#0020b8] text-white font-bold text-[10.5px] sm:text-sm min-w-[88px] sm:min-w-[145px] h-[30px] sm:h-[40px] px-3 sm:px-6 rounded-[6px] sm:rounded-[7px] shadow-sm transition no-underline inline-flex items-center justify-center">
                     ${isAm ? "አሁን ይቀላቀሉ" : "Join Now"}
                   </a>
-                  <!-- Explorer About Us Button (Figma exact: Crisp 1.5px white outline) -->
-                  <a href="/about" class="border-[1.5px] border-white bg-transparent hover:bg-white hover:text-[#00158a] text-white font-bold text-xs sm:text-sm min-w-[150px] sm:min-w-[168px] h-[40px] px-6 rounded-[7px] transition no-underline inline-flex items-center justify-center">
+                  <!-- Explorer About Us Button -->
+                  <a href="/about" class="border-[1.5px] border-white bg-transparent hover:bg-white hover:text-[#00158a] text-white font-bold text-[10.5px] sm:text-sm min-w-[108px] sm:min-w-[168px] h-[30px] sm:h-[40px] px-3 sm:px-6 rounded-[6px] sm:rounded-[7px] transition no-underline inline-flex items-center justify-center">
                     ${isAm ? "ስለ እኛ ይወቁ" : "Explorer About Us"}
                   </a>
                 </div>

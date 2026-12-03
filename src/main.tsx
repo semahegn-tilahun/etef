@@ -25,6 +25,44 @@ function initLenis() {
   return globalLenis;
 }
 initLenis();
+let activeRevealObserver: IntersectionObserver | null = null;
+function initSmoothReveal(root: HTMLElement) {
+  if (activeRevealObserver) {
+    activeRevealObserver.disconnect();
+    activeRevealObserver = null;
+  }
+  if (typeof window === "undefined" || window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) {
+    return;
+  }
+  const targets = root.querySelectorAll<HTMLElement>(
+    "main section:not(:first-child), main article, main .bg-white, main .bg-\\[\\#eaf2ff\\], footer .md\\:col-span-4, footer .md\\:col-span-3, footer .md\\:col-span-2"
+  );
+  if (!targets.length || typeof IntersectionObserver === "undefined") return;
+
+  const vh = window.innerHeight || 900;
+  activeRevealObserver = new IntersectionObserver(
+    (entries, observer) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add("is-visible");
+          observer.unobserve(entry.target);
+        }
+      });
+    },
+    { threshold: 0.06, rootMargin: "0px 0px -24px 0px" }
+  );
+
+  targets.forEach((el) => {
+    const rect = el.getBoundingClientRect();
+    if (rect.top < vh * 0.96) {
+      el.classList.add("etef-reveal", "is-visible");
+    } else {
+      el.classList.add("etef-reveal");
+      activeRevealObserver?.observe(el);
+    }
+  });
+}
+
 import {
   BrowserRouter,
   Routes,
@@ -245,6 +283,7 @@ function Page({ page }: { page: PageData }) {
     if (!root) return;
 
     root.innerHTML = pageMarkup;
+    initSmoothReveal(root);
     if (location.pathname === "/" || location.pathname === "/home") void renderHomeCms(root);
     if (
       location.pathname === "/signin" ||
@@ -2490,11 +2529,31 @@ function Page({ page }: { page: PageData }) {
         return;
       }
 
+      // Close mobile Table of Contents details when a TOC link is clicked
+      const tocLink = target.closest<HTMLAnchorElement>(".etef-toc-link");
+      if (tocLink) {
+        tocLink.closest("details")?.removeAttribute("open");
+      }
+
       const anchor = target.closest("a");
       if (!anchor) return;
 
       const href = anchor.getAttribute("href");
       if (!href) return;
+
+      // Smooth-scroll in-page anchor links via Lenis
+      if (href.startsWith("#") && href.length > 1 && location.pathname !== "/admin") {
+        const dest = document.getElementById(href.slice(1));
+        if (dest) {
+          event.preventDefault();
+          if (globalLenis) {
+            globalLenis.scrollTo(dest, { offset: -108, duration: 1.0 });
+          } else {
+            dest.scrollIntoView({ behavior: "smooth", block: "start" });
+          }
+        }
+        return;
+      }
 
       // Handle admin portal hash tabs
       if (href.startsWith("#") && location.pathname === "/admin") {

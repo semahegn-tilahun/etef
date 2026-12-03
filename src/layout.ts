@@ -10,20 +10,23 @@ export interface TocItem {
 export function renderMobileToc(lang: Lang, items: TocItem[]): string {
   const isAm = lang === "አማ";
   return `
-    <div class="lg:hidden col-span-1">
-      <details class="etef-toc-details bg-white border border-slate-200/80 rounded-lg shadow-2xs">
-        <summary class="etef-toc-summary list-none cursor-pointer flex items-center justify-center py-3.5 px-4 select-none">
+    <div class="sticky top-[44px] z-40 lg:hidden col-span-1 -mx-4 sm:-mx-6 bg-white/95 backdrop-blur-sm border-b border-slate-200/90 shadow-xs">
+      <details class="etef-toc-details w-full">
+        <summary class="etef-toc-summary list-none cursor-pointer flex items-center justify-center relative py-3 px-4 select-none">
           <span class="inline-flex items-center justify-center gap-2 border border-slate-300 bg-white hover:bg-slate-50 text-[#00158a] font-bold text-sm px-6 py-2 rounded-[4px] shadow-2xs transition">
             ${isAm ? "የይዘት ማውጫ" : "Table of contents"}
           </span>
+          <span class="etef-toc-close-btn absolute right-4 top-1/2 -translate-y-1/2 w-8 h-8 items-center justify-center rounded bg-slate-100 hover:bg-slate-200 text-[#00158a] transition" aria-label="${isAm ? "ዝጋ" : "Close"}">
+            <i class="fa-solid fa-xmark text-base"></i>
+          </span>
         </summary>
-        <nav class="px-4 pb-4 pt-1 flex flex-col gap-1.5 border-t border-slate-100" aria-label="Table of contents">
+        <nav class="px-4 pb-4 pt-2 flex flex-col gap-1.5 border-t border-slate-100 max-h-[65vh] overflow-y-auto bg-white" aria-label="Table of contents">
           ${items
             .map(
               (item) => `
-            <a href="${item.href}" ${item.attrs || ""} class="${item.extraClass || ""} flex items-center justify-between px-3.5 py-2.5 bg-[#f8fafc] hover:bg-blue-50 border border-slate-200/80 rounded-lg text-xs font-bold text-slate-800 hover:text-[#00158a] transition no-underline">
+            <a href="${item.href}" ${item.attrs || ""} class="${item.extraClass || ""} etef-toc-link flex items-center justify-between px-4 py-3 bg-[#f1f5f9] hover:bg-blue-50 border border-slate-200/70 rounded-[4px] text-xs font-bold text-slate-900 hover:text-[#00158a] transition no-underline">
               <span>${item.label}</span>
-              <span class="text-slate-500 font-bold text-xs">↓</span>
+              <span class="text-[#00158a] font-bold text-sm">↓</span>
             </a>
           `
             )

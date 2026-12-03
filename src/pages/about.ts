@@ -9,7 +9,7 @@ export function renderAbout(lang: Lang): string {
 
     <main class="figma-about font-sans bg-white pb-16">
       <!-- 1. HERO SECTION (Figma exact: about_hero_fleet.jpg daytime convoy + transparent blue polygon card + lavender lower strip + 4 stat cards) -->
-      <section class="relative h-[340px] sm:h-[380px] lg:h-[400px] flex items-end overflow-hidden bg-slate-900">
+      <section class="relative h-[210px] sm:h-[380px] lg:h-[400px] flex items-end overflow-hidden bg-slate-900">
         <!-- Mountain Winding Transit Highway Convoy Background Image (Figma exact: about_hero_fleet.jpg) -->
         <img 
           src="/images/about_hero_fleet.jpg" 
@@ -21,7 +21,7 @@ export function renderAbout(lang: Lang): string {
         <div class="absolute left-0 bottom-0 w-[50%] md:w-[44%] lg:w-[41%] h-6 sm:h-7 bg-[#8ea4d4]/70 backdrop-blur-xs z-10 pointer-events-none hidden sm:block"></div>
 
         <!-- Hero Content Wrapper aligned flush with max-w-7xl container (matching user uploaded image) -->
-        <div class="relative z-20 w-full pb-6 sm:pb-7 pointer-events-auto">
+        <div class="relative z-20 w-full pb-2.5 sm:pb-7 pointer-events-auto">
           <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
             <div class="relative w-full max-w-[560px] lg:max-w-[620px] h-[186px] text-white flex flex-col justify-between py-5 pr-12 sm:pr-20">
               <!-- Left Blue Translucent Chamfered Background extending from viewport left edge to right chamfer -->
@@ -30,16 +30,16 @@ export function renderAbout(lang: Lang): string {
 
               <!-- Top Content -->
               <div class="relative z-10">
-                <span class="inline-block text-xs font-medium uppercase tracking-wider text-white/90 mb-1">
+                <span class="inline-block text-[9.5px] sm:text-xs font-medium uppercase tracking-wider text-white/90 mb-0.5 sm:mb-1">
                   ${isAm ? "እኛ ማን ነን?" : "Who We Are?"}
                 </span>
-                <h1 class="text-2xl sm:text-[28px] font-bold text-white tracking-tight leading-tight mb-2">
+                <h1 class="text-sm sm:text-[28px] font-bold text-white tracking-tight leading-tight mb-1.5 sm:mb-2">
                   ${isAm ? "ስለ ኢትራአፌ" : "About ETEF"}
                 </h1>
               </div>
               
               <!-- Social Media Icons Row (Figma exact: Telegram, Facebook, X, LinkedIn) -->
-              <div class="relative z-10 flex items-center gap-4 text-white text-sm sm:text-base pb-1">
+              <div class="relative z-10 flex items-center gap-4 text-white text-xs sm:text-base pb-0.5 sm:pb-1">
                 <a href="https://t.me" target="_blank" rel="noopener noreferrer" class="hover:text-blue-200 transition" aria-label="Telegram"><i class="fa-brands fa-telegram"></i></a>
                 <a href="https://facebook.com" target="_blank" rel="noopener noreferrer" class="hover:text-blue-200 transition" aria-label="Facebook"><i class="fa-brands fa-facebook-f"></i></a>
                 <a href="https://x.com" target="_blank" rel="noopener noreferrer" class="hover:text-blue-200 transition" aria-label="X Twitter"><i class="fa-brands fa-x-twitter"></i></a>
@@ -49,10 +49,10 @@ export function renderAbout(lang: Lang): string {
           </div>
         </div>
 
-        <!-- 4 Stat Cards Overlapping Bottom Right of Hero (Figma Screenshot exact) -->
-        <div class="absolute inset-x-0 bottom-0 z-20 pointer-events-auto">
+        <!-- 4 Stat Cards Overlapping Bottom Right of Hero (Desktop lg+ only so mobile hero stays completely unobstructed) -->
+        <div class="hidden lg:block absolute inset-x-0 bottom-0 z-20 pointer-events-auto">
           <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full flex justify-end pb-0">
-            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 w-full lg:w-auto -mb-6 sm:-mb-7 relative z-30">
+            <div class="grid grid-cols-4 gap-3 w-auto -mb-7 relative z-30">
             <!-- Stat 1: 6,652+ -->
             <div class="bg-white rounded-[7px] shadow-2xl border border-slate-200/90 overflow-hidden flex flex-col justify-between text-center min-w-[125px] sm:min-w-[145px] lg:min-w-[155px]">
               <div class="p-3.5 sm:p-4 flex flex-col items-center justify-center">
@@ -108,8 +108,34 @@ export function renderAbout(lang: Lang): string {
         </div>
       </section>
 
+      <!-- Compact Mobile/Tablet Stat Cards Strip (below hero so hero image & card remain unobstructed) -->
+      <div class="lg:hidden max-w-7xl mx-auto px-3 sm:px-6 pt-4 pb-2">
+        <div class="grid grid-cols-4 gap-2 sm:gap-3">
+          <div class="bg-white rounded-[6px] shadow-xs border border-slate-200/90 p-2 text-center">
+            <i class="fa-solid fa-users text-[#00158a] text-sm sm:text-lg mb-0.5 block"></i>
+            <div class="text-xs sm:text-base font-bold text-slate-800 leading-tight">6,652+</div>
+            <div class="text-[8px] sm:text-[9px] font-semibold text-slate-600 uppercase leading-tight mt-0.5">${isAm ? "አባላት" : "Members"}</div>
+          </div>
+          <div class="bg-white rounded-[6px] shadow-xs border border-slate-200/90 p-2 text-center">
+            <i class="fa-solid fa-sitemap text-[#00158a] text-sm sm:text-lg mb-0.5 block"></i>
+            <div class="text-xs sm:text-base font-bold text-slate-800 leading-tight">17+</div>
+            <div class="text-[8px] sm:text-[9px] font-semibold text-slate-600 uppercase leading-tight mt-0.5">${isAm ? "ማኅበራት" : "Associations"}</div>
+          </div>
+          <div class="bg-white rounded-[6px] shadow-xs border border-slate-200/90 p-2 text-center">
+            <i class="fa-solid fa-certificate text-[#00158a] text-sm sm:text-lg mb-0.5 block"></i>
+            <div class="text-[10px] sm:text-sm font-bold text-slate-800 leading-tight">${isAm ? "2010 ዓ.ም" : "May 2018"}</div>
+            <div class="text-[8px] sm:text-[9px] font-semibold text-slate-600 uppercase leading-tight mt-0.5">${isAm ? "ምሥረታ" : "Certified"}</div>
+          </div>
+          <div class="bg-white rounded-[6px] shadow-xs border border-slate-200/90 p-2 text-center">
+            <i class="fa-solid fa-truck text-[#00158a] text-sm sm:text-lg mb-0.5 block"></i>
+            <div class="text-xs sm:text-base font-bold text-slate-800 leading-tight">39+</div>
+            <div class="text-[8px] sm:text-[9px] font-semibold text-slate-600 uppercase leading-tight mt-0.5">${isAm ? "መስራቾች" : "Founders"}</div>
+          </div>
+        </div>
+      </div>
+
       <!-- 2. TWO-COLUMN LAYOUT (Left Sticky Sidebar + Right Rich Content) -->
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-16 sm:pt-20 pb-16">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-4 lg:pt-20 pb-16">
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
           <!-- MOBILE TABLE OF CONTENTS (Condensed button matching ILO mobile template) -->
           ${renderMobileToc(lang, [
