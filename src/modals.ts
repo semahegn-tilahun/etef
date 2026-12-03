@@ -109,7 +109,7 @@ export const boardBiosEng: Record<string, BioDetail> = {
     ]
   },
   tadsse: {
-    name: "Mr Tadsse Ejegu",
+    name: "Ato Tadsse Ejegu",
     role: "Member, Board of Directors",
     org: "Ethiopian Transport Employers' Federation (ETEF)",
     image: "/images/Ato Tadsse Ejegu.jpg",
@@ -215,7 +215,7 @@ export const boardBiosEng: Record<string, BioDetail> = {
     ]
   },
   abeba: {
-    name: "Mrs Abeba Kasa",
+    name: "Ato Abeba Kassa",
     role: "Member, Board of Directors",
     org: "Ethiopian Transport Employers' Federation (ETEF)",
     image: "/images/avatar_outline.svg",
@@ -424,7 +424,7 @@ export const boardBiosAm: Record<string, BioDetail> = {
     ]
   },
   abeba: {
-    name: "ወ/ሮ አበባ ካሣ",
+    name: "አቶ አበባው ካሣ",
     role: "የዳይሬክተሮች ቦርድ አባል",
     org: "የኢትዮጵያ ትራንስፖርት አሠሪዎች ፌዴሬሽን (ኢትራአፌ)",
     image: "/images/avatar_outline.svg",

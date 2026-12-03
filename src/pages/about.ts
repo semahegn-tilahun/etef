@@ -1,4 +1,5 @@
 import { renderNavbar, renderFooter, renderMobileToc } from "../layout";
+import { adminStore } from "../adminStore";
 import type { Lang } from "../i18n";
 
 export function renderAbout(lang: Lang): string {
@@ -192,13 +193,19 @@ export function renderAbout(lang: Lang): string {
                 <!-- Text Narrative on Left -->
                 <div class="md:col-span-7 space-y-4 text-xs sm:text-sm text-slate-700 leading-relaxed font-normal">
                   <p>
-                    <strong>Background:</strong> Recognizing the need to move beyond operating individually, transporters initiated efforts to establish an organization by forming an organizing committee in 1993 E.C. Through their sustained efforts to secure government recognition, identify operational bottlenecks, and ensure their voices were heard, 39 associations founded the "Dry Cargo Associations Union" in Hidar 2009 E.C. (November 2016).
+                    ${isAm
+                      ? "<strong>ቅድመ ታሪክ፦</strong> ትራንስፖርተሩ በተናጠል ከመንቀሳቀስ ይልቅ አስፈላጊነቱን በማመን ድርጅት የመመስረት ጥረቱን አደራጅ ኮሚቴ በማቋቋም በ1993 ዓ.ም. ጀመረ። 39 ማኅበራት በመንግሥት እውቅና እንዲያገኙ፣ ችግሮቻቸው ተለይተው እንዲታወቁና ድምፃቸው እንዲሰማ በመንቀሳቀስ «የደረቅ ጭነት ማኅበራት ኅብረት»ን በኅዳር ወር 2009 ዓ.ም. መሠረቱ።"
+                      : "<strong>Background:</strong> Recognizing the need to move beyond operating individually, transporters initiated efforts to establish an organization by forming an organizing committee in 1993 E.C. Through their sustained efforts to secure government recognition, identify operational bottlenecks, and ensure their voices were heard, 39 associations founded the \"Dry Cargo Associations Union\" in Hidar 2009 E.C. (November 2016)."}
                   </p>
                   <p>
-                    <strong>Establishment:</strong> The Ethiopian Transport Employers' Federation was formally established by uniting 17 employers' associations—representing over 6,652 individual members—under the constitutional right to organize enshrined in Article 31 of the FDRE Constitution, the Labor Proclamation No. 1156/2012, and international conventions ratified by Ethiopia pursuant to Article 9, Sub-article 9.4.
+                    ${isAm
+                      ? "<strong>ምሥረታ፦</strong> የኢትዮጵያ ትራንስፖርት አሠሪዎች ፌዴሬሽን በኢ.ፌ.ዲ.ሪ. ሕገ መንግሥት አንቀጽ 31 የመደራጀት መብት መሠረት፣ በአሠሪና ሠራተኛ ጉዳይ አዋጅ ቁጥር 1156/2012 እንዲሁም ኢትዮጵያ በሕገ መንግሥቱ አንቀጽ 9 ንዑስ አንቀጽ 9.4 መሠረት የሕገ መንግሥቷ አካል በማድረግ ዕውቅና ሰጥታ በተቀበለቻቸውና ባጸደቀቻቸው ዓለም አቀፍ ኮንቬንሽኖች እና ሬኮማንዴሽኖች መሠረት በስሩ ከ6,652 በላይ አባላት ያሏቸውን 17 የአሠሪ ማኅበራትን በማቀፍ ተመስርቷል።"
+                      : "<strong>Establishment:</strong> The Ethiopian Transport Employers' Federation was formally established by uniting 17 employers' associations—representing over 6,652 individual members—under the constitutional right to organize enshrined in Article 31 of the FDRE Constitution, the Labor Proclamation No. 1156/2012, and international conventions ratified by Ethiopia pursuant to Article 9, Sub-article 9.4."}
                   </p>
                   <p>
-                    On May 12, 2018 (Ginbot 4, 2010 E.C.), the Federation received its official certificate of legal recognition from the former Ministry of Labor and Social Affairs, solidifying its role as the national employer voice.
+                    ${isAm
+                      ? "ግንቦት 04 ቀን 2010 ዓ.ም. ከቀድሞው የሠራተኛ እና ማኅበራዊ ጉዳይ ሚኒስቴር ሕጋዊ የዕውቅና የምሥክር ወረቀት ተቀብሎ ብሔራዊ የአሠሪዎች ድምፅነቱን አጠናክሯል።"
+                      : "On May 12, 2018 (Ginbot 4, 2010 E.C.), the Federation received its official certificate of legal recognition from the former Ministry of Labor and Social Affairs, solidifying its role as the national employer voice."}
                   </p>
                 </div>
 
@@ -231,7 +238,9 @@ export function renderAbout(lang: Lang): string {
                         <span>${isAm ? "ራዕያችን" : "Our Vision"}</span>
                       </div>
                       <p class="text-xs sm:text-sm text-slate-700 leading-relaxed font-normal">
-                        "To become a strong and influential representative within Ethiopia's transport sector."
+                        ${isAm
+                          ? "«በኢትዮጵያ የትራንስፖርት ዘርፍ ጠንካራ እና ተደማጭ ወኪል ሆኖ ማየት።»"
+                          : "\"To become a strong and influential representative within Ethiopia's transport sector.\""}
                       </p>
                     </div>
                   </div>
@@ -246,7 +255,9 @@ export function renderAbout(lang: Lang): string {
                         <span>${isAm ? "ተልዕኳችን" : "Our Mission"}</span>
                       </div>
                       <p class="text-xs sm:text-sm text-slate-700 leading-relaxed font-normal">
-                        "To ensure industrial peace and the effectiveness and efficiency of operations, the Ethiopian Transport Employers' Federation works to safeguard the legal, economic, and other rights of its members."
+                        ${isAm
+                          ? "«የኢትዮጵያ ትራንስፖርት አሠሪዎች ፌዴሬሽን የኢንዱስትሪው ሰላም እንዲረጋገጥና ሥራዎች ውጤታማና ቀልጣፋ እንዲሆኑ የአባላቱን ሕጋዊ፣ ምጣኔ-ሃብታዊ እና ሌሎች መብቶቻቸውን ለማስከበር በትኩረት ይሠራል።»"
+                          : "\"To ensure industrial peace and the effectiveness and efficiency of operations, the Ethiopian Transport Employers' Federation works to safeguard the legal, economic, and other rights of its members.\""}
                       </p>
                     </div>
                   </div>
@@ -261,7 +272,9 @@ export function renderAbout(lang: Lang): string {
                         <span>${isAm ? "ስልታዊ ግብ" : "Strategic Goal"}</span>
                       </div>
                       <p class="text-xs sm:text-sm text-slate-700 leading-relaxed font-normal">
-                        "Beyond advocating for the rights and interests of its members, to leave a lasting mark and play a significant role in the country's economic, social, political, and historical development."
+                        ${isAm
+                          ? "«በኢትዮጵያ ትራንስፖርት ዘርፍ የተሰማሩ አባላቱን መብትና ጥቅም ከማስከበር ባለፈ በሃገራችን ምጣኔ-ሃብታዊ፣ ማህበራዊ፣ ፖለቲካዊ እና ታሪካዊ እድገት ላይ የራሱን አሻራ ማሳረፍና ጉልህ ሚና መጫወት።»"
+                          : "\"Beyond advocating for the rights and interests of its members, to leave a lasting mark and play a significant role in the country's economic, social, political, and historical development.\""}
                       </p>
                     </div>
                   </div>
@@ -278,43 +291,43 @@ export function renderAbout(lang: Lang): string {
                   <!-- 6 Values in Horizontal Grid -->
                   <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
                     <div class="bg-[#edf5fe] p-3 rounded-[4px] text-center border border-blue-100/60">
-                      <span class="block font-bold text-slate-900 text-xs sm:text-sm">Integrity</span>
-                      <span class="block text-[10px] text-slate-500 font-medium mt-0.5">Ethical Transparency</span>
+                      <span class="block font-bold text-slate-900 text-xs sm:text-sm">${isAm ? "ቅንነት" : "Integrity"}</span>
+                      <span class="block text-[10px] text-slate-500 font-medium mt-0.5">${isAm ? "የሥነ-ምግባር ግልጽነት" : "Ethical Transparency"}</span>
                     </div>
                     <div class="bg-[#edf5fe] p-3 rounded-[4px] text-center border border-blue-100/60">
-                      <span class="block font-bold text-slate-900 text-xs sm:text-sm">Respect</span>
-                      <span class="block text-[10px] text-slate-500 font-medium mt-0.5">Mutual Regard</span>
+                      <span class="block font-bold text-slate-900 text-xs sm:text-sm">${isAm ? "ክብር" : "Respect"}</span>
+                      <span class="block text-[10px] text-slate-500 font-medium mt-0.5">${isAm ? "የጋራ መከባበር" : "Mutual Regard"}</span>
                     </div>
                     <div class="bg-[#edf5fe] p-3 rounded-[4px] text-center border border-blue-100/60">
-                      <span class="block font-bold text-slate-900 text-xs sm:text-sm">Diligence</span>
-                      <span class="block text-[10px] text-slate-500 font-medium mt-0.5">Commitment to Service</span>
+                      <span class="block font-bold text-slate-900 text-xs sm:text-sm">${isAm ? "ትጋት" : "Diligence"}</span>
+                      <span class="block text-[10px] text-slate-500 font-medium mt-0.5">${isAm ? "ለአገልግሎት ቁርጠኝነት" : "Commitment to Service"}</span>
                     </div>
                     <div class="bg-[#edf5fe] p-3 rounded-[4px] text-center border border-blue-100/60">
-                      <span class="block font-bold text-slate-900 text-xs sm:text-sm">Loyalty</span>
-                      <span class="block text-[10px] text-slate-500 font-medium mt-0.5">Fidelity to Members</span>
+                      <span class="block font-bold text-slate-900 text-xs sm:text-sm">${isAm ? "ታማኝነት" : "Loyalty"}</span>
+                      <span class="block text-[10px] text-slate-500 font-medium mt-0.5">${isAm ? "ለአባላት ታማኝ መሆን" : "Fidelity to Members"}</span>
                     </div>
                     <div class="bg-[#edf5fe] p-3 rounded-[4px] text-center border border-blue-100/60">
-                      <span class="block font-bold text-slate-900 text-xs sm:text-sm">Teamwork</span>
-                      <span class="block text-[10px] text-slate-500 font-medium mt-0.5">Cohesive Action</span>
+                      <span class="block font-bold text-slate-900 text-xs sm:text-sm">${isAm ? "የቡድን ሥራ" : "Teamwork"}</span>
+                      <span class="block text-[10px] text-slate-500 font-medium mt-0.5">${isAm ? "የጋራ ትብብር" : "Cohesive Action"}</span>
                     </div>
                     <div class="bg-[#edf5fe] p-3 rounded-[4px] text-center border border-blue-100/60">
-                      <span class="block font-bold text-slate-900 text-xs sm:text-sm">Industrial Peace</span>
-                      <span class="block text-[10px] text-slate-500 font-medium mt-0.5">Harmonious Growth</span>
+                      <span class="block font-bold text-slate-900 text-xs sm:text-sm">${isAm ? "የኢንዱስትሪ ሰላም" : "Industrial Peace"}</span>
+                      <span class="block text-[10px] text-slate-500 font-medium mt-0.5">${isAm ? "ሰላማዊ ዕድገት" : "Harmonious Growth"}</span>
                     </div>
                   </div>
 
                   <!-- 3 Action Chevron Link Cards -->
                   <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2">
                     <a href="#history" class="bg-white p-3.5 rounded-[4px] border border-slate-200/90 shadow-2xs flex items-center justify-between text-xs font-bold text-slate-800 hover:border-[#00158a] transition no-underline">
-                      <span>Influential Sector Voice</span>
+                      <span>${isAm ? "ተደማጭ የዘርፉ ድምፅ" : "Influential Sector Voice"}</span>
                       <span class="text-slate-400 font-bold">&gt;</span>
                     </a>
                     <a href="#mission" class="bg-white p-3.5 rounded-[4px] border border-slate-200/90 shadow-2xs flex items-center justify-between text-xs font-bold text-slate-800 hover:border-[#00158a] transition no-underline">
-                      <span>Industrial Peace &amp; Member Right</span>
+                      <span>${isAm ? "የኢንዱስትሪ ሰላም እና የአባላት መብት" : "Industrial Peace &amp; Member Right"}</span>
                       <span class="text-slate-400 font-bold">&gt;</span>
                     </a>
                     <a href="#history" class="bg-white p-3.5 rounded-[4px] border border-slate-200/90 shadow-2xs flex items-center justify-between text-xs font-bold text-slate-800 hover:border-[#00158a] transition no-underline">
-                      <span>National Impact &amp; Historical Legacy</span>
+                      <span>${isAm ? "ሀገራዊ አስተዋጽኦ እና ታሪካዊ አሻራ" : "National Impact &amp; Historical Legacy"}</span>
                       <span class="text-slate-400 font-bold">&gt;</span>
                     </a>
                   </div>
@@ -328,16 +341,16 @@ export function renderAbout(lang: Lang): string {
                 </h3>
                 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs sm:text-sm font-bold text-slate-900">
                   <div class="bg-[#8494a8] hover:bg-white text-slate-900 py-3.5 px-3 shadow-sm text-center font-bold transition flex items-center justify-center min-h-[50px] cursor-pointer" style="clip-path: polygon(0 0, calc(100% - 16px) 0, 100% 16px, 100% 100%, 0 100%);">
-                    FDRE Constitution Article 31
+                    ${isAm ? "የኢ.ፌ.ዲ.ሪ. ሕገ መንግሥት አንቀጽ 31" : "FDRE Constitution Article 31"}
                   </div>
                   <div class="bg-[#8494a8] hover:bg-white text-slate-900 py-3.5 px-3 shadow-sm text-center font-bold transition flex items-center justify-center min-h-[50px] cursor-pointer" style="clip-path: polygon(0 0, calc(100% - 16px) 0, 100% 16px, 100% 100%, 0 100%);">
-                    Labor Proclamation No. 1156/2012
+                    ${isAm ? "የአሠሪና ሠራተኛ አዋጅ ቁጥር 1156/2012" : "Labor Proclamation No. 1156/2012"}
                   </div>
                   <div class="bg-[#8494a8] hover:bg-white text-slate-900 py-3.5 px-3 shadow-sm text-center font-bold transition flex items-center justify-center min-h-[50px] cursor-pointer" style="clip-path: polygon(0 0, calc(100% - 16px) 0, 100% 16px, 100% 100%, 0 100%);">
-                    Constitution Article 9, Sub-Art. 9.4
+                    ${isAm ? "የሕገ መንግሥቱ አንቀጽ 9 ንዑስ አንቀጽ 9.4" : "Constitution Article 9, Sub-Art. 9.4"}
                   </div>
                   <div class="bg-[#8494a8] hover:bg-white text-slate-900 py-3.5 px-3 shadow-sm text-center font-bold transition flex items-center justify-center min-h-[50px] cursor-pointer" style="clip-path: polygon(0 0, calc(100% - 16px) 0, 100% 16px, 100% 100%, 0 100%);">
-                    Official Legal Recognition May 12, 2018
+                    ${isAm ? "ሕጋዊ ዕውቅና ግንቦት 04 ቀን 2010 ዓ.ም." : "Official Legal Recognition May 12, 2018"}
                   </div>
                 </div>
               </div>
@@ -425,290 +438,74 @@ export function renderAbout(lang: Lang): string {
                   </p>
                 </div>
 
-                <!-- 3 Top Officers in White Cards (Figma Screenshot 5) -->
+                <!-- 3 Top Officers in White Cards (Dynamic Bilingual from adminStore) -->
                 <div class="grid grid-cols-1 md:grid-cols-3 gap-5 text-slate-900">
-                  <!-- President: Mr Berehane Zeru -->
-                  <div class="bg-white rounded-[10px] p-4 shadow-sm border border-slate-100 flex flex-col justify-between">
+                  ${adminStore.getBoard().slice(0, 3).map((m) => `
+                  <div class="bg-white rounded-[3px] p-4 shadow-sm border border-slate-100 flex flex-col justify-between">
                     <div>
                       <div class="flex items-start justify-between gap-3 mb-2.5">
-                        <img src="/images/Ato Berehane Zeru.jpg" alt="Mr Berehane Zeru" class="w-20 h-24 sm:w-22 sm:h-26 object-cover rounded-[6px] border border-slate-100 shrink-0" />
-                        <span class="bg-[#eef5fd] text-[#00158a] text-[10px] font-bold uppercase px-2.5 py-0.5 rounded-[4px]">
-                          PRESIDENT
+                        <img src="${m.image}" alt="${isAm ? m.nameAm : m.nameEng}" class="w-20 h-24 sm:w-22 sm:h-26 object-cover rounded-[3px] border border-slate-100 shrink-0" />
+                        <span class="bg-[#eef5fd] text-[#00158a] text-[10px] font-bold uppercase px-2.5 py-0.5 rounded-[3px]">
+                          ${isAm ? (m.roleBadgeAm || m.roleAm) : (m.roleBadgeEng || m.roleEng)}
                         </span>
                       </div>
-                      <h4 class="font-bold text-slate-900 text-sm sm:text-base">Mr Berehane Zeru</h4>
+                      <h4 class="font-bold text-slate-900 text-sm sm:text-base">${isAm ? m.nameAm : m.nameEng}</h4>
                       <p class="text-[11px] text-slate-600 leading-relaxed mt-1 font-normal">
-                        President of the Board of Directors. Leading executive governance and national policy advocacy.
+                        ${isAm ? m.descAm : m.descEng}
                       </p>
                     </div>
                     <div class="pt-3 border-t border-slate-100 mt-3 text-center">
-                      <button type="button" class="bio-modal-trigger text-xs font-bold text-[#00158a] hover:underline cursor-pointer bg-transparent border-none p-0 outline-none" data-bio="berehane">
-                        Read Full Biography &gt;&gt;
+                      <button type="button" class="bio-modal-trigger text-xs font-bold text-[#00158a] hover:underline cursor-pointer bg-transparent border-none p-0 outline-none" data-bio="${m.bioKey}">
+                        ${isAm ? "ሙሉ የሕይወት ታሪክ &gt;&gt;" : "Read Full Biography &gt;&gt;"}
                       </button>
                     </div>
-                  </div>
-
-                  <!-- Vice President: Mr Mesele Hagos -->
-                  <div class="bg-white rounded-[10px] p-4 shadow-sm border border-slate-100 flex flex-col justify-between">
-                    <div>
-                      <div class="flex items-start justify-between gap-3 mb-2.5">
-                        <img src="/images/Ato Mesele Hagos.jpg" alt="Mr Mesele Hagos" class="w-20 h-24 sm:w-22 sm:h-26 object-cover rounded-[6px] border border-slate-100 shrink-0" />
-                        <span class="bg-[#eef5fd] text-[#00158a] text-[10px] font-bold uppercase px-2.5 py-0.5 rounded-[4px]">
-                          VICE PRESIDENT
-                        </span>
-                      </div>
-                      <h4 class="font-bold text-slate-900 text-sm sm:text-base">Mr Mesele Hagos</h4>
-                      <p class="text-[11px] text-slate-600 leading-relaxed mt-1 font-normal">
-                        Vice President of the Board of Directors. Directing collective bargaining and operational efficiency.
-                      </p>
-                    </div>
-                    <div class="pt-3 border-t border-slate-100 mt-3 text-center">
-                      <button type="button" class="bio-modal-trigger text-xs font-bold text-[#00158a] hover:underline cursor-pointer bg-transparent border-none p-0 outline-none" data-bio="mesele">
-                        Read Full Biography &gt;&gt;
-                      </button>
-                    </div>
-                  </div>
-
-                  <!-- Secretary: Mr Derje Legesse -->
-                  <div class="bg-white rounded-[10px] p-4 shadow-sm border border-slate-100 flex flex-col justify-between">
-                    <div>
-                      <div class="flex items-start justify-between gap-3 mb-2.5">
-                        <img src="/images/Ato Derje Legesse.jpg" alt="Mr Derje Legesse" class="w-20 h-24 sm:w-22 sm:h-26 object-cover rounded-[6px] border border-slate-100 shrink-0" />
-                        <span class="bg-[#eef5fd] text-[#00158a] text-[10px] font-bold uppercase px-2.5 py-0.5 rounded-[4px]">
-                          SECRETARY
-                        </span>
-                      </div>
-                      <h4 class="font-bold text-slate-900 text-sm sm:text-base">Mr Derje Legesse</h4>
-                      <p class="text-[11px] text-slate-600 leading-relaxed mt-1 font-normal">
-                        Secretary of the Board of Directors. Managing institutional governance, statutory filings, and legal records.
-                      </p>
-                    </div>
-                    <div class="pt-3 border-t border-slate-100 mt-3 text-center">
-                      <button type="button" class="bio-modal-trigger text-xs font-bold text-[#00158a] hover:underline cursor-pointer bg-transparent border-none p-0 outline-none" data-bio="derje">
-                        Read Full Biography &gt;&gt;
-                      </button>
-                    </div>
-                  </div>
+                  </div>`).join("")}
                 </div>
               </div>
 
-              <!-- Board Of Directors' Member Row (Figma Screenshot 5 & 6: 10 Members) -->
+              <!-- Board Of Directors' Member Row (Dynamic Bilingual + See More Toggle) -->
               <div class="space-y-4 pt-2">
                 <h3 class="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">
                   ${isAm ? "የዳይሬክተሮች ቦርድ አባላት" : "Board Of Directors' Member"}
                 </h3>
 
-                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-                  <!-- Member 1: Mr Dejene Luchie -->
-                  <div class="bg-white rounded-[10px] p-4 shadow-xs border border-slate-200/80 flex flex-col justify-between">
+                <div id="board-members-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+                  ${adminStore.getBoard().slice(3).map((m, idx) => `
+                  <div class="${idx >= 3 ? "board-member-extra hidden " : ""}bg-white rounded-[3px] p-4 shadow-xs border border-slate-200/80 flex flex-col justify-between">
                     <div>
                       <div class="flex items-start justify-between gap-3 mb-2.5">
-                        <img src="/images/Ato Dejene Luchie.jpg" alt="Mr Dejene Luchie" class="w-20 h-24 sm:w-22 sm:h-26 object-cover rounded-[6px] border border-slate-100 shrink-0" />
-                        <span class="bg-[#eef5fd] text-[#00158a] text-[10px] font-bold uppercase px-2 py-0.5 rounded-[4px]">
-                          BOARD MEMBER
+                        <img src="${m.image}" alt="${isAm ? m.nameAm : m.nameEng}" class="w-20 h-24 sm:w-22 sm:h-26 object-cover rounded-[3px] border border-slate-100 shrink-0" />
+                        <span class="bg-[#eef5fd] text-[#00158a] text-[10px] font-bold uppercase px-2 py-0.5 rounded-[3px]">
+                          ${isAm ? (m.roleBadgeAm || m.roleAm) : (m.roleBadgeEng || m.roleEng)}
                         </span>
                       </div>
-                      <h4 class="font-bold text-slate-900 text-sm sm:text-base">Mr Dejene Luchie</h4>
+                      <h4 class="font-bold text-slate-900 text-sm sm:text-base">${isAm ? m.nameAm : m.nameEng}</h4>
                       <p class="text-[11px] text-slate-600 leading-relaxed mt-1 font-normal">
-                        Dry Cargo Logistics &amp; Fleet Governance. Championing transport operators and cross-regional haulier interests.
+                        ${isAm ? m.descAm : m.descEng}
                       </p>
                     </div>
                     <div class="pt-3 border-t border-slate-100 mt-3 text-center">
-                      <button type="button" class="bio-modal-trigger text-xs font-bold text-[#00158a] hover:underline cursor-pointer bg-transparent border-none p-0 outline-none" data-bio="dejene">
-                        Read Full Biography &gt;&gt;
+                      <button type="button" class="bio-modal-trigger text-xs font-bold text-[#00158a] hover:underline cursor-pointer bg-transparent border-none p-0 outline-none" data-bio="${m.bioKey}">
+                        ${isAm ? "ሙሉ የሕይወት ታሪክ &gt;&gt;" : "Read Full Biography &gt;&gt;"}
                       </button>
                     </div>
-                  </div>
-
-                  <!-- Member 2: Mr Seid Ibrahim -->
-                  <div class="bg-white rounded-[10px] p-4 shadow-xs border border-slate-200/80 flex flex-col justify-between">
-                    <div>
-                      <div class="flex items-start justify-between gap-3 mb-2.5">
-                        <img src="/images/Ato Seid Ibrahim.jpg" alt="Mr Seid Ibrahim" class="w-20 h-24 sm:w-22 sm:h-26 object-cover rounded-[6px] border border-slate-100 shrink-0" />
-                        <span class="bg-[#eef5fd] text-[#00158a] text-[10px] font-bold uppercase px-2 py-0.5 rounded-[4px]">
-                          BOARD MEMBER
-                        </span>
-                      </div>
-                      <h4 class="font-bold text-slate-900 text-sm sm:text-base">Mr Seid Ibrahim</h4>
-                      <p class="text-[11px] text-slate-600 leading-relaxed mt-1 font-normal">
-                        ${isAm ? "የደረቅ ጭነት ትራንስፖርት ኦፕሬሽን እና የአባላት ድጋፍ። የአሠሪዎችን መብት ማስከበርና የሥራ ቅልጥፍና ማሳደግ።" : "Commercial Transport Operations & Member Support. Safeguarding employer rights, operational efficiency, and industrial peace."}
-                      </p>
-                    </div>
-                    <div class="pt-3 border-t border-slate-100 mt-3 text-center">
-                      <button type="button" class="bio-modal-trigger text-xs font-bold text-[#00158a] hover:underline cursor-pointer bg-transparent border-none p-0 outline-none" data-bio="seid">
-                        Read Full Biography &gt;&gt;
-                      </button>
-                    </div>
-                  </div>
-
-                  <!-- Member 3: Mr Tadsse Ejegu -->
-                  <div class="bg-white rounded-[10px] p-4 shadow-xs border border-slate-200/80 flex flex-col justify-between">
-                    <div>
-                      <div class="flex items-start justify-between gap-3 mb-2.5">
-                        <img src="/images/Ato Tadsse Ejegu.jpg" alt="Mr Tadsse Ejegu" class="w-20 h-24 sm:w-22 sm:h-26 object-cover rounded-[6px] border border-slate-100 shrink-0" />
-                        <span class="bg-[#eef5fd] text-[#00158a] text-[10px] font-bold uppercase px-2 py-0.5 rounded-[4px]">
-                          BOARD MEMBER
-                        </span>
-                      </div>
-                      <h4 class="font-bold text-slate-900 text-sm sm:text-base">Mr Tadsse Ejegu</h4>
-                      <p class="text-[11px] text-slate-600 leading-relaxed mt-1 font-normal">
-                        Commercial Haulier Operations &amp; Fleet Coordination. Advising on route operations and regional transport logistics.
-                      </p>
-                    </div>
-                    <div class="pt-3 border-t border-slate-100 mt-3 text-center">
-                      <button type="button" class="bio-modal-trigger text-xs font-bold text-[#00158a] hover:underline cursor-pointer bg-transparent border-none p-0 outline-none" data-bio="tadsse">
-                        Read Full Biography &gt;&gt;
-                      </button>
-                    </div>
-                  </div>
-
-                  <!-- Member 4: Mr Engeda H/Maryam -->
-                  <div class="bg-white rounded-[10px] p-4 shadow-xs border border-slate-200/80 flex flex-col justify-between">
-                    <div>
-                      <div class="flex items-start justify-between gap-3 mb-2.5">
-                        <img src="/images/Ato Engeda H.Maryam.jpg" alt="Mr Engeda H/Maryam" class="w-20 h-24 sm:w-22 sm:h-26 object-cover rounded-[6px] border border-slate-100 shrink-0" />
-                        <span class="bg-[#00158a] text-white text-[10px] font-bold uppercase px-2 py-0.5 rounded-[4px]">
-                          BOARD MEMBER
-                        </span>
-                      </div>
-                      <h4 class="font-bold text-slate-900 text-sm sm:text-base">Mr Engeda H/Maryam</h4>
-                      <p class="text-[11px] text-slate-600 leading-relaxed mt-1 font-normal">
-                        Commercial Haulier Operations &amp; Fleet Coordination. Advising on route operations and regional transport logistics.
-                      </p>
-                    </div>
-                    <div class="pt-3 border-t border-slate-100 mt-3 text-center">
-                      <button type="button" class="bio-modal-trigger text-xs font-bold text-[#00158a] hover:underline cursor-pointer bg-transparent border-none p-0 outline-none" data-bio="engeda">
-                        Read Full Biography &gt;&gt;
-                      </button>
-                    </div>
-                  </div>
-
-                  <!-- Member 5: Mr Nurdin Dtamo -->
-                  <div class="bg-white rounded-[10px] p-4 shadow-xs border border-slate-200/80 flex flex-col justify-between">
-                    <div>
-                      <div class="flex items-start justify-between gap-3 mb-2.5">
-                        <img src="/images/Ato Nurdin Ditamo.jpg" alt="Mr Nurdin Dtamo" class="w-20 h-24 sm:w-22 sm:h-26 object-cover rounded-[6px] border border-slate-100 shrink-0" />
-                        <span class="bg-[#eef5fd] text-[#00158a] text-[10px] font-bold uppercase px-2 py-0.5 rounded-[4px]">
-                          BOARD MEMBER
-                        </span>
-                      </div>
-                      <h4 class="font-bold text-slate-900 text-sm sm:text-base">Mr Nurdin Dtamo</h4>
-                      <p class="text-[11px] text-slate-600 leading-relaxed mt-1 font-normal">
-                        Commercial Haulier Operations &amp; Fleet Coordination. Advising on route operations and regional transport logistics.
-                      </p>
-                    </div>
-                    <div class="pt-3 border-t border-slate-100 mt-3 text-center">
-                      <button type="button" class="bio-modal-trigger text-xs font-bold text-[#00158a] hover:underline cursor-pointer bg-transparent border-none p-0 outline-none" data-bio="nurdin">
-                        Read Full Biography &gt;&gt;
-                      </button>
-                    </div>
-                  </div>
-
-                  <!-- Member 6: Mr Mohammed Hassan -->
-                  <div class="bg-white rounded-[10px] p-4 shadow-xs border border-slate-200/80 flex flex-col justify-between">
-                    <div>
-                      <div class="flex items-start justify-between gap-3 mb-2.5">
-                        <img src="/images/Ato Mohammed Hassan.jpg" alt="Mr Mohammed Hassan" class="w-20 h-24 sm:w-22 sm:h-26 object-cover rounded-[6px] border border-slate-100 shrink-0" />
-                        <span class="bg-[#eef5fd] text-[#00158a] text-[10px] font-bold uppercase px-2 py-0.5 rounded-[4px]">
-                          BOARD MEMBER
-                        </span>
-                      </div>
-                      <h4 class="font-bold text-slate-900 text-sm sm:text-base">Mr Mohammed Hassan</h4>
-                      <p class="text-[11px] text-slate-600 leading-relaxed mt-1 font-normal">
-                        Commercial Haulier Operations &amp; Fleet Coordination. Advising on route operations and regional transport logistics.
-                      </p>
-                    </div>
-                    <div class="pt-3 border-t border-slate-100 mt-3 text-center">
-                      <button type="button" class="bio-modal-trigger text-xs font-bold text-[#00158a] hover:underline cursor-pointer bg-transparent border-none p-0 outline-none" data-bio="mohammed">
-                        Read Full Biography &gt;&gt;
-                      </button>
-                    </div>
-                  </div>
-
-                  <!-- Member 7: Mr Mekonnen Workie -->
-                  <div class="bg-white rounded-[10px] p-4 shadow-xs border border-slate-200/80 flex flex-col justify-between">
-                    <div>
-                      <div class="flex items-start justify-between gap-3 mb-2.5">
-                        <img src="/images/Ato Mekonnen Workie.jpg" alt="Mr Mekonnen Workie" class="w-20 h-24 sm:w-22 sm:h-26 object-cover rounded-[6px] border border-slate-100 shrink-0" />
-                        <span class="bg-[#eef5fd] text-[#00158a] text-[10px] font-bold uppercase px-2 py-0.5 rounded-[4px]">
-                          BOARD MEMBER
-                        </span>
-                      </div>
-                      <h4 class="font-bold text-slate-900 text-sm sm:text-base">Mr Mekonnen Workie</h4>
-                      <p class="text-[11px] text-slate-600 leading-relaxed mt-1 font-normal">
-                        Transport Economics &amp; Business Planning. Spearheading market linkages, tariff models, and operator competitiveness.
-                      </p>
-                    </div>
-                    <div class="pt-3 border-t border-slate-100 mt-3 text-center">
-                      <button type="button" class="bio-modal-trigger text-xs font-bold text-[#00158a] hover:underline cursor-pointer bg-transparent border-none p-0 outline-none" data-bio="mekonnen">
-                        Read Full Biography &gt;&gt;
-                      </button>
-                    </div>
-                  </div>
-
-                  <!-- Member 8: Mr Mesfin Eshetu -->
-                  <div class="bg-white rounded-[10px] p-4 shadow-xs border border-slate-200/80 flex flex-col justify-between">
-                    <div>
-                      <div class="flex items-start justify-between gap-3 mb-2.5">
-                        <img src="/images/Ato Msfin Eshetu.jpg" alt="Mr Mesfin Eshetu" class="w-20 h-24 sm:w-22 sm:h-26 object-cover rounded-[6px] border border-slate-100 shrink-0" />
-                        <span class="bg-[#eef5fd] text-[#00158a] text-[10px] font-bold uppercase px-2 py-0.5 rounded-[4px]">
-                          BOARD MEMBER
-                        </span>
-                      </div>
-                      <h4 class="font-bold text-slate-900 text-sm sm:text-base">Mr Mesfin Eshetu</h4>
-                      <p class="text-[11px] text-slate-600 leading-relaxed mt-1 font-normal">
-                        Commercial Haulier Operations &amp; Fleet Coordination. Advising on route operations and regional transport logistics.
-                      </p>
-                    </div>
-                    <div class="pt-3 border-t border-slate-100 mt-3 text-center">
-                      <button type="button" class="bio-modal-trigger text-xs font-bold text-[#00158a] hover:underline cursor-pointer bg-transparent border-none p-0 outline-none" data-bio="msfin">
-                        Read Full Biography &gt;&gt;
-                      </button>
-                    </div>
-                  </div>
-
-                  <!-- Member 9: Mr Yergalem Sefani -->
-                  <div class="bg-white rounded-[10px] p-4 shadow-xs border border-slate-200/80 flex flex-col justify-between">
-                    <div>
-                      <div class="flex items-start justify-between gap-3 mb-2.5">
-                        <img src="/images/Ato Yergalem Sefani.jpg" alt="Mr Yergalem Sefani" class="w-20 h-24 sm:w-22 sm:h-26 object-cover rounded-[6px] border border-slate-100 shrink-0" />
-                        <span class="bg-[#eef5fd] text-[#00158a] text-[10px] font-bold uppercase px-2 py-0.5 rounded-[4px]">
-                          BOARD MEMBER
-                        </span>
-                      </div>
-                      <h4 class="font-bold text-slate-900 text-sm sm:text-base">Mr Yergalem Sefani</h4>
-                      <p class="text-[11px] text-slate-600 leading-relaxed mt-1 font-normal">
-                        ${isAm ? "የትራንስፖርት ኦፕሬሽን እና የሕግ ድጋፍ አስተባባሪነት። ለአባላት የሕግ ምክር፣ የክርክር አፈታት እና የፍርድ ቤት ውክልና ድጋፍ።" : "Transport Operations & Legal Defense Coordination. Coordinating legal advisory services, dispute resolution, and court representation."}
-                      </p>
-                    </div>
-                    <div class="pt-3 border-t border-slate-100 mt-3 text-center">
-                      <button type="button" class="bio-modal-trigger text-xs font-bold text-[#00158a] hover:underline cursor-pointer bg-transparent border-none p-0 outline-none" data-bio="yergalem">
-                        Read Full Biography &gt;&gt;
-                      </button>
-                    </div>
-                  </div>
-
-                  <!-- Member 10: Mrs Abeba Kasa (Figma Screenshot 6: Outline avatar) -->
-                  <div class="bg-white rounded-[10px] p-4 shadow-xs border border-slate-200/80 flex flex-col justify-between">
-                    <div>
-                      <div class="flex items-start justify-between gap-3 mb-2.5">
-                        <img src="/images/avatar_outline.svg" alt="Mrs Abeba Kasa" class="w-20 h-24 sm:w-22 sm:h-26 object-contain rounded-[6px] border border-slate-100 shrink-0 p-1" />
-                        <span class="bg-[#eef5fd] text-[#00158a] text-[10px] font-bold uppercase px-2 py-0.5 rounded-[4px]">
-                          BOARD MEMBER
-                        </span>
-                      </div>
-                      <h4 class="font-bold text-slate-900 text-sm sm:text-base">Mrs Abeba Kasa</h4>
-                      <p class="text-[11px] text-slate-600 leading-relaxed mt-1 font-normal">
-                        Commercial Haulier Operations &amp; Fleet Coordination. Advising on route operations and regional transport logistics.
-                      </p>
-                    </div>
-                    <div class="pt-3 border-t border-slate-100 mt-3 text-center">
-                      <button type="button" class="bio-modal-trigger text-xs font-bold text-[#00158a] hover:underline cursor-pointer bg-transparent border-none p-0 outline-none" data-bio="abeba">
-                        Read Full Biography &gt;&gt;
-                      </button>
-                    </div>
-                  </div>
+                  </div>`).join("")}
                 </div>
+
+                ${adminStore.getBoard().slice(3).length > 3 ? `
+                <div class="pt-2 text-center">
+                  <button
+                    type="button"
+                    id="toggle-board-members-btn"
+                    data-expanded="false"
+                    data-more-label="${isAm ? "ተጨማሪ ይመልከቱ" : "See More"}"
+                    data-less-label="${isAm ? "በትንሹ ይመልከቱ" : "See Less"}"
+                    class="inline-flex items-center gap-2 bg-[#00158a] hover:bg-[#001d5c] text-white text-xs sm:text-sm font-bold px-6 py-2.5 rounded-[3px] shadow-xs transition cursor-pointer"
+                  >
+                    <span>${isAm ? "ተጨማሪ ይመልከቱ" : "See More"}</span>
+                    <i class="fa-solid fa-chevron-down text-[10px] transition-transform"></i>
+                  </button>
+                </div>` : ""}
               </div>
             </section>
 
@@ -744,42 +541,42 @@ export function renderAbout(lang: Lang): string {
 
               <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
                 <!-- Card 1: Advocacy & Lobby -->
-                <div class="bg-white rounded-[7px] overflow-hidden border border-slate-200 shadow-2xs flex flex-col group hover:-translate-y-1 transition-transform">
+                <div class="bg-white rounded-[3px] overflow-hidden border border-slate-200 shadow-2xs flex flex-col group hover:-translate-y-1 transition-transform">
                   <div class="aspect-[4/3] overflow-hidden bg-slate-100">
-                    <img src="/images/news_conference.jpg" alt="Advocacy & Lobby" class="w-full h-full object-cover group-hover:scale-105 transition-transform" />
+                    <img src="/images/news_conference.jpg" alt="${isAm ? "ውትወታ እና ጥብቅና" : "Advocacy & Lobby"}" class="w-full h-full object-cover group-hover:scale-105 transition-transform" />
                   </div>
                   <div class="bg-[#00158a] text-white p-3 font-bold text-xs sm:text-sm text-left">
-                    Advocacy &amp; Lobby
+                    ${isAm ? "ውትወታ እና ጥብቅና" : "Advocacy &amp; Lobby"}
                   </div>
                 </div>
 
                 <!-- Card 2: Employment -->
-                <div class="bg-white rounded-[7px] overflow-hidden border border-slate-200 shadow-2xs flex flex-col group hover:-translate-y-1 transition-transform">
+                <div class="bg-white rounded-[3px] overflow-hidden border border-slate-200 shadow-2xs flex flex-col group hover:-translate-y-1 transition-transform">
                   <div class="aspect-[4/3] overflow-hidden bg-slate-100">
-                    <img src="/images/news_association_meeting.jpg" alt="Employment" class="w-full h-full object-cover group-hover:scale-105 transition-transform" />
+                    <img src="/images/news_association_meeting.jpg" alt="${isAm ? "የሥራ ዕድል እና አሠሪና ሠራተኛ" : "Employment"}" class="w-full h-full object-cover group-hover:scale-105 transition-transform" />
                   </div>
                   <div class="bg-[#00158a] text-white p-3 font-bold text-xs sm:text-sm text-left">
-                    Employment
+                    ${isAm ? "የሥራ ዕድል" : "Employment"}
                   </div>
                 </div>
 
                 <!-- Card 3: Training -->
-                <div class="bg-white rounded-[7px] overflow-hidden border border-slate-200 shadow-2xs flex flex-col group hover:-translate-y-1 transition-transform">
+                <div class="bg-white rounded-[3px] overflow-hidden border border-slate-200 shadow-2xs flex flex-col group hover:-translate-y-1 transition-transform">
                   <div class="aspect-[4/3] overflow-hidden bg-slate-100">
-                    <img src="/images/news_mechanic_tire.jpg" alt="Training" class="w-full h-full object-cover group-hover:scale-105 transition-transform" />
+                    <img src="/images/news_mechanic_tire.jpg" alt="${isAm ? "ሥልጠና" : "Training"}" class="w-full h-full object-cover group-hover:scale-105 transition-transform" />
                   </div>
                   <div class="bg-[#00158a] text-white p-3 font-bold text-xs sm:text-sm text-left">
-                    Training
+                    ${isAm ? "ሥልጠና" : "Training"}
                   </div>
                 </div>
 
                 <!-- Card 4: Social Dialog -->
-                <div class="bg-white rounded-[7px] overflow-hidden border border-slate-200 shadow-2xs flex flex-col group hover:-translate-y-1 transition-transform">
+                <div class="bg-white rounded-[3px] overflow-hidden border border-slate-200 shadow-2xs flex flex-col group hover:-translate-y-1 transition-transform">
                   <div class="aspect-[4/3] overflow-hidden bg-slate-100">
-                    <img src="/images/news_mountain_truck.jpg" alt="Social Dialog" class="w-full h-full object-cover group-hover:scale-105 transition-transform" />
+                    <img src="/images/news_mountain_truck.jpg" alt="${isAm ? "ማኅበራዊ ውይይት" : "Social Dialog"}" class="w-full h-full object-cover group-hover:scale-105 transition-transform" />
                   </div>
                   <div class="bg-[#00158a] text-white p-3 font-bold text-xs sm:text-sm text-left">
-                    Social Dialog
+                    ${isAm ? "ማኅበራዊ ውይይት" : "Social Dialog"}
                   </div>
                 </div>
               </div>

@@ -35,7 +35,7 @@ function initSmoothReveal(root: HTMLElement) {
     return;
   }
   const targets = root.querySelectorAll<HTMLElement>(
-    "main section:not(:first-child), main article, main .bg-white, main .bg-\\[\\#eaf2ff\\], footer .md\\:col-span-4, footer .md\\:col-span-3, footer .md\\:col-span-2"
+    'main section:not(:first-child), main article, main h1, main h2, main h3, main h4, main p, main button, main a[class*="bg-"], main .bg-white, main .bg-\\[\\#eaf2ff\\], main .bg-\\[\\#eef5fd\\], main .bg-\\[\\#edf5fe\\], main .bg-\\[\\#f8fafc\\], footer .md\\:col-span-4, footer .md\\:col-span-3, footer .md\\:col-span-2'
   );
   if (!targets.length || typeof IntersectionObserver === "undefined") return;
 
@@ -2307,6 +2307,36 @@ function Page({ page }: { page: PageData }) {
         const track = document.getElementById("partner-carousel-track");
         if (track) {
           track.scrollBy({ left: 340, behavior: "smooth" });
+        }
+        return;
+      }
+
+      // Handle Board Members "See More" / "See Less" toggle on About page
+      const toggleBoardBtn = target.closest<HTMLButtonElement>("#toggle-board-members-btn");
+      if (toggleBoardBtn) {
+        event.preventDefault();
+        const expanded = toggleBoardBtn.getAttribute("data-expanded") === "true";
+        const nextExpanded = !expanded;
+        toggleBoardBtn.setAttribute("data-expanded", String(nextExpanded));
+        const extraCards = root.querySelectorAll<HTMLElement>(".board-member-extra");
+        extraCards.forEach((card) => {
+          card.classList.toggle("hidden", !nextExpanded);
+          if (nextExpanded) {
+            card.classList.add("is-visible");
+            card.querySelectorAll<HTMLElement>(".etef-reveal").forEach((child) => {
+              child.classList.add("is-visible");
+            });
+          }
+        });
+        const labelSpan = toggleBoardBtn.querySelector("span");
+        const moreLabel = toggleBoardBtn.getAttribute("data-more-label") || "See More";
+        const lessLabel = toggleBoardBtn.getAttribute("data-less-label") || "See Less";
+        if (labelSpan) {
+          labelSpan.textContent = nextExpanded ? lessLabel : moreLabel;
+        }
+        const chevron = toggleBoardBtn.querySelector("i");
+        if (chevron) {
+          chevron.style.transform = nextExpanded ? "rotate(180deg)" : "rotate(0deg)";
         }
         return;
       }
