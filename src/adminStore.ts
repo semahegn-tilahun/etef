@@ -13,11 +13,50 @@ export interface HeroItem {
   pageName: string;
   route: string;
   image: string;
+  videoUrl?: string;
+  mediaType?: "image" | "video";
   title: string;
+  titleAm?: string;
   subtitle: string;
+  subtitleAm?: string;
   badge: string;
+  badgeAm?: string;
   brightness: string; // e.g. 'brightness-105'
   overlay: string; // e.g. 'from-primary-950/85 via-blue-900/60 to-primary-950/90'
+  updatedAt?: string;
+}
+
+export interface HeroPromotionItem {
+  id: string;
+  badgeEng: string;
+  badgeAm: string;
+  titleEng: string;
+  titleAm: string;
+  subtitleEng?: string;
+  subtitleAm?: string;
+  mediaType: "image" | "video";
+  image: string;
+  videoUrl?: string;
+  ctaLabelEng: string;
+  ctaLabelAm: string;
+  ctaHref: string;
+  active: boolean;
+  updatedAt: string;
+}
+
+export interface HomeHeroSlide {
+  id: string;
+  source: "hero" | "news" | "vacancy" | "promotion";
+  badge: string;
+  title: string;
+  subtitle?: string;
+  mediaType: "image" | "video";
+  image: string;
+  videoUrl?: string;
+  primaryCtaLabel: string;
+  primaryCtaHref: string;
+  secondaryCtaLabel: string;
+  secondaryCtaHref: string;
 }
 
 export interface BoardMemberItem {
@@ -140,10 +179,15 @@ export const defaultHeroes: HeroItem[] = [
     id: "home",
     pageName: "Home Page",
     route: "/",
-    image: "/images/hero_transport_hub.jpg",
-    title: "Ethiopian Transport Employers' Federation",
-    subtitle: "The apex legal representative of commercial freight, passenger, and logistics employers across Ethiopia.",
-    badge: "FDRE Constitution Art. 31 • Ginbot 4, 2010 E.C.",
+    image: "/images/figma_hero_traffic.png",
+    videoUrl: "",
+    mediaType: "image",
+    title: "Voice of Ethiopia's transport employers.",
+    titleAm: "የኢትዮጵያ ትራንስፖርት አሠሪዎች የጋራ ድምፅ።",
+    subtitle: "Connecting transport employers, protecting member interests and supporting a stronger, sustainable and peaceful transport industry.",
+    subtitleAm: "የትራንስፖርት አሠሪዎችን በማስተሳሰር የአባላትን መብትና ጥቅም የሚያስከብር፣ ጠንካራ፣ ዘላቂና ሰላማዊ የትራንስፖርት ኢንዱስትሪ የሚገነባ ብሔራዊ ፌዴሬሽን።",
+    badge: "New Update",
+    badgeAm: "አዲስ መረጃ",
     brightness: "brightness-100",
     overlay: "from-primary-950/85 via-blue-900/60 to-primary-950/90"
   },
@@ -793,6 +837,26 @@ function save<T>(key: string, val: T): void {
   }
 }
 
+export const defaultHeroPromotions: HeroPromotionItem[] = [
+  {
+    id: "promo-membership-2026",
+    badgeEng: "Promotion & Sector Drive",
+    badgeAm: "ልዩ ማስተዋወቂያ",
+    titleEng: "Join Ethiopia's Unified Transport Employers' Network",
+    titleAm: "የኢትዮጵያ ትራንስፖርት አሠሪዎች ፌዴሬሽን አባል ይሁኑ",
+    subtitleEng: "Access legal representation, collective bargaining support, and national corridor advocacy.",
+    subtitleAm: "የሕግ ውክልና፣ የጋራ ድርድር ድጋፍ እና ብሔራዊ የዘርፍ ጥብቅና አገልግሎቶችን ያግኙ።",
+    mediaType: "image",
+    image: "/images/about_hero_fleet.jpg",
+    videoUrl: "",
+    ctaLabelEng: "Apply for Membership",
+    ctaLabelAm: "አባልነት ይመዝገቡ",
+    ctaHref: "/membership",
+    active: true,
+    updatedAt: "2026-10-01T08:00:00.000Z"
+  }
+];
+
 export const adminStore = {
   getHeroes(): HeroItem[] {
     return load<HeroItem[]>("etef_heroes", defaultHeroes);
@@ -804,10 +868,139 @@ export const adminStore = {
     const heroes = this.getHeroes();
     const idx = heroes.findIndex(h => h.id === id);
     if (idx === -1) return null;
-    heroes[idx] = { ...heroes[idx], ...updates };
+    heroes[idx] = { ...heroes[idx], ...updates, updatedAt: new Date().toISOString() };
     this.saveHeroes(heroes);
     this.addLog("Heroes", "UPDATE", `Hero Section '${heroes[idx].pageName}' updated (Image: ${updates.image || heroes[idx].image})`);
     return heroes[idx];
+  },
+
+  getHeroPromotions(): HeroPromotionItem[] {
+    return load<HeroPromotionItem[]>("etef_hero_promotions", defaultHeroPromotions);
+  },
+  saveHeroPromotions(items: HeroPromotionItem[]): void {
+    save("etef_hero_promotions", items);
+  },
+  addHeroPromotion(item: Omit<HeroPromotionItem, "updatedAt">): HeroPromotionItem {
+    const list = this.getHeroPromotions();
+    const created: HeroPromotionItem = { ...item, updatedAt: new Date().toISOString() };
+    list.unshift(created);
+    this.saveHeroPromotions(list);
+    this.addLog("Heroes", "CREATE", `Home Hero Post '${created.titleEng}' published`);
+    return created;
+  },
+  updateHeroPromotion(id: string, updates: Partial<HeroPromotionItem>): HeroPromotionItem | null {
+    const list = this.getHeroPromotions();
+    const idx = list.findIndex(p => p.id === id);
+    if (idx === -1) return null;
+    const updated: HeroPromotionItem = { ...list[idx], ...updates, updatedAt: new Date().toISOString() };
+    list.splice(idx, 1);
+    list.unshift(updated);
+    this.saveHeroPromotions(list);
+    this.addLog("Heroes", "UPDATE", `Home Hero Post '${updated.titleEng}' updated`);
+    return updated;
+  },
+  deleteHeroPromotion(id: string): boolean {
+    const list = this.getHeroPromotions();
+    const item = list.find(p => p.id === id);
+    if (!item) return false;
+    this.saveHeroPromotions(list.filter(p => p.id !== id));
+    this.addLog("Heroes", "DELETE", `Home Hero Post '${item.titleEng}' deleted`);
+    return true;
+  },
+
+  getHomeHeroSlides(isAm: boolean): HomeHeroSlide[] {
+    const slides: HomeHeroSlide[] = [];
+    const heroes = this.getHeroes();
+    const homeHero = heroes.find(h => h.id === "home") || defaultHeroes[0];
+
+    // If localStorage still holds the legacy default hero title/image, map cleanly to the current Figma hero defaults
+    const isLegacyUntouched =
+      homeHero.image === "/images/hero_transport_hub.jpg" &&
+      homeHero.title === "Ethiopian Transport Employers' Federation";
+
+    const mainImage = isLegacyUntouched ? "/images/figma_hero_traffic.png" : (homeHero.image || "/images/figma_hero_traffic.png");
+    const mainTitle = isLegacyUntouched
+      ? (isAm ? "የኢትዮጵያ ትራንስፖርት አሠሪዎች የጋራ ድምፅ።" : "Voice of Ethiopia's transport employers.")
+      : (isAm ? (homeHero.titleAm || homeHero.title) : homeHero.title);
+    const mainBadge = isLegacyUntouched
+      ? (isAm ? "አዲስ መረጃ" : "New Update")
+      : (isAm ? (homeHero.badgeAm || homeHero.badge || "አዲስ መረጃ") : (homeHero.badge || "New Update"));
+    const mainSubtitle = isAm ? (homeHero.subtitleAm || "") : (isLegacyUntouched ? "" : (homeHero.subtitle || ""));
+
+    slides.push({
+      id: "home-main-hero",
+      source: "hero",
+      badge: mainBadge,
+      title: mainTitle,
+      subtitle: mainSubtitle,
+      mediaType: homeHero.mediaType === "video" && homeHero.videoUrl ? "video" : "image",
+      image: mainImage,
+      videoUrl: homeHero.videoUrl || "",
+      primaryCtaLabel: isAm ? "አሁን ይቀላቀሉ" : "Join Now",
+      primaryCtaHref: "/signup",
+      secondaryCtaLabel: isAm ? "ስለ እኛ ይወቁ" : "Explorer About Us",
+      secondaryCtaHref: "/about"
+    });
+
+    // 2. Most Recently Updated Published News
+    const latestNews = this.getNews().find(n => n.status === "Published") || this.getNews()[0];
+    if (latestNews) {
+      slides.push({
+        id: `hero-news-${latestNews.id}`,
+        source: "news",
+        badge: isAm ? `አዲስ ዜና • ${latestNews.publishDate}` : `Latest News • ${latestNews.publishDate}`,
+        title: latestNews.title,
+        subtitle: latestNews.content,
+        mediaType: "image",
+        image: latestNews.image || "/images/news_conference.jpg",
+        primaryCtaLabel: isAm ? "ዜናውን ያንብቡ" : "Read Latest News",
+        primaryCtaHref: "/news",
+        secondaryCtaLabel: isAm ? "ሁሉንም ዜናዎች" : "All News & Updates",
+        secondaryCtaHref: "/news"
+      });
+    }
+
+    // 3. Most Recently Updated Active Job Vacancy
+    const latestVacancy = this.getVacancies().find(v => v.status === "Active") || this.getVacancies()[0];
+    if (latestVacancy) {
+      slides.push({
+        id: `hero-vacancy-${latestVacancy.id}`,
+        source: "vacancy",
+        badge: isAm ? `የሥራ ማስታወቂያ • ${latestVacancy.type}` : `Job Vacancy • ${latestVacancy.type}`,
+        title: latestVacancy.title,
+        subtitle: `${latestVacancy.station} — ${isAm ? "የማመልከቻ ቀነ-ገደብ፦ " : "Deadline: "}${latestVacancy.deadline}`,
+        mediaType: "image",
+        image: "/images/vacancy_hero_career.jpg",
+        primaryCtaLabel: isAm ? "አሁን ያመልክቱ" : "Apply Now",
+        primaryCtaHref: "/vacancies",
+        secondaryCtaLabel: isAm ? "ሁሉንም ክፍት ቦታዎች" : "View All Vacancies",
+        secondaryCtaHref: "/vacancies"
+      });
+    }
+
+    // 4. Most Recently Updated Promotions & Slow-Motion Video Slides
+    const activePromos = this.getHeroPromotions()
+      .filter(p => p.active)
+      .sort((a, b) => new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime());
+
+    activePromos.forEach((promo) => {
+      slides.push({
+        id: `hero-promo-${promo.id}`,
+        source: "promotion",
+        badge: isAm ? promo.badgeAm : promo.badgeEng,
+        title: isAm ? promo.titleAm : promo.titleEng,
+        subtitle: isAm ? promo.subtitleAm : promo.subtitleEng,
+        mediaType: promo.mediaType === "video" && promo.videoUrl ? "video" : "image",
+        image: promo.image || "/images/about_hero_fleet.jpg",
+        videoUrl: promo.videoUrl || "",
+        primaryCtaLabel: isAm ? promo.ctaLabelAm : promo.ctaLabelEng,
+        primaryCtaHref: promo.ctaHref || "/membership",
+        secondaryCtaLabel: isAm ? "ስለ እኛ ይወቁ" : "Explorer About Us",
+        secondaryCtaHref: "/about"
+      });
+    });
+
+    return slides;
   },
 
   getBoard(): BoardMemberItem[] {
@@ -851,10 +1044,12 @@ export const adminStore = {
     const list = this.getVacancies();
     const idx = list.findIndex(v => v.id === id);
     if (idx === -1) return null;
-    list[idx] = { ...list[idx], ...updates };
+    const updated = { ...list[idx], ...updates };
+    list.splice(idx, 1);
+    list.unshift(updated);
     this.saveVacancies(list);
-    this.addLog("Vacancies", "UPDATE", `Vacancy '${list[idx].title}' updated`);
-    return list[idx];
+    this.addLog("Vacancies", "UPDATE", `Vacancy '${updated.title}' updated`);
+    return updated;
   },
   addVacancy(item: VacancyItem): void {
     const list = this.getVacancies();
@@ -891,10 +1086,12 @@ export const adminStore = {
     const list = this.getNews();
     const idx = list.findIndex(n => n.id === id);
     if (idx === -1) return null;
-    list[idx] = { ...list[idx], ...updates };
+    const updated = { ...list[idx], ...updates };
+    list.splice(idx, 1);
+    list.unshift(updated);
     this.saveNews(list);
-    this.addLog("News", "UPDATE", `News Article '${list[idx].title}' updated`);
-    return list[idx];
+    this.addLog("News", "UPDATE", `News Article '${updated.title}' updated`);
+    return updated;
   },
   addNews(item: NewsItem): void {
     const list = this.getNews();

@@ -1,53 +1,90 @@
 import { renderNavbar, renderFooter } from "../layout";
+import { adminStore } from "../adminStore";
 import type { Lang } from "../i18n";
+
+const escapeAttr = (s: unknown) =>
+  String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c] || c));
 
 export function renderHome(lang: Lang): string {
   const isAm = lang === "አማ";
+  const slides = adminStore.getHomeHeroSlides(isAm);
 
   return `
     ${renderNavbar("/", lang)}
 
     <main class="figma-home font-sans bg-white pb-16 overflow-x-clip">
-      <!-- 1. HERO SECTION (Figma exact node 921-10: Full widescreen framing on mobile + taller desktop) -->
-      <section class="relative min-h-[225px] sm:min-h-[460px] lg:min-h-[500px] flex items-end overflow-hidden bg-slate-900">
-        <!-- Hero Expressway Image (Figma asset — full crisp daytime clarity) -->
-        <img 
-          src="/images/figma_hero_traffic.png" 
-          alt="Ethiopian Commercial Transport Expressway Traffic" 
-          class="absolute inset-0 w-full h-full object-cover object-center" 
-        />
+      <!-- 1. HERO SECTION (10s Auto-Rotating Background + Slow-Motion Video/Motion + Translucent Cover Card) -->
+      <section id="home-hero-section" data-slide-count="${slides.length}" class="relative min-h-[225px] sm:min-h-[460px] lg:min-h-[500px] flex items-end overflow-hidden bg-slate-900">
+        <!-- Background Media Layers (Images with slow-motion Ken Burns + Slow-Motion Video when configured) -->
+        <div id="home-hero-media-stack" class="absolute inset-0">
+          ${slides
+            .map(
+              (slide, idx) => `
+          <div class="home-hero-bg-slide absolute inset-0 transition-opacity duration-1000 ease-in-out ${idx === 0 ? "opacity-100 z-[1]" : "opacity-0 pointer-events-none z-0"}" data-slide-index="${idx}">
+            ${
+              slide.mediaType === "video" && slide.videoUrl
+                ? `<video src="${escapeAttr(slide.videoUrl)}" poster="${escapeAttr(slide.image)}" autoplay muted loop playsinline preload="metadata" class="home-hero-slow-video w-full h-full object-cover object-center"></video>`
+                : `<img src="${escapeAttr(slide.image)}" alt="${escapeAttr(slide.title)}" class="w-full h-full object-cover object-center animate-slow-motion" />`
+            }
+          </div>`
+            )
+            .join("")}
+        </div>
 
         <!-- Left Translucent Blue Cover (Compact small bold card on mobile, Figma full size on desktop) -->
         <div class="relative z-10 w-full pb-2.5 sm:pb-5">
           <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 w-full">
             <div class="relative max-w-[295px] sm:max-w-[600px] lg:max-w-[640px] py-2.5 sm:py-6">
               <!-- Translucent Sloped Blue Polygon Background (Figma exact node 1331:356) -->
-              <div class="absolute inset-y-0 pointer-events-none transition-opacity duration-300"
+              <div class="absolute inset-y-0 pointer-events-none transition-opacity duration-500"
                    style="left: -100vw; right: 0; clip-path: polygon(0 0, calc(100% - 65px) 0, 100% 48.3%, 100% 100%, 0 100%); background: linear-gradient(90deg, rgba(0, 21, 138, 0.56) 0%, rgba(0, 21, 138, 0.52) 100%);"></div>
 
-              <!-- Crisp Foreground Text & CTA Buttons -->
-              <div class="relative z-10 pr-8 sm:pr-20">
-                <span class="inline-block text-[10px] sm:text-[13px] font-medium text-white/95 mb-0.5 sm:mb-1.5">
-                  ${isAm ? "አዲስ መረጃ" : "New Update"}
-                </span>
-                <h1 class="text-sm sm:text-[27px] lg:text-[31px] font-bold text-white tracking-[-0.015em] leading-[1.15] sm:leading-[1.2] mb-2.5 sm:mb-5 max-w-[240px] sm:max-w-[450px]">
-                  ${isAm ? "የኢትዮጵያ ትራንስፖርት አሠሪዎች የጋራ ድምፅ።" : "Voice of Ethiopia's transport employers."}
-                </h1>
-                
-                <div class="flex flex-wrap items-center gap-2 sm:gap-6 pt-0.5 sm:pt-1">
-                  <!-- Join Now Button -->
-                  <a href="/signup" class="bg-[#00158a] hover:bg-[#0020b8] text-white font-bold text-[10.5px] sm:text-sm min-w-[88px] sm:min-w-[145px] h-[30px] sm:h-[40px] px-3 sm:px-6 rounded-[6px] sm:rounded-[7px] shadow-sm transition no-underline inline-flex items-center justify-center">
-                    ${isAm ? "አሁን ይቀላቀሉ" : "Join Now"}
-                  </a>
-                  <!-- Explorer About Us Button -->
-                  <a href="/about" class="border-[1.5px] border-white bg-transparent hover:bg-white hover:text-[#00158a] text-white font-bold text-[10.5px] sm:text-sm min-w-[108px] sm:min-w-[168px] h-[30px] sm:h-[40px] px-3 sm:px-6 rounded-[6px] sm:rounded-[7px] transition no-underline inline-flex items-center justify-center">
-                    ${isAm ? "ስለ እኛ ይወቁ" : "Explorer About Us"}
-                  </a>
-                </div>
+              <!-- Rotating Foreground Text & CTA Buttons inside Cover Card -->
+              <div id="home-hero-card-stack" class="relative z-10 pr-8 sm:pr-20">
+                ${slides
+                  .map(
+                    (slide, idx) => `
+                <div class="home-hero-card-slide transition-all duration-700 ease-out ${idx === 0 ? "opacity-100 translate-y-0 relative" : "opacity-0 translate-y-2 pointer-events-none absolute inset-0"}" data-slide-index="${idx}">
+                  <span class="inline-block text-[10px] sm:text-[13px] font-medium text-white/95 mb-0.5 sm:mb-1.5">
+                    ${escapeAttr(slide.badge)}
+                  </span>
+                  <h1 class="text-sm sm:text-[27px] lg:text-[31px] font-bold text-white tracking-[-0.015em] leading-[1.15] sm:leading-[1.2] mb-2 sm:mb-4 max-w-[240px] sm:max-w-[460px] line-clamp-3">
+                    ${escapeAttr(slide.title)}
+                  </h1>
+                  ${
+                    slide.subtitle
+                      ? `<p class="hidden sm:block text-xs sm:text-[13px] text-white/90 leading-relaxed mb-4 max-w-[440px] line-clamp-2">${escapeAttr(slide.subtitle)}</p>`
+                      : ""
+                  }
+                  <div class="flex flex-wrap items-center gap-2 sm:gap-6 pt-0.5 sm:pt-1">
+                    <a href="${escapeAttr(slide.primaryCtaHref)}" class="bg-[#00158a] hover:bg-[#0020b8] text-white font-bold text-[10.5px] sm:text-sm min-w-[88px] sm:min-w-[145px] h-[30px] sm:h-[40px] px-3 sm:px-6 rounded-[3px] shadow-sm transition no-underline inline-flex items-center justify-center">
+                      ${escapeAttr(slide.primaryCtaLabel)}
+                    </a>
+                    <a href="${escapeAttr(slide.secondaryCtaHref)}" class="border-[1.5px] border-white bg-transparent hover:bg-white hover:text-[#00158a] text-white font-bold text-[10.5px] sm:text-sm min-w-[108px] sm:min-w-[168px] h-[30px] sm:h-[40px] px-3 sm:px-6 rounded-[3px] transition no-underline inline-flex items-center justify-center">
+                      ${escapeAttr(slide.secondaryCtaLabel)}
+                    </a>
+                  </div>
+                </div>`
+                  )
+                  .join("")}
               </div>
             </div>
           </div>
         </div>
+
+        ${
+          slides.length > 1
+            ? `<!-- Subtle 10s Auto-Rotation Slide Indicators -->
+        <div id="home-hero-indicators" class="absolute bottom-2.5 right-3 sm:bottom-5 sm:right-8 z-20 flex items-center gap-1.5">
+          ${slides
+            .map(
+              (_, idx) => `
+          <button type="button" data-hero-dot="${idx}" aria-label="Slide ${idx + 1}" class="home-hero-dot h-1.5 rounded-[3px] transition-all duration-300 cursor-pointer border-0 ${idx === 0 ? "w-6 bg-white" : "w-2.5 bg-white/45 hover:bg-white/75"}"></button>`
+            )
+            .join("")}
+        </div>`
+            : ""
+        }
       </section>
 
       <!-- 2. FOUR NEWS HIGHLIGHT CARDS (Figma Screenshot 2: 2 compact columns on mobile, 4 columns on desktop) -->

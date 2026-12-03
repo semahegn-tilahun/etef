@@ -63,6 +63,99 @@ function initSmoothReveal(root: HTMLElement) {
   });
 }
 
+let activeHomeHeroTimer: number | null = null;
+function initHomeHeroRotator(root: HTMLElement) {
+  if (activeHomeHeroTimer !== null) {
+    window.clearInterval(activeHomeHeroTimer);
+    activeHomeHeroTimer = null;
+  }
+
+  const heroSection = root.querySelector<HTMLElement>("#home-hero-section");
+  if (!heroSection) return;
+
+  const bgSlides = Array.from(heroSection.querySelectorAll<HTMLElement>(".home-hero-bg-slide"));
+  const cardSlides = Array.from(heroSection.querySelectorAll<HTMLElement>(".home-hero-card-slide"));
+  const dots = Array.from(heroSection.querySelectorAll<HTMLButtonElement>(".home-hero-dot"));
+  const count = bgSlides.length;
+
+  // Configure slow-motion playback on any background videos
+  heroSection.querySelectorAll<HTMLVideoElement>(".home-hero-slow-video").forEach((vid) => {
+    vid.defaultPlaybackRate = 0.55;
+    vid.playbackRate = 0.55;
+    vid.addEventListener("loadedmetadata", () => {
+      vid.defaultPlaybackRate = 0.55;
+      vid.playbackRate = 0.55;
+    });
+  });
+
+  if (count <= 1) return;
+
+  let currentIndex = 0;
+
+  const showSlide = (nextIndex: number) => {
+    currentIndex = ((nextIndex % count) + count) % count;
+
+    bgSlides.forEach((el, idx) => {
+      const isActive = idx === currentIndex;
+      el.classList.toggle("opacity-100", isActive);
+      el.classList.toggle("z-[1]", isActive);
+      el.classList.toggle("opacity-0", !isActive);
+      el.classList.toggle("pointer-events-none", !isActive);
+      el.classList.toggle("z-0", !isActive);
+
+      const video = el.querySelector<HTMLVideoElement>("video");
+      if (video) {
+        if (isActive) {
+          video.playbackRate = 0.55;
+          video.play().catch(() => {});
+        } else {
+          video.pause();
+        }
+      }
+    });
+
+    cardSlides.forEach((el, idx) => {
+      const isActive = idx === currentIndex;
+      el.classList.toggle("opacity-100", isActive);
+      el.classList.toggle("translate-y-0", isActive);
+      el.classList.toggle("relative", isActive);
+      el.classList.toggle("opacity-0", !isActive);
+      el.classList.toggle("translate-y-2", !isActive);
+      el.classList.toggle("pointer-events-none", !isActive);
+      el.classList.toggle("absolute", !isActive);
+      el.classList.toggle("inset-0", !isActive);
+    });
+
+    dots.forEach((dot, idx) => {
+      const isActive = idx === currentIndex;
+      dot.classList.toggle("w-6", isActive);
+      dot.classList.toggle("bg-white", isActive);
+      dot.classList.toggle("w-2.5", !isActive);
+      dot.classList.toggle("bg-white/45", !isActive);
+      dot.classList.toggle("hover:bg-white/75", !isActive);
+    });
+  };
+
+  const startTimer = () => {
+    if (activeHomeHeroTimer !== null) {
+      window.clearInterval(activeHomeHeroTimer);
+    }
+    activeHomeHeroTimer = window.setInterval(() => {
+      showSlide(currentIndex + 1);
+    }, 10000);
+  };
+
+  dots.forEach((dot) => {
+    dot.addEventListener("click", () => {
+      const idx = Number(dot.getAttribute("data-hero-dot") || "0");
+      showSlide(idx);
+      startTimer();
+    });
+  });
+
+  startTimer();
+}
+
 import {
   BrowserRouter,
   Routes,
@@ -284,7 +377,13 @@ function Page({ page }: { page: PageData }) {
 
     root.innerHTML = pageMarkup;
     initSmoothReveal(root);
-    if (location.pathname === "/" || location.pathname === "/home") void renderHomeCms(root);
+    if (location.pathname === "/" || location.pathname === "/home") {
+      initHomeHeroRotator(root);
+      void renderHomeCms(root);
+    } else if (activeHomeHeroTimer !== null) {
+      window.clearInterval(activeHomeHeroTimer);
+      activeHomeHeroTimer = null;
+    }
     if (
       location.pathname === "/signin" ||
       location.pathname === "/sign-in" ||

@@ -2576,11 +2576,23 @@ export async function mountCmsAdmin(root: HTMLElement, onAuth: () => void) {
 
             <!-- Form -->
             <form id="hero-edit-form" class="bg-white border border-slate-200 rounded-xl p-5 space-y-4">
-              <div>
-                <label class="block text-xs font-semibold text-slate-800 mb-1">Headline</label>
-                <input name="title" required value="${escapeHtml(
-                  h.title
-                )}" class="w-full px-3.5 py-2 bg-white border border-slate-300 rounded-xl text-xs text-slate-900 focus:outline-none focus:border-primary-600" />
+              <div class="grid sm:grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-xs font-semibold text-slate-800 mb-1">Headline (English)</label>
+                  <input name="title" required value="${escapeHtml(
+                    h.title
+                  )}" class="w-full px-3.5 py-2 bg-white border border-slate-300 rounded-xl text-xs text-slate-900 focus:outline-none focus:border-primary-600" />
+                </div>
+                ${
+                  h.id === 'home'
+                    ? `<div>
+                  <label class="block text-xs font-semibold text-slate-800 mb-1">Headline (Amharic / አማርኛ)</label>
+                  <input name="titleAm" value="${escapeHtml(
+                    h.titleAm || ''
+                  )}" placeholder="የኢትዮጵያ ትራንስፖርት አሠሪዎች የጋራ ድምፅ።" class="w-full px-3.5 py-2 bg-white border border-slate-300 rounded-xl text-xs text-slate-900 focus:outline-none focus:border-primary-600" />
+                </div>`
+                    : ''
+                }
               </div>
 
               <div>
@@ -2592,12 +2604,47 @@ export async function mountCmsAdmin(root: HTMLElement, onAuth: () => void) {
 
               <div class="grid sm:grid-cols-2 gap-3">
                 <div>
-                  <label class="block text-xs font-semibold text-slate-800 mb-1">Badge Text</label>
+                  <label class="block text-xs font-semibold text-slate-800 mb-1">Badge Text (English)</label>
                   <input name="badge" value="${escapeHtml(
                     h.badge
                   )}" class="w-full px-3.5 py-2 bg-white border border-slate-300 rounded-xl text-xs text-slate-900 focus:outline-none focus:border-primary-600" />
                 </div>
+                ${
+                  h.id === 'home'
+                    ? `<div>
+                  <label class="block text-xs font-semibold text-slate-800 mb-1">Badge Text (Amharic / አማርኛ)</label>
+                  <input name="badgeAm" value="${escapeHtml(
+                    h.badgeAm || ''
+                  )}" placeholder="አዲስ መረጃ" class="w-full px-3.5 py-2 bg-white border border-slate-300 rounded-xl text-xs text-slate-900 focus:outline-none focus:border-primary-600" />
+                </div>`
+                    : `<div>
+                  <label class="block text-xs font-semibold text-slate-800 mb-1">Brightness</label>
+                  <select name="brightness" class="w-full px-3.5 py-2 bg-white border border-slate-300 rounded-xl text-xs text-slate-900 focus:outline-none focus:border-primary-600">
+                    <option value="brightness-90" ${h.brightness === 'brightness-90' ? 'selected' : ''}>Darkened</option>
+                    <option value="brightness-100" ${h.brightness === 'brightness-100' ? 'selected' : ''}>Normal</option>
+                    <option value="brightness-105" ${h.brightness === 'brightness-105' ? 'selected' : ''}>Clear (Recommended)</option>
+                    <option value="brightness-110" ${h.brightness === 'brightness-110' ? 'selected' : ''}>Bright</option>
+                  </select>
+                </div>`
+                }
+              </div>
 
+              ${
+                h.id === 'home'
+                  ? `<div class="grid sm:grid-cols-3 gap-3">
+                <div>
+                  <label class="block text-xs font-semibold text-slate-800 mb-1">Media Type</label>
+                  <select name="mediaType" class="w-full px-3.5 py-2 bg-white border border-slate-300 rounded-xl text-xs text-slate-900 focus:outline-none focus:border-primary-600">
+                    <option value="image" ${h.mediaType !== 'video' ? 'selected' : ''}>Image (Slow-Motion Pan)</option>
+                    <option value="video" ${h.mediaType === 'video' ? 'selected' : ''}>Slow-Motion Video (.mp4/.webm)</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-800 mb-1">Slow-Motion Video URL</label>
+                  <input name="videoUrl" value="${escapeHtml(
+                    h.videoUrl || ''
+                  )}" placeholder="https://.../video.mp4" class="w-full px-3.5 py-2 bg-white border border-slate-300 rounded-xl text-xs text-slate-900 focus:outline-none focus:border-primary-600" />
+                </div>
                 <div>
                   <label class="block text-xs font-semibold text-slate-800 mb-1">Brightness</label>
                   <select name="brightness" class="w-full px-3.5 py-2 bg-white border border-slate-300 rounded-xl text-xs text-slate-900 focus:outline-none focus:border-primary-600">
@@ -2607,10 +2654,13 @@ export async function mountCmsAdmin(root: HTMLElement, onAuth: () => void) {
                     <option value="brightness-110" ${h.brightness === 'brightness-110' ? 'selected' : ''}>Bright</option>
                   </select>
                 </div>
-              </div>
+              </div>`
+                  : ''
+              }
 
               <!-- Hero Image File Upload -->
-              ${renderImageUploadInput('image', 'Hero Background Image File', h.image, [
+              ${renderImageUploadInput('image', 'Hero Background Image / Video Poster', h.image, [
+                { label: 'Expressway Traffic (Home Default)', value: '/images/figma_hero_traffic.png' },
                 { label: 'Transport Fleet & Highway', value: '/images/hero_transport_hub.jpg' },
                 { label: 'Fleet & Logistics', value: '/images/about_hero_fleet.jpg' },
                 { label: 'Press & Media Hub', value: '/images/news_hero_press.jpg' },
@@ -2626,6 +2676,99 @@ export async function mountCmsAdmin(root: HTMLElement, onAuth: () => void) {
                 </button>
               </div>
             </form>
+
+            ${
+              h.id === 'home'
+                ? (() => {
+                    const promos = adminStore.getHeroPromotions();
+                    const rotSlides = adminStore.getHomeHeroSlides(false);
+                    return `
+            <!-- Home Hero 10s Auto-Rotation & Promotions Manager -->
+            <div class="bg-white border border-slate-200 rounded-xl p-5 space-y-5">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-3">
+                <div>
+                  <h3 class="text-sm font-bold text-slate-900">Home Hero 10s Auto-Rotation &amp; Promotions</h3>
+                  <p class="text-[11px] text-slate-500 mt-0.5">Automatically rotates every 10s across your Home Hero, most recently updated News, Job Vacancy, and active Promotions / Slow-Motion Video slides.</p>
+                </div>
+                <span class="px-2.5 py-1 rounded bg-blue-50 text-[#0b63c5] border border-blue-200 text-[11px] font-bold shrink-0">
+                  ${rotSlides.length} Active Slides Rotating
+                </span>
+              </div>
+
+              <!-- Post New Hero Promotion / Video Slide Form -->
+              <form id="hero-promo-add-form" class="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-3">
+                <h4 class="text-xs font-bold text-slate-800 uppercase tracking-wider">+ Post New Home Hero Promotion / Video Slide</h4>
+                <div class="grid sm:grid-cols-2 gap-3">
+                  <input name="titleEng" required placeholder="Headline (English)" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-xs text-slate-900" />
+                  <input name="titleAm" required placeholder="ርዕስ (Amharic / አማርኛ)" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-xs text-slate-900" />
+                </div>
+                <div class="grid sm:grid-cols-2 gap-3">
+                  <input name="badgeEng" required value="Promotion" placeholder="Badge (English)" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-xs text-slate-900" />
+                  <input name="badgeAm" required value="ልዩ ማስተዋወቂያ" placeholder="ባጅ (Amharic)" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-xs text-slate-900" />
+                </div>
+                <div class="grid sm:grid-cols-2 gap-3">
+                  <input name="subtitleEng" placeholder="Short description (English, optional)" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-xs text-slate-900" />
+                  <input name="subtitleAm" placeholder="አጭር መግለጫ (Amharic, optional)" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-xs text-slate-900" />
+                </div>
+                <div class="grid sm:grid-cols-3 gap-3">
+                  <select name="mediaType" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-xs text-slate-900">
+                    <option value="image">Image (Slow-Motion)</option>
+                    <option value="video">Slow-Motion Video (.mp4/.webm)</option>
+                  </select>
+                  <input name="image" value="/images/about_hero_fleet.jpg" placeholder="Poster / Image URL" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-xs text-slate-900" />
+                  <input name="videoUrl" placeholder="Video URL (.mp4 / .webm, optional)" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-xs text-slate-900" />
+                </div>
+                <div class="grid sm:grid-cols-3 gap-3">
+                  <input name="ctaLabelEng" value="Learn More" placeholder="Button Label (English)" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-xs text-slate-900" />
+                  <input name="ctaLabelAm" value="ተጨማሪ ይመልከቱ" placeholder="የቁልፍ ጽሑፍ (Amharic)" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-xs text-slate-900" />
+                  <select name="ctaHref" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-xs text-slate-900">
+                    <option value="/membership">Membership (/membership)</option>
+                    <option value="/news">News (/news)</option>
+                    <option value="/vacancies">Vacancies (/vacancies)</option>
+                    <option value="/services">Services (/services)</option>
+                    <option value="/about">About (/about)</option>
+                    <option value="/contact">Contact (/contact)</option>
+                  </select>
+                </div>
+                <div class="flex justify-end">
+                  <button type="submit" class="px-4 py-2 rounded-lg bg-[#0b63c5] hover:bg-[#0952a3] text-white font-bold text-xs cursor-pointer">
+                    Post to Home Hero
+                  </button>
+                </div>
+              </form>
+
+              <!-- Existing Promotions List -->
+              <div class="space-y-2.5">
+                ${promos
+                  .map(
+                    (p) => `
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3 rounded-lg border border-slate-200 bg-white">
+                  <div class="min-w-0">
+                    <div class="flex items-center gap-2 mb-0.5">
+                      <span class="px-2 py-0.5 rounded text-[10px] font-bold uppercase ${p.active ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-slate-100 text-slate-500'}">
+                        ${p.active ? 'Active' : 'Paused'}
+                      </span>
+                      <span class="text-[10px] font-semibold text-slate-500">${escapeHtml(p.mediaType === 'video' ? 'Slow-Motion Video' : 'Slow-Motion Image')}</span>
+                    </div>
+                    <p class="text-xs font-bold text-slate-900 truncate">${escapeHtml(p.titleEng)}</p>
+                    <p class="text-[11px] text-slate-500 truncate">${escapeHtml(p.titleAm)}</p>
+                  </div>
+                  <div class="flex items-center gap-2 shrink-0">
+                    <button type="button" data-toggle-promo="${escapeHtml(p.id)}" class="px-2.5 py-1 rounded border border-slate-200 hover:bg-slate-50 text-[11px] font-semibold text-slate-700 cursor-pointer">
+                      ${p.active ? 'Pause' : 'Activate'}
+                    </button>
+                    <button type="button" data-delete-promo="${escapeHtml(p.id)}" class="px-2.5 py-1 rounded border border-rose-200 bg-rose-50 hover:bg-rose-100 text-[11px] font-semibold text-rose-700 cursor-pointer">
+                      Delete
+                    </button>
+                  </div>
+                </div>`
+                  )
+                  .join('')}
+              </div>
+            </div>`;
+                  })()
+                : ''
+            }
 
           </div>
         `;
@@ -2661,8 +2804,12 @@ export async function mountCmsAdmin(root: HTMLElement, onAuth: () => void) {
           const fd = new FormData(e.currentTarget as HTMLFormElement);
           const updates: Partial<HeroItem> = {
             title: String(fd.get('title')).trim(),
+            titleAm: fd.get('titleAm') !== null ? String(fd.get('titleAm')).trim() : h.titleAm,
             subtitle: String(fd.get('subtitle')).trim(),
             badge: String(fd.get('badge')).trim(),
+            badgeAm: fd.get('badgeAm') !== null ? String(fd.get('badgeAm')).trim() : h.badgeAm,
+            mediaType: fd.get('mediaType') === 'video' ? 'video' : 'image',
+            videoUrl: fd.get('videoUrl') !== null ? String(fd.get('videoUrl')).trim() : h.videoUrl,
             image: String(fd.get('image')).trim() || h.image,
             brightness: String(fd.get('brightness')).trim(),
           };
@@ -2683,6 +2830,50 @@ export async function mountCmsAdmin(root: HTMLElement, onAuth: () => void) {
 
           showToast('Hero banner saved');
           draw();
+        });
+
+        workspace.querySelector('#hero-promo-add-form')?.addEventListener('submit', (e) => {
+          e.preventDefault();
+          const fd = new FormData(e.currentTarget as HTMLFormElement);
+          adminStore.addHeroPromotion({
+            id: `promo-${Date.now()}`,
+            titleEng: String(fd.get('titleEng') || '').trim(),
+            titleAm: String(fd.get('titleAm') || '').trim(),
+            badgeEng: String(fd.get('badgeEng') || 'Promotion').trim(),
+            badgeAm: String(fd.get('badgeAm') || 'ልዩ ማስተዋወቂያ').trim(),
+            subtitleEng: String(fd.get('subtitleEng') || '').trim(),
+            subtitleAm: String(fd.get('subtitleAm') || '').trim(),
+            mediaType: fd.get('mediaType') === 'video' ? 'video' : 'image',
+            image: String(fd.get('image') || '/images/about_hero_fleet.jpg').trim(),
+            videoUrl: String(fd.get('videoUrl') || '').trim(),
+            ctaLabelEng: String(fd.get('ctaLabelEng') || 'Learn More').trim(),
+            ctaLabelAm: String(fd.get('ctaLabelAm') || 'ተጨማሪ ይመልከቱ').trim(),
+            ctaHref: String(fd.get('ctaHref') || '/membership').trim(),
+            active: true,
+          });
+          showToast('Home hero promotion posted');
+          draw();
+        });
+
+        workspace.querySelectorAll<HTMLButtonElement>('[data-toggle-promo]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const id = btn.dataset.togglePromo!;
+            const existing = adminStore.getHeroPromotions().find((p) => p.id === id);
+            if (existing) {
+              adminStore.updateHeroPromotion(id, { active: !existing.active });
+              showToast(existing.active ? 'Promotion paused' : 'Promotion activated');
+              draw();
+            }
+          });
+        });
+
+        workspace.querySelectorAll<HTMLButtonElement>('[data-delete-promo]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const id = btn.dataset.deletePromo!;
+            adminStore.deleteHeroPromotion(id);
+            showToast('Promotion removed');
+            draw();
+          });
         });
       };
 
