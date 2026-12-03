@@ -589,12 +589,12 @@ export function renderServicesMain(lang: Lang): string {
 
     <main class="figma-services font-sans bg-slate-50/50 pb-16">
       <!-- 1. HERO SECTION (Figma uniform hero with left blue card) -->
-      <section class="relative flex flex-col sm:flex-row sm:items-end sm:h-[380px] lg:h-[400px] overflow-hidden bg-slate-900">
+      <section class="relative h-[210px] sm:h-[380px] lg:h-[400px] flex items-end overflow-hidden bg-slate-900">
         <!-- Handshake Background Image -->
         <img 
           src="/images/service_hero_handshake_clean.jpg" 
           alt="Transport Core Services Handshake" 
-          class="w-full aspect-[16/9] sm:aspect-auto sm:absolute sm:inset-0 sm:h-full object-cover object-center filter brightness-[0.95]" 
+          class="absolute inset-0 w-full h-full object-cover object-center filter brightness-[0.95]" 
         />
 
         <!-- Horizontal light-lavender translucent accent strip below dark blue card -->

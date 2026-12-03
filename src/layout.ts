@@ -10,7 +10,7 @@ export interface TocItem {
 export function renderMobileToc(lang: Lang, items: TocItem[]): string {
   const isAm = lang === "አማ";
   return `
-    <div class="sticky top-[44px] z-40 lg:hidden col-span-1 -mx-4 sm:-mx-6 bg-white/95 backdrop-blur-sm border-b border-slate-200/90 shadow-xs">
+    <div class="sticky top-[74px] z-40 lg:hidden col-span-1 -mx-4 sm:-mx-6 bg-white/95 backdrop-blur-sm border-b border-slate-200/90 shadow-xs">
       <details class="etef-toc-details w-full">
         <summary class="etef-toc-summary list-none cursor-pointer flex items-center justify-center relative py-3 px-4 select-none">
           <span class="inline-flex items-center justify-center gap-2 border border-slate-300 bg-white hover:bg-slate-50 text-[#00158a] font-bold text-sm px-6 py-2 rounded-[4px] shadow-2xs transition">
@@ -61,10 +61,10 @@ export function renderNavbar(activePath: string, lang: Lang, breadcrumbLabel?: s
   ];
 
   return `
-    <!-- TOP STRIP: Emblem, Name, Tagline & Language (Flush top edge, no top padding on logo & lang, padded above second nav) -->
-    <div id="etef-top-strip" class="relative w-full min-h-[76px] sm:min-h-[96px] pt-0 pb-2.5 sm:pb-3.5 bg-[#00158a] text-white flex items-start border-b border-white/10 overflow-x-clip z-40">
-      <!-- Content Row: Logo, Title, Language Tab & 2-Line Slogan -->
-      <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 w-full flex items-start justify-between gap-2 sm:gap-4 relative pt-0">
+    <!-- TOP STRIP: Emblem, Name, Tagline & Language (Sticky single-row header on mobile; desktop top strip) -->
+    <div id="etef-top-strip" class="sticky top-0 md:static w-full min-h-[70px] sm:min-h-[96px] py-2 md:pt-0 md:pb-3.5 bg-[#00158a] text-white flex items-center md:items-start border-b border-white/10 overflow-x-clip z-50 md:z-40 shadow-md md:shadow-none">
+      <!-- Content Row: Logo, Title, Mobile Hamburger & Desktop Language/Slogan -->
+      <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 w-full flex items-center md:items-start justify-between gap-2 sm:gap-4 relative pt-0">
         <!-- Left: Bold Edge-to-Edge Logo & Organization Title (No white padding) -->
         <a href="/" class="flex items-center gap-2.5 sm:gap-3.5 text-white no-underline group shrink-0 pt-0">
           <img src="/images/etef_logo_round.png" alt="ETEF Emblem" class="w-[58px] h-[58px] sm:w-[78px] sm:h-[78px] rounded-full object-cover shadow-sm group-hover:scale-105 transition-transform shrink-0" />
@@ -81,8 +81,13 @@ export function renderNavbar(activePath: string, lang: Lang, breadcrumbLabel?: s
           </div>
         </a>
 
-        <!-- Right Column: #0523a9 Language Tab (Flush to top) & Slogan with clean separation gap -->
-        <div class="flex flex-col items-end justify-start h-full relative pt-0">
+        <!-- Mobile Hamburger Button (Aligned horizontally with Logo on mobile) -->
+        <button id="etef-mobile-menu-toggle" type="button" class="md:hidden p-2 rounded-lg text-white hover:bg-white/10 transition shrink-0" aria-label="Open navigation menu">
+          <i class="fa-solid fa-bars text-xl"></i>
+        </button>
+
+        <!-- Right Column: #0523a9 Language Tab (Desktop md+ only; mobile uses hamburger drawer) & Slogan -->
+        <div class="hidden md:flex flex-col items-end justify-start h-full relative pt-0">
           <!-- Language Selection Background Tab (Flush top-0 extending to viewport right edge) -->
           <div class="hidden sm:block absolute top-0 h-[34px] bg-[#0523a9] pointer-events-none"
                style="right: -100vw; width: calc(100vw + 235px); clip-path: polygon(0 0, 100% 0, 100% 100%, 22px 100%, 0 50%);"></div>
@@ -117,10 +122,10 @@ export function renderNavbar(activePath: string, lang: Lang, breadcrumbLabel?: s
       </div>
     </div>
 
-    <!-- MAIN NAVIGATION ROW (Figma exact tabs: Sticky at top: 0 on scroll) -->
-    <header id="etef-sticky-nav" class="figma-header bg-[#00158a] text-white shadow-md sticky top-0 z-50 w-full transition-shadow">
+    <!-- MAIN NAVIGATION ROW (Desktop md+ only; mobile uses top strip with hamburger) -->
+    <header id="etef-sticky-nav" class="hidden md:block figma-header bg-[#00158a] text-white shadow-md sticky top-0 z-50 w-full transition-shadow">
       <div class="bg-[#00158a] relative">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between h-11">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-end md:justify-between h-11">
           <!-- Desktop Tabs -->
           <nav id="etef-desktop-nav" class="hidden md:flex items-end h-full gap-1" aria-label="Main Navigation">
             ${navItems
@@ -224,38 +229,27 @@ export function renderNavbar(activePath: string, lang: Lang, breadcrumbLabel?: s
             </div>
           </nav>
 
-          <!-- Mobile Active Page Indicator (Left side on mobile) -->
-          <a href="/" class="md:hidden flex items-center gap-2 text-white font-semibold text-xs no-underline">
-            <i class="fa-solid fa-house text-xs text-blue-200"></i>
-            <span>${breadcrumbLabel || (isAm ? "መነሻ" : "ETEF Portal")}</span>
-          </a>
-
-          <!-- Right Action: Sign In & Search Bar (Figma exact) -->
+          <!-- Right Action: Desktop Sign In & Search Bar (hidden on mobile; included inside hamburger drawer) -->
           <div class="flex items-center gap-2.5 sm:gap-3">
             ${
               isSignupActive
-                ? `<a href="/signup" class="bg-white text-[#00158a] font-bold text-xs px-4 py-1.5 rounded-[7px] shadow-xs transition no-underline flex items-center gap-1.5">
+                ? `<a href="/signup" class="hidden md:flex bg-white text-[#00158a] font-bold text-xs px-4 py-1.5 rounded-[7px] shadow-xs transition no-underline items-center gap-1.5">
                     <span>${isAm ? "ይመዝገቡ" : "Sign Up"}</span>
                   </a>`
                 : isSigninActive
-                ? `<a href="/signin" class="bg-white text-[#00158a] font-bold text-xs px-4 py-1.5 rounded-[7px] shadow-xs transition no-underline flex items-center gap-1.5">
+                ? `<a href="/signin" class="hidden md:flex bg-white text-[#00158a] font-bold text-xs px-4 py-1.5 rounded-[7px] shadow-xs transition no-underline items-center gap-1.5">
                     <span>${isAm ? "ግባ" : "Sign In"}</span>
                   </a>`
-                : `<a href="/signin" class="bg-[#00116e] hover:bg-[#001c9e] border border-white/15 text-white text-xs font-medium px-4 py-1.5 rounded-[7px] transition no-underline flex items-center gap-1.5">
+                : `<a href="/signin" class="hidden md:flex bg-[#00116e] hover:bg-[#001c9e] border border-white/15 text-white text-xs font-medium px-4 py-1.5 rounded-[7px] transition no-underline items-center gap-1.5">
                     <span>${isAm ? "ግባ" : "Sign In"}</span>
                   </a>`
             }
 
-            <!-- Search Pill (Figma exact) -->
-            <div class="relative hidden sm:block">
+            <!-- Search Pill (Desktop md+ only; mobile uses hamburger drawer) -->
+            <div class="relative hidden md:block">
               <input type="text" placeholder="${isAm ? "ፈልግ..." : "Search"}" class="bg-white/25 hover:bg-white/30 focus:bg-white focus:text-[#00158a] text-white placeholder-white/75 text-xs rounded-[7px] pl-8 pr-3 py-1.5 outline-none transition w-40 sm:w-44 focus:w-52" />
               <i class="fa-solid fa-magnifying-glass text-white/85 absolute left-2.5 top-1/2 -translate-y-1/2 text-xs pointer-events-none"></i>
             </div>
-
-            <!-- Mobile Hamburger Button -->
-            <button id="etef-mobile-menu-toggle" type="button" class="md:hidden p-1.5 rounded text-white hover:bg-white/10" aria-label="Open navigation menu">
-              <i class="fa-solid fa-bars text-lg"></i>
-            </button>
           </div>
         </div>
       </div>

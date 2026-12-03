@@ -9,11 +9,11 @@ export function renderContact(lang: Lang): string {
 
     <main class="figma-contact font-sans bg-slate-50/50 pb-16">
       <!-- 1. HERO SECTION (Figma uniform 789px x 186px card + lavender lower strip + right text overlay) -->
-      <section class="relative flex flex-col sm:flex-row sm:items-end sm:h-[380px] lg:h-[400px] overflow-hidden bg-slate-900">
+      <section class="relative h-[210px] sm:h-[380px] lg:h-[400px] flex items-end overflow-hidden bg-slate-900">
         <img 
           src="/images/contact_hero_clean.jpg" 
           alt="ETEF Secretariat Office" 
-          class="w-full aspect-[16/9] sm:aspect-auto sm:absolute sm:inset-0 sm:h-full object-cover object-center filter brightness-[0.90]" 
+          class="absolute inset-0 w-full h-full object-cover object-center filter brightness-[0.90]" 
         />
         <div class="absolute inset-0 bg-gradient-to-r from-slate-950/60 via-slate-950/20 to-transparent"></div>
 
@@ -60,7 +60,7 @@ export function renderContact(lang: Lang): string {
       </section>
 
       <!-- 2. CHAMFERED BRIDGE SECTION HEADER CARD (Figma exact: Screenshot 1) -->
-      <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 -mt-6 sm:-mt-8 relative z-30 mb-8">
+      <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-3 sm:-mt-8 relative z-30 mb-8">
         <div class="bg-white rounded-none p-6 sm:p-8 shadow-xs border border-slate-200/80" 
              style="clip-path: polygon(0 0, calc(100% - 50px) 0, 100% 50px, 100% 100%, 0 100%);">
           <h2 class="text-2xl sm:text-3xl font-bold text-slate-950 tracking-tight leading-tight">

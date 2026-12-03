@@ -9,11 +9,11 @@ export function renderGallery(lang: Lang): string {
 
     <main class="figma-gallery font-sans bg-slate-50/50 pb-16">
       <!-- 1. HERO SECTION (Figma uniform 789px x 186px card + lavender lower strip) -->
-      <section class="relative flex flex-col sm:flex-row sm:items-end sm:h-[380px] lg:h-[400px] overflow-hidden bg-slate-900">
+      <section class="relative h-[210px] sm:h-[380px] lg:h-[400px] flex items-end overflow-hidden bg-slate-900">
         <img 
           src="/images/hero_expressway.jpg" 
           alt="ETEF Photo Gallery" 
-          class="w-full aspect-[16/9] sm:aspect-auto sm:absolute sm:inset-0 sm:h-full object-cover object-center filter brightness-[0.88]" 
+          class="absolute inset-0 w-full h-full object-cover object-center filter brightness-[0.88]" 
         />
         <div class="absolute inset-0 bg-gradient-to-r from-slate-950/60 via-slate-950/20 to-transparent"></div>
 

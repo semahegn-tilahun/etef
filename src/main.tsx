@@ -2474,12 +2474,38 @@ function Page({ page }: { page: PageData }) {
             <div class="etef-drawer-head">
               <a href="/" class="flex items-center gap-2.5 font-bold text-white no-underline">
                 <img src="/images/etef_logo_round.png" alt="ETEF" class="w-10 h-10 object-cover rounded-full shadow-sm shrink-0"/>
-                <span class="text-sm tracking-tight">${isAm ? "የኢትራአፌ ማውጫ" : "ETEF Navigation"}</span>
+                <span class="text-sm tracking-tight leading-tight">${isAm ? "የኢትዮጵያ ትራንስፖርት<br/>አሠሪዎች ፌዴሬሽን" : "Ethiopian Transport<br/>Employers' Federation"}</span>
               </a>
               <button id="etef-mobile-close" aria-label="Close navigation" type="button"><i class="fa-solid fa-xmark text-xl"></i></button>
             </div>
+            <!-- Search Bar (matching ILO mobile drawer) -->
+            <div class="px-4 pt-3 pb-2 border-b border-white/15">
+              <form id="etef-mobile-search-form" class="flex items-center bg-white rounded-[4px] overflow-hidden shadow-xs">
+                <input type="text" id="etef-mobile-search-input" placeholder="${isAm ? "ፈልግ..." : "Search"}" class="flex-1 px-3 py-2 text-xs text-slate-900 placeholder-slate-500 outline-none bg-transparent" />
+                <button type="submit" class="px-3 py-2 bg-slate-100 hover:bg-slate-200 text-[#00158a] border-l border-slate-200 transition" aria-label="Search">
+                  <i class="fa-solid fa-magnifying-glass text-xs"></i>
+                </button>
+              </form>
+              <!-- Language Switcher Row (matching ILO mobile drawer) -->
+              <details class="mt-2.5">
+                <summary class="list-none cursor-pointer flex items-center justify-between py-2 px-1 text-sm font-semibold text-white hover:text-blue-200 transition select-none">
+                  <span>${isAm ? "አማርኛ" : "English"}</span>
+                  <i class="fa-solid fa-globe text-base text-white/95"></i>
+                </summary>
+                <div class="flex flex-col gap-1 pb-2 pl-2 border-l-2 border-[#8ea4d4] ml-1 mt-1">
+                  <button type="button" class="lang-select-option text-left px-3 py-1.5 rounded text-xs font-semibold text-white hover:bg-[#0523a9] flex items-center justify-between" data-lang="ENG" data-lang-name="English">
+                    <span>English</span>
+                    ${!isAm ? '<i class="fa-solid fa-check text-blue-200 text-[10px]"></i>' : ""}
+                  </button>
+                  <button type="button" class="lang-select-option text-left px-3 py-1.5 rounded text-xs font-semibold text-white hover:bg-[#0523a9] flex items-center justify-between" data-lang="አማ" data-lang-name="Amharic">
+                    <span>አማርኛ</span>
+                    ${isAm ? '<i class="fa-solid fa-check text-blue-200 text-[10px]"></i>' : ""}
+                  </button>
+                </div>
+              </details>
+            </div>
             <nav class="etef-drawer-links" aria-label="Main menu">
-              <a href="/" class="${curPath === "/" ? "is-active" : ""}"><span>${isAm ? "መነሻ" : "Home"}</span><i class="fa-solid fa-house text-xs opacity-80"></i></a>
+              <a href="/" class="${curPath === "/" ? "is-active" : ""}"><span>${isAm ? "የኢትራአፌ መድረክ (መነሻ)" : "ETEF Portal (Home)"}</span><i class="fa-solid fa-house text-xs opacity-80"></i></a>
               <a href="/about" class="${curPath.startsWith("/about") ? "is-active" : ""}"><span>${isAm ? "ስለ እኛ" : "About"}</span><i class="fa-solid fa-circle-info text-xs opacity-80"></i></a>
               <a href="/services" class="${curPath.startsWith("/services") ? "is-active" : ""}"><span>${isAm ? "አገልግሎቶች" : "Services"}</span><i class="fa-solid fa-truck-fast text-xs opacity-80"></i></a>
               <details>
@@ -2518,7 +2544,7 @@ function Page({ page }: { page: PageData }) {
           drawer.querySelector<HTMLButtonElement>("#etef-mobile-close")?.focus();
           return;
         }
-        if (target.closest("#etef-mobile-drawer a")) dismiss();
+        if (target.closest("#etef-mobile-drawer a") || target.closest("#etef-mobile-drawer .lang-select-option")) dismiss();
       }
 
       // Check for Promotion Modal Triggers (e.g. View Details button, promotional badge/banner)

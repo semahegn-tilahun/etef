@@ -9,11 +9,11 @@ export function renderDownloadStatus(lang: Lang): string {
 
     <main class="figma-download-status font-sans bg-slate-50/60 pb-20">
       <!-- 1. HERO SECTION (Figma Uniform 789px x 186px Card + Lavender Lower Strip) -->
-      <section class="relative flex flex-col sm:flex-row sm:items-end sm:h-[380px] lg:h-[400px] overflow-hidden bg-slate-900">
+      <section class="relative h-[210px] sm:h-[380px] lg:h-[400px] flex items-end overflow-hidden bg-slate-900">
         <img 
           src="/images/documents_hero_archive.jpg" 
           alt="ETEF Document Download Center" 
-          class="w-full aspect-[16/9] sm:aspect-auto sm:absolute sm:inset-0 sm:h-full object-cover object-center filter brightness-[0.85]" 
+          class="absolute inset-0 w-full h-full object-cover object-center filter brightness-[0.85]" 
         />
         <div class="absolute inset-0 bg-gradient-to-r from-slate-950/70 via-slate-950/30 to-transparent"></div>
 
