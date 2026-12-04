@@ -11,6 +11,7 @@ import {
   MemberItem,
   ContentSettings,
 } from './adminStore';
+import { getCurrentLang, setCurrentLang, type Lang } from './i18n';
 
 const API = (import.meta.env.VITE_API_BASE_URL || '/api/v1').replace(/\/$/, '');
 
@@ -553,15 +554,15 @@ export const adminCmsMarkup = `
   <aside id="admin-sidebar" class="w-64 bg-white border-r border-slate-200 flex flex-col shrink-0 h-screen z-50 fixed md:static inset-y-0 left-0 -translate-x-full md:translate-x-0 transition-transform duration-200 ease-in-out shadow-xl md:shadow-none select-none">
     
     <!-- Sidebar Brand Header -->
-    <div class="h-16 flex items-center justify-between px-5 border-b border-slate-200 shrink-0">
-      <a href="/admin" class="flex items-center gap-3">
-        <img id="admin-header-logo" src="/favicon.png" alt="ETEF Logo" class="h-9 w-9 object-contain rounded-lg border border-slate-200 p-0.5 shrink-0" />
-        <div>
-          <div class="font-bold text-slate-900 text-sm tracking-tight leading-none">ETEF Admin</div>
-          <span class="text-[11px] text-slate-500 font-medium block mt-1">Management Studio</span>
+    <div class="admin-brand-header h-16 flex items-center justify-between px-5 border-b border-slate-200 shrink-0">
+      <a href="/admin" class="flex items-center gap-3 min-w-0">
+        <img id="admin-header-logo" src="/favicon.png" alt="ETEF Logo" class="h-9 w-9 object-contain rounded-[3px] border border-slate-200 p-0.5 shrink-0" />
+        <div class="admin-brand-text min-w-0">
+          <div class="font-bold text-slate-900 text-sm tracking-tight leading-none truncate">ETEF Admin</div>
+          <span class="text-[11px] text-slate-500 font-medium block mt-1 truncate">Management Studio</span>
         </div>
       </a>
-      <button id="admin-mobile-close-btn" class="md:hidden text-slate-400 hover:text-slate-700 p-1.5 rounded-lg hover:bg-slate-100 transition-colors" aria-label="Close menu">
+      <button id="admin-mobile-close-btn" class="md:hidden text-slate-400 hover:text-slate-700 p-1.5 rounded-[3px] hover:bg-slate-100 transition-colors" aria-label="Close menu">
         <i class="fa-solid fa-xmark text-base"></i>
       </button>
     </div>
@@ -571,65 +572,72 @@ export const adminCmsMarkup = `
       
       <!-- Group 1: OVERVIEW -->
       <div>
-        <span class="px-3 text-[11px] font-bold uppercase tracking-wider text-slate-400 block mb-1.5">Overview</span>
+        <span class="admin-nav-group-title px-3 text-[11px] font-bold uppercase tracking-wider text-slate-400 block mb-1.5" data-i18n="group_overview">Overview</span>
         <nav class="space-y-0.5 text-xs font-semibold">
-          <button data-cat="dashboard" class="cat-nav-btn active w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-[#0b63c5] text-white shadow-xs transition-colors cursor-pointer text-left">
+          <button data-cat="dashboard" title="Dashboard" class="cat-nav-btn active w-full flex items-center justify-between px-3.5 py-2.5 rounded-[3px] bg-[#0b63c5] text-white shadow-xs transition-colors cursor-pointer text-left">
             <span class="flex items-center gap-2.5">
-              <i class="fa-solid fa-chart-pie w-4 text-center text-xs"></i>
-              <span>Dashboard</span>
+              <i class="fa-solid fa-chart-pie w-4 text-center text-xs shrink-0"></i>
+              <span class="admin-nav-label" data-i18n="nav_dashboard">Dashboard</span>
             </span>
           </button>
         </nav>
       </div>
 
-      <!-- Group 2: CONTENT & MEDIA (Matching Management Studio Screenshot) -->
+      <!-- Group 2: CONTENT & MEDIA -->
       <div>
-        <span class="px-3 text-[11px] font-bold uppercase tracking-wider text-slate-400 block mb-1.5">Content &amp; Media</span>
+        <span class="admin-nav-group-title px-3 text-[11px] font-bold uppercase tracking-wider text-slate-400 block mb-1.5" data-i18n="group_content">Content &amp; Media</span>
         <nav class="space-y-0.5 text-xs font-medium">
-          <button data-cat="heroes" class="cat-nav-btn w-full flex items-center justify-between px-3 py-2 rounded-xl text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-colors cursor-pointer text-left">
+          <button data-cat="heroes" title="Page Heroes" class="cat-nav-btn w-full flex items-center justify-between px-3 py-2 rounded-[3px] text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-colors cursor-pointer text-left">
             <span class="flex items-center gap-2.5">
-              <i class="fa-solid fa-image w-4 text-center text-xs"></i>
-              <span>Page Heroes</span>
+              <i class="fa-solid fa-image w-4 text-center text-xs shrink-0"></i>
+              <span class="admin-nav-label" data-i18n="nav_heroes">Page Heroes</span>
             </span>
-            <span id="nav-count-heroes" class="px-1.5 py-0.5 text-[10px] font-bold rounded bg-slate-100 text-slate-600">7</span>
+            <span id="nav-count-heroes" class="admin-nav-badge px-1.5 py-0.5 text-[10px] font-bold rounded bg-slate-100 text-slate-600">10</span>
           </button>
 
-          <button data-cat="board" class="cat-nav-btn w-full flex items-center justify-between px-3 py-2 rounded-xl text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-colors cursor-pointer text-left">
+          <button data-cat="board" title="Board Members" class="cat-nav-btn w-full flex items-center justify-between px-3 py-2 rounded-[3px] text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-colors cursor-pointer text-left">
             <span class="flex items-center gap-2.5">
-              <i class="fa-solid fa-users w-4 text-center text-xs"></i>
-              <span>Board Members</span>
+              <i class="fa-solid fa-users w-4 text-center text-xs shrink-0"></i>
+              <span class="admin-nav-label" data-i18n="nav_board">Board Members</span>
             </span>
-            <span id="nav-count-board" class="px-1.5 py-0.5 text-[10px] font-bold rounded bg-slate-100 text-slate-600">13</span>
+            <span id="nav-count-board" class="admin-nav-badge px-1.5 py-0.5 text-[10px] font-bold rounded bg-slate-100 text-slate-600">13</span>
           </button>
 
-          <button data-cat="vacancies" class="cat-nav-btn w-full flex items-center justify-between px-3 py-2 rounded-xl text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-colors cursor-pointer text-left">
+          <button data-cat="vacancies" title="Job Vacancies" class="cat-nav-btn w-full flex items-center justify-between px-3 py-2 rounded-[3px] text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-colors cursor-pointer text-left">
             <span class="flex items-center gap-2.5">
-              <i class="fa-solid fa-briefcase w-4 text-center text-xs"></i>
-              <span>Job Vacancies</span>
+              <i class="fa-solid fa-briefcase w-4 text-center text-xs shrink-0"></i>
+              <span class="admin-nav-label" data-i18n="nav_vacancies">Job Vacancies</span>
             </span>
-            <span id="nav-count-vacancies" class="px-1.5 py-0.5 text-[10px] font-bold rounded bg-slate-100 text-slate-600">4</span>
+            <span id="nav-count-vacancies" class="admin-nav-badge px-1.5 py-0.5 text-[10px] font-bold rounded bg-slate-100 text-slate-600">4</span>
           </button>
 
-          <button data-cat="news" class="cat-nav-btn w-full flex items-center justify-between px-3 py-2 rounded-xl text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-colors cursor-pointer text-left">
+          <button data-cat="news" title="News & Bulletins" class="cat-nav-btn w-full flex items-center justify-between px-3 py-2 rounded-[3px] text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-colors cursor-pointer text-left">
             <span class="flex items-center gap-2.5">
-              <i class="fa-solid fa-newspaper w-4 text-center text-xs"></i>
-              <span>News &amp; Bulletins</span>
+              <i class="fa-solid fa-newspaper w-4 text-center text-xs shrink-0"></i>
+              <span class="admin-nav-label" data-i18n="nav_news">News &amp; Bulletins</span>
             </span>
-            <span id="nav-count-news" class="px-1.5 py-0.5 text-[10px] font-bold rounded bg-slate-100 text-slate-600">4</span>
+            <span id="nav-count-news" class="admin-nav-badge px-1.5 py-0.5 text-[10px] font-bold rounded bg-slate-100 text-slate-600">4</span>
           </button>
 
-          <button data-cat="partners" class="cat-nav-btn w-full flex items-center justify-between px-3 py-2 rounded-xl text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-colors cursor-pointer text-left">
+          <button data-cat="partners" title="Partners & Sponsors" class="cat-nav-btn w-full flex items-center justify-between px-3 py-2 rounded-[3px] text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-colors cursor-pointer text-left">
             <span class="flex items-center gap-2.5">
-              <i class="fa-solid fa-handshake w-4 text-center text-xs"></i>
-              <span>Partners &amp; Sponsors</span>
+              <i class="fa-solid fa-handshake w-4 text-center text-xs shrink-0"></i>
+              <span class="admin-nav-label" data-i18n="nav_partners">Partners &amp; Sponsors</span>
             </span>
-            <span id="nav-count-partners" class="px-1.5 py-0.5 text-[10px] font-bold rounded bg-slate-100 text-slate-600">4</span>
+            <span id="nav-count-partners" class="admin-nav-badge px-1.5 py-0.5 text-[10px] font-bold rounded bg-slate-100 text-slate-600">4</span>
           </button>
 
-          <button data-cat="services" class="cat-nav-btn w-full flex items-center justify-between px-3 py-2 rounded-xl text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-colors cursor-pointer text-left">
+          <button data-cat="services" title="Services" class="cat-nav-btn w-full flex items-center justify-between px-3 py-2 rounded-[3px] text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-colors cursor-pointer text-left">
             <span class="flex items-center gap-2.5">
-              <i class="fa-solid fa-sliders w-4 text-center text-xs"></i>
-              <span>Page Content</span>
+              <i class="fa-solid fa-layer-group w-4 text-center text-xs shrink-0"></i>
+              <span class="admin-nav-label" data-i18n="nav_services">Services</span>
+            </span>
+          </button>
+
+          <button data-cat="faqs" title="FAQs" class="cat-nav-btn w-full flex items-center justify-between px-3 py-2 rounded-[3px] text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-colors cursor-pointer text-left">
+            <span class="flex items-center gap-2.5">
+              <i class="fa-solid fa-circle-question w-4 text-center text-xs shrink-0"></i>
+              <span class="admin-nav-label" data-i18n="nav_faqs">FAQs</span>
             </span>
           </button>
         </nav>
@@ -637,34 +645,41 @@ export const adminCmsMarkup = `
 
       <!-- Group 3: MANAGEMENT -->
       <div>
-        <span class="px-3 text-[11px] font-bold uppercase tracking-wider text-slate-400 block mb-1.5">Management</span>
+        <span class="admin-nav-group-title px-3 text-[11px] font-bold uppercase tracking-wider text-slate-400 block mb-1.5" data-i18n="group_management">Management</span>
         <nav class="space-y-0.5 text-xs font-medium">
-          <button data-cat="memberships" class="cat-nav-btn w-full flex items-center justify-between px-3 py-2 rounded-xl text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-colors cursor-pointer text-left">
+          <button data-cat="memberships" title="Memberships" class="cat-nav-btn w-full flex items-center justify-between px-3 py-2 rounded-[3px] text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-colors cursor-pointer text-left">
             <span class="flex items-center gap-2.5">
-              <i class="fa-solid fa-id-card w-4 text-center text-xs"></i>
-              <span>Memberships</span>
+              <i class="fa-solid fa-id-card w-4 text-center text-xs shrink-0"></i>
+              <span class="admin-nav-label" data-i18n="nav_memberships">Memberships</span>
             </span>
-            <span id="nav-count-members" class="px-1.5 py-0.5 text-[10px] font-bold rounded bg-slate-100 text-slate-600">342</span>
+            <span id="nav-count-members" class="admin-nav-badge px-1.5 py-0.5 text-[10px] font-bold rounded bg-slate-100 text-slate-600">342</span>
           </button>
 
-          <button data-cat="audit" class="cat-nav-btn w-full flex items-center justify-between px-3 py-2 rounded-xl text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-colors cursor-pointer text-left">
+          <button data-cat="audit" title="Activity Logs" class="cat-nav-btn w-full flex items-center justify-between px-3 py-2 rounded-[3px] text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-colors cursor-pointer text-left">
             <span class="flex items-center gap-2.5">
-              <i class="fa-solid fa-clock-rotate-left w-4 text-center text-xs"></i>
-              <span>Activity Logs</span>
+              <i class="fa-solid fa-clock-rotate-left w-4 text-center text-xs shrink-0"></i>
+              <span class="admin-nav-label" data-i18n="nav_audit">Activity Logs</span>
             </span>
-            <span class="px-1.5 py-0.5 text-[10px] font-bold rounded bg-emerald-50 text-emerald-700 border border-emerald-200">Live</span>
+            <span class="admin-nav-badge px-1.5 py-0.5 text-[10px] font-bold rounded bg-emerald-50 text-emerald-700 border border-emerald-200">Live</span>
           </button>
         </nav>
       </div>
 
       <!-- Group 4: SETTINGS -->
       <div>
-        <span class="px-3 text-[11px] font-bold uppercase tracking-wider text-slate-400 block mb-1.5">Settings</span>
+        <span class="admin-nav-group-title px-3 text-[11px] font-bold uppercase tracking-wider text-slate-400 block mb-1.5" data-i18n="group_settings">Settings</span>
         <nav class="space-y-0.5 text-xs font-medium">
-          <button data-cat="contact" class="cat-nav-btn w-full flex items-center justify-between px-3 py-2 rounded-xl text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-colors cursor-pointer text-left">
+          <button data-cat="contact" title="Branding & Contacts" class="cat-nav-btn w-full flex items-center justify-between px-3 py-2 rounded-[3px] text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-colors cursor-pointer text-left">
             <span class="flex items-center gap-2.5">
-              <i class="fa-solid fa-sliders w-4 text-center text-xs"></i>
-              <span>Branding &amp; Contacts</span>
+              <i class="fa-solid fa-sliders w-4 text-center text-xs shrink-0"></i>
+              <span class="admin-nav-label" data-i18n="nav_contact">Branding &amp; Contacts</span>
+            </span>
+          </button>
+
+          <button data-cat="profile" title="Profile Settings" class="cat-nav-btn w-full flex items-center justify-between px-3 py-2 rounded-[3px] text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-colors cursor-pointer text-left">
+            <span class="flex items-center gap-2.5">
+              <i class="fa-solid fa-user-gear w-4 text-center text-xs shrink-0"></i>
+              <span class="admin-nav-label" data-i18n="nav_profile">Profile Settings</span>
             </span>
           </button>
         </nav>
@@ -672,28 +687,28 @@ export const adminCmsMarkup = `
 
     </div>
 
-    <!-- User / Session Footer (Matching Screenshot 1) -->
+    <!-- User / Session Footer -->
     <div class="p-3.5 border-t border-slate-200 bg-slate-50/80 shrink-0 space-y-2">
-      <div class="flex items-center justify-between px-1">
+      <div class="admin-footer-row flex items-center justify-between px-1">
         <div class="flex items-center gap-2.5 min-w-0">
-          <div class="w-8 h-8 rounded-full bg-[#0b63c5] text-white flex items-center justify-center font-bold text-xs shrink-0 shadow-2xs">
+          <div id="admin-sidebar-avatar" class="w-8 h-8 rounded-full bg-[#0b63c5] text-white flex items-center justify-center font-bold text-xs shrink-0 shadow-2xs">
             AD
           </div>
-          <div class="min-w-0">
-            <div class="font-bold text-xs text-slate-900 truncate">admin@etef.com</div>
-            <div class="text-[10px] text-slate-500">Administrator</div>
+          <div class="admin-footer-meta min-w-0">
+            <div id="admin-sidebar-email" class="font-bold text-xs text-slate-900 truncate">admin@etef.com</div>
+            <div id="admin-sidebar-role" class="text-[10px] text-slate-500 truncate">Administrator</div>
           </div>
         </div>
-        <button id="cms-logout" class="text-xs text-slate-400 hover:text-slate-700 p-1.5 rounded-lg hover:bg-slate-200 transition-colors cursor-pointer" title="Sign Out">
+        <button id="cms-logout" class="admin-footer-meta text-xs text-slate-400 hover:text-slate-700 p-1.5 rounded-[3px] hover:bg-slate-200 transition-colors cursor-pointer" title="Sign Out">
           <i class="fa-solid fa-right-from-bracket"></i>
         </button>
       </div>
-      <a href="/" target="_blank" rel="noopener noreferrer" class="flex items-center justify-between w-full px-3 py-1.5 rounded-lg text-slate-600 hover:text-[#0b63c5] hover:bg-white text-[11px] font-semibold transition-colors border border-transparent hover:border-slate-200">
+      <a href="/" target="_blank" rel="noopener noreferrer" title="View Public Website" class="admin-footer-row flex items-center justify-between w-full px-3 py-1.5 rounded-[3px] text-slate-600 hover:text-[#0b63c5] hover:bg-white text-[11px] font-semibold transition-colors border border-transparent hover:border-slate-200">
         <span class="flex items-center gap-1.5">
-          <i class="fa-solid fa-globe text-[11px]"></i>
-          <span>View Public Website</span>
+          <i class="fa-solid fa-globe text-[11px] shrink-0"></i>
+          <span class="admin-footer-meta" data-i18n="view_public">View Public Website</span>
         </span>
-        <i class="fa-solid fa-chevron-right text-[9px] text-slate-400"></i>
+        <i class="admin-footer-meta fa-solid fa-chevron-right text-[9px] text-slate-400"></i>
       </a>
     </div>
   </aside>
@@ -701,30 +716,89 @@ export const adminCmsMarkup = `
   <!-- Right Main Workspace -->
   <div class="flex-1 flex flex-col min-w-0 h-screen overflow-hidden">
     
-    <!-- Top Bar (Matching Screenshot 1) -->
-    <header class="h-16 bg-white border-b border-slate-200 px-4 sm:px-8 flex items-center justify-between shrink-0 sticky top-0 z-20">
-      <div class="flex items-center gap-3">
-        <button id="admin-mobile-toggle-btn" class="md:hidden text-slate-600 hover:text-slate-900 p-2 rounded-lg hover:bg-slate-100 transition-colors cursor-pointer" aria-label="Open navigation">
+    <!-- Top Bar (Collapsible Sidebar Toggle, Search, Language, Notifications, Profile, Live Site) -->
+    <header class="h-16 bg-white border-b border-slate-200 px-4 sm:px-6 flex items-center justify-between gap-3 shrink-0 sticky top-0 z-30">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <button id="admin-mobile-toggle-btn" class="md:hidden text-slate-600 hover:text-slate-900 p-2 rounded-[3px] hover:bg-slate-100 transition-colors cursor-pointer" aria-label="Open navigation">
           <i class="fa-solid fa-bars text-lg"></i>
         </button>
-        <h2 id="top-bar-title" class="font-bold text-slate-900 text-sm sm:text-base">Admin Overview</h2>
+        <button id="admin-sidebar-collapse-btn" type="button" class="hidden md:inline-flex items-center justify-center w-8 h-8 rounded-[3px] border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-600 hover:text-[#0b63c5] transition-colors cursor-pointer" title="Collapse / Expand Sidebar" aria-label="Collapse / Expand Sidebar">
+          <i class="fa-solid fa-bars-staggered text-xs"></i>
+        </button>
+        <h2 id="top-bar-title" class="font-bold text-slate-900 text-sm sm:text-base truncate">Admin Overview</h2>
       </div>
 
-      <div class="flex items-center gap-3">
-        <div class="relative hidden sm:block w-64 lg:w-80">
-          <input type="text" id="admin-global-search" placeholder="Search pages, vacancies, news..." class="w-full pl-8 pr-3 py-1.5 text-xs border border-slate-200 rounded-lg focus:ring-2 focus:ring-[#0b63c5] outline-none bg-slate-50 text-slate-900" />
+      <div class="flex items-center gap-2 sm:gap-2.5 shrink-0">
+        <!-- Search -->
+        <div class="relative hidden lg:block w-56 xl:w-64">
+          <input type="text" id="admin-global-search" placeholder="Search pages, vacancies, news..." class="w-full pl-8 pr-3 py-1.5 text-xs border border-slate-200 rounded-[3px] focus:ring-2 focus:ring-[#0b63c5] outline-none bg-slate-50 text-slate-900" />
           <i class="fa-solid fa-magnifying-glass absolute left-2.5 top-2 text-slate-400 text-xs"></i>
         </div>
 
-        <a href="/" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg border border-slate-300 hover:border-[#0b63c5] text-slate-700 hover:text-[#0b63c5] text-xs font-bold transition-colors bg-white shadow-2xs">
+        <!-- Language Selection -->
+        <div class="relative">
+          <select id="admin-lang-select" aria-label="Admin Language" class="pl-2.5 pr-6 py-1.5 text-xs font-bold border border-slate-200 rounded-[3px] bg-white hover:border-[#0b63c5] text-slate-700 cursor-pointer outline-none">
+            <option value="ENG">ENG</option>
+            <option value="አማ">አማ</option>
+          </select>
+        </div>
+
+        <!-- Notifications Bell & Dropdown -->
+        <div class="relative">
+          <button id="admin-notif-btn" type="button" class="relative w-8 h-8 rounded-[3px] border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 hover:text-[#0b63c5] flex items-center justify-center transition-colors cursor-pointer" aria-label="Notifications" title="Notifications">
+            <i class="fa-regular fa-bell text-xs"></i>
+            <span id="admin-notif-badge" class="absolute -top-1 -right-1 min-w-[16px] h-4 px-1 rounded-full bg-rose-600 text-white text-[9px] font-bold flex items-center justify-center">0</span>
+          </button>
+          <div id="admin-notif-dropdown" class="hidden absolute right-0 mt-2 w-72 sm:w-80 bg-white border border-slate-200 rounded-[3px] shadow-xl z-50 overflow-hidden">
+            <div class="px-3.5 py-2.5 border-b border-slate-100 flex items-center justify-between bg-slate-50">
+              <span class="text-xs font-bold text-slate-900" data-i18n="notif_title">Notifications</span>
+              <button id="admin-notif-mark-read" type="button" class="text-[10px] font-bold text-[#0b63c5] hover:underline cursor-pointer bg-transparent border-0 p-0">Mark all read</button>
+            </div>
+            <div id="admin-notif-list" class="max-h-64 overflow-y-auto divide-y divide-slate-100"></div>
+            <div class="px-3.5 py-2 border-t border-slate-100 bg-slate-50 text-center">
+              <button type="button" data-goto="audit" class="text-[11px] font-bold text-[#0b63c5] hover:underline cursor-pointer bg-transparent border-0 p-0">View All Activity Logs</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Profile Settings Dropdown -->
+        <div class="relative">
+          <button id="admin-profile-btn" type="button" class="flex items-center gap-2 pl-1.5 pr-2.5 py-1 rounded-[3px] border border-slate-200 bg-white hover:bg-slate-50 transition-colors cursor-pointer" title="Profile & Settings">
+            <span id="admin-topbar-avatar" class="w-6 h-6 rounded-full bg-[#0b63c5] text-white text-[10px] font-bold flex items-center justify-center shrink-0">AD</span>
+            <span id="admin-topbar-name" class="hidden sm:inline text-xs font-bold text-slate-800 max-w-[100px] truncate">Admin</span>
+            <i class="fa-solid fa-chevron-down text-[9px] text-slate-400"></i>
+          </button>
+          <div id="admin-profile-dropdown" class="hidden absolute right-0 mt-2 w-56 bg-white border border-slate-200 rounded-[3px] shadow-xl z-50 overflow-hidden">
+            <div class="px-3.5 py-2.5 border-b border-slate-100 bg-slate-50">
+              <div id="admin-dropdown-name" class="text-xs font-bold text-slate-900 truncate">ETEF Administrator</div>
+              <div id="admin-dropdown-email" class="text-[10px] text-slate-500 truncate">admin@etef.com</div>
+            </div>
+            <div class="p-1.5 space-y-0.5">
+              <button type="button" id="admin-open-profile-btn" class="w-full flex items-center gap-2 px-2.5 py-2 rounded-[3px] text-xs font-semibold text-slate-700 hover:bg-slate-100 hover:text-[#0b63c5] transition-colors cursor-pointer text-left">
+                <i class="fa-solid fa-user-gear w-4 text-center text-[11px]"></i>
+                <span data-i18n="nav_profile">Profile Settings</span>
+              </button>
+              <button type="button" id="admin-open-branding-btn" class="w-full flex items-center gap-2 px-2.5 py-2 rounded-[3px] text-xs font-semibold text-slate-700 hover:bg-slate-100 hover:text-[#0b63c5] transition-colors cursor-pointer text-left">
+                <i class="fa-solid fa-sliders w-4 text-center text-[11px]"></i>
+                <span data-i18n="nav_contact">Branding &amp; Contacts</span>
+              </button>
+              <button type="button" id="cms-logout-top" class="w-full flex items-center gap-2 px-2.5 py-2 rounded-[3px] text-xs font-semibold text-rose-600 hover:bg-rose-50 transition-colors cursor-pointer text-left">
+                <i class="fa-solid fa-right-from-bracket w-4 text-center text-[11px]"></i>
+                <span data-i18n="sign_out">Sign Out</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <a href="/" target="_blank" rel="noopener noreferrer" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[3px] border border-slate-300 hover:border-[#0b63c5] text-slate-700 hover:text-[#0b63c5] text-xs font-bold transition-colors bg-white shadow-2xs">
           <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i>
-          <span>Live Site</span>
+          <span data-i18n="live_site">Live Site</span>
         </a>
       </div>
     </header>
 
-    <!-- Workspace Content (Scrollable) -->
-    <main class="flex-1 p-4 sm:p-8 max-w-7xl w-full mx-auto overflow-y-auto">
+    <!-- Workspace Content (Smooth Scrollable) -->
+    <main id="admin-main-scroll" class="flex-1 p-4 sm:p-8 max-w-7xl w-full mx-auto overflow-y-auto scroll-smooth">
       <div id="admin-workspace-content">
         <div class="space-y-6">
           
@@ -807,32 +881,74 @@ export const adminCmsMarkup = `
 
           <!-- Quick Actions Strip (Matching Screenshot 1) -->
           <div class="bg-white border border-slate-200 rounded-2xl p-5 sm:p-6 shadow-xs">
-            <div class="text-xs font-extrabold uppercase tracking-wider text-slate-400 mb-3.5">Quick Actions</div>
-            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
-              <button data-goto="heroes" class="p-3 rounded-xl border border-slate-200 hover:border-[#0b63c5] hover:bg-blue-50/50 text-slate-700 hover:text-[#0b63c5] font-bold text-xs flex items-center justify-center gap-2 transition-all cursor-pointer shadow-2xs">
-                <i class="fa-solid fa-image text-xs text-[#0b63c5]"></i>
-                <span>Page Covers</span>
-              </button>
-              <button data-goto="board" class="p-3 rounded-xl border border-slate-200 hover:border-[#0b63c5] hover:bg-blue-50/50 text-slate-700 hover:text-[#0b63c5] font-bold text-xs flex items-center justify-center gap-2 transition-all cursor-pointer shadow-2xs">
-                <i class="fa-solid fa-users text-xs text-[#0b63c5]"></i>
-                <span>Board Photos</span>
-              </button>
-              <button data-goto="vacancies" class="p-3 rounded-xl border border-slate-200 hover:border-[#0b63c5] hover:bg-blue-50/50 text-slate-700 hover:text-[#0b63c5] font-bold text-xs flex items-center justify-center gap-2 transition-all cursor-pointer shadow-2xs">
-                <i class="fa-solid fa-briefcase text-xs text-[#0b63c5]"></i>
-                <span>+ Vacancy</span>
-              </button>
-              <button data-goto="partners" class="p-3 rounded-xl border border-slate-200 hover:border-[#0b63c5] hover:bg-blue-50/50 text-slate-700 hover:text-[#0b63c5] font-bold text-xs flex items-center justify-center gap-2 transition-all cursor-pointer shadow-2xs">
-                <i class="fa-solid fa-handshake text-xs text-[#0b63c5]"></i>
-                <span>+ Partner</span>
-              </button>
-              <button data-goto="services" class="p-3 rounded-xl border border-slate-200 hover:border-[#0b63c5] hover:bg-blue-50/50 text-slate-700 hover:text-[#0b63c5] font-bold text-xs flex items-center justify-center gap-2 transition-all cursor-pointer shadow-2xs">
-                <i class="fa-solid fa-sliders text-xs text-[#0b63c5]"></i>
-                <span>Page Content</span>
-              </button>
-              <button data-goto="audit" class="p-3 rounded-xl border border-slate-200 hover:border-[#0b63c5] hover:bg-blue-50/50 text-slate-700 hover:text-[#0b63c5] font-bold text-xs flex items-center justify-center gap-2 transition-all cursor-pointer shadow-2xs">
-                <i class="fa-solid fa-clock-rotate-left text-xs text-[#0b63c5]"></i>
-                <span>Activity Logs</span>
-              </button>
+            <div class="flex items-center justify-between mb-3.5">
+              <div class="text-xs font-extrabold uppercase tracking-wider text-slate-400">Manage Public Pages</div>
+              <span class="text-[11px] text-slate-500">Click any page to edit its content or cover</span>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+              <div class="p-3.5 rounded-xl border border-slate-200 hover:border-[#0b63c5] bg-slate-50/50 flex items-center justify-between gap-2 transition-all">
+                <button data-goto="heroes" class="flex items-center gap-2.5 text-left cursor-pointer bg-transparent border-none p-0 min-w-0">
+                  <i class="fa-solid fa-house text-xs text-[#0b63c5] shrink-0"></i>
+                  <span class="truncate"><strong class="block text-xs font-bold text-slate-900">Home Page</strong><span class="text-[10px] text-slate-500">10s Hero, Promotions &amp; Video</span></span>
+                </button>
+                <a href="/" target="_blank" class="text-[10px] font-bold text-[#0b63c5] hover:underline shrink-0">View ↗</a>
+              </div>
+              <div class="p-3.5 rounded-xl border border-slate-200 hover:border-[#0b63c5] bg-slate-50/50 flex items-center justify-between gap-2 transition-all">
+                <button data-goto="board" class="flex items-center gap-2.5 text-left cursor-pointer bg-transparent border-none p-0 min-w-0">
+                  <i class="fa-solid fa-users text-xs text-[#0b63c5] shrink-0"></i>
+                  <span class="truncate"><strong class="block text-xs font-bold text-slate-900">About &amp; Directors</strong><span class="text-[10px] text-slate-500">Board Members &amp; Bios</span></span>
+                </button>
+                <a href="/about" target="_blank" class="text-[10px] font-bold text-[#0b63c5] hover:underline shrink-0">View ↗</a>
+              </div>
+              <div class="p-3.5 rounded-xl border border-slate-200 hover:border-[#0b63c5] bg-slate-50/50 flex items-center justify-between gap-2 transition-all">
+                <button data-goto="services" class="flex items-center gap-2.5 text-left cursor-pointer bg-transparent border-none p-0 min-w-0">
+                  <i class="fa-solid fa-layer-group text-xs text-[#0b63c5] shrink-0"></i>
+                  <span class="truncate"><strong class="block text-xs font-bold text-slate-900">Services Page</strong><span class="text-[10px] text-slate-500">Core Services &amp; Pillars</span></span>
+                </button>
+                <a href="/services" target="_blank" class="text-[10px] font-bold text-[#0b63c5] hover:underline shrink-0">View ↗</a>
+              </div>
+              <div class="p-3.5 rounded-xl border border-slate-200 hover:border-[#0b63c5] bg-slate-50/50 flex items-center justify-between gap-2 transition-all">
+                <button data-goto="news" class="flex items-center gap-2.5 text-left cursor-pointer bg-transparent border-none p-0 min-w-0">
+                  <i class="fa-solid fa-newspaper text-xs text-[#0b63c5] shrink-0"></i>
+                  <span class="truncate"><strong class="block text-xs font-bold text-slate-900">News &amp; Media</strong><span class="text-[10px] text-slate-500">Articles &amp; Bulletins</span></span>
+                </button>
+                <a href="/news" target="_blank" class="text-[10px] font-bold text-[#0b63c5] hover:underline shrink-0">View ↗</a>
+              </div>
+              <div class="p-3.5 rounded-xl border border-slate-200 hover:border-[#0b63c5] bg-slate-50/50 flex items-center justify-between gap-2 transition-all">
+                <button data-goto="vacancies" class="flex items-center gap-2.5 text-left cursor-pointer bg-transparent border-none p-0 min-w-0">
+                  <i class="fa-solid fa-briefcase text-xs text-[#0b63c5] shrink-0"></i>
+                  <span class="truncate"><strong class="block text-xs font-bold text-slate-900">Job Vacancies</strong><span class="text-[10px] text-slate-500">Open Positions &amp; Careers</span></span>
+                </button>
+                <a href="/vacancies" target="_blank" class="text-[10px] font-bold text-[#0b63c5] hover:underline shrink-0">View ↗</a>
+              </div>
+              <div class="p-3.5 rounded-xl border border-slate-200 hover:border-[#0b63c5] bg-slate-50/50 flex items-center justify-between gap-2 transition-all">
+                <button data-goto="partners" class="flex items-center gap-2.5 text-left cursor-pointer bg-transparent border-none p-0 min-w-0">
+                  <i class="fa-solid fa-handshake text-xs text-[#0b63c5] shrink-0"></i>
+                  <span class="truncate"><strong class="block text-xs font-bold text-slate-900">Partners &amp; Sponsors</strong><span class="text-[10px] text-slate-500">Institutional Alliances</span></span>
+                </button>
+                <a href="/partners" target="_blank" class="text-[10px] font-bold text-[#0b63c5] hover:underline shrink-0">View ↗</a>
+              </div>
+              <div class="p-3.5 rounded-xl border border-slate-200 hover:border-[#0b63c5] bg-slate-50/50 flex items-center justify-between gap-2 transition-all">
+                <button data-goto="faqs" class="flex items-center gap-2.5 text-left cursor-pointer bg-transparent border-none p-0 min-w-0">
+                  <i class="fa-solid fa-circle-question text-xs text-[#0b63c5] shrink-0"></i>
+                  <span class="truncate"><strong class="block text-xs font-bold text-slate-900">FAQ Page</strong><span class="text-[10px] text-slate-500">Questions &amp; Answers</span></span>
+                </button>
+                <a href="/faq" target="_blank" class="text-[10px] font-bold text-[#0b63c5] hover:underline shrink-0">View ↗</a>
+              </div>
+              <div class="p-3.5 rounded-xl border border-slate-200 hover:border-[#0b63c5] bg-slate-50/50 flex items-center justify-between gap-2 transition-all">
+                <button data-goto="heroes" class="flex items-center gap-2.5 text-left cursor-pointer bg-transparent border-none p-0 min-w-0">
+                  <i class="fa-solid fa-images text-xs text-[#0b63c5] shrink-0"></i>
+                  <span class="truncate"><strong class="block text-xs font-bold text-slate-900">Documents &amp; Gallery</strong><span class="text-[10px] text-slate-500">All Page Hero Covers</span></span>
+                </button>
+                <a href="/documents" target="_blank" class="text-[10px] font-bold text-[#0b63c5] hover:underline shrink-0">View ↗</a>
+              </div>
+              <div class="p-3.5 rounded-xl border border-slate-200 hover:border-[#0b63c5] bg-slate-50/50 flex items-center justify-between gap-2 transition-all">
+                <button data-goto="contact" class="flex items-center gap-2.5 text-left cursor-pointer bg-transparent border-none p-0 min-w-0">
+                  <i class="fa-solid fa-address-book text-xs text-[#0b63c5] shrink-0"></i>
+                  <span class="truncate"><strong class="block text-xs font-bold text-slate-900">Contact &amp; Branding</strong><span class="text-[10px] text-slate-500">Phone, Email, Address, Logo</span></span>
+                </button>
+                <a href="/contact" target="_blank" class="text-[10px] font-bold text-[#0b63c5] hover:underline shrink-0">View ↗</a>
+              </div>
             </div>
           </div>
 
@@ -1269,32 +1385,74 @@ export async function mountCmsAdmin(root: HTMLElement, onAuth: () => void) {
 
           <!-- Quick Actions Strip (Matching Screenshot 1) -->
           <div class="bg-white border border-slate-200 rounded-2xl p-5 sm:p-6 shadow-xs">
-            <div class="text-xs font-extrabold uppercase tracking-wider text-slate-400 mb-3.5">Quick Actions</div>
-            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
-              <button data-goto="heroes" class="p-3 rounded-xl border border-slate-200 hover:border-[#0b63c5] hover:bg-blue-50/50 text-slate-700 hover:text-[#0b63c5] font-bold text-xs flex items-center justify-center gap-2 transition-all cursor-pointer shadow-2xs">
-                <i class="fa-solid fa-image text-xs text-[#0b63c5]"></i>
-                <span>Page Covers</span>
-              </button>
-              <button data-goto="board" class="p-3 rounded-xl border border-slate-200 hover:border-[#0b63c5] hover:bg-blue-50/50 text-slate-700 hover:text-[#0b63c5] font-bold text-xs flex items-center justify-center gap-2 transition-all cursor-pointer shadow-2xs">
-                <i class="fa-solid fa-users text-xs text-[#0b63c5]"></i>
-                <span>Board Photos</span>
-              </button>
-              <button data-goto="vacancies" class="p-3 rounded-xl border border-slate-200 hover:border-[#0b63c5] hover:bg-blue-50/50 text-slate-700 hover:text-[#0b63c5] font-bold text-xs flex items-center justify-center gap-2 transition-all cursor-pointer shadow-2xs">
-                <i class="fa-solid fa-briefcase text-xs text-[#0b63c5]"></i>
-                <span>+ Vacancy</span>
-              </button>
-              <button data-goto="partners" class="p-3 rounded-xl border border-slate-200 hover:border-[#0b63c5] hover:bg-blue-50/50 text-slate-700 hover:text-[#0b63c5] font-bold text-xs flex items-center justify-center gap-2 transition-all cursor-pointer shadow-2xs">
-                <i class="fa-solid fa-handshake text-xs text-[#0b63c5]"></i>
-                <span>+ Partner</span>
-              </button>
-              <button data-goto="services" class="p-3 rounded-xl border border-slate-200 hover:border-[#0b63c5] hover:bg-blue-50/50 text-slate-700 hover:text-[#0b63c5] font-bold text-xs flex items-center justify-center gap-2 transition-all cursor-pointer shadow-2xs">
-                <i class="fa-solid fa-sliders text-xs text-[#0b63c5]"></i>
-                <span>Page Content</span>
-              </button>
-              <button data-goto="audit" class="p-3 rounded-xl border border-slate-200 hover:border-[#0b63c5] hover:bg-blue-50/50 text-slate-700 hover:text-[#0b63c5] font-bold text-xs flex items-center justify-center gap-2 transition-all cursor-pointer shadow-2xs">
-                <i class="fa-solid fa-clock-rotate-left text-xs text-[#0b63c5]"></i>
-                <span>Activity Logs</span>
-              </button>
+            <div class="flex items-center justify-between mb-3.5">
+              <div class="text-xs font-extrabold uppercase tracking-wider text-slate-400">Manage Public Pages</div>
+              <span class="text-[11px] text-slate-500">Click any page to edit its content or cover</span>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+              <div class="p-3.5 rounded-xl border border-slate-200 hover:border-[#0b63c5] bg-slate-50/50 flex items-center justify-between gap-2 transition-all">
+                <button data-goto="heroes" class="flex items-center gap-2.5 text-left cursor-pointer bg-transparent border-none p-0 min-w-0">
+                  <i class="fa-solid fa-house text-xs text-[#0b63c5] shrink-0"></i>
+                  <span class="truncate"><strong class="block text-xs font-bold text-slate-900">Home Page</strong><span class="text-[10px] text-slate-500">10s Hero, Promotions &amp; Video</span></span>
+                </button>
+                <a href="/" target="_blank" class="text-[10px] font-bold text-[#0b63c5] hover:underline shrink-0">View ↗</a>
+              </div>
+              <div class="p-3.5 rounded-xl border border-slate-200 hover:border-[#0b63c5] bg-slate-50/50 flex items-center justify-between gap-2 transition-all">
+                <button data-goto="board" class="flex items-center gap-2.5 text-left cursor-pointer bg-transparent border-none p-0 min-w-0">
+                  <i class="fa-solid fa-users text-xs text-[#0b63c5] shrink-0"></i>
+                  <span class="truncate"><strong class="block text-xs font-bold text-slate-900">About &amp; Directors</strong><span class="text-[10px] text-slate-500">Board Members &amp; Bios</span></span>
+                </button>
+                <a href="/about" target="_blank" class="text-[10px] font-bold text-[#0b63c5] hover:underline shrink-0">View ↗</a>
+              </div>
+              <div class="p-3.5 rounded-xl border border-slate-200 hover:border-[#0b63c5] bg-slate-50/50 flex items-center justify-between gap-2 transition-all">
+                <button data-goto="services" class="flex items-center gap-2.5 text-left cursor-pointer bg-transparent border-none p-0 min-w-0">
+                  <i class="fa-solid fa-layer-group text-xs text-[#0b63c5] shrink-0"></i>
+                  <span class="truncate"><strong class="block text-xs font-bold text-slate-900">Services Page</strong><span class="text-[10px] text-slate-500">Core Services &amp; Pillars</span></span>
+                </button>
+                <a href="/services" target="_blank" class="text-[10px] font-bold text-[#0b63c5] hover:underline shrink-0">View ↗</a>
+              </div>
+              <div class="p-3.5 rounded-xl border border-slate-200 hover:border-[#0b63c5] bg-slate-50/50 flex items-center justify-between gap-2 transition-all">
+                <button data-goto="news" class="flex items-center gap-2.5 text-left cursor-pointer bg-transparent border-none p-0 min-w-0">
+                  <i class="fa-solid fa-newspaper text-xs text-[#0b63c5] shrink-0"></i>
+                  <span class="truncate"><strong class="block text-xs font-bold text-slate-900">News &amp; Media</strong><span class="text-[10px] text-slate-500">Articles &amp; Bulletins</span></span>
+                </button>
+                <a href="/news" target="_blank" class="text-[10px] font-bold text-[#0b63c5] hover:underline shrink-0">View ↗</a>
+              </div>
+              <div class="p-3.5 rounded-xl border border-slate-200 hover:border-[#0b63c5] bg-slate-50/50 flex items-center justify-between gap-2 transition-all">
+                <button data-goto="vacancies" class="flex items-center gap-2.5 text-left cursor-pointer bg-transparent border-none p-0 min-w-0">
+                  <i class="fa-solid fa-briefcase text-xs text-[#0b63c5] shrink-0"></i>
+                  <span class="truncate"><strong class="block text-xs font-bold text-slate-900">Job Vacancies</strong><span class="text-[10px] text-slate-500">Open Positions &amp; Careers</span></span>
+                </button>
+                <a href="/vacancies" target="_blank" class="text-[10px] font-bold text-[#0b63c5] hover:underline shrink-0">View ↗</a>
+              </div>
+              <div class="p-3.5 rounded-xl border border-slate-200 hover:border-[#0b63c5] bg-slate-50/50 flex items-center justify-between gap-2 transition-all">
+                <button data-goto="partners" class="flex items-center gap-2.5 text-left cursor-pointer bg-transparent border-none p-0 min-w-0">
+                  <i class="fa-solid fa-handshake text-xs text-[#0b63c5] shrink-0"></i>
+                  <span class="truncate"><strong class="block text-xs font-bold text-slate-900">Partners &amp; Sponsors</strong><span class="text-[10px] text-slate-500">Institutional Alliances</span></span>
+                </button>
+                <a href="/partners" target="_blank" class="text-[10px] font-bold text-[#0b63c5] hover:underline shrink-0">View ↗</a>
+              </div>
+              <div class="p-3.5 rounded-xl border border-slate-200 hover:border-[#0b63c5] bg-slate-50/50 flex items-center justify-between gap-2 transition-all">
+                <button data-goto="faqs" class="flex items-center gap-2.5 text-left cursor-pointer bg-transparent border-none p-0 min-w-0">
+                  <i class="fa-solid fa-circle-question text-xs text-[#0b63c5] shrink-0"></i>
+                  <span class="truncate"><strong class="block text-xs font-bold text-slate-900">FAQ Page</strong><span class="text-[10px] text-slate-500">Questions &amp; Answers</span></span>
+                </button>
+                <a href="/faq" target="_blank" class="text-[10px] font-bold text-[#0b63c5] hover:underline shrink-0">View ↗</a>
+              </div>
+              <div class="p-3.5 rounded-xl border border-slate-200 hover:border-[#0b63c5] bg-slate-50/50 flex items-center justify-between gap-2 transition-all">
+                <button data-goto="heroes" class="flex items-center gap-2.5 text-left cursor-pointer bg-transparent border-none p-0 min-w-0">
+                  <i class="fa-solid fa-images text-xs text-[#0b63c5] shrink-0"></i>
+                  <span class="truncate"><strong class="block text-xs font-bold text-slate-900">Documents &amp; Gallery</strong><span class="text-[10px] text-slate-500">All Page Hero Covers</span></span>
+                </button>
+                <a href="/documents" target="_blank" class="text-[10px] font-bold text-[#0b63c5] hover:underline shrink-0">View ↗</a>
+              </div>
+              <div class="p-3.5 rounded-xl border border-slate-200 hover:border-[#0b63c5] bg-slate-50/50 flex items-center justify-between gap-2 transition-all">
+                <button data-goto="contact" class="flex items-center gap-2.5 text-left cursor-pointer bg-transparent border-none p-0 min-w-0">
+                  <i class="fa-solid fa-address-book text-xs text-[#0b63c5] shrink-0"></i>
+                  <span class="truncate"><strong class="block text-xs font-bold text-slate-900">Contact &amp; Branding</strong><span class="text-[10px] text-slate-500">Phone, Email, Address, Logo</span></span>
+                </button>
+                <a href="/contact" target="_blank" class="text-[10px] font-bold text-[#0b63c5] hover:underline shrink-0">View ↗</a>
+              </div>
             </div>
           </div>
 
@@ -4073,6 +4231,289 @@ export async function mountCmsAdmin(root: HTMLElement, onAuth: () => void) {
       });
     };
 
+    // TAB: PROFILE SETTINGS
+    // ------------------------------------------------------------------------
+    const loadAdminProfile = () => {
+      try {
+        const raw = localStorage.getItem('etef_admin_profile');
+        if (raw) return JSON.parse(raw);
+      } catch {
+        // ignore
+      }
+      return {
+        name: 'ETEF Administrator',
+        email: 'admin@etef.com',
+        role: 'Administrator',
+        initials: 'AD',
+        notifyMembers: true,
+        notifyUpdates: true,
+      };
+    };
+
+    const applyAdminProfileToChrome = () => {
+      const prof = loadAdminProfile();
+      const initials = (prof.initials || prof.name?.slice(0, 2) || 'AD').toUpperCase().slice(0, 2);
+      const setText = (sel: string, val: string) => {
+        const el = root.querySelector<HTMLElement>(sel);
+        if (el) el.textContent = val;
+      };
+      setText('#admin-sidebar-avatar', initials);
+      setText('#admin-topbar-avatar', initials);
+      setText('#admin-sidebar-email', prof.email || 'admin@etef.com');
+      setText('#admin-sidebar-role', prof.role || 'Administrator');
+      setText('#admin-topbar-name', prof.name || 'Admin');
+      setText('#admin-dropdown-name', prof.name || 'ETEF Administrator');
+      setText('#admin-dropdown-email', prof.email || 'admin@etef.com');
+    };
+
+    const renderProfile = () => {
+      const prof = loadAdminProfile();
+      const isAm = getCurrentLang() === 'አማ';
+      topBarTitle.textContent = isAm ? 'የመገለጫ ቅንብሮች' : 'Profile Settings';
+      workspace.innerHTML = `
+        <div class="max-w-3xl space-y-6">
+          <div class="bg-white border border-slate-200 rounded-[3px] p-5 sm:p-6 shadow-xs flex items-center gap-4">
+            <div class="w-14 h-14 rounded-full bg-[#0b63c5] text-white flex items-center justify-center font-extrabold text-lg shrink-0">
+              ${escapeHtml((prof.initials || 'AD').toUpperCase().slice(0, 2))}
+            </div>
+            <div>
+              <h3 class="text-base font-bold text-slate-900">${escapeHtml(prof.name)}</h3>
+              <p class="text-xs text-slate-500">${escapeHtml(prof.role)} • ${escapeHtml(prof.email)}</p>
+            </div>
+          </div>
+
+          <form id="admin-profile-form" class="bg-white border border-slate-200 rounded-[3px] p-5 sm:p-6 shadow-xs space-y-4">
+            <h4 class="text-sm font-bold text-slate-900 border-b border-slate-100 pb-2">
+              ${isAm ? 'የአስተዳዳሪ መለያ መረጃ' : 'Administrator Account Details'}
+            </h4>
+            <div class="grid sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-semibold text-slate-800 mb-1">${isAm ? 'ሙሉ ስም' : 'Display Name'}</label>
+                <input name="name" required value="${escapeHtml(prof.name)}" class="w-full px-3.5 py-2 bg-white border border-slate-300 rounded-[3px] text-xs text-slate-900" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-800 mb-1">${isAm ? 'ኢሜይል' : 'Email Address'}</label>
+                <input name="email" type="email" required value="${escapeHtml(prof.email)}" class="w-full px-3.5 py-2 bg-white border border-slate-300 rounded-[3px] text-xs text-slate-900" />
+              </div>
+            </div>
+            <div class="grid sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-semibold text-slate-800 mb-1">${isAm ? 'የሥራ ድርሻ' : 'Role Title'}</label>
+                <input name="role" value="${escapeHtml(prof.role)}" class="w-full px-3.5 py-2 bg-white border border-slate-300 rounded-[3px] text-xs text-slate-900" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-800 mb-1">${isAm ? 'የመለያ ፊደላት' : 'Avatar Initials (2 chars)'}</label>
+                <input name="initials" maxlength="2" value="${escapeHtml(prof.initials)}" class="w-full px-3.5 py-2 bg-white border border-slate-300 rounded-[3px] text-xs text-slate-900 uppercase" />
+              </div>
+            </div>
+
+            <div class="pt-2 space-y-2 border-t border-slate-100">
+              <div class="text-xs font-bold text-slate-800">${isAm ? 'የማሳወቂያ ምርጫዎች' : 'Notification Preferences'}</div>
+              <label class="flex items-center gap-2 text-xs text-slate-700 cursor-pointer">
+                <input type="checkbox" name="notifyMembers" ${prof.notifyMembers ? 'checked' : ''} class="rounded border-slate-300 text-[#0b63c5]" />
+                <span>${isAm ? 'አዲስ የአባልነት ማመልከቻዎች ሲመጡ አሳውቀኝ' : 'Alert on new membership applications'}</span>
+              </label>
+              <label class="flex items-center gap-2 text-xs text-slate-700 cursor-pointer">
+                <input type="checkbox" name="notifyUpdates" ${prof.notifyUpdates ? 'checked' : ''} class="rounded border-slate-300 text-[#0b63c5]" />
+                <span>${isAm ? 'የይዘት ለውጦች በማሳወቂያ ዝርዝር ውስጥ ይታዩ' : 'Show content & hero updates in notification feed'}</span>
+              </label>
+            </div>
+
+            <div class="pt-3 border-t border-slate-100 flex justify-end">
+              <button type="submit" class="px-5 py-2 rounded-[3px] bg-[#0b63c5] hover:bg-[#0952a3] text-white font-bold text-xs cursor-pointer">
+                ${isAm ? 'ቅንብሮችን አስቀምጥ' : 'Save Profile Settings'}
+              </button>
+            </div>
+          </form>
+        </div>
+      `;
+
+      workspace.querySelector('#admin-profile-form')?.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const fd = new FormData(e.currentTarget as HTMLFormElement);
+        const updated = {
+          name: String(fd.get('name') || 'ETEF Administrator').trim(),
+          email: String(fd.get('email') || 'admin@etef.com').trim(),
+          role: String(fd.get('role') || 'Administrator').trim(),
+          initials: String(fd.get('initials') || 'AD').trim().toUpperCase().slice(0, 2) || 'AD',
+          notifyMembers: fd.get('notifyMembers') === 'on',
+          notifyUpdates: fd.get('notifyUpdates') === 'on',
+        };
+        try {
+          localStorage.setItem('etef_admin_profile', JSON.stringify(updated));
+        } catch {
+          // ignore
+        }
+        adminStore.addLog('System', 'UPDATE', `Admin profile updated (${updated.email})`);
+        applyAdminProfileToChrome();
+        showToast(isAm ? 'የመገለጫ ቅንብሮች ተቀምጠዋል' : 'Profile settings saved');
+        renderProfile();
+      });
+    };
+
+    // Collapsible Desktop Sidebar + Language + Notifications + Profile Chrome
+    const adminShell = root.querySelector<HTMLElement>('#etef-admin-console');
+    const collapseBtn = root.querySelector<HTMLButtonElement>('#admin-sidebar-collapse-btn');
+    if (localStorage.getItem('etef_admin_sidebar_collapsed') === 'true') {
+      adminShell?.classList.add('admin-sidebar-collapsed');
+    }
+    collapseBtn?.addEventListener('click', () => {
+      const collapsed = adminShell?.classList.toggle('admin-sidebar-collapsed');
+      try {
+        localStorage.setItem('etef_admin_sidebar_collapsed', String(Boolean(collapsed)));
+      } catch {
+        // ignore
+      }
+    });
+
+    const adminI18nMap: Record<Lang, Record<string, string>> = {
+      ENG: {
+        group_overview: 'Overview',
+        group_content: 'Content & Media',
+        group_management: 'Management',
+        group_settings: 'Settings',
+        nav_dashboard: 'Dashboard',
+        nav_heroes: 'Page Heroes',
+        nav_board: 'Board Members',
+        nav_vacancies: 'Job Vacancies',
+        nav_news: 'News & Bulletins',
+        nav_partners: 'Partners & Sponsors',
+        nav_services: 'Services',
+        nav_faqs: 'FAQs',
+        nav_memberships: 'Memberships',
+        nav_audit: 'Activity Logs',
+        nav_contact: 'Branding & Contacts',
+        nav_profile: 'Profile Settings',
+        view_public: 'View Public Website',
+        notif_title: 'Notifications',
+        sign_out: 'Sign Out',
+        live_site: 'Live Site',
+      },
+      'አማ': {
+        group_overview: 'አጠቃላይ እይታ',
+        group_content: 'ይዘት እና ሚዲያ',
+        group_management: 'አስተዳደር',
+        group_settings: 'ቅንብሮች',
+        nav_dashboard: 'ዳሽቦርድ',
+        nav_heroes: 'የገጽ ሽፋኖች',
+        nav_board: 'የቦርድ አባላት',
+        nav_vacancies: 'ክፍት የሥራ ቦታዎች',
+        nav_news: 'ዜናዎች እና መግለጫዎች',
+        nav_partners: 'አጋሮች እና ስፖንሰሮች',
+        nav_services: 'አገልግሎቶች',
+        nav_faqs: 'ተደጋጋሚ ጥያቄዎች',
+        nav_memberships: 'አባልነቶች',
+        nav_audit: 'የእንቅስቃሴ መዝገብ',
+        nav_contact: 'አድራሻ እና ብራንዲንግ',
+        nav_profile: 'የመገለጫ ቅንብሮች',
+        view_public: 'ዋናውን ድረ-ገጽ ይመልከቱ',
+        notif_title: 'ማሳወቂያዎች',
+        sign_out: 'ውጣ',
+        live_site: 'ድረ-ገጹን ይመልከቱ',
+      },
+    };
+
+    const applyAdminLanguage = (lang: Lang) => {
+      const dict = adminI18nMap[lang] || adminI18nMap.ENG;
+      root.querySelectorAll<HTMLElement>('[data-i18n]').forEach((el) => {
+        const key = el.getAttribute('data-i18n');
+        if (key && dict[key]) el.textContent = dict[key];
+      });
+    };
+
+    const langSelect = root.querySelector<HTMLSelectElement>('#admin-lang-select');
+    if (langSelect) {
+      langSelect.value = getCurrentLang();
+      applyAdminLanguage(getCurrentLang());
+      langSelect.addEventListener('change', () => {
+        const nextLang: Lang = langSelect.value === 'አማ' ? 'አማ' : 'ENG';
+        setCurrentLang(nextLang);
+        applyAdminLanguage(nextLang);
+        switchCategory(activeCategory);
+        showToast(nextLang === 'አማ' ? 'ቋንቋ ወደ አማርኛ ተቀይሯል' : 'Language switched to English');
+      });
+    }
+
+    const notifBtn = root.querySelector<HTMLButtonElement>('#admin-notif-btn');
+    const notifDropdown = root.querySelector<HTMLElement>('#admin-notif-dropdown');
+    const notifList = root.querySelector<HTMLElement>('#admin-notif-list');
+    const notifBadge = root.querySelector<HTMLElement>('#admin-notif-badge');
+    const profileBtn = root.querySelector<HTMLButtonElement>('#admin-profile-btn');
+    const profileDropdown = root.querySelector<HTMLElement>('#admin-profile-dropdown');
+
+    const renderNotifications = () => {
+      const logs = adminStore.getLogs().slice(0, 6);
+      const readCount = Number(localStorage.getItem('etef_admin_notif_read_count') || '0');
+      const unread = Math.max(0, logs.length - readCount);
+      if (notifBadge) {
+        notifBadge.textContent = String(unread);
+        notifBadge.classList.toggle('hidden', unread === 0);
+      }
+      if (notifList) {
+        notifList.innerHTML = logs.length
+          ? logs
+              .map(
+                (l) => `
+          <div class="px-3.5 py-2.5 hover:bg-slate-50 transition-colors">
+            <div class="flex items-center justify-between gap-2 mb-0.5">
+              <span class="text-[10px] font-bold uppercase text-[#0b63c5]">${escapeHtml(l.category)}</span>
+              <span class="text-[10px] text-slate-400">${escapeHtml(l.timestamp)}</span>
+            </div>
+            <p class="text-xs text-slate-700 leading-snug">${escapeHtml(l.target)}</p>
+          </div>`
+              )
+              .join('')
+          : '<div class="px-3.5 py-4 text-center text-xs text-slate-400">No recent notifications</div>';
+      }
+    };
+
+    notifBtn?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      profileDropdown?.classList.add('hidden');
+      renderNotifications();
+      notifDropdown?.classList.toggle('hidden');
+    });
+
+    root.querySelector('#admin-notif-mark-read')?.addEventListener('click', () => {
+      const count = adminStore.getLogs().slice(0, 6).length;
+      try {
+        localStorage.setItem('etef_admin_notif_read_count', String(count));
+      } catch {
+        // ignore
+      }
+      renderNotifications();
+      showToast('Notifications marked as read');
+    });
+
+    profileBtn?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      notifDropdown?.classList.add('hidden');
+      profileDropdown?.classList.toggle('hidden');
+    });
+
+    root.querySelector('#admin-open-profile-btn')?.addEventListener('click', () => {
+      profileDropdown?.classList.add('hidden');
+      switchCategory('profile');
+    });
+    root.querySelector('#admin-open-branding-btn')?.addEventListener('click', () => {
+      profileDropdown?.classList.add('hidden');
+      switchCategory('contact');
+    });
+    notifDropdown?.querySelector('[data-goto="audit"]')?.addEventListener('click', () => {
+      notifDropdown?.classList.add('hidden');
+      switchCategory('audit');
+    });
+
+    document.addEventListener('click', (e) => {
+      const t = e.target as HTMLElement;
+      if (!t.closest('#admin-notif-btn') && !t.closest('#admin-notif-dropdown')) {
+        notifDropdown?.classList.add('hidden');
+      }
+      if (!t.closest('#admin-profile-btn') && !t.closest('#admin-profile-dropdown')) {
+        profileDropdown?.classList.add('hidden');
+      }
+    });
+
     // Responsive Mobile Drawer Setup
     const sidebar = root.querySelector<HTMLElement>('#admin-sidebar');
     const mobileBackdrop = root.querySelector<HTMLElement>('#admin-mobile-backdrop');
@@ -4096,9 +4537,19 @@ export async function mountCmsAdmin(root: HTMLElement, onAuth: () => void) {
     mobileBackdrop?.addEventListener('click', closeMobileMenu);
 
     // Category Switching Router
+    const mainScrollEl = root.querySelector<HTMLElement>('#admin-main-scroll');
     const switchCategory = (cat: string) => {
       activeCategory = cat;
       closeMobileMenu();
+      notifDropdown?.classList.add('hidden');
+      profileDropdown?.classList.add('hidden');
+
+      if (mainScrollEl) {
+        mainScrollEl.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+      workspace.classList.remove('admin-workspace-enter');
+      void workspace.offsetWidth;
+      workspace.classList.add('admin-workspace-enter');
 
       root.querySelectorAll<HTMLButtonElement>('.cat-nav-btn').forEach((btn) => {
         const isMatch = btn.dataset.cat === cat;
@@ -4122,6 +4573,7 @@ export async function mountCmsAdmin(root: HTMLElement, onAuth: () => void) {
       else if (cat === 'memberships') void renderMemberships();
       else if (cat === 'audit') renderAudit();
       else if (cat === 'contact') renderContact();
+      else if (cat === 'profile') renderProfile();
       else void renderDashboard();
     };
 
@@ -4144,16 +4596,20 @@ export async function mountCmsAdmin(root: HTMLElement, onAuth: () => void) {
       }
     });
 
-    // Sign Out
-    root.querySelector('#cms-logout')?.addEventListener('click', async () => {
+    // Sign Out (Sidebar + Topbar)
+    const handleLogout = async () => {
       try {
         await api('/auth/logout', { method: 'POST', headers: { 'X-CSRF-Token': csrf } });
       } finally {
         showLogin();
       }
-    });
+    };
+    root.querySelector('#cms-logout')?.addEventListener('click', handleLogout);
+    root.querySelector('#cms-logout-top')?.addEventListener('click', handleLogout);
 
     // Initial render
+    applyAdminProfileToChrome();
+    renderNotifications();
     updateNavBadges();
     switchCategory(activeCategory);
   };

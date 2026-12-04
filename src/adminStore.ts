@@ -256,6 +256,39 @@ export const defaultHeroes: HeroItem[] = [
     badge: "Headquarters & Member Support",
     brightness: "brightness-105",
     overlay: "from-primary-900/75 via-blue-700/35 to-blue-400/15"
+  },
+  {
+    id: "services",
+    pageName: "Services",
+    route: "/services",
+    image: "/images/services_hero_torso.jpg",
+    title: "Our Core Services",
+    subtitle: "Legal representation, collective bargaining, capacity building, and policy advocacy for transport employers.",
+    badge: "Member Services & Support",
+    brightness: "brightness-100",
+    overlay: "from-primary-900/75 via-blue-700/35 to-blue-400/15"
+  },
+  {
+    id: "documents",
+    pageName: "Documents & Laws",
+    route: "/documents",
+    image: "/images/documents_hero_archive.jpg",
+    title: "Documents & Legal Archive",
+    subtitle: "Constitutional provisions, labor proclamations, collective agreements, and official ETEF resources.",
+    badge: "Legal & Policy Library",
+    brightness: "brightness-100",
+    overlay: "from-primary-900/75 via-blue-700/35 to-blue-400/15"
+  },
+  {
+    id: "gallery",
+    pageName: "Media Gallery",
+    route: "/gallery",
+    image: "/images/hero_expressway.jpg",
+    title: "ETEF Media Gallery",
+    subtitle: "Highlights from national transport forums, tripartite dialogues, and member events.",
+    badge: "Visual Archive",
+    brightness: "brightness-100",
+    overlay: "from-primary-900/75 via-blue-700/35 to-blue-400/15"
   }
 ];
 
@@ -859,7 +892,10 @@ export const defaultHeroPromotions: HeroPromotionItem[] = [
 
 export const adminStore = {
   getHeroes(): HeroItem[] {
-    return load<HeroItem[]>("etef_heroes", defaultHeroes);
+    const stored = load<HeroItem[]>("etef_heroes", defaultHeroes);
+    const existingIds = new Set(stored.map(h => h.id));
+    const missing = defaultHeroes.filter(d => !existingIds.has(d.id));
+    return missing.length > 0 ? [...stored, ...missing] : stored;
   },
   saveHeroes(items: HeroItem[]): void {
     save("etef_heroes", items);
@@ -1418,11 +1454,13 @@ export const adminStore = {
   hydratePublicPage(pathname: string, lang: string): void {
     const isAm = lang === "አማ";
 
-    // 1. Hero slow-motion image & copy
+    // 1. Hero image & copy (applies admin customizations across all public pages)
     const pageIdMap: Record<string, string> = {
       "/": "home",
       "/home": "home",
       "/about": "about",
+      "/services": "services",
+      "/service": "services",
       "/news": "news",
       "/vacancies": "vacancies",
       "/vacancy": "vacancies",
@@ -1430,25 +1468,30 @@ export const adminStore = {
       "/partner": "partners",
       "/faq": "faq",
       "/faqs": "faq",
+      "/documents": "documents",
+      "/gallery": "gallery",
       "/contact": "contact",
       "/contact-us": "contact"
     };
 
     const heroId = pageIdMap[pathname];
-    if (heroId) {
+    if (heroId && pathname !== "/home" && pathname !== "/") {
       const heroes = this.getHeroes();
       const hero = heroes.find(h => h.id === heroId);
-      if (hero) {
-        const heroImg = document.querySelector<HTMLImageElement>("main div img.animate-slow-motion");
+      if (hero && hero.updatedAt) {
+        const heroImg =
+          document.querySelector<HTMLImageElement>("main > section:first-child > img") ||
+          document.querySelector<HTMLImageElement>("main div img.animate-slow-motion");
         if (heroImg && hero.image && heroImg.getAttribute("src") !== hero.image) {
           heroImg.src = hero.image;
         }
         if (heroImg && hero.brightness) {
           heroImg.className = heroImg.className.replace(/brightness-[0-9]+/g, hero.brightness);
         }
-        const heroH1 = document.querySelector<HTMLElement>("main h1");
-        if (heroH1 && hero.title && pathname !== "/home" && pathname !== "/") {
-          heroH1.textContent = hero.title;
+        const heroH1 = document.querySelector<HTMLElement>("main > section:first-child h1");
+        if (heroH1) {
+          const customTitle = isAm ? (hero.titleAm || "") : hero.title;
+          if (customTitle) heroH1.textContent = customTitle;
         }
       }
     }
@@ -1516,6 +1559,155 @@ export const adminStore = {
             img.src = content.logoUrl!;
           }
         });
+      }
+
+      // Hydrate Contact page details when customized
+      if (pathname === "/contact" || pathname === "/contact-us") {
+        const phoneLink = document.querySelector<HTMLAnchorElement>("#phone a");
+        if (phoneLink && content.contactPhone) {
+          phoneLink.textContent = content.contactPhone;
+          phoneLink.href = `tel:${content.contactPhone.replace(/\s+/g, "")}`;
+        }
+        const emailLink = document.querySelector<HTMLAnchorElement>("#email a");
+        if (emailLink && content.contactEmail) {
+          emailLink.textContent = content.contactEmail;
+          emailLink.href = `mailto:${content.contactEmail}`;
+        }
+        const hoursEl = document.querySelector<HTMLElement>("#working-hours p:first-child");
+        if (hoursEl && content.supportHours) {
+          hoursEl.textContent = content.supportHours;
+        }
+      }
+    }
+
+    // 4. Hydrate Home News Highlights if customized by Admin
+    if ((pathname === "/" || pathname === "/home") && localStorage.getItem("etef_news")) {
+      const homeNewsGrid = document.querySelector<HTMLElement>("main > section:nth-of-type(2) .grid");
+      const publishedNews = this.getNews().filter(n => n.status === "Published").slice(0, 4);
+      if (homeNewsGrid && publishedNews.length > 0) {
+        homeNewsGrid.innerHTML = publishedNews.map(n => `
+          <article class="bg-white rounded-[3px] overflow-hidden shadow-xs flex flex-col group hover:-translate-y-1 transition-transform cursor-pointer article-modal-trigger" data-article-id="${n.id}">
+            <div class="aspect-[16/10] overflow-hidden bg-slate-100">
+              <img src="${n.image || "/images/news_conference.jpg"}" alt="${n.title}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />
+            </div>
+            <div class="bg-[#00158a] text-white p-2.5 sm:p-4 flex-1 flex flex-col justify-start min-h-[78px] sm:min-h-[112px]">
+              <span class="text-[9px] sm:text-[10.5px] font-medium text-blue-100/95 block mb-1 sm:mb-1.5 truncate">
+                ${n.category} • ${n.publishDate}
+              </span>
+              <p class="text-[10.5px] sm:text-xs font-medium leading-[1.35] sm:leading-[1.45] line-clamp-3">
+                ${n.title}
+              </p>
+            </div>
+          </article>
+        `).join("");
+      }
+    }
+
+    // 5. Hydrate News page if customized by Admin
+    if (pathname === "/news" && localStorage.getItem("etef_news")) {
+      const newsGrid = document.querySelector<HTMLElement>("#news-section .grid");
+      const publishedNews = this.getNews().filter(n => n.status === "Published");
+      if (newsGrid && publishedNews.length > 0) {
+        newsGrid.innerHTML = publishedNews.map(n => `
+          <article data-article-id="${n.id}" data-category="all" class="news-card article-modal-trigger bg-white rounded-[3px] border border-slate-200/90 shadow-xs hover:shadow-md transition overflow-hidden flex flex-col group cursor-pointer">
+            <div class="h-44 overflow-hidden bg-slate-100 relative">
+              <img src="${n.image || "/images/news_conference.jpg"}" alt="${n.title}" class="w-full h-full object-cover group-hover:scale-105 transition duration-500" />
+            </div>
+            <div class="p-5 flex flex-col flex-grow justify-between">
+              <div>
+                <div class="flex items-center gap-2 text-[11px] font-medium mb-2">
+                  <span class="text-[#2563eb] font-bold">${n.category}</span>
+                  <span class="w-1 h-1 rounded-full bg-slate-300"></span>
+                  <span class="text-slate-400">${n.publishDate}</span>
+                </div>
+                <h3 class="text-sm font-bold text-slate-900 mb-2 group-hover:text-[#2563eb] transition leading-snug">
+                  ${n.title}
+                </h3>
+                <p class="text-slate-600 text-xs line-clamp-2 leading-relaxed mb-4">
+                  ${n.content}
+                </p>
+              </div>
+              <button type="button" data-article-id="${n.id}" class="article-modal-trigger text-[#2563eb] text-xs font-bold inline-flex items-center gap-1.5 hover:text-[#1d4ed8] transition w-max bg-transparent border-none p-0 cursor-pointer">
+                <span>${isAm ? "ሙሉውን ያንብቡ" : "Read More"}</span>
+                <i class="fa-solid fa-arrow-right text-[10px] group-hover:translate-x-1 transition-transform"></i>
+              </button>
+            </div>
+          </article>
+        `).join("");
+      }
+    }
+
+    // 6. Hydrate Vacancies page if customized by Admin
+    if ((pathname === "/vacancies" || pathname === "/vacancy") && localStorage.getItem("etef_vacancies")) {
+      const firstCard = document.querySelector<HTMLElement>(".job-listing-card");
+      const listContainer = firstCard?.parentElement;
+      const activeVacancies = this.getVacancies().filter(v => v.status === "Active");
+      if (listContainer && activeVacancies.length > 0) {
+        listContainer.innerHTML = activeVacancies.map(v => `
+          <div data-category="all" data-employer="etef" class="job-listing-card bg-white rounded-[3px] border border-slate-200 p-6 hover:border-primary-300 hover:shadow-md transition-all group flex flex-col sm:flex-row sm:items-center justify-between gap-6 cursor-pointer relative overflow-hidden">
+            <div class="absolute left-0 top-0 bottom-0 w-1 bg-primary-600 opacity-0 group-hover:opacity-100 transition-opacity"></div>
+            <div class="flex-grow">
+              <div class="flex items-center gap-3 mb-2">
+                <span class="bg-primary-50 text-primary-700 border border-primary-100 text-xs font-bold px-2.5 py-1 rounded-[3px]">${v.category}</span>
+                <span class="text-slate-400 text-sm flex items-center gap-1"><i class="fa-regular fa-clock"></i> ${v.type}</span>
+              </div>
+              <h3 class="text-xl font-bold text-slate-900 mb-1 group-hover:text-primary-600 transition-colors">${v.title}</h3>
+              <p class="text-sm font-medium text-slate-700 mb-2">${v.overview}</p>
+              <div class="flex flex-wrap gap-4 text-sm text-slate-500">
+                <span class="flex items-center gap-1.5"><i class="fa-solid fa-location-dot"></i> ${v.station}</span>
+                <span class="flex items-center gap-1.5"><i class="fa-solid fa-money-bill-wave"></i> ${v.salary}</span>
+                <span class="flex items-center gap-1.5"><i class="fa-regular fa-calendar"></i> ${isAm ? "ቀነ-ገደብ፦ " : "Deadline: "}${v.deadline}</span>
+              </div>
+            </div>
+            <div class="flex-shrink-0">
+              <button type="button" data-job-id="${v.id}" class="job-modal-trigger inline-flex justify-center items-center px-5 py-2.5 bg-white border border-slate-300 text-slate-700 rounded-[3px] font-medium hover:bg-primary-50 hover:border-primary-200 hover:text-primary-700 transition-colors cursor-pointer">
+                ${isAm ? "ዝርዝር ይመልከቱ" : "View Details"}
+              </button>
+            </div>
+          </div>
+        `).join("");
+      }
+    }
+
+    // 7. Hydrate Partners page if customized by Admin
+    if ((pathname === "/partners" || pathname === "/partner") && localStorage.getItem("etef_partners")) {
+      const partnerGrid = document.querySelector<HTMLElement>("#strategic-partners .grid");
+      const activePartners = this.getPartners().filter(p => p.status !== "Draft");
+      if (partnerGrid && activePartners.length > 0) {
+        partnerGrid.innerHTML = activePartners.map(p => `
+          <div class="bg-white rounded-[3px] border border-slate-200/90 p-6 flex flex-col sm:flex-row items-center sm:items-start gap-5 hover:shadow-md transition">
+            <div class="w-20 h-20 shrink-0 bg-white shadow-xs rounded-[3px] border border-slate-100 flex items-center justify-center p-2.5">
+              <img src="${p.logo || "/images/etef_logo.png"}" alt="${p.name}" class="max-w-full max-h-full object-contain" />
+            </div>
+            <div class="text-center sm:text-left">
+              <span class="inline-block text-[10px] font-bold uppercase text-[#00158a] mb-0.5">${p.tier} • ${p.since}</span>
+              <h3 class="text-base font-bold text-slate-900 mb-1">${p.name}</h3>
+              <p class="text-xs text-slate-600 mb-2 leading-relaxed font-normal">${p.description}</p>
+              <span class="inline-block px-2 py-0.5 bg-blue-50 text-[#00158a] text-[10px] font-bold rounded-[3px]">${p.sector}</span>
+            </div>
+          </div>
+        `).join("");
+      }
+    }
+
+    // 8. Hydrate FAQ page if customized by Admin
+    if ((pathname === "/faq" || pathname === "/faqs") && localStorage.getItem("etef_faqs")) {
+      const faqList = document.querySelector<HTMLElement>("#faq-accordion-list");
+      const publishedFaqs = this.getFaqs().filter(f => f.status === "Published");
+      if (faqList && publishedFaqs.length > 0) {
+        faqList.innerHTML = publishedFaqs.map((f, idx) => `
+          <div data-category="${f.category.toLowerCase()}" class="faq-item bg-white rounded-[3px] border border-slate-200/90 shadow-2xs overflow-hidden transition-all duration-200">
+            <button type="button" class="faq-accordion-header w-full text-left p-4 sm:p-5 flex items-center justify-between gap-4 hover:bg-slate-50/70 transition cursor-pointer border-none bg-transparent">
+              <span class="text-xs sm:text-sm font-bold text-slate-900 leading-snug">${f.question}</span>
+              <div class="faq-icon w-7 h-7 rounded-full ${idx === 0 ? "bg-blue-50 text-[#2563eb]" : "bg-slate-100 text-slate-500"} flex items-center justify-center shrink-0 transition-transform duration-200">
+                <i class="fa-solid ${idx === 0 ? "fa-chevron-up" : "fa-chevron-down"} text-xs"></i>
+              </div>
+            </button>
+            <div class="faq-accordion-content ${idx === 0 ? "" : "hidden "}px-4 sm:px-5 pb-5 pt-1 text-slate-600 text-xs sm:text-sm leading-relaxed border-t border-slate-100">
+              ${f.answer}
+            </div>
+          </div>
+        `).join("");
       }
     }
   }

@@ -712,3 +712,58 @@ select.rounded-full {
   opacity: 0 !important;
   pointer-events: none !important;
 }
+
+/* Admin Console: smooth scroll, collapsible sidebar, and structured entrance animations */
+#admin-main-scroll,
+#admin-category-nav {
+  scroll-behavior: smooth;
+}
+
+#admin-sidebar {
+  transition: width 220ms cubic-bezier(0.22, 1, 0.36, 1), transform 220ms ease-in-out;
+}
+
+@media (min-width: 768px) {
+  #etef-admin-console.admin-sidebar-collapsed #admin-sidebar {
+    width: 70px;
+  }
+
+  #etef-admin-console.admin-sidebar-collapsed #admin-sidebar .admin-nav-label,
+  #etef-admin-console.admin-sidebar-collapsed #admin-sidebar .admin-nav-group-title,
+  #etef-admin-console.admin-sidebar-collapsed #admin-sidebar .admin-brand-text,
+  #etef-admin-console.admin-sidebar-collapsed #admin-sidebar .admin-nav-badge,
+  #etef-admin-console.admin-sidebar-collapsed #admin-sidebar .admin-footer-meta {
+    display: none !important;
+  }
+
+  #etef-admin-console.admin-sidebar-collapsed #admin-sidebar .cat-nav-btn {
+    justify-content: center;
+    padding-left: 0;
+    padding-right: 0;
+  }
+
+  #etef-admin-console.admin-sidebar-collapsed #admin-sidebar .admin-brand-header {
+    justify-content: center;
+    padding-left: 0.75rem;
+    padding-right: 0.75rem;
+  }
+
+  #etef-admin-console.admin-sidebar-collapsed #admin-sidebar .admin-footer-row {
+    justify-content: center;
+  }
+}
+
+@keyframes adminWorkspaceEnter {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.admin-workspace-enter {
+  animation: adminWorkspaceEnter 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}

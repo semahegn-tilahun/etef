@@ -361,48 +361,70 @@ export function renderFooter(lang: Lang): string {
             </p>
           </div>
 
-          <!-- Column 2: | EXPLORER -->
+          <!-- Column 2: | EXPLORE -->
           <div class="md:col-span-3 space-y-2 text-xs">
             <h4 class="font-extrabold text-white uppercase tracking-wider mb-3">
-              ${isAm ? "| ማውጫ" : "| EXPLORER"}
+              ${isAm ? "| ማውጫ" : "| EXPLORE"}
             </h4>
             <ul class="space-y-2 text-white/90 font-medium">
               <li><a href="/about" class="hover:text-white transition flex items-center gap-1.5"><span>&gt;</span> <span>${isAm ? "ስለ ኢትራአፌ" : "About ETEF"}</span></a></li>
-              <li><a href="/about#history" class="hover:text-white transition flex items-center gap-1.5"><span>&gt;</span> <span>${isAm ? "የመመሥረት ታሪክ" : "Founding History"}</span></a></li>
+              <li><a href="/services" class="hover:text-white transition flex items-center gap-1.5"><span>&gt;</span> <span>${isAm ? "አገልግሎቶች" : "Our Services"}</span></a></li>
               <li><a href="/directors" class="hover:text-white transition flex items-center gap-1.5"><span>&gt;</span> <span>${isAm ? "የሥራ አመራር ቦርድ" : "Executive Board"}</span></a></li>
               <li><a href="/membership" class="hover:text-white transition flex items-center gap-1.5"><span>&gt;</span> <span>${isAm ? "የአባልነት መመሪያ" : "Membership Guide"}</span></a></li>
               <li><a href="/partners" class="hover:text-white transition flex items-center gap-1.5"><span>&gt;</span> <span>${isAm ? "ስልታዊ አጋሮች" : "Strategic Partners"}</span></a></li>
             </ul>
           </div>
 
-          <!-- Column 3: | DISCOVER -->
+          <!-- Column 3: | RESOURCES -->
           <div class="md:col-span-2 space-y-2 text-xs">
             <h4 class="font-extrabold text-white uppercase tracking-wider mb-3">
-              ${isAm ? "| መረጃ" : "| DISCOVER"}
+              ${isAm ? "| መረጃዎች" : "| RESOURCES"}
             </h4>
             <ul class="space-y-2 text-white/90 font-medium">
               <li><a href="/news" class="hover:text-white transition flex items-center gap-1.5"><span>&gt;</span> <span>${isAm ? "የዘርፉ ዜናዎች" : "Industry News"}</span></a></li>
-              <li><a href="/vacancies" class="hover:text-white transition flex items-center gap-1.5"><span>&gt;</span> <span>${isAm ? "የሥራ ዕድሎች" : "Job Openings"}</span></a></li>
-              <li><a href="/faq" class="hover:text-white transition flex items-center gap-1.5"><span>&gt;</span> <span>${isAm ? "የሕግና ደንብ ጥያቄዎች" : "Regulatory FAQ"}</span></a></li>
+              <li><a href="/vacancies" class="hover:text-white transition flex items-center gap-1.5"><span>&gt;</span> <span>${isAm ? "ክፍት የሥራ ቦታዎች" : "Job Openings"}</span></a></li>
+              <li><a href="/documents" class="hover:text-white transition flex items-center gap-1.5"><span>&gt;</span> <span>${isAm ? "ሰነዶችና ሕጎች" : "Documents & Laws"}</span></a></li>
+              <li><a href="/gallery" class="hover:text-white transition flex items-center gap-1.5"><span>&gt;</span> <span>${isAm ? "የፎቶ ማዕከል" : "Media Gallery"}</span></a></li>
+              <li><a href="/faq" class="hover:text-white transition flex items-center gap-1.5"><span>&gt;</span> <span>${isAm ? "ተደጋጋሚ ጥያቄዎች" : "Regulatory FAQ"}</span></a></li>
             </ul>
           </div>
 
-          <!-- Column 4: | CONNECT -->
-          <div class="md:col-span-3 space-y-2 text-xs">
+          <!-- Column 4: | CONTACT & CONNECT -->
+          <div class="md:col-span-3 space-y-2.5 text-xs">
             <h4 class="font-extrabold text-white uppercase tracking-wider mb-3">
-              ${isAm ? "| ግንኙነት" : "| CONNECT"}
+              ${isAm ? "| አድራሻና ግንኙነት" : "| CONTACT & CONNECT"}
             </h4>
             <ul class="space-y-2 text-white/90 font-medium">
-              <li><a href="/news" class="hover:text-white transition flex items-center gap-1.5"><span>&gt;</span> <span>${isAm ? "የዘርፉ ዜናዎች" : "Industry News"}</span></a></li>
-              <li><a href="/vacancies" class="hover:text-white transition flex items-center gap-1.5"><span>&gt;</span> <span>${isAm ? "የሥራ ዕድሎች" : "Job Openings"}</span></a></li>
-              <li><a href="/faq" class="hover:text-white transition flex items-center gap-1.5"><span>&gt;</span> <span>${isAm ? "የሕግና ደንብ ጥያቄዎች" : "Regulatory FAQ"}</span></a></li>
+              <li class="flex items-start gap-2">
+                <i class="fa-solid fa-location-dot text-blue-200 mt-0.5 shrink-0"></i>
+                <span class="footer-contact-address">${isAm ? "አዲስ አበባ፣ ኢትዮጵያ" : "Addis Ababa, Ethiopia"}</span>
+              </li>
+              <li class="flex items-center gap-2">
+                <i class="fa-solid fa-phone text-blue-200 shrink-0"></i>
+                <a href="tel:+251980724573" class="footer-contact-phone hover:text-white transition">+251 980 724 573</a>
+              </li>
+              <li class="flex items-center gap-2">
+                <i class="fa-solid fa-envelope text-blue-200 shrink-0"></i>
+                <a href="mailto:etef@etef.org.et" class="footer-contact-email hover:text-white transition">etef@etef.org.et</a>
+              </li>
+              <li>
+                <a href="/contact" class="hover:text-white transition inline-flex items-center gap-1.5 text-blue-100 font-bold">
+                  <span>&gt;</span> <span>${isAm ? "ያግኙን" : "Contact Secretariat"}</span>
+                </a>
+              </li>
             </ul>
+            <div class="flex items-center gap-3 pt-1">
+              <a href="https://t.me" target="_blank" rel="noopener noreferrer" class="w-7 h-7 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center text-white transition" aria-label="Telegram"><i class="fa-brands fa-telegram text-xs"></i></a>
+              <a href="https://facebook.com" target="_blank" rel="noopener noreferrer" class="w-7 h-7 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center text-white transition" aria-label="Facebook"><i class="fa-brands fa-facebook-f text-xs"></i></a>
+              <a href="https://x.com" target="_blank" rel="noopener noreferrer" class="w-7 h-7 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center text-white transition" aria-label="X"><i class="fa-brands fa-x-twitter text-xs"></i></a>
+              <a href="https://linkedin.com" target="_blank" rel="noopener noreferrer" class="w-7 h-7 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center text-white transition" aria-label="LinkedIn"><i class="fa-brands fa-linkedin-in text-xs"></i></a>
+            </div>
           </div>
         </div>
 
         <!-- Bottom Copyright -->
         <div class="pt-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-blue-100">
-          <p>© ${new Date().getFullYear()} Ethiopian Transport Employers' Federation. ${isAm ? "መብቱ በሕግ የተጠበቀ ነው።" : "All rights reserved."}</p>
+          <p>© ${new Date().getFullYear()} ${isAm ? "የኢትዮጵያ ትራንስፖርት አሠሪዎች ፌዴሬሽን። መብቱ በሕግ የተጠበቀ ነው።" : "Ethiopian Transport Employers' Federation. All rights reserved."}</p>
           <div class="flex items-center gap-4">
             <a href="/privacy" class="hover:text-white transition">${isAm ? "የግላዊነት ፖሊሲ" : "Privacy Policy"}</a>
             <span>•</span>
