@@ -299,27 +299,36 @@ export function renderFaq(lang: Lang): string {
                     : "Can't find the answer you need? Send your specific query to our secretariat advisors and legal counsel."}
                 </p>
 
-                <form onsubmit="event.preventDefault(); const res = document.getElementById('faq-inquiry-feedback'); if(res){ res.classList.remove('hidden'); this.reset(); }" class="space-y-3">
+                <form id="faq-inquiry-form" novalidate class="space-y-3">
                   <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <input 
-                      type="text" 
-                      required 
-                      placeholder="${isAm ? "ሙሉ ስም" : "Your Name"}" 
-                      class="px-4 py-2.5 rounded-xl border border-slate-200 bg-white text-xs text-slate-800 outline-none focus:ring-2 focus:ring-[#2563eb]"
-                    />
-                    <input 
-                      type="email" 
-                      required 
-                      placeholder="${isAm ? "ኢሜይል አድራሻ" : "Email Address"}" 
-                      class="px-4 py-2.5 rounded-xl border border-slate-200 bg-white text-xs text-slate-800 outline-none focus:ring-2 focus:ring-[#2563eb]"
-                    />
+                    <div>
+                      <input 
+                        type="text" 
+                        name="name"
+                        required 
+                        placeholder="${isAm ? "ሙሉ ስም" : "Your Name"}" 
+                        class="w-full px-4 py-2.5 rounded-xl border border-slate-200 bg-white text-xs text-slate-800 outline-none focus:ring-2 focus:ring-[#2563eb]"
+                      />
+                    </div>
+                    <div>
+                      <input 
+                        type="email" 
+                        name="email"
+                        required 
+                        placeholder="${isAm ? "ኢሜይል አድራሻ" : "Email Address"}" 
+                        class="w-full px-4 py-2.5 rounded-xl border border-slate-200 bg-white text-xs text-slate-800 outline-none focus:ring-2 focus:ring-[#2563eb]"
+                      />
+                    </div>
                   </div>
-                  <textarea 
-                    rows="3" 
-                    required 
-                    placeholder="${isAm ? "ጥያቄዎን እዚህ ይፃፉ..." : "Enter your question in detail..."}" 
-                    class="w-full px-4 py-2.5 rounded-xl border border-slate-200 bg-white text-xs text-slate-800 outline-none focus:ring-2 focus:ring-[#2563eb]"
-                  ></textarea>
+                  <div>
+                    <textarea 
+                      name="question"
+                      rows="3" 
+                      required 
+                      placeholder="${isAm ? "ጥያቄዎን እዚህ ይፃፉ..." : "Enter your question in detail..."}" 
+                      class="w-full px-4 py-2.5 rounded-xl border border-slate-200 bg-white text-xs text-slate-800 outline-none focus:ring-2 focus:ring-[#2563eb]"
+                    ></textarea>
+                  </div>
                   <button type="submit" class="px-6 py-2.5 bg-[#2563eb] hover:bg-[#1d4ed8] text-white text-xs font-bold rounded-xl transition shadow-xs cursor-pointer border-none flex items-center gap-2">
                     <i class="fa-solid fa-paper-plane text-xs"></i>
                     <span>${isAm ? "ጥያቄውን ላክ" : "Submit Question"}</span>

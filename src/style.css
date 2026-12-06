@@ -378,11 +378,6 @@ html.lenis, html.lenis body {
 }
 
 /* Admin container full viewport lock */
-#page-content:has(#admin-root-container) {
-  min-height: 100vh;
-  height: 100vh;
-  overflow: hidden;
-}
 
 /* Modal lock: freeze main body scroll and interactions */
 body.modal-open,
@@ -530,9 +525,19 @@ html { scroll-behavior: smooth; scroll-padding-top: 85px; }
 .etef-drawer-sub a{padding:8px 10px;font-size:13px;color:#eaf2ff;border-radius:6px;font-weight:500}
 .etef-drawer-sub a:hover{background:#0523a9;color:#ffffff}
 .etef-drawer-join{background:#ffffff!important;color:#00158a!important;border-radius:8px!important;justify-content:center!important;text-align:center;font-weight:700!important;margin-top:12px;padding:11px 16px!important;box-shadow:0 4px 12px rgba(0,0,0,0.18)}
-body.etef-menu-open{overflow:hidden}
+html.etef-menu-open,
+body.etef-menu-open {
+  overflow: hidden !important;
+  height: 100dvh !important;
+  overscroll-behavior: none !important;
+  touch-action: none !important;
+}
+#etef-mobile-drawer {
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+}
 @keyframes etef-drawer-in{from{transform:translateX(100%)}to{transform:translateX(0)}}
-@media(min-width:768px){#etef-mobile-drawer,#etef-mobile-backdrop{display:none!important}body.etef-menu-open{overflow:auto}}
+@media(min-width:768px){#etef-mobile-drawer,#etef-mobile-backdrop{display:none!important}html.etef-menu-open,body.etef-menu-open{overflow:auto!important;position:static!important;height:auto!important;touch-action:auto!important}}
 @media(prefers-reduced-motion:reduce){.etef-mobile-drawer{animation:none}}
 
 /* Auto-rotating continuous marquee for partner logos */
@@ -713,42 +718,283 @@ select.rounded-full {
   pointer-events: none !important;
 }
 
-/* Admin Console: smooth scroll, collapsible sidebar, and structured entrance animations */
-#admin-main-scroll,
-#admin-category-nav {
-  scroll-behavior: smooth;
+/* Admin console: native viewport scrolling with visible scrollbars. */
+#etef-admin-console {
+  max-width: 100%;
+  overflow-x: clip;
 }
 
-#admin-sidebar {
+#admin-main-scroll,
+#admin-category-nav {
+  scroll-behavior: auto;
+  touch-action: pan-y;
+}
+
+/* Admin & Member Portal use native document scrolling so sticky sidebar (left) and sticky navbar (top) stay pinned reliably. */
+html.etef-admin-route,
+html.etef-admin-route.lenis,
+html.etef-admin-route.lenis.lenis-smooth,
+html.etef-admin-route.lenis.lenis-stopped,
+html.etef-member-portal,
+html.etef-member-portal.lenis,
+html.etef-member-portal.lenis.lenis-smooth,
+html.etef-member-portal.lenis.lenis-stopped {
+  height: auto !important;
+  min-height: 100% !important;
+  overflow-x: clip !important;
+  overflow-y: visible !important;
+  scroll-behavior: auto !important;
+}
+
+html.etef-admin-route body,
+body.etef-admin-route,
+html.etef-member-portal body,
+body.etef-member-portal {
+  height: auto !important;
+  min-height: 100% !important;
+  overflow-x: clip !important;
+  overflow-y: visible !important;
+  overscroll-behavior-y: auto !important;
+  scroll-behavior: auto !important;
+}
+
+html.etef-admin-route #page-content,
+body.etef-admin-route #page-content,
+html.etef-member-portal #page-content,
+body.etef-member-portal #page-content,
+html.etef-member-portal main.figma-auth {
+  display: block;
+  min-height: 100dvh;
+  height: auto !important;
+  overflow: visible !important;
+}
+
+html.etef-admin-route #etef-admin-console,
+html.etef-member-portal #etef-member-portal-shell {
+  display: flex;
+  align-items: flex-start;
+  min-height: 100dvh;
+  height: auto;
+  overflow: visible !important;
+}
+
+html.etef-admin-route #etef-admin-console > div.flex-1,
+html.etef-member-portal #etef-member-portal-shell > div.flex-1 {
+  min-width: 0;
+  overflow: visible !important;
+}
+
+#admin-topbar,
+#member-topbar,
+html.etef-admin-route #etef-admin-console header,
+html.etef-member-portal #etef-member-portal-shell header {
+  position: sticky !important;
+  top: 0 !important;
+  left: 0 !important;
+  z-index: 30;
+}
+
+html.etef-admin-route #admin-sidebar,
+html.etef-member-portal #member-sidebar {
+  position: sticky !important;
+  top: 0 !important;
+  left: 0 !important;
+  align-self: flex-start !important;
+  height: 100dvh;
+  max-height: 100dvh;
+  min-height: 0;
+  overflow: hidden;
+  flex: 0 0 16rem;
+  z-index: 40;
+}
+
+/* Admin & Member Portal Sidebars: sticky rail on desktop, persistent icon-only rail on mobile with hamburger expand/collapse */
+@media (min-width: 768px) {
+  html.etef-admin-route #admin-sidebar,
+  #member-sidebar {
+    position: sticky !important;
+    top: 0 !important;
+    left: 0 !important;
+    align-self: flex-start !important;
+    height: 100dvh;
+    max-height: 100dvh;
+  }
+}
+
+@media (max-width: 767px) {
+  html.etef-admin-route #admin-sidebar,
+  #member-sidebar {
+    position: sticky !important;
+    top: 0 !important;
+    left: 0 !important;
+    align-self: flex-start !important;
+    width: 56px !important;
+    min-width: 56px;
+    flex: 0 0 56px !important;
+    height: 100dvh;
+    max-height: 100dvh;
+    z-index: 40;
+    transform: none !important;
+  }
+
+  #etef-admin-console:not(.admin-sidebar-mobile-expanded) #admin-sidebar .admin-nav-label,
+  #etef-admin-console:not(.admin-sidebar-mobile-expanded) #admin-sidebar .admin-nav-group-title,
+  #etef-admin-console:not(.admin-sidebar-mobile-expanded) #admin-sidebar .admin-brand-text,
+  #etef-admin-console:not(.admin-sidebar-mobile-expanded) #admin-sidebar .admin-nav-badge,
+  #etef-admin-console:not(.admin-sidebar-mobile-expanded) #admin-sidebar .admin-footer-meta,
+  #etef-member-portal-shell:not(.member-sidebar-mobile-expanded) #member-sidebar .member-nav-label,
+  #etef-member-portal-shell:not(.member-sidebar-mobile-expanded) #member-sidebar .member-nav-group-title,
+  #etef-member-portal-shell:not(.member-sidebar-mobile-expanded) #member-sidebar .member-brand-text,
+  #etef-member-portal-shell:not(.member-sidebar-mobile-expanded) #member-sidebar .member-nav-badge,
+  #etef-member-portal-shell:not(.member-sidebar-mobile-expanded) #member-sidebar .member-footer-meta {
+    display: none !important;
+  }
+
+  #etef-admin-console:not(.admin-sidebar-mobile-expanded) #admin-sidebar .cat-nav-btn,
+  #etef-member-portal-shell:not(.member-sidebar-mobile-expanded) #member-sidebar .mnav-btn {
+    justify-content: center;
+    padding-left: 0;
+    padding-right: 0;
+  }
+
+  #etef-admin-console:not(.admin-sidebar-mobile-expanded) #admin-sidebar .admin-brand-header,
+  #etef-member-portal-shell:not(.member-sidebar-mobile-expanded) #member-sidebar .member-brand-header,
+  #etef-admin-console:not(.admin-sidebar-mobile-expanded) #admin-sidebar .admin-footer-row,
+  #etef-member-portal-shell:not(.member-sidebar-mobile-expanded) #member-sidebar .member-footer-row {
+    justify-content: center;
+    padding-left: 0.5rem;
+    padding-right: 0.5rem;
+  }
+
+  #etef-admin-console.admin-sidebar-mobile-expanded #admin-sidebar,
+  #etef-member-portal-shell.member-sidebar-mobile-expanded #member-sidebar {
+    position: fixed !important;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: min(16rem, 84vw) !important;
+    min-width: 0;
+    flex: none !important;
+    z-index: 50;
+    box-shadow: 0 20px 45px rgba(15, 23, 42, 0.25);
+  }
+}
+
+html.etef-admin-route #admin-category-nav {
+  flex: 1 1 auto;
+  min-height: 0;
+  max-height: 100%;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  -webkit-overflow-scrolling: touch;
+  scroll-behavior: auto;
+}
+
+html.etef-admin-route #admin-main-scroll,
+html.etef-admin-route #admin-workspace-content {
+  min-width: 0;
+  min-height: 0;
+  overflow: visible;
+  scroll-behavior: auto;
+}
+
+html.etef-admin-route .admin-workspace-enter {
+  animation: none;
+}
+
+/* Mobile Admin: turn all admin tables into crisp 2-column compact cards with zero overflow */
+@media (max-width: 767px) {
+  #etef-admin-console table {
+    display: block;
+    width: 100%;
+  }
+  #etef-admin-console table thead {
+    display: none;
+  }
+  #etef-admin-console table tbody {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 0.5rem;
+    padding: 0.5rem;
+    background: #f8fafc;
+  }
+  #etef-admin-console table tbody tr {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    background: #ffffff;
+    border: 1px solid #e2e8f0 !important;
+    border-radius: 3px;
+    padding: 0.625rem;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+    min-width: 0;
+  }
+  #etef-admin-console table tbody tr:hover {
+    border-color: #0b63c5 !important;
+  }
+  #etef-admin-console table tbody td {
+    display: block;
+    width: 100%;
+    padding: 0.15rem 0 !important;
+    text-align: left !important;
+    border: 0 !important;
+    font-size: 11px !important;
+    word-break: break-word;
+  }
+  #etef-admin-console table tbody td:first-child {
+    display: none;
+  }
+  #etef-admin-console table tbody td:last-child .flex {
+    justify-content: flex-start !important;
+    flex-wrap: wrap;
+    gap: 0.25rem;
+    padding-top: 0.35rem;
+    margin-top: 0.25rem;
+    border-top: 1px solid #f1f5f9;
+  }
+}
+
+#admin-sidebar,
+#member-sidebar {
   transition: width 220ms cubic-bezier(0.22, 1, 0.36, 1), transform 220ms ease-in-out;
 }
 
 @media (min-width: 768px) {
-  #etef-admin-console.admin-sidebar-collapsed #admin-sidebar {
+  #etef-admin-console.admin-sidebar-collapsed #admin-sidebar,
+  #etef-member-portal-shell.member-sidebar-collapsed #member-sidebar {
     width: 70px;
+    flex: 0 0 70px;
   }
 
   #etef-admin-console.admin-sidebar-collapsed #admin-sidebar .admin-nav-label,
   #etef-admin-console.admin-sidebar-collapsed #admin-sidebar .admin-nav-group-title,
   #etef-admin-console.admin-sidebar-collapsed #admin-sidebar .admin-brand-text,
   #etef-admin-console.admin-sidebar-collapsed #admin-sidebar .admin-nav-badge,
-  #etef-admin-console.admin-sidebar-collapsed #admin-sidebar .admin-footer-meta {
+  #etef-admin-console.admin-sidebar-collapsed #admin-sidebar .admin-footer-meta,
+  #etef-member-portal-shell.member-sidebar-collapsed #member-sidebar .member-nav-label,
+  #etef-member-portal-shell.member-sidebar-collapsed #member-sidebar .member-nav-group-title,
+  #etef-member-portal-shell.member-sidebar-collapsed #member-sidebar .member-brand-text,
+  #etef-member-portal-shell.member-sidebar-collapsed #member-sidebar .member-nav-badge,
+  #etef-member-portal-shell.member-sidebar-collapsed #member-sidebar .member-footer-meta {
     display: none !important;
   }
 
-  #etef-admin-console.admin-sidebar-collapsed #admin-sidebar .cat-nav-btn {
+  #etef-admin-console.admin-sidebar-collapsed #admin-sidebar .cat-nav-btn,
+  #etef-member-portal-shell.member-sidebar-collapsed #member-sidebar .mnav-btn {
     justify-content: center;
     padding-left: 0;
     padding-right: 0;
   }
 
-  #etef-admin-console.admin-sidebar-collapsed #admin-sidebar .admin-brand-header {
+  #etef-admin-console.admin-sidebar-collapsed #admin-sidebar .admin-brand-header,
+  #etef-member-portal-shell.member-sidebar-collapsed #member-sidebar .member-brand-header {
     justify-content: center;
     padding-left: 0.75rem;
     padding-right: 0.75rem;
   }
 
-  #etef-admin-console.admin-sidebar-collapsed #admin-sidebar .admin-footer-row {
+  #etef-admin-console.admin-sidebar-collapsed #admin-sidebar .admin-footer-row,
+  #etef-member-portal-shell.member-sidebar-collapsed #member-sidebar .member-footer-row {
     justify-content: center;
   }
 }
@@ -766,4 +1012,122 @@ select.rounded-full {
 
 .admin-workspace-enter {
   animation: adminWorkspaceEnter 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+/* Smooth scrolling across public and admin surfaces + horizontal overflow safety */
+html, body {
+  overflow-x: clip;
+  max-width: 100%;
+}
+
+html, body, main {
+  scroll-behavior: smooth;
+}
+
+html.etef-admin-route,
+html.etef-admin-route body,
+html.etef-admin-route main {
+  scroll-behavior: auto !important;
+}
+
+/* Auto-spinning / infinite marquee for Who Works With Us logos (zero scrollbar) */
+@keyframes etefLogoMarquee {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.etef-logo-marquee-viewport {
+  position: relative;
+  overflow: hidden;
+  width: 100%;
+  mask-image: linear-gradient(to right, transparent 0%, #000 5%, #000 95%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 5%, #000 95%, transparent 100%);
+}
+
+.etef-logo-marquee-track {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  width: max-content;
+  will-change: transform;
+  animation: etefLogoMarquee 30s linear infinite;
+}
+
+.etef-logo-marquee-viewport:hover .etef-logo-marquee-track,
+.etef-logo-marquee-viewport:focus-within .etef-logo-marquee-track {
+  animation-play-state: paused;
+}
+
+@media (min-width: 640px) {
+  .etef-logo-marquee-track {
+    gap: 1.25rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .etef-logo-marquee-track {
+    animation-duration: 60s;
+  }
+}
+
+/* Overflow-scrollbar horizontal stack (moves only via scrollbar, cursor drag, wheel, or arrows) */
+.etef-scroll-stack {
+  scrollbar-width: thin;
+  scrollbar-color: #94a3b8 #f1f5f9;
+}
+
+.etef-scroll-stack::-webkit-scrollbar {
+  height: 6px;
+}
+
+.etef-scroll-stack::-webkit-scrollbar-track {
+  background: #f1f5f9;
+  border-radius: 3px;
+}
+
+.etef-scroll-stack::-webkit-scrollbar-thumb {
+  background: #94a3b8;
+  border-radius: 3px;
+  transition: background-color 0.2s ease;
+}
+
+.etef-scroll-stack::-webkit-scrollbar-thumb:hover {
+  background: #00158a;
+}
+
+/* Modern hover micro-interactions for both Public & Admin pages */
+.etef-hover-card,
+.figma-home article,
+.figma-about .bg-white,
+.figma-news .news-card,
+.figma-vacancy .job-listing-card,
+#admin-workspace-content .bg-white[data-goto],
+#admin-workspace-content [data-goto] {
+  transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1),
+              box-shadow 0.26s cubic-bezier(0.22, 1, 0.36, 1),
+              border-color 0.26s ease,
+              background-color 0.22s ease;
+}
+
+.etef-hover-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 12px 26px -10px rgba(0, 21, 138, 0.22);
+}
+
+#admin-workspace-content .bg-white[data-goto]:hover,
+#admin-workspace-content [data-goto]:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 22px -10px rgba(11, 99, 197, 0.22);
+}
+
+button, a[class*="bg-"] {
+  transition: transform 0.18s ease, background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, color 0.2s ease;
+}
+
+button:active:not(:disabled), a[class*="bg-"]:active {
+  transform: scale(0.985);
 }

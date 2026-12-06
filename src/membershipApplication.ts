@@ -221,8 +221,9 @@ function statusCard(application: any, isAm: boolean, user: MemberUser) {
       <span class="rounded-full px-3 py-1.5 text-xs font-extrabold ${statusClasses}">${escapeHtml(status)}</span>
     </div>
     <div class="mt-6 grid gap-3 sm:grid-cols-3"><div class="rounded-xl bg-slate-50 p-4"><div class="text-[11px] text-slate-500">${label.ref}</div><div class="mt-1 font-mono text-sm font-bold text-slate-900">${escapeHtml(application.reference || "—")}</div></div><div class="rounded-xl bg-slate-50 p-4"><div class="text-[11px] text-slate-500">${label.status}</div><div class="mt-1 text-sm font-bold text-slate-900">${escapeHtml(status)}</div></div><div class="rounded-xl bg-slate-50 p-4"><div class="text-[11px] text-slate-500">${label.submitted}</div><div class="mt-1 text-sm font-bold text-slate-900">${application.submitted_at ? new Date(application.submitted_at).toLocaleDateString() : "—"}</div></div></div>
-    <p class="mt-5 text-sm leading-6 text-slate-600">${status === "APPROVED" ? label.approvedInfo : status === "REVIEW" ? label.reviewInfo : status === "REJECTED" ? label.rejected : label.pendingInfo}</p>
-    <div class="mt-6 flex flex-wrap gap-3"><a href="/signin" class="rounded-xl bg-[#0b63c5] px-5 py-3 text-xs font-bold text-white hover:bg-[#0952a5]">${label.portal}</a>${status === "REJECTED" ? `<button type="button" id="membership-new-application" class="rounded-xl border border-slate-300 px-5 py-3 text-xs font-bold text-slate-700 hover:bg-slate-50">${isAm ? "አዲስ ማመልከቻ ጀምር" : "Start a new application"}</button>` : ""}</div>
+    <p class="mt-5 text-sm leading-6 text-slate-600">${status === "APPROVED" ? label.approvedInfo : status === "REVIEW" ? label.reviewInfo : status === "REJECTED" ? label.rejected : status === "REVISION" ? (isAm ? "ማመልከቻዎን በተጠየቀው መሠረት ያሻሽሉና እንደገና ያስገቡ።" : "Please update your application using the review instructions and submit the revised version.") : label.pendingInfo}</p>
+    ${status === "REVISION" && application.review_note ? `<div class="mt-4 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-950"><strong>${isAm ? "የማሻሻያ መመሪያ" : "Revision instructions"}</strong><p class="mt-1 whitespace-pre-wrap">${escapeHtml(application.review_note)}</p></div>` : ""}
+    <div class="mt-6 flex flex-wrap gap-3"><a href="/signin" class="rounded-xl bg-[#0b63c5] px-5 py-3 text-xs font-bold text-white hover:bg-[#0952a5]">${label.portal}</a>${["REJECTED", "REVISION"].includes(status) ? `<button type="button" id="membership-new-application" class="rounded-xl border border-slate-300 px-5 py-3 text-xs font-bold text-slate-700 hover:bg-slate-50">${status === "REVISION" ? (isAm ? "ማመልከቻውን አሻሽል" : "Update and resubmit") : (isAm ? "አዲስ ማመልከቻ ጀምር" : "Start a new application")}</button>` : ""}</div>
     <p class="mt-5 text-xs text-slate-500">${escapeHtml(user.fullName)} · ${escapeHtml(user.email)}</p>
   </section>`;
 }
@@ -241,18 +242,18 @@ export async function mountMembershipApplication(root: HTMLElement, lang: Lang) 
   root.innerHTML = `<div class="mx-auto mb-5 flex flex-col gap-3 rounded-2xl border border-blue-100 bg-blue-50/70 p-4 sm:flex-row sm:items-center sm:justify-between"><div class="flex items-center gap-3"><div class="flex h-10 w-10 items-center justify-center rounded-xl bg-white text-[#0b63c5]"><i class="fa-solid fa-user-check"></i></div><div><p class="text-[11px] text-slate-500">${text.account}</p><p class="text-sm font-bold text-slate-900">${escapeHtml(user.fullName)} <span class="font-normal text-slate-500">· ${escapeHtml(user.email)}</span></p></div></div><a href="/signin" class="text-xs font-bold text-[#0b63c5] hover:underline">${text.portal} <i class="fa-solid fa-arrow-up-right-from-square ml-1"></i></a></div><div id="membership-application-state" class="text-center py-12 text-sm text-slate-500"><i class="fa-solid fa-spinner fa-spin mr-2"></i>${isAm ? "መረጃ በማምጣት ላይ..." : "Loading your application status..."}</div>`;
 
   try {
-    const response = await fetch(`${MEMBER_API_BASE}/members/me`, { headers: { Authorization: `Bearer ${token}` } });
+    const response = await fetch(`${MEMBER_API_BASE}/me`, { headers: { Authorization: `Bearer ${token}` } });
     if (response.status === 401) throw new Error("Session expired");
     const result = await response.json();
     if (!response.ok || !result.success) throw new Error(result.message || text.loadError);
     const state = root.querySelector<HTMLElement>("#membership-application-state");
     if (!state) return;
     const application = result.application;
-    if (application && application.status !== "REJECTED") {
+    if (application && !["REJECTED", "REVISION"].includes(String(application.status).toUpperCase())) {
       state.innerHTML = statusCard(application, isAm, user);
       return;
     }
-    if (application?.status === "REJECTED") {
+    if (["REJECTED", "REVISION"].includes(String(application?.status || "").toUpperCase())) {
       state.innerHTML = statusCard(application, isAm, user);
       state.querySelector("#membership-new-application")?.addEventListener("click", () => renderApplicationForm(state, user, token, isAm));
       return;

@@ -76,7 +76,9 @@ export interface BoardMemberItem {
 export interface VacancyItem {
   id: string;
   title: string;
+  titleAm?: string;
   station: string;
+  department?: string;
   type: string;
   candidates: number;
   deadline: string;
@@ -84,19 +86,25 @@ export interface VacancyItem {
   category: string;
   salary: string;
   overview: string;
+  overviewAm?: string;
+  requirementsEng?: string;
+  requirementsAm?: string;
 }
 
 export interface NewsItem {
   id: string;
   title: string;
+  titleAm?: string;
   category: string;
   publishDate: string;
   views: number;
   status: "Published" | "Draft";
+  featured?: boolean;
   readTime: string;
   image: string;
   author: string;
   content: string;
+  contentAm?: string;
 }
 
 export interface PartnerItem {
@@ -105,6 +113,8 @@ export interface PartnerItem {
   sector: string;
   tier: string;
   logo: string;
+  websiteUrl?: string;
+  sortOrder?: number;
   description: string;
   since: string;
   accordType: string;
@@ -135,18 +145,70 @@ export interface ContentSettings {
 export interface ServiceItem {
   id: string;
   title: string;
+  titleAm?: string;
   description: string;
+  descriptionAm?: string;
   icon: string;
   category: string;
+  sortOrder?: number;
   status: "Published" | "Draft";
 }
 
 export interface FaqItem {
   id: string;
   question: string;
+  questionAm?: string;
   answer: string;
+  answerAm?: string;
   category: string;
+  sortOrder?: number;
   status: "Published" | "Draft";
+}
+
+export interface DocumentItem {
+  id: string;
+  titleEng: string;
+  titleAm: string;
+  category: string;
+  fileUrl: string;
+  size: string;
+  format: "PDF" | "DOCX";
+  publishDate: string;
+  sortOrder: number;
+  status: "Published" | "Draft";
+}
+
+export interface GalleryItem {
+  id: string;
+  titleEng: string;
+  titleAm: string;
+  category: string;
+  mediaType: "image" | "video";
+  mediaUrl: string;
+  captionEng: string;
+  captionAm: string;
+  sortOrder: number;
+  status: "Published" | "Draft";
+}
+
+export interface AboutSectionItem {
+  id: "background" | "establishment" | "vision" | "mission" | "goal";
+  labelEng: string;
+  labelAm: string;
+  bodyEng: string;
+  bodyAm: string;
+}
+
+export interface ContactInquiryItem {
+  id: string;
+  fullName: string;
+  email: string;
+  phone: string;
+  subject: string;
+  message: string;
+  status: "New" | "Read" | "Replied";
+  submittedAt: string;
+  adminNote?: string;
 }
 
 export interface MemberItem {
@@ -163,7 +225,7 @@ export interface MemberItem {
 export interface AuditLogItem {
   id: string;
   timestamp: string;
-  category: "Heroes" | "Board" | "Vacancies" | "News" | "Partners" | "Content" | "Memberships" | "System" | "Services" | "FAQs";
+  category: "Heroes" | "Board" | "Vacancies" | "News" | "Partners" | "Content" | "Memberships" | "System" | "Services" | "FAQs" | "Documents" | "Gallery" | "Inquiries" | "About";
   action: "CREATE" | "UPDATE" | "DELETE" | "STATUS_CHANGE" | "SYSTEM_AUDIT";
   target: string;
   operator: string;
@@ -466,149 +528,149 @@ export const defaultBoard: BoardMemberItem[] = [
 
 export const defaultVacancies: VacancyItem[] = [
   {
-    id: "senior-transport-coordinator",
-    title: "Senior Transport Logistics Coordinator",
-    station: "ETEF Secretariat HQ, Addis Ababa",
-    type: "Full-Time",
+    id: "advocacy-officer",
+    title: "Senior Policy & Advocacy Officer",
+    station: "Addis Ababa, Ethiopia",
+    type: "Full-time",
     candidates: 14,
     deadline: "Oct 30, 2026",
     status: "Active",
-    category: "Logistics",
+    category: "Policy & Government Relations",
     salary: "ETB 25,000 - 32,000",
-    overview: "Direct transport operations support and member association coordination."
+    overview: "Ethiopian Transport Employers Federation • Policy & Government Relations"
   },
   {
-    id: "heavy-fleet-inspector",
-    title: "Heavy Commercial Fleet Safety Inspector",
-    station: "Dire Dawa Logistics Hub",
-    type: "Full-Time",
+    id: "fleet-supervisor",
+    title: "Heavy Fleet Safety & Operations Supervisor",
+    station: "Modjo Dry Port Terminal",
+    type: "Full-time",
     candidates: 9,
     deadline: "Nov 15, 2026",
     status: "Active",
-    category: "Safety & Inspection",
+    category: "Heavy Haulage Fleet",
     salary: "ETB 22,000 - 28,000",
-    overview: "Conduct technical safety audits and compliance certification on commercial haulage fleets."
+    overview: "Ethio-Djibouti Freight Haulage Association • Heavy Haulage Fleet"
   },
   {
-    id: "tripartite-liaison",
-    title: "Association Operations & Tripartite Liaison",
-    station: "Kirkos Sub-City Office, Addis Ababa",
-    type: "Full-Time",
-    candidates: 22,
-    deadline: "Nov 10, 2026",
-    status: "Active",
-    category: "Policy & Relations",
-    salary: "ETB 20,000 - 26,000",
-    overview: "Coordinate social dialogue and collective bargaining disputes with regional bureaus."
-  },
-  {
-    id: "multimodal-forwarding",
-    title: "Multimodal Freight Forwarding Specialist",
-    station: "Modjo Dry Port & Terminal",
-    type: "Contract",
+    id: "customs-liaison",
+    title: "Cross-Border Customs Clearance Specialist",
+    station: "Galafi / Dewele Border Crossing",
+    type: "Full-time",
     candidates: 18,
+    deadline: "Nov 25, 2026",
+    status: "Active",
+    category: "Customs & Single Window Clearance",
+    salary: "ETB 24,000 - 30,000",
+    overview: "National Multi-Modal Freight Operators • Customs & Single Window Clearance"
+  },
+  {
+    id: "dispatch-coordinator",
+    title: "Regional Dispatch Coordinator",
+    station: "Hawassa Central Bus Terminal",
+    type: "Full-time",
+    candidates: 22,
     deadline: "Dec 01, 2026",
     status: "Active",
-    category: "Logistics",
-    salary: "ETB 24,000 - 30,000",
-    overview: "Optimize container dwell turnaround and customs clearance bottlenecks."
+    category: "Passenger Fleet Dispatch",
+    salary: "ETB 20,000 - 26,000",
+    overview: "Safeway Bus Services • Passenger Fleet Dispatch"
   }
 ];
 
 export const defaultNews: NewsItem[] = [
   {
-    id: "tripartite-safety-accord",
-    title: "ETEF and Ministry of Transport Sign Historic Tripartite Road Safety Accord",
-    category: "Industry News",
-    publishDate: "Oct 01, 2026",
+    id: "conference-checklist",
+    title: "A practical look at preventative maintenance checklists and developing an sector-wide...",
+    category: "New Update",
+    publishDate: "Oct 24, 2026",
     views: 1420,
     status: "Published",
-    readTime: "5 min read",
-    image: "/images/news_hero_media.jpg",
+    readTime: "4 min read",
+    image: "/images/news_conference.jpg",
     author: "Communications Directorate",
-    content: "The Ethiopian Transport Employers' Federation has finalized a nationwide transport safety and operational efficiency protocol."
-  },
-  {
-    id: "djibouti-freight-tariffs",
-    title: "National Freight Tariffs Harmonization Strategy Finalized",
-    category: "Industry Update",
-    publishDate: "Sep 24, 2026",
-    views: 2890,
-    status: "Published",
-    readTime: "4 min read",
-    image: "/images/hero_transport_hub.jpg",
-    author: "Economics & Tariff Unit",
-    content: "Transporters along the Addis-Djibouti route welcome transparent tariff adjustments amidst fuel price shifts."
-  },
-  {
-    id: "safer-journeys",
-    title: "Safer Journeys Begin Before the Engine Starts",
-    category: "Safety & Skills",
-    publishDate: "Sep 22, 2026",
-    views: 940,
-    status: "Published",
-    readTime: "4 min read",
-    image: "/images/news_hero_media.jpg",
-    author: "Eng. Dawit Kebede, Safety Director",
-    content: "Over 70% of highway breakdowns can be averted with a standard 15-minute daily pre-trip checklist."
+    content: "ETEF highlights sector-wide preventative maintenance checklists and fleet readiness standards."
   },
   {
     id: "employer-voice",
-    title: "Making Space for the Employer Voice in National Transport Policy",
+    title: "How active member feedback channels help craft effective submissions",
     category: "Association Updates",
-    publishDate: "Sep 18, 2026",
+    publishDate: "Oct 20, 2026",
     views: 1820,
     status: "Published",
     readTime: "3 min read",
-    image: "/images/partners_hero_network.jpg",
+    image: "/images/news_association_meeting.jpg",
     author: "Secretariat Administration",
-    content: "Federation leaders engage parliamentary committees on fiscal incentives and vehicle financing."
+    content: "How active member feedback channels help craft effective submissions during tripartite labor dialogues."
+  },
+  {
+    id: "safer-journeys",
+    title: "A practical look at preventative maintenance checklists",
+    category: "Safety & Skills",
+    publishDate: "Sep 27, 2026",
+    views: 940,
+    status: "Published",
+    readTime: "4 min read",
+    image: "/images/news_mechanic_tire.jpg",
+    author: "Eng. Dawit Kebede, Safety Director",
+    content: "Why standard pre-departure inspections and routine maintenance reduce mechanical failure on commercial transport routes."
+  },
+  {
+    id: "transit-dialogue",
+    title: "Why constructive dialogue, safer transit operations, and institutional legal defense matter",
+    category: "Report",
+    publishDate: "Aug 15, 2026",
+    views: 2890,
+    status: "Published",
+    readTime: "5 min read",
+    image: "/images/news_mountain_truck.jpg",
+    author: "Economics & Legal Directorate",
+    content: "Why constructive dialogue, safer transit operations, and institutional legal defense matter for transport employers across Ethiopia."
   }
 ];
 
 export const defaultPartners: PartnerItem[] = [
   {
     id: "motl",
-    name: "Ministry of Transport and Logistics (MoTL)",
+    name: "Ministry of Transport and Logistics",
     sector: "Federal Regulatory Authority",
-    tier: "Institutional Accord",
-    logo: "/images/etef_logo.png",
-    description: "National transport regulation, licensing oversight, and statutory compliance framework.",
+    tier: "Strategic Partner",
+    logo: "/images/partner_mot.png",
+    description: "The federal executive ministry responsible for formulating national transport policy, regulatory governance, and transport infrastructure standards.",
     since: "2018",
     accordType: "Statutory Accord",
     status: "Published"
   },
   {
-    id: "eic",
-    name: "Ethiopian Insurance Corporation",
-    sector: "Commercial Underwriting",
-    tier: "Tier 1 Partner",
-    logo: "/images/etef_logo.png",
-    description: "Comprehensive commercial fleet, marine cargo, and third-party liability coverage agreements.",
-    since: "2019",
-    accordType: "Commercial Accord",
+    id: "era",
+    name: "Ethiopian Roads Administration (ERA)",
+    sector: "Expressway & Highway Authority",
+    tier: "Strategic Partner",
+    logo: "/images/partner_era.png",
+    description: "Collaborating on expressway network maintenance, freight weighbridge compliance standards, and road safety enforcement nationwide.",
+    since: "2018",
+    accordType: "Infrastructure Accord",
     status: "Published"
   },
   {
     id: "cbe",
     name: "Commercial Bank of Ethiopia",
     sector: "Financial & Fleet Credit",
-    tier: "Strategic Financial Partner",
-    logo: "/images/etef_logo.png",
+    tier: "Commercial Partner",
+    logo: "/images/sponsors/partner_cbe.png",
     description: "Priority letters of credit, fuel voucher systems, and commercial vehicle leasing facilities.",
     since: "2018",
     accordType: "Financial Accord",
     status: "Published"
   },
   {
-    id: "cetu",
-    name: "Confederation of Ethiopian Trade Unions (CETU)",
-    sector: "Labor Relations & Social Dialogue",
-    tier: "Tripartite Social Partner",
-    logo: "/images/etef_logo.png",
-    description: "Joint collective bargaining conciliation, occupational health, and driver labor peace.",
+    id: "esl",
+    name: "Ethiopian Shipping and Logistics",
+    sector: "Multimodal & Maritime Corridor",
+    tier: "Commercial Partner",
+    logo: "/images/sponsors/partner_esl.png",
+    description: "Dry port container turnaround coordination and multimodal transport integration.",
     since: "2018",
-    accordType: "Tripartite Accord",
+    accordType: "Logistics Accord",
     status: "Published"
   }
 ];
@@ -619,68 +681,68 @@ export const defaultContent: ContentSettings = {
   proclamationTextEng: "FDRE Constitution Art. 31 • Proclamation No. 1156/2012 • Ginbot 4, 2010 E.C. Certified",
   proclamationTextAm: "በኢ.ፌ.ዲ.ሪ. ሕገ-መንግሥት አንቀጽ 31 እና በአሠሪና ሠራተኛ ጉዳይ አዋጅ 1156/2012 መሠረት ግንቦት 4 ቀን 2010 ዓ.ም. የተመዘገበ",
   statMembers: "6,652+",
-  statAssociations: "17",
-  statUnions: "39",
+  statAssociations: "17+",
+  statUnions: "39+",
   statDate: "May 12, 2018",
-  contactEmail: "info@etef.org.et",
-  contactPhone: "+251 11 550 4040",
-  contactAddress: "Kirkos Sub-City, Commercial Building 4th Floor, Addis Ababa, Ethiopia",
-  supportHours: "Monday - Friday: 8:30 AM - 5:30 PM (EAT)",
-  logoUrl: "/favicon.png",
+  contactEmail: "etef@etef.org.et",
+  contactPhone: "+251 980724573",
+  contactAddress: "Headquarters Shager City Building, 3rd Floor, B-No: 301 Akaki Kality, Addis Ababa Ethiopia",
+  supportHours: "Monday - Friday: 8:30 AM - 5:30 PM",
+  logoUrl: "/images/etef_logo_round.png",
   faviconUrl: "/favicon.png",
-  facebookUrl: "https://facebook.com/etef.ethiopia",
-  telegramUrl: "https://t.me/etef_official",
-  linkedinUrl: "https://linkedin.com/company/etef-ethiopia",
-  twitterUrl: "https://twitter.com/etef_ethiopia"
+  facebookUrl: "https://facebook.com",
+  telegramUrl: "https://t.me",
+  linkedinUrl: "https://linkedin.com",
+  twitterUrl: "https://x.com"
 };
 
 export const defaultServices: ServiceItem[] = [
   {
-    id: "srv-1",
-    title: "Legal Representation & Court Defense",
-    description: "Defending member transport employers before judicial courts, tribunals, and ministerial arbitration boards.",
+    id: "advocacy-lobby",
+    title: "Legal Representation & Court Advocacy",
+    description: "Represents employers before judicial courts and administrative tribunals, preventing disputes and defending carrier rights.",
+    icon: "fa-handshake",
+    category: "Advocacy & Lobby",
+    status: "Published"
+  },
+  {
+    id: "industrial-relations",
+    title: "Industrial Relations & Collective Bargaining",
+    description: "Advises and represents employers during Collective Agreement negotiations and facilitates peaceful tripartite social dialogue.",
+    icon: "fa-users",
+    category: "Industrial Relations",
+    status: "Published"
+  },
+  {
+    id: "global-linkages",
+    title: "Exhibitions, Symposiums & Industry Linkages",
+    description: "Conducts national and international exhibitions, symposiums, and domestic and international experience-sharing programs.",
+    icon: "fa-globe",
+    category: "Global Linkages",
+    status: "Published"
+  },
+  {
+    id: "regulatory-reform",
+    title: "Policy Input & Law Enactment",
+    description: "Participates in drafting national policies, proclamations, and directives to protect employers' constitutional rights.",
     icon: "fa-scale-balanced",
-    category: "Legal & Advocacy",
+    category: "Regulatory Reform",
     status: "Published"
   },
   {
-    id: "srv-2",
-    title: "Collective Bargaining & Labor Conciliation",
-    description: "Structured negotiations under Proclamation 1156/2012 fostering workplace stability and commercial viability.",
-    icon: "fa-gavel",
-    category: "Labor Relations",
+    id: "trainings",
+    title: "Professional Capacity Building & Workforce Training",
+    description: "Delivers accredited trainings on Management, Kaizen, Labor Law, Good Governance, and technical fleet safety.",
+    icon: "fa-chalkboard-user",
+    category: "Trainings & Capacity",
     status: "Published"
   },
   {
-    id: "srv-3",
-    title: "Court Representation & Legal Advisory",
-    description: "Direct representation before judicial courts, collective agreement advisory, and legal defense of transport employers.",
-    icon: "fa-scale-balanced",
-    category: "Legal & Advocacy",
-    status: "Published"
-  },
-  {
-    id: "srv-4",
-    title: "Executive Training & Capacity Building",
-    description: "Accredited curriculum in fleet telematics, commercial defensive driving, cold-chain operations, and HAZMAT safety.",
-    icon: "fa-graduation-cap",
-    category: "Training",
-    status: "Published"
-  },
-  {
-    id: "srv-5",
-    title: "Policy Reform & Tariff Modernization",
-    description: "Empirical rate advocacy, tariff reviews with federal commissions, and import duty relief on spare parts.",
-    icon: "fa-coins",
-    category: "Policy",
-    status: "Published"
-  },
-  {
-    id: "srv-6",
-    title: "Cross-Border Transit Protocols",
-    description: "Reciprocal bilateral transit permits, COMESA Yellow Card insurance, and harmonized axle-load standards.",
-    icon: "fa-earth-africa",
-    category: "Regional Integration",
+    id: "sector-growth",
+    title: "Market Networking & Commercial Contracts",
+    description: "Promotes market networking, facilitates commercial contracts, and supports business planning for transport operators.",
+    icon: "fa-chart-line",
+    category: "Sector Growth",
     status: "Published"
   }
 ];
@@ -852,6 +914,49 @@ export const defaultLogs: AuditLogItem[] = [
 // Storage Helpers (Local Storage with Fallbacks)
 // ------------------------------------------
 
+const CMS_COLLECTION_KEYS = new Set([
+  "etef_heroes", "etef_hero_promotions", "etef_board", "etef_vacancies", "etef_news",
+  "etef_partners", "etef_services", "etef_faqs", "etef_documents", "etef_gallery",
+  "etef_about_sections", "etef_members", "etef_content",
+]);
+const CMS_API_BASE = (import.meta.env.VITE_API_BASE_URL || "/api/v1").replace(/\/$/, "");
+let adminCmsCsrfToken = "";
+const collectionWriteQueues = new Map<string, Promise<void>>();
+
+export function setAdminStoreCsrfToken(token: string | null): void {
+  adminCmsCsrfToken = token || "";
+}
+
+function dispatchCmsPersistenceError(key: string, message: string): void {
+  if (typeof window !== "undefined") {
+    window.dispatchEvent(new CustomEvent("etef:cms-persistence-error", { detail: { key, message } }));
+  }
+}
+
+async function persistCmsCollection(key: string, serialized: string): Promise<void> {
+  if (!adminCmsCsrfToken || !CMS_COLLECTION_KEYS.has(key)) return;
+  const previous = collectionWriteQueues.get(key) || Promise.resolve();
+  const next = previous.catch(() => undefined).then(async () => {
+    const response = await fetch(`${CMS_API_BASE}/admin/content-store/${encodeURIComponent(key)}`, {
+      method: "PUT",
+      credentials: "include",
+      headers: { "Content-Type": "application/json", "X-CSRF-Token": adminCmsCsrfToken },
+      body: JSON.stringify({ content: JSON.parse(serialized) }),
+    });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(data.message || `CMS save failed (${response.status})`);
+  });
+  collectionWriteQueues.set(key, next);
+  try {
+    await next;
+  } catch (error) {
+    const message = error instanceof Error ? error.message : "Unable to save CMS changes.";
+    console.error(`CMS collection persistence failed (${key}):`, error);
+    dispatchCmsPersistenceError(key, message);
+    throw error;
+  }
+}
+
 function load<T>(key: string, defaultVal: T): T {
   try {
     const raw = localStorage.getItem(key);
@@ -864,11 +969,186 @@ function load<T>(key: string, defaultVal: T): T {
 
 function save<T>(key: string, val: T): void {
   try {
-    localStorage.setItem(key, JSON.stringify(val));
+    const serialized = JSON.stringify(val);
+    localStorage.setItem(key, serialized);
+    if (CMS_COLLECTION_KEYS.has(key)) void persistCmsCollection(key, serialized).catch(() => undefined);
   } catch (e) {
     console.warn("Storage save failed for key " + key, e);
   }
 }
+
+export async function syncAdminStoreFromBackend(csrfToken: string): Promise<void> {
+  setAdminStoreCsrfToken(csrfToken);
+  const response = await fetch(`${CMS_API_BASE}/admin/content-store`, { credentials: "include" });
+  const payload = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error(payload.message || "Unable to load saved CMS content.");
+  const collections = payload.collections && typeof payload.collections === "object" ? payload.collections : {};
+
+  for (const key of CMS_COLLECTION_KEYS) {
+    if (Object.prototype.hasOwnProperty.call(collections, key)) {
+      localStorage.setItem(key, JSON.stringify(collections[key]));
+      continue;
+    }
+
+    // One-time migration of this browser's existing CMS content to the shared
+    // server store, without overwriting collections already saved remotely.
+    const legacyLocalValue = localStorage.getItem(key);
+    if (legacyLocalValue !== null) {
+      await persistCmsCollection(key, legacyLocalValue);
+    }
+  }
+}
+
+export const defaultDocuments: DocumentItem[] = [
+  {
+    id: "doc-proclamation-1156",
+    titleEng: "Labor Proclamation No. 1156/2019",
+    titleAm: "የአሠሪና ሠራተኛ ጉዳይ አዋጅ ቁጥር 1156/2011",
+    category: "Latest Proclamation",
+    fileUrl: "/documents/Labor_Proclamation_1156_2019.pdf",
+    size: "3.2 MB",
+    format: "PDF",
+    publishDate: "2019-09-05",
+    sortOrder: 1,
+    status: "Published"
+  },
+  {
+    id: "doc-membership-form",
+    titleEng: "Official ETEF Membership Registration Form",
+    titleAm: "ይፋዊ የኢትራአፌ የአባልነት መመዝገቢያ ቅጽ",
+    category: "Membership Rules",
+    fileUrl: "/public/ETEF-Membership-Form.pdf",
+    size: "1.4 MB",
+    format: "PDF",
+    publishDate: "2026-01-15",
+    sortOrder: 2,
+    status: "Published"
+  },
+  {
+    id: "doc-fdre-art31",
+    titleEng: "FDRE Constitution Article 31 & ILO Freedom of Association",
+    titleAm: "የኢፌዲሪ ሕገ-መንግሥት አንቀጽ 31 እና የመደራጀት መብት",
+    category: "Policies & Statements",
+    fileUrl: "/documents/Labor_Proclamation_1156_2019.pdf",
+    size: "1.8 MB",
+    format: "PDF",
+    publishDate: "2025-11-10",
+    sortOrder: 3,
+    status: "Published"
+  }
+];
+
+export const defaultGallery: GalleryItem[] = [
+  {
+    id: "gal-1",
+    titleEng: "ETEF Annual General Convention",
+    titleAm: "የኢትራአፌ አመታዊ ጠቅላላ ጉባዔ",
+    category: "General Assembly",
+    mediaType: "image",
+    mediaUrl: "/images/news_conference.jpg",
+    captionEng: "Uniting leaders representing 17 employers' associations across Ethiopia.",
+    captionAm: "ከ17 አባል ማኅበራት የተውጣጡ ተወካዮች የተሳተፉበት ታሪካዊ መድረክ።",
+    sortOrder: 1,
+    status: "Published"
+  },
+  {
+    id: "gal-2",
+    titleEng: "Nationwide Commercial Freight Network",
+    titleAm: "አገር አቀፍ የከባድ ጭነት ስምሪት",
+    category: "Fleet Operations",
+    mediaType: "image",
+    mediaUrl: "/images/fleet_convoys.jpg",
+    captionEng: "Heavy freight carriers ensuring vital economic distribution across regional hubs.",
+    captionAm: "የአባላት ተሽከርካሪዎች በዋና ዋና የንግድ መስመሮች ላይ የሚያደርጉት አስተማማኝ እንቅስቃሴ።",
+    sortOrder: 2,
+    status: "Published"
+  },
+  {
+    id: "gal-3",
+    titleEng: "Bipartite & Tripartite Consultations",
+    titleAm: "የሁለትዮሽና የሶስትዮሽ የፖሊሲ ውይይት",
+    category: "Social Dialogue",
+    mediaType: "image",
+    mediaUrl: "/images/news_association_meeting.jpg",
+    captionEng: "Constructive dialogue with federal authorities and trade unions.",
+    captionAm: "የአሠሪዎችን ፍላጎት ለማስጠበቅ ከመንግሥትና ከሠራተኛ ማኅበራት ጋር የተደረገ የምክክር መድረክ።",
+    sortOrder: 3,
+    status: "Published"
+  },
+  {
+    id: "gal-4",
+    titleEng: "Technical Workshop & Safety Training",
+    titleAm: "የሙያ ስልጠና እና የደህንነት አውደ ጥናት",
+    category: "Technical Training",
+    mediaType: "image",
+    mediaUrl: "/images/news_mechanic_tire.jpg",
+    captionEng: "Hands-on preventative maintenance and corridor safety workshops for member fleets.",
+    captionAm: "ለአባላት የቀረበ የቅድመ-ጉዞ ጥገናና የኮሪደር ደህንነት ስልጠና።",
+    sortOrder: 4,
+    status: "Published"
+  }
+];
+
+export const defaultAboutSections: AboutSectionItem[] = [
+  {
+    id: "background",
+    labelEng: "Background",
+    labelAm: "ቅድመ ታሪክ",
+    bodyEng: "Recognizing the need to move beyond operating individually, transporters initiated efforts to establish an organization by forming an organizing committee in 1993 E.C. Through their sustained efforts to secure government recognition, identify operational bottlenecks, and ensure their voices were heard, 39 associations founded the \"Dry Cargo Associations Union\" in Hidar 2009 E.C. (November 2016).",
+    bodyAm: "ትራንስፖርተሩ በተናጠል ከመንቀሳቀስ ይልቅ አስፈላጊነቱን በማመን ድርጅት የመመስረት ጥረቱን አደራጅ ኮሚቴ በማቋቋም በ1993 ዓ.ም. ጀመረ። 39 ማኅበራት በመንግሥት እውቅና እንዲያገኙ፣ ችግሮቻቸው ተለይተው እንዲታወቁና ድምፃቸው እንዲሰማ በመንቀሳቀስ «የደረቅ ጭነት ማኅበራት ኅብረት»ን በኅዳር ወር 2009 ዓ.ም. መሠረቱ።"
+  },
+  {
+    id: "establishment",
+    labelEng: "Establishment",
+    labelAm: "ምሥረታ",
+    bodyEng: "The Ethiopian Transport Employers' Federation was formally established by uniting 17 employers' associations—representing over 6,652 individual members—under the constitutional right to organize enshrined in Article 31 of the FDRE Constitution, the Labor Proclamation No. 1156/2012, and international conventions ratified by Ethiopia pursuant to Article 9, Sub-article 9.4.",
+    bodyAm: "የኢትዮጵያ ትራንስፖርት አሠሪዎች ፌዴሬሽን በኢ.ፌ.ዲ.ሪ. ሕገ መንግሥት አንቀጽ 31 የመደራጀት መብት መሠረት፣ በአሠሪና ሠራተኛ ጉዳይ አዋጅ ቁጥር 1156/2012 እንዲሁም ኢትዮጵያ በሕገ መንግሥቱ አንቀጽ 9 ንዑስ አንቀጽ 9.4 መሠረት የሕገ መንግሥቷ አካል በማድረግ ዕውቅና ሰጥታ በተቀበለቻቸውና ባጸደቀቻቸው ዓለም አቀፍ ኮንቬንሽኖች እና ሬኮማንዴሽኖች መሠረት በስሩ ከ6,652 በላይ አባላት ያሏቸውን 17 የአሠሪ ማኅበራትን በማቀፍ ተመስርቷል።"
+  },
+  {
+    id: "vision",
+    labelEng: "Our Vision",
+    labelAm: "ራዕያችን",
+    bodyEng: "To become a strong and influential representative within Ethiopia's transport sector.",
+    bodyAm: "በኢትዮጵያ የትራንስፖርት ዘርፍ ጠንካራ እና ተደማጭ ወኪል ሆኖ ማየት።"
+  },
+  {
+    id: "mission",
+    labelEng: "Our Mission",
+    labelAm: "ተልዕኳችን",
+    bodyEng: "To ensure industrial peace and the effectiveness and efficiency of operations, the Ethiopian Transport Employers' Federation works to safeguard the legal, economic, and other rights of its members.",
+    bodyAm: "የኢትዮጵያ ትራንስፖርት አሠሪዎች ፌዴሬሽን የኢንዱስትሪው ሰላም እንዲረጋገጥና ሥራዎች ውጤታማና ቀልጣፋ እንዲሆኑ የአባላቱን ሕጋዊ፣ ምጣኔ-ሃብታዊ እና ሌሎች መብቶቻቸውን ለማስከበር በትኩረት ይሠራል።"
+  },
+  {
+    id: "goal",
+    labelEng: "Strategic Goal",
+    labelAm: "ስልታዊ ግብ",
+    bodyEng: "Beyond advocating for the rights and interests of its members, to leave a lasting mark and play a significant role in the country's economic, social, political, and historical development.",
+    bodyAm: "በኢትዮጵያ ትራንስፖርት ዘርፍ የተሰማሩ አባላቱን መብትና ጥቅም ከማስከበር ባለፈ በሃገራችን ምጣኔ-ሃብታዊ፣ ማህበራዊ፣ ፖለቲካዊ እና ታሪካዊ እድገት ላይ የራሱን አሻራ ማሳረፍና ጉልህ ሚና መጫወት።"
+  }
+];
+
+export const defaultInquiries: ContactInquiryItem[] = [
+  {
+    id: "inq-sample-1",
+    fullName: "Abebe Bikila Transport PLC",
+    email: "operations@abebetrans.et",
+    phone: "+251 911 452 108",
+    subject: "Association Membership Affiliation Inquiry",
+    message: "We operate 38 heavy dry cargo trucks on the Modjo-Djibouti corridor and would like to affiliate with ETEF.",
+    status: "New",
+    submittedAt: "2026-10-05 09:30"
+  },
+  {
+    id: "inq-sample-2",
+    fullName: "Selam Intercity Bus Syndicate",
+    email: "legal@selambus.et",
+    phone: "+251 912 889 341",
+    subject: "Collective Bargaining Advisory Request",
+    message: "Requesting legal representation consultation ahead of our Q4 collective agreement renewal.",
+    status: "Read",
+    submittedAt: "2026-10-03 14:15"
+  }
+];
 
 export const defaultHeroPromotions: HeroPromotionItem[] = [
   {
@@ -1235,7 +1515,7 @@ export const adminStore = {
   },
 
   getFaqs(): FaqItem[] {
-    return load<FaqItem[]>("etef_faqs", defaultFaqs);
+    return load<FaqItem[]>("etef_faqs", defaultFaqs).sort((a, b) => (a.sortOrder ?? 99) - (b.sortOrder ?? 99));
   },
   saveFaqs(items: FaqItem[]): void {
     save("etef_faqs", items);
@@ -1272,6 +1552,112 @@ export const adminStore = {
     this.saveFaqs(list);
     this.addLog("FAQs", "STATUS_CHANGE", `FAQ '${item.question}' set to ${item.status}`);
     return item.status;
+  },
+
+  getDocuments(): DocumentItem[] {
+    return load<DocumentItem[]>("etef_documents", defaultDocuments).sort((a, b) => (a.sortOrder ?? 99) - (b.sortOrder ?? 99));
+  },
+  saveDocuments(items: DocumentItem[]): void {
+    save("etef_documents", items);
+  },
+  addDocument(item: DocumentItem): void {
+    const list = this.getDocuments();
+    list.unshift(item);
+    this.saveDocuments(list);
+    this.addLog("Documents", "CREATE", `Document '${item.titleEng}' added`);
+  },
+  updateDocument(id: string, updates: Partial<DocumentItem>): DocumentItem | null {
+    const list = this.getDocuments();
+    const idx = list.findIndex(d => d.id === id);
+    if (idx === -1) return null;
+    list[idx] = { ...list[idx], ...updates };
+    this.saveDocuments(list);
+    this.addLog("Documents", "UPDATE", `Document '${list[idx].titleEng}' updated`);
+    return list[idx];
+  },
+  deleteDocument(id: string): boolean {
+    const list = this.getDocuments();
+    const item = list.find(d => d.id === id);
+    if (!item) return false;
+    this.saveDocuments(list.filter(d => d.id !== id));
+    this.addLog("Documents", "DELETE", `Document '${item.titleEng}' deleted`);
+    return true;
+  },
+
+  getGallery(): GalleryItem[] {
+    return load<GalleryItem[]>("etef_gallery", defaultGallery).sort((a, b) => (a.sortOrder ?? 99) - (b.sortOrder ?? 99));
+  },
+  saveGallery(items: GalleryItem[]): void {
+    save("etef_gallery", items);
+  },
+  addGalleryItem(item: GalleryItem): void {
+    const list = this.getGallery();
+    list.unshift(item);
+    this.saveGallery(list);
+    this.addLog("Gallery", "CREATE", `Gallery item '${item.titleEng}' added`);
+  },
+  updateGalleryItem(id: string, updates: Partial<GalleryItem>): GalleryItem | null {
+    const list = this.getGallery();
+    const idx = list.findIndex(g => g.id === id);
+    if (idx === -1) return null;
+    list[idx] = { ...list[idx], ...updates };
+    this.saveGallery(list);
+    this.addLog("Gallery", "UPDATE", `Gallery item '${list[idx].titleEng}' updated`);
+    return list[idx];
+  },
+  deleteGalleryItem(id: string): boolean {
+    const list = this.getGallery();
+    const item = list.find(g => g.id === id);
+    if (!item) return false;
+    this.saveGallery(list.filter(g => g.id !== id));
+    this.addLog("Gallery", "DELETE", `Gallery item '${item.titleEng}' deleted`);
+    return true;
+  },
+
+  getAboutSections(): AboutSectionItem[] {
+    return load<AboutSectionItem[]>("etef_about_sections", defaultAboutSections);
+  },
+  saveAboutSections(items: AboutSectionItem[]): void {
+    save("etef_about_sections", items);
+  },
+  updateAboutSection(id: AboutSectionItem["id"], updates: Partial<AboutSectionItem>): AboutSectionItem | null {
+    const list = this.getAboutSections();
+    const idx = list.findIndex(s => s.id === id);
+    if (idx === -1) return null;
+    list[idx] = { ...list[idx], ...updates };
+    this.saveAboutSections(list);
+    this.addLog("About", "UPDATE", `About section '${list[idx].labelEng}' updated`);
+    return list[idx];
+  },
+
+  getInquiries(): ContactInquiryItem[] {
+    return load<ContactInquiryItem[]>("etef_inquiries", defaultInquiries);
+  },
+  saveInquiries(items: ContactInquiryItem[]): void {
+    save("etef_inquiries", items);
+  },
+  addInquiry(item: ContactInquiryItem): void {
+    const list = this.getInquiries();
+    list.unshift(item);
+    this.saveInquiries(list);
+    this.addLog("Inquiries", "CREATE", `New contact inquiry from '${item.fullName}'`);
+  },
+  updateInquiry(id: string, updates: Partial<ContactInquiryItem>): ContactInquiryItem | null {
+    const list = this.getInquiries();
+    const idx = list.findIndex(i => i.id === id);
+    if (idx === -1) return null;
+    list[idx] = { ...list[idx], ...updates };
+    this.saveInquiries(list);
+    this.addLog("Inquiries", "UPDATE", `Inquiry from '${list[idx].fullName}' marked ${list[idx].status}`);
+    return list[idx];
+  },
+  deleteInquiry(id: string): boolean {
+    const list = this.getInquiries();
+    const item = list.find(i => i.id === id);
+    if (!item) return false;
+    this.saveInquiries(list.filter(i => i.id !== id));
+    this.addLog("Inquiries", "DELETE", `Inquiry from '${item.fullName}' deleted`);
+    return true;
   },
 
   getMembers(): MemberItem[] {
@@ -1332,7 +1718,20 @@ export const adminStore = {
 
 
   getContent(): ContentSettings {
-    return load<ContentSettings>("etef_content", defaultContent);
+    const c = load<ContentSettings>("etef_content", defaultContent);
+    let migrated = false;
+    const addr = String(c.contactAddress || "");
+    if (!addr || /kirkos/i.test(addr) || /commercial building/i.test(addr) || addr.trim() === "Addis Ababa, Ethiopia") {
+      c.contactAddress = defaultContent.contactAddress;
+      migrated = true;
+    }
+    const ph = String(c.contactPhone || "");
+    if (!ph || /550\s*4040/i.test(ph) || /550\s*4880/i.test(ph) || /4717787/i.test(ph) || ph.trim() === "+251 980 724 573") {
+      c.contactPhone = defaultContent.contactPhone;
+      migrated = true;
+    }
+    if (migrated) save("etef_content", c);
+    return c;
   },
   saveContent(settings: ContentSettings): void {
     save("etef_content", settings);
@@ -1366,12 +1765,20 @@ export const adminStore = {
     this.saveLogs([]);
   },
 
-  // Synchronize dynamic collections from backend PostgreSQL database
+  // Synchronize published collections from PostgreSQL before rendering public pages.
   async syncFromBackend(): Promise<void> {
     try {
+      const storeRes = await fetch(`${CMS_API_BASE}/public/content-store`).then(r => r.ok ? r.json() : null).catch(() => null);
+      const remoteCollections = storeRes?.collections && typeof storeRes.collections === "object" ? storeRes.collections : {};
+      for (const [key, value] of Object.entries(remoteCollections)) {
+        if (CMS_COLLECTION_KEYS.has(key)) localStorage.setItem(key, JSON.stringify(value));
+      }
+
+      // Existing normalized tables remain the fallback for collections not yet
+      // migrated into the unified page CMS store.
       // 1. FAQs from backend
-      const faqsRes = await fetch("/api/v1/faqs").then(r => r.ok ? r.json() : null).catch(() => null);
-      if (faqsRes?.items && Array.isArray(faqsRes.items) && faqsRes.items.length > 0) {
+      const faqsRes = await fetch(`${CMS_API_BASE}/faqs`).then(r => r.ok ? r.json() : null).catch(() => null);
+      if (!Object.prototype.hasOwnProperty.call(remoteCollections, "etef_faqs") && faqsRes?.items && Array.isArray(faqsRes.items) && faqsRes.items.length > 0) {
         const backendFaqs: FaqItem[] = faqsRes.items.map((f: any) => ({
           id: String(f.id),
           question: f.question_en || f.question_am || "",
@@ -1383,8 +1790,8 @@ export const adminStore = {
       }
 
       // 2. Vacancies from backend
-      const vacRes = await fetch("/api/v1/vacancies").then(r => r.ok ? r.json() : null).catch(() => null);
-      if (vacRes?.items && Array.isArray(vacRes.items) && vacRes.items.length > 0) {
+      const vacRes = await fetch(`${CMS_API_BASE}/vacancies`).then(r => r.ok ? r.json() : null).catch(() => null);
+      if (!Object.prototype.hasOwnProperty.call(remoteCollections, "etef_vacancies") && vacRes?.items && Array.isArray(vacRes.items) && vacRes.items.length > 0) {
         const backendVacancies: VacancyItem[] = vacRes.items.map((v: any) => ({
           id: String(v.id),
           title: v.title_en || v.title_am || "",
@@ -1401,8 +1808,8 @@ export const adminStore = {
       }
 
       // 3. News from backend
-      const newsRes = await fetch("/api/v1/news").then(r => r.ok ? r.json() : null).catch(() => null);
-      if (newsRes?.items && Array.isArray(newsRes.items) && newsRes.items.length > 0) {
+      const newsRes = await fetch(`${CMS_API_BASE}/news`).then(r => r.ok ? r.json() : null).catch(() => null);
+      if (!Object.prototype.hasOwnProperty.call(remoteCollections, "etef_news") && newsRes?.items && Array.isArray(newsRes.items) && newsRes.items.length > 0) {
         const backendNews: NewsItem[] = newsRes.items.map((n: any) => ({
           id: String(n.id),
           title: n.title_en || n.title_am || "",
@@ -1419,8 +1826,8 @@ export const adminStore = {
       }
 
       // 4. Partners from backend
-      const partRes = await fetch("/api/v1/partners").then(r => r.ok ? r.json() : null).catch(() => null);
-      if (partRes?.items && Array.isArray(partRes.items) && partRes.items.length > 0) {
+      const partRes = await fetch(`${CMS_API_BASE}/partners`).then(r => r.ok ? r.json() : null).catch(() => null);
+      if (!Object.prototype.hasOwnProperty.call(remoteCollections, "etef_partners") && partRes?.items && Array.isArray(partRes.items) && partRes.items.length > 0) {
         const backendPartners: PartnerItem[] = partRes.items.map((p: any) => ({
           id: String(p.id),
           name: p.name_en || p.name_am || p.name,
@@ -1436,8 +1843,8 @@ export const adminStore = {
       }
 
       // 5. Site Settings from backend
-      const settingsRes = await fetch("/api/v1/settings").then(r => r.ok ? r.json() : null).catch(() => null);
-      if (settingsRes?.settings) {
+      const settingsRes = await fetch(`${CMS_API_BASE}/settings`).then(r => r.ok ? r.json() : null).catch(() => null);
+      if (settingsRes?.settings && !Object.prototype.hasOwnProperty.call(remoteCollections, "etef_content")) {
         const currentContent = this.getContent();
         if (settingsRes.settings.organization_email) currentContent.contactEmail = settingsRes.settings.organization_email;
         if (settingsRes.settings.facebook_url) currentContent.facebookUrl = settingsRes.settings.facebook_url;
@@ -1496,8 +1903,21 @@ export const adminStore = {
       }
     }
 
-    // 2. Board of Directors hydration on /about
+    // 2. Board of Directors & About Sections hydration on /about
     if (pathname === "/about") {
+      if (localStorage.getItem("etef_about_sections")) {
+        this.getAboutSections().forEach((sec) => {
+          const el =
+            document.querySelector<HTMLElement>(`[data-about-body="${sec.id}"]`) ||
+            (sec.id === "background"
+              ? document.querySelector<HTMLElement>("#history p:nth-of-type(1)")
+              : sec.id === "establishment"
+              ? document.querySelector<HTMLElement>("#history p:nth-of-type(2)")
+              : null);
+          const text = isAm ? (sec.bodyAm || sec.bodyEng) : sec.bodyEng;
+          if (el && text) el.textContent = text;
+        });
+      }
       const boardContainer = document.querySelector<HTMLElement>("#leadership-section .grid");
       if (boardContainer) {
         const board = this.getBoard();
@@ -1550,7 +1970,11 @@ export const adminStore = {
     if (content) {
       document.querySelectorAll<HTMLElement>(".footer-contact-phone").forEach(el => el.textContent = content.contactPhone);
       document.querySelectorAll<HTMLElement>(".footer-contact-email").forEach(el => el.textContent = content.contactEmail);
-      document.querySelectorAll<HTMLElement>(".footer-contact-address").forEach(el => el.textContent = content.contactAddress);
+      const addressText =
+        isAm && content.contactAddress === defaultContent.contactAddress
+          ? "ዋናው መሥሪያ ቤት፤ ሸገር ሲቲ ሕንፃ፣ 3ኛ ፎቅ፣ ቢሮ ቁ. 301፣ አቃቂ ቃሊቲ፣ አዲስ አበባ ኢትዮጵያ"
+          : content.contactAddress;
+      document.querySelectorAll<HTMLElement>(".footer-contact-address").forEach(el => el.textContent = addressText);
       
       // Update federation logos if customized
       if (content.logoUrl) {
@@ -1585,21 +2009,23 @@ export const adminStore = {
       const homeNewsGrid = document.querySelector<HTMLElement>("main > section:nth-of-type(2) .grid");
       const publishedNews = this.getNews().filter(n => n.status === "Published").slice(0, 4);
       if (homeNewsGrid && publishedNews.length > 0) {
-        homeNewsGrid.innerHTML = publishedNews.map(n => `
+        homeNewsGrid.innerHTML = publishedNews.map(n => {
+          const title = isAm ? (n.titleAm || n.title) : n.title;
+          return `
           <article class="bg-white rounded-[3px] overflow-hidden shadow-xs flex flex-col group hover:-translate-y-1 transition-transform cursor-pointer article-modal-trigger" data-article-id="${n.id}">
             <div class="aspect-[16/10] overflow-hidden bg-slate-100">
-              <img src="${n.image || "/images/news_conference.jpg"}" alt="${n.title}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />
+              <img src="${n.image || "/images/news_conference.jpg"}" alt="${title}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />
             </div>
             <div class="bg-[#00158a] text-white p-2.5 sm:p-4 flex-1 flex flex-col justify-start min-h-[78px] sm:min-h-[112px]">
               <span class="text-[9px] sm:text-[10.5px] font-medium text-blue-100/95 block mb-1 sm:mb-1.5 truncate">
                 ${n.category} • ${n.publishDate}
               </span>
               <p class="text-[10.5px] sm:text-xs font-medium leading-[1.35] sm:leading-[1.45] line-clamp-3">
-                ${n.title}
+                ${title}
               </p>
             </div>
-          </article>
-        `).join("");
+          </article>`;
+        }).join("");
       }
     }
 
@@ -1608,10 +2034,13 @@ export const adminStore = {
       const newsGrid = document.querySelector<HTMLElement>("#news-section .grid");
       const publishedNews = this.getNews().filter(n => n.status === "Published");
       if (newsGrid && publishedNews.length > 0) {
-        newsGrid.innerHTML = publishedNews.map(n => `
+        newsGrid.innerHTML = publishedNews.map(n => {
+          const title = isAm ? (n.titleAm || n.title) : n.title;
+          const content = isAm ? (n.contentAm || n.content) : n.content;
+          return `
           <article data-article-id="${n.id}" data-category="all" class="news-card article-modal-trigger bg-white rounded-[3px] border border-slate-200/90 shadow-xs hover:shadow-md transition overflow-hidden flex flex-col group cursor-pointer">
             <div class="h-44 overflow-hidden bg-slate-100 relative">
-              <img src="${n.image || "/images/news_conference.jpg"}" alt="${n.title}" class="w-full h-full object-cover group-hover:scale-105 transition duration-500" />
+              <img src="${n.image || "/images/news_conference.jpg"}" alt="${title}" class="w-full h-full object-cover group-hover:scale-105 transition duration-500" />
             </div>
             <div class="p-5 flex flex-col flex-grow justify-between">
               <div>
@@ -1621,10 +2050,10 @@ export const adminStore = {
                   <span class="text-slate-400">${n.publishDate}</span>
                 </div>
                 <h3 class="text-sm font-bold text-slate-900 mb-2 group-hover:text-[#2563eb] transition leading-snug">
-                  ${n.title}
+                  ${title}
                 </h3>
                 <p class="text-slate-600 text-xs line-clamp-2 leading-relaxed mb-4">
-                  ${n.content}
+                  ${content}
                 </p>
               </div>
               <button type="button" data-article-id="${n.id}" class="article-modal-trigger text-[#2563eb] text-xs font-bold inline-flex items-center gap-1.5 hover:text-[#1d4ed8] transition w-max bg-transparent border-none p-0 cursor-pointer">
@@ -1632,8 +2061,8 @@ export const adminStore = {
                 <i class="fa-solid fa-arrow-right text-[10px] group-hover:translate-x-1 transition-transform"></i>
               </button>
             </div>
-          </article>
-        `).join("");
+          </article>`;
+        }).join("");
       }
     }
 
@@ -1641,18 +2070,26 @@ export const adminStore = {
     if ((pathname === "/vacancies" || pathname === "/vacancy") && localStorage.getItem("etef_vacancies")) {
       const firstCard = document.querySelector<HTMLElement>(".job-listing-card");
       const listContainer = firstCard?.parentElement;
-      const activeVacancies = this.getVacancies().filter(v => v.status === "Active");
+      const todayMs = new Date().setHours(0, 0, 0, 0);
+      const activeVacancies = this.getVacancies().filter(v => {
+        if (v.status !== "Active") return false;
+        const dl = Date.parse(v.deadline);
+        return Number.isNaN(dl) || dl >= todayMs;
+      });
       if (listContainer && activeVacancies.length > 0) {
-        listContainer.innerHTML = activeVacancies.map(v => `
+        listContainer.innerHTML = activeVacancies.map(v => {
+          const title = isAm ? (v.titleAm || v.title) : v.title;
+          const overview = isAm ? (v.overviewAm || v.overview) : v.overview;
+          return `
           <div data-category="all" data-employer="etef" class="job-listing-card bg-white rounded-[3px] border border-slate-200 p-6 hover:border-primary-300 hover:shadow-md transition-all group flex flex-col sm:flex-row sm:items-center justify-between gap-6 cursor-pointer relative overflow-hidden">
             <div class="absolute left-0 top-0 bottom-0 w-1 bg-primary-600 opacity-0 group-hover:opacity-100 transition-opacity"></div>
             <div class="flex-grow">
               <div class="flex items-center gap-3 mb-2">
-                <span class="bg-primary-50 text-primary-700 border border-primary-100 text-xs font-bold px-2.5 py-1 rounded-[3px]">${v.category}</span>
+                <span class="bg-primary-50 text-primary-700 border border-primary-100 text-xs font-bold px-2.5 py-1 rounded-[3px]">${v.department || v.category}</span>
                 <span class="text-slate-400 text-sm flex items-center gap-1"><i class="fa-regular fa-clock"></i> ${v.type}</span>
               </div>
-              <h3 class="text-xl font-bold text-slate-900 mb-1 group-hover:text-primary-600 transition-colors">${v.title}</h3>
-              <p class="text-sm font-medium text-slate-700 mb-2">${v.overview}</p>
+              <h3 class="text-xl font-bold text-slate-900 mb-1 group-hover:text-primary-600 transition-colors">${title}</h3>
+              <p class="text-sm font-medium text-slate-700 mb-2">${overview}</p>
               <div class="flex flex-wrap gap-4 text-sm text-slate-500">
                 <span class="flex items-center gap-1.5"><i class="fa-solid fa-location-dot"></i> ${v.station}</span>
                 <span class="flex items-center gap-1.5"><i class="fa-solid fa-money-bill-wave"></i> ${v.salary}</span>
@@ -1664,8 +2101,8 @@ export const adminStore = {
                 ${isAm ? "ዝርዝር ይመልከቱ" : "View Details"}
               </button>
             </div>
-          </div>
-        `).join("");
+          </div>`;
+        }).join("");
       }
     }
 
@@ -1695,18 +2132,120 @@ export const adminStore = {
       const faqList = document.querySelector<HTMLElement>("#faq-accordion-list");
       const publishedFaqs = this.getFaqs().filter(f => f.status === "Published");
       if (faqList && publishedFaqs.length > 0) {
-        faqList.innerHTML = publishedFaqs.map((f, idx) => `
+        faqList.innerHTML = publishedFaqs.map((f, idx) => {
+          const question = isAm ? (f.questionAm || f.question) : f.question;
+          const answer = isAm ? (f.answerAm || f.answer) : f.answer;
+          return `
           <div data-category="${f.category.toLowerCase()}" class="faq-item bg-white rounded-[3px] border border-slate-200/90 shadow-2xs overflow-hidden transition-all duration-200">
             <button type="button" class="faq-accordion-header w-full text-left p-4 sm:p-5 flex items-center justify-between gap-4 hover:bg-slate-50/70 transition cursor-pointer border-none bg-transparent">
-              <span class="text-xs sm:text-sm font-bold text-slate-900 leading-snug">${f.question}</span>
+              <span class="text-xs sm:text-sm font-bold text-slate-900 leading-snug">${question}</span>
               <div class="faq-icon w-7 h-7 rounded-full ${idx === 0 ? "bg-blue-50 text-[#2563eb]" : "bg-slate-100 text-slate-500"} flex items-center justify-center shrink-0 transition-transform duration-200">
                 <i class="fa-solid ${idx === 0 ? "fa-chevron-up" : "fa-chevron-down"} text-xs"></i>
               </div>
             </button>
             <div class="faq-accordion-content ${idx === 0 ? "" : "hidden "}px-4 sm:px-5 pb-5 pt-1 text-slate-600 text-xs sm:text-sm leading-relaxed border-t border-slate-100">
-              ${f.answer}
+              ${answer}
+            </div>
+          </div>`;
+        }).join("");
+      }
+    }
+
+    // 9. Hydrate Services page if customized by Admin
+    if ((pathname === "/services" || pathname === "/service") && localStorage.getItem("etef_services")) {
+      const servicesGrid = document.querySelector<HTMLElement>("#core-services .grid");
+      const publishedServices = this.getServices().filter(s => s.status === "Published");
+      const imageMap: Record<string, string> = {
+        "advocacy-lobby": "/images/advocacyh.webp",
+        "industrial-relations": "/images/Collective Bargaining & Social Dialogue.webp",
+        "global-linkages": "/images/Exhibitions & Experience Sharing.webp",
+        "regulatory-reform": "/images/Policy Input & Law Enactment.jpg",
+        "trainings": "/images/Professional Capacity Building.png",
+        "sector-growth": "/images/Market Networking & Commercial Contracts.webp"
+      };
+      if (servicesGrid && publishedServices.length > 0) {
+        servicesGrid.innerHTML = publishedServices.map(s => {
+          const imgSrc = imageMap[s.id] || "/images/advocacyh.webp";
+          const href = imageMap[s.id] ? `/services/${s.id}` : "/services#core-services";
+          const title = isAm ? (s.titleAm || s.title) : s.title;
+          const desc = isAm ? (s.descriptionAm || s.description) : s.description;
+          return `
+            <a href="${href}" class="etef-hover-card bg-white rounded-[3px] overflow-hidden border border-slate-200/80 shadow-xs flex flex-col group no-underline">
+              <div class="h-36 sm:h-40 overflow-hidden bg-slate-100 relative">
+                <img src="${imgSrc}" alt="${title}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />
+                <div class="absolute top-3 right-3 bg-white/90 backdrop-blur-xs rounded-[3px] px-2.5 py-1 text-[10px] font-bold text-[#00158a] shadow-xs">
+                  <i class="fa-solid ${s.icon || "fa-briefcase"} mr-1"></i> ${s.category}
+                </div>
+              </div>
+              <div class="p-5 flex-1 flex flex-col justify-between">
+                <div>
+                  <h3 class="text-base font-bold text-[#00158a] mb-1 group-hover:text-[#091f8e] transition">${title}</h3>
+                  <p class="text-xs text-slate-500 font-medium leading-relaxed mb-3">${desc}</p>
+                </div>
+                <div class="pt-2 border-t border-slate-100 flex items-center justify-between text-xs font-bold text-[#00158a]">
+                  <span>${isAm ? "ዝርዝር ይመልከቱ" : "Learn More"}</span>
+                  <i class="fa-solid fa-arrow-right group-hover:translate-x-1 transition-transform"></i>
+                </div>
+              </div>
+            </a>
+          `;
+        }).join("");
+      }
+    }
+
+    // 10. Hydrate Gallery page if customized by Admin
+    if (pathname === "/gallery" && localStorage.getItem("etef_gallery")) {
+      const galGrid = document.querySelector<HTMLElement>("#etef-gallery-grid");
+      const publishedGal = this.getGallery().filter(g => g.status === "Published");
+      if (galGrid && publishedGal.length > 0) {
+        galGrid.innerHTML = publishedGal.map(g => `
+          <div class="etef-hover-card bg-white rounded-[3px] overflow-hidden border border-slate-200/90 shadow-xs transition group">
+            <div class="h-52 overflow-hidden bg-slate-100 relative">
+              ${
+                g.mediaType === "video"
+                  ? `<video src="${g.mediaUrl}" controls muted playsinline class="w-full h-full object-cover"></video>`
+                  : `<img src="${g.mediaUrl || "/images/news_conference.jpg"}" alt="${isAm ? g.titleAm : g.titleEng}" class="w-full h-full object-cover group-hover:scale-105 transition duration-300" />`
+              }
+              <div class="absolute top-3 right-3 bg-white/90 backdrop-blur-xs rounded-[3px] px-2.5 py-1 text-[10px] font-bold text-[#00158a] shadow-xs">
+                ${g.category}
+              </div>
+            </div>
+            <div class="p-5">
+              <h3 class="text-sm font-bold text-slate-900 mb-1 group-hover:text-[#00158a] transition">
+                ${isAm ? (g.titleAm || g.titleEng) : g.titleEng}
+              </h3>
+              <p class="text-xs text-slate-500 font-normal leading-relaxed">
+                ${isAm ? (g.captionAm || g.captionEng) : g.captionEng}
+              </p>
             </div>
           </div>
+        `).join("");
+      }
+    }
+
+    // 11. Hydrate Documents page custom additions if customized by Admin
+    if ((pathname === "/documents" || pathname === "/document" || pathname === "/resources" || pathname === "/resource") && localStorage.getItem("etef_documents")) {
+      const mount = document.querySelector<HTMLElement>("#latest-proclamation");
+      const customDocs = this.getDocuments().filter(d => d.status === "Published");
+      if (mount && customDocs.length > 0) {
+        let existingCustom = document.getElementById("admin-custom-documents-list");
+        if (!existingCustom) {
+          existingCustom = document.createElement("div");
+          existingCustom.id = "admin-custom-documents-list";
+          existingCustom.className = "mt-6 grid grid-cols-1 sm:grid-cols-2 gap-4";
+          mount.appendChild(existingCustom);
+        }
+        existingCustom.innerHTML = customDocs.map(d => `
+          <a href="/download-status?file=${encodeURIComponent(d.fileUrl)}&title=${encodeURIComponent(isAm ? (d.titleAm || d.titleEng) : d.titleEng)}&category=${encodeURIComponent(d.category)}&size=${encodeURIComponent(d.size)}&format=${encodeURIComponent(d.format)}" class="etef-hover-card bg-white border border-slate-200 rounded-[3px] p-4 flex items-center justify-between gap-3 no-underline">
+            <div class="min-w-0">
+              <span class="inline-block text-[10px] font-bold uppercase text-[#00158a] mb-0.5">${d.category} • ${d.format}</span>
+              <h4 class="text-xs sm:text-sm font-bold text-slate-900 truncate">${isAm ? (d.titleAm || d.titleEng) : d.titleEng}</h4>
+              <span class="text-[11px] text-slate-500">${d.size} • ${d.publishDate}</span>
+            </div>
+            <span class="px-3 py-1.5 rounded-[3px] bg-[#00158a] text-white text-xs font-bold shrink-0">
+              ${isAm ? "አውርድ" : "Download"}
+            </span>
+          </a>
         `).join("");
       }
     }

@@ -39,9 +39,9 @@ export default function Navigation() {
             </span>
           </div>
           <div className="flex items-center gap-6">
-            <a href="tel:+251115504880" className="flex items-center gap-1.5 hover:text-white transition-colors">
+            <a href="tel:+251980724573" className="flex items-center gap-1.5 hover:text-white transition-colors">
               <Phone className="w-3 h-3 text-blue-300" />
-              <span>+251 (0) 11 550 4880</span>
+              <span>+251 980724573</span>
             </a>
             <Link to="/admin" className="text-slate-300 hover:text-white transition-colors">
               {am ? 'የአስተዳዳሪ መግቢያ' : 'Admin Portal'}

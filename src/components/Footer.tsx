@@ -30,8 +30,8 @@ export default function Footer({ onOpenAdmin }: FooterProps) {
 
           <div>
             <h4 className="font-bold text-white uppercase tracking-wider mb-3 text-xs">Headquarters</h4>
-            <p className="text-slate-300">Addis Ababa, Ethiopia</p>
-            <p className="text-slate-300 mt-1">Tel: +251 (0) 11 550 4880</p>
+            <p className="text-slate-300">Headquarters Shager City Building, 3rd Floor, B-No: 301 Akaki Kality, Addis Ababa Ethiopia</p>
+            <p className="text-slate-300 mt-1">Tel: +251 980724573 / +251935986148</p>
             <p className="text-slate-300">Email: info@etef.org.et</p>
           </div>
 

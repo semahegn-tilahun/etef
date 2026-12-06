@@ -2,8 +2,26 @@ import { renderHomeCms, mountCmsAdmin } from "./homepageCms";
 import React, { useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
 import Lenis from "lenis";
+import { api } from "./api";
+import { validateFormRules } from "./formValidation";
+import { runWithAuthNavigationGuard, showFlashToast } from "./portalUi";
 
 let globalLenis: Lenis | null = null;
+let lenisRafId: number | null = null;
+function destroyLenis() {
+  if (lenisRafId !== null) {
+    cancelAnimationFrame(lenisRafId);
+    lenisRafId = null;
+  }
+  if (globalLenis) {
+    globalLenis.destroy();
+    globalLenis = null;
+  }
+  if (typeof window !== "undefined") delete (window as any).lenis;
+}
+if (typeof window !== "undefined") {
+  (window as any).__etefDestroyLenis = destroyLenis;
+}
 function initLenis() {
   if (typeof window === "undefined" || globalLenis) return globalLenis;
   globalLenis = new Lenis({
@@ -18,13 +36,16 @@ function initLenis() {
   (window as any).lenis = globalLenis;
 
   function raf(time: number) {
-    globalLenis?.raf(time);
-    requestAnimationFrame(raf);
+    if (!globalLenis) {
+      lenisRafId = null;
+      return;
+    }
+    globalLenis.raf(time);
+    lenisRafId = requestAnimationFrame(raf);
   }
-  requestAnimationFrame(raf);
+  lenisRafId = requestAnimationFrame(raf);
   return globalLenis;
 }
-initLenis();
 let activeRevealObserver: IntersectionObserver | null = null;
 function initSmoothReveal(root: HTMLElement) {
   if (activeRevealObserver) {
@@ -156,6 +177,98 @@ function initHomeHeroRotator(root: HTMLElement) {
   startTimer();
 }
 
+function initScrollStacks(root: HTMLElement) {
+  root.querySelectorAll<HTMLElement>(".etef-scroll-stack-wrap").forEach((wrap) => {
+    const track = wrap.querySelector<HTMLElement>(".etef-scroll-stack");
+    const prevBtn = wrap.querySelector<HTMLButtonElement>(".etef-scroll-prev");
+    const nextBtn = wrap.querySelector<HTMLButtonElement>(".etef-scroll-next");
+    if (!track) return;
+
+    const updateArrowState = () => {
+      if (prevBtn) {
+        const atStart = track.scrollLeft <= 4;
+        prevBtn.disabled = atStart;
+        prevBtn.classList.toggle("opacity-40", atStart);
+      }
+      if (nextBtn) {
+        const atEnd = track.scrollLeft + track.clientWidth >= track.scrollWidth - 4;
+        nextBtn.disabled = atEnd;
+        nextBtn.classList.toggle("opacity-40", atEnd);
+      }
+    };
+
+    prevBtn?.addEventListener("click", () => {
+      track.scrollBy({ left: -Math.max(260, Math.round(track.clientWidth * 0.65)), behavior: "smooth" });
+    });
+
+    nextBtn?.addEventListener("click", () => {
+      track.scrollBy({ left: Math.max(260, Math.round(track.clientWidth * 0.65)), behavior: "smooth" });
+    });
+
+    // Cursor click-and-drag horizontal scrolling on overflow track
+    let isDragging = false;
+    let moved = false;
+    let startX = 0;
+    let startScrollLeft = 0;
+
+    track.addEventListener("mousedown", (e) => {
+      if (e.button !== 0) return;
+      isDragging = true;
+      moved = false;
+      startX = e.pageX - track.offsetLeft;
+      startScrollLeft = track.scrollLeft;
+    });
+
+    track.addEventListener("mousemove", (e) => {
+      if (!isDragging) return;
+      const x = e.pageX - track.offsetLeft;
+      const delta = x - startX;
+      if (Math.abs(delta) > 4) moved = true;
+      track.scrollLeft = startScrollLeft - delta * 1.25;
+    });
+
+    const stopDragging = () => {
+      isDragging = false;
+    };
+    track.addEventListener("mouseup", stopDragging);
+    track.addEventListener("mouseleave", stopDragging);
+    track.addEventListener("click", (e) => {
+      if (moved) {
+        e.preventDefault();
+        moved = false;
+      }
+    });
+
+    // Keyboard Left/Right arrow direction controls when stack has focus
+    track.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowLeft") {
+        e.preventDefault();
+        track.scrollBy({ left: -240, behavior: "smooth" });
+      } else if (e.key === "ArrowRight") {
+        e.preventDefault();
+        track.scrollBy({ left: 240, behavior: "smooth" });
+      }
+    });
+
+    // Smooth horizontal wheel assist when cursor hovers stack
+    track.addEventListener(
+      "wheel",
+      (e) => {
+        if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
+        if (track.scrollWidth > track.clientWidth && e.deltaY !== 0) {
+          e.preventDefault();
+          track.scrollBy({ left: e.deltaY * 1.4, behavior: "smooth" });
+        }
+      },
+      { passive: false }
+    );
+
+    track.addEventListener("scroll", updateArrowState, { passive: true });
+    window.addEventListener("resize", updateArrowState, { passive: true });
+    updateArrowState();
+  });
+}
+
 import {
   BrowserRouter,
   Routes,
@@ -245,6 +358,11 @@ const pages = [
   { path: "/terms", page: terms },
   { path: "/terms-of-service", page: terms },
   { path: "/admin", page: admin },
+  { path: "/admin/profile", page: admin },
+  { path: "/admin/settings/profile", page: admin },
+  { path: "/admin/forgot-password", page: admin },
+  { path: "/admin/reset-password", page: admin },
+  { path: "/admin/*", page: admin },
   { path: "*", page: home },
 ];
 
@@ -346,11 +464,21 @@ function Page({ page }: { page: PageData }) {
   const [lang, setLang] = useState<Lang>(getCurrentLang);
 
   useEffect(() => {
-    void adminStore.syncFromBackend();
+    const isAdminRoute = location.pathname === "/admin" || location.pathname.startsWith("/admin/");
+    if (!isAdminRoute) {
+      void adminStore.syncFromBackend().then(() => {
+        const currentRoot = document.getElementById("page-content");
+        if (!currentRoot) return;
+        adminStore.hydratePublicPage(location.pathname, getCurrentLang());
+        if (location.pathname === "/" || location.pathname === "/home") {
+          void renderHomeCms(currentRoot);
+        }
+      });
+    }
     return onLangChange((newLang) => {
       setLang(newLang);
     });
-  }, []);
+  }, [location.pathname]);
 
   const pageTitle =
     typeof page.title === "function"
@@ -376,7 +504,30 @@ function Page({ page }: { page: PageData }) {
     if (!root) return;
 
     root.innerHTML = pageMarkup;
-    initSmoothReveal(root);
+    const isAdminRoute = location.pathname === "/admin" || location.pathname.startsWith("/admin/");
+    const isMemberAuthPortalRoute =
+      ["/signin", "/sign-in", "/login"].includes(location.pathname) &&
+      Boolean(localStorage.getItem("etef_member_token") && localStorage.getItem("etef_member_user"));
+    document.documentElement.classList.toggle("etef-admin-route", isAdminRoute);
+    document.body.classList.toggle("etef-admin-route", isAdminRoute);
+    document.documentElement.classList.toggle("etef-member-portal", isMemberAuthPortalRoute);
+    document.body.classList.toggle("etef-member-portal", isMemberAuthPortalRoute);
+    if (isAdminRoute || isMemberAuthPortalRoute) {
+      // Admin CMS & authenticated Member Portal deliberately use native document scrolling
+      // so sticky left sidebars and sticky top navbars stay pinned cleanly without scroll traps.
+      destroyLenis();
+      document.documentElement.style.scrollBehavior = "auto";
+    } else {
+      (window as any).__etefMemberLeaveCleanup?.();
+      (window as any).__etefAdminLeaveCleanup?.();
+      initLenis();
+      if (!document.body.classList.contains("etef-menu-open")) globalLenis?.start();
+      document.documentElement.style.removeProperty("scroll-behavior");
+    }
+    if (!isAdminRoute && !isMemberAuthPortalRoute) {
+      initSmoothReveal(root);
+      initScrollStacks(root);
+    }
     if (location.pathname === "/" || location.pathname === "/home") {
       initHomeHeroRotator(root);
       void renderHomeCms(root);
@@ -399,7 +550,7 @@ function Page({ page }: { page: PageData }) {
         void mountMemberPortal(portalView, lang);
       }
     }
-    if (location.pathname === "/admin") {
+    if (location.pathname === "/admin" || location.pathname.startsWith("/admin/")) {
       // The legacy local-only administration view is never exposed without server authentication.
       void mountCmsAdmin(root, () => {});
       return;
@@ -647,6 +798,17 @@ function Page({ page }: { page: PageData }) {
     if (faqInquiryForm) {
       faqInquiryForm.addEventListener("submit", (e) => {
         e.preventDefault();
+        const isAm = getCurrentLang() === "አማ";
+        const ok = validateFormRules(
+          faqInquiryForm,
+          [
+            { selector: "input[type='text']", label: "Name", labelAm: "ስም", required: true, minLength: 2 },
+            { selector: "input[type='email']", label: "Email Address", labelAm: "ኢሜይል", required: true, type: "email" },
+            { selector: "textarea", label: "Question", labelAm: "ጥያቄ", required: true, minLength: 8 },
+          ],
+          isAm
+        );
+        if (!ok) return;
         const successBox = root.querySelector<HTMLElement>("#faq-page-submit-success");
         if (successBox) {
           successBox.classList.remove("hidden");
@@ -1977,53 +2139,126 @@ function Page({ page }: { page: PageData }) {
       activateAdminTab(initialTab);
     }
 
-    // Set up Contact form submission if on Contact page
+    // Submit public contact inquiries to PostgreSQL so they appear in the admin inbox.
     const contactForm = root.querySelector<HTMLFormElement>("#contact-form");
     const contactFeedback = root.querySelector<HTMLElement>("#contact-form-feedback");
 
     if (contactForm && contactFeedback) {
-      contactForm.addEventListener("submit", (e) => {
+      contactForm.addEventListener("submit", async (e) => {
         e.preventDefault();
-        const submitBtn = contactForm.querySelector<HTMLButtonElement>("#contact-submit-btn");
         const isAm = getCurrentLang() === "አማ";
+        const isValid = validateFormRules(
+          contactForm,
+          [
+            { name: "name", label: "Full Name", labelAm: "ሙሉ ስም", required: true, minLength: 2, maxLength: 150 },
+            { name: "phone", label: "Phone Number", labelAm: "ስልክ ቁጥር", required: true, type: "phone" },
+            { name: "email", label: "Email Address", labelAm: "ኢሜይል", required: true, type: "email" },
+            { name: "message", label: "Message", labelAm: "መልዕክት", required: true, minLength: 10, maxLength: 4000 },
+          ],
+          isAm
+        );
+        if (!isValid) {
+          showFlashToast(isAm ? "እባክዎ የተመለከቱትን መስኮች ያስተካክሉ።" : "Please fix the highlighted contact form fields.", "error");
+          return;
+        }
+
+        const fd = new FormData(contactForm);
+        const submitBtn = contactForm.querySelector<HTMLButtonElement>("#contact-submit-btn");
         if (submitBtn) {
           submitBtn.disabled = true;
           submitBtn.innerHTML = isAm
             ? '<span>በመላክ ላይ...</span> <i class="fa-solid fa-spinner fa-spin"></i>'
             : '<span>Sending...</span> <i class="fa-solid fa-spinner fa-spin"></i>';
         }
-
-        setTimeout(() => {
+        contactFeedback.className = "hidden";
+        try {
+          await api.post("/contact-inquiries", {
+            fullName: String(fd.get("name") || "").trim(),
+            phone: String(fd.get("phone") || "").trim(),
+            email: String(fd.get("email") || "").trim(),
+            subject: "Website Contact Form",
+            message: String(fd.get("message") || "").trim(),
+          });
           contactFeedback.className = "mb-6 p-4 rounded-xl border bg-primary-50 border-primary-200 text-primary-950 text-sm flex items-start gap-3 shadow-sm";
           contactFeedback.innerHTML = isAm
-            ? `
-              <i class="fa-solid fa-circle-check text-primary-600 text-lg mt-0.5"></i>
-              <div>
-                <span class="font-bold block text-primary-950">መልእክትዎ በተሳካ ሁኔታ ደርሷል!</span>
-                <p class="text-xs text-primary-800 mt-0.5">የኢትዮጵያ ትራንስፖርት አሠሪዎች ፌዴሬሽን ዋና ጽህፈት ቤትን ስላነጋገሩ እናመሰግናለን። ጥያቄዎ ወደሚመለከተው የስራ ክፍል ተመርቷል። በኢሜይል ወይም በስልክ በ24 የስራ ሰዓታት ውስጥ ምላሽ እንሰጣለን።</p>
-              </div>
-            `
-            : `
-              <i class="fa-solid fa-circle-check text-primary-600 text-lg mt-0.5"></i>
-              <div>
-                <span class="font-bold block text-primary-950">Inquiry Received Successfully!</span>
-                <p class="text-xs text-primary-800 mt-0.5">Thank you for contacting the Ethiopian Transport Employers Federation Secretariat. Your inquiry has been routed to the appropriate department. We will respond via email or phone within 24 business hours.</p>
-              </div>
-            `;
+            ? '<i class="fa-solid fa-circle-check text-primary-600 text-lg mt-0.5"></i><div><span class="font-bold block text-primary-950">መልዕክትዎ በተሳካ ሁኔታ ደርሷል!</span><p class="text-xs text-primary-800 mt-0.5">የኢትዮጵያ ትራንስፖርት አሠሪዎች ፌዴሬሽን ስላነጋገሩን እናመሰግናለን።</p></div>'
+            : '<i class="fa-solid fa-circle-check text-primary-600 text-lg mt-0.5"></i><div><span class="font-bold block text-primary-950">Inquiry Received Successfully!</span><p class="text-xs text-primary-800 mt-0.5">Thank you for contacting the Ethiopian Transport Employers’ Federation. Your message has been recorded and will be reviewed by the Secretariat.</p></div>';
           contactFeedback.classList.remove("hidden");
+          showFlashToast(isAm ? "መልዕክትዎ በተሳካ ሁኔታ ተልኳል።" : "Inquiry submitted successfully.", "success");
           contactForm.reset();
+        } catch (error) {
+          const errMsg = (error as Error).message || (isAm ? "መልዕክቱን መላክ አልተቻለም። እባክዎ እንደገና ይሞክሩ።" : "We could not send your message. Please try again.");
+          contactFeedback.className = "mb-6 p-4 rounded-xl border bg-rose-50 border-rose-200 text-rose-900 text-sm";
+          contactFeedback.textContent = errMsg;
+          contactFeedback.classList.remove("hidden");
+          showFlashToast(errMsg, "error");
+        } finally {
           if (submitBtn) {
             submitBtn.disabled = false;
             submitBtn.innerHTML = isAm
-              ? '<span>መልእክት ተልኳል</span> <i class="fa-solid fa-check"></i>'
-              : '<span>Message Sent</span> <i class="fa-solid fa-check"></i>';
-            setTimeout(() => {
-              submitBtn.innerHTML = isAm
-                ? '<span>መልእክት ላክ</span> <i class="fa-solid fa-paper-plane text-sm"></i>'
-                : '<span>Send Message</span> <i class="fa-solid fa-paper-plane text-sm"></i>';
-            }, 3000);
+              ? '<span>መልዕክት ላክ</span> <i class="fa-solid fa-paper-plane text-sm"></i>'
+              : '<span>Send Message</span> <i class="fa-solid fa-paper-plane text-sm"></i>';
           }
-        }, 600);
+        }
+      });
+    }
+
+    // FAQ Knowledge Desk inquiry form validation & submission
+    const faqDeskForm = root.querySelector<HTMLFormElement>("#faq-inquiry-form");
+    const faqDeskFeedback = root.querySelector<HTMLElement>("#faq-inquiry-feedback");
+    if (faqDeskForm && faqDeskFeedback) {
+      faqDeskForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const isAm = getCurrentLang() === "አማ";
+        const ok = validateFormRules(
+          faqDeskForm,
+          [
+            { name: "name", label: "Your Name", labelAm: "ሙሉ ስም", required: true, minLength: 2, maxLength: 150 },
+            { name: "email", label: "Email Address", labelAm: "ኢሜይል አድራሻ", required: true, type: "email" },
+            { name: "question", label: "Question", labelAm: "ጥያቄ", required: true, minLength: 8, maxLength: 2000 },
+          ],
+          isAm
+        );
+        if (!ok) {
+          showFlashToast(isAm ? "እባክዎ ጥያቄዎን በትክክል ይሙሉ።" : "Please fix the highlighted inquiry fields.", "error");
+          return;
+        }
+        const fd = new FormData(faqDeskForm);
+        adminStore.addInquiry({
+          id: `faq-inq-${Date.now()}`,
+          fullName: String(fd.get("name") || "").trim(),
+          email: String(fd.get("email") || "").trim(),
+          phone: "FAQ Desk",
+          subject: "FAQ Knowledge Desk",
+          message: String(fd.get("question") || "").trim(),
+          submittedAt: new Date().toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }),
+          status: "New",
+        });
+        faqDeskFeedback.classList.remove("hidden");
+        showFlashToast(isAm ? "ጥያቄዎ በተሳካ ሁኔታ ተልኳል።" : "FAQ question submitted successfully.", "success");
+        faqDeskForm.reset();
+      });
+    }
+
+    // News page newsletter subscription validation
+    const newsSubscribeForm = root.querySelector<HTMLFormElement>("#news-subscribe-form");
+    const newsletterFeedback = root.querySelector<HTMLElement>("#newsletter-feedback");
+    if (newsSubscribeForm && newsletterFeedback) {
+      newsSubscribeForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const isAm = getCurrentLang() === "አማ";
+        const ok = validateFormRules(
+          newsSubscribeForm,
+          [{ name: "email", label: "Corporate Email", labelAm: "ኢሜይል አድራሻ", required: true, type: "email" }],
+          isAm
+        );
+        if (!ok) {
+          showFlashToast(isAm ? "እባክዎ ትክክለኛ ኢሜይል ያስገቡ።" : "Please enter a valid email address.", "error");
+          return;
+        }
+        newsletterFeedback.classList.remove("hidden");
+        showFlashToast(isAm ? "ለዜና መግለጫዎች በተሳካ ሁኔታ ተመዝግበዋል።" : "Subscribed to ETEF bulletins.", "success");
+        newsSubscribeForm.reset();
       });
     }
 
@@ -2557,21 +2792,15 @@ function Page({ page }: { page: PageData }) {
         });
       }
 
-      // Handle admin mobile sidebar drawer toggle
+      // Legacy admin drawer delegation cleanup: admin mobile expand/collapse is managed via .admin-sidebar-mobile-expanded in homepageCms.ts
       const adminMobileTrigger = target.closest<HTMLElement>("#admin-mobile-menu-btn, #admin-mobile-close-btn, #admin-mobile-backdrop");
-      if (adminMobileTrigger || (location.pathname === "/admin" && target.closest("#admin-mobile-menu-btn"))) {
+      if (adminMobileTrigger) {
         event.preventDefault();
-        const sidebar = root.querySelector<HTMLElement>("#admin-sidebar");
+        const adminShell = root.querySelector<HTMLElement>("#etef-admin-console");
         const backdrop = root.querySelector<HTMLElement>("#admin-mobile-backdrop");
-        if (sidebar && backdrop) {
-          const isClosed = sidebar.classList.contains("-translate-x-full");
-          if (isClosed) {
-            sidebar.classList.remove("-translate-x-full");
-            backdrop.classList.remove("hidden");
-          } else {
-            sidebar.classList.add("-translate-x-full");
-            backdrop.classList.add("hidden");
-          }
+        if (adminShell && backdrop) {
+          adminShell.classList.remove("admin-sidebar-mobile-expanded");
+          backdrop.classList.add("hidden");
         }
         return;
       }
@@ -2584,7 +2813,17 @@ function Page({ page }: { page: PageData }) {
         const dismiss = () => {
           existing?.remove();
           document.getElementById("etef-mobile-backdrop")?.remove();
+          document.documentElement.classList.remove("etef-menu-open");
           document.body.classList.remove("etef-menu-open");
+          const savedScrollY = Number(document.body.dataset.scrollLockY || "0");
+          document.body.style.position = "";
+          document.body.style.top = "";
+          document.body.style.left = "";
+          document.body.style.right = "";
+          document.body.style.width = "";
+          delete document.body.dataset.scrollLockY;
+          if (savedScrollY > 0) window.scrollTo(0, savedScrollY);
+          globalLenis?.start();
           const button = document.getElementById("etef-mobile-menu-toggle");
           button?.setAttribute("aria-expanded", "false");
           button?.setAttribute("aria-label", "Open navigation");
@@ -2598,6 +2837,7 @@ function Page({ page }: { page: PageData }) {
           const drawer = document.createElement("aside");
           drawer.id = "etef-mobile-drawer";
           drawer.className = "etef-mobile-drawer";
+          drawer.setAttribute("data-lenis-prevent", "");
           drawer.setAttribute("aria-label", "Mobile navigation");
           drawer.innerHTML = `
             <div class="etef-drawer-head">
@@ -2666,7 +2906,16 @@ function Page({ page }: { page: PageData }) {
           backdrop.type = "button";
           backdrop.setAttribute("aria-label", "Close navigation");
           root.append(backdrop, drawer);
+          const lockY = window.scrollY || window.pageYOffset || 0;
+          document.body.dataset.scrollLockY = String(lockY);
+          globalLenis?.stop();
+          document.documentElement.classList.add("etef-menu-open");
           document.body.classList.add("etef-menu-open");
+          document.body.style.position = "fixed";
+          document.body.style.top = `-${lockY}px`;
+          document.body.style.left = "0";
+          document.body.style.right = "0";
+          document.body.style.width = "100%";
           toggle.setAttribute("aria-expanded", "true");
           toggle.setAttribute("aria-label", "Close navigation");
           toggle.querySelector("i")?.setAttribute("class", "fa-solid fa-xmark text-2xl");
@@ -2718,11 +2967,11 @@ function Page({ page }: { page: PageData }) {
           activateAdminTab(tabId);
         }
 
-        // Auto-close mobile sidebar if open
-        const sidebar = root.querySelector<HTMLElement>("#admin-sidebar");
+        // Auto-close mobile sidebar if expanded
+        const adminShell = root.querySelector<HTMLElement>("#etef-admin-console");
         const backdrop = root.querySelector<HTMLElement>("#admin-mobile-backdrop");
-        if (sidebar && backdrop) {
-          sidebar.classList.add("-translate-x-full");
+        if (adminShell && backdrop) {
+          adminShell.classList.remove("admin-sidebar-mobile-expanded");
           backdrop.classList.add("hidden");
         }
         return;
@@ -2765,13 +3014,21 @@ function Page({ page }: { page: PageData }) {
             } catch {}
             return;
           }
-          navigate(cleanPath + url.search + url.hash);
+          const dest = cleanPath + url.search + url.hash;
+          const isStayingSameAuthArea =
+            (location.pathname.startsWith("/admin") && cleanPath.startsWith("/admin")) ||
+            (["/signin", "/sign-in", "/login"].includes(location.pathname) && cleanPath === location.pathname);
+          if (isStayingSameAuthArea) {
+            navigate(dest);
+          } else {
+            runWithAuthNavigationGuard(cleanPath, () => navigate(dest));
+          }
         }
       } catch {
         if (href.startsWith("/")) {
           event.preventDefault();
           const cleanPath = href.replace(/\.html$/, "");
-          navigate(cleanPath);
+          runWithAuthNavigationGuard(cleanPath, () => navigate(cleanPath));
         }
       }
     };
@@ -2812,4 +3069,4 @@ createRoot(document.getElementById("root")!).render(
   React.createElement(React.StrictMode, null, React.createElement(App)),
 );
 // Escape closes the public mobile drawer without changing desktop navigation.
-document.addEventListener("keydown", (event) => { if (event.key === "Escape" && document.getElementById("etef-mobile-drawer")) { document.getElementById("etef-mobile-drawer")?.remove(); document.getElementById("etef-mobile-backdrop")?.remove(); document.body.classList.remove("etef-menu-open"); const btn = document.getElementById("etef-mobile-menu-toggle"); btn?.setAttribute("aria-expanded", "false"); btn?.setAttribute("aria-label", "Open navigation"); btn?.querySelector("i")?.setAttribute("class", "fa-solid fa-bars text-2xl"); btn?.focus(); } });
+document.addEventListener("keydown", (event) => { if (event.key === "Escape" && document.getElementById("etef-mobile-drawer")) { document.getElementById("etef-mobile-drawer")?.remove(); document.getElementById("etef-mobile-backdrop")?.remove(); document.documentElement.classList.remove("etef-menu-open"); document.body.classList.remove("etef-menu-open"); const y = Number(document.body.dataset.scrollLockY || "0"); document.body.style.position = ""; document.body.style.top = ""; document.body.style.left = ""; document.body.style.right = ""; document.body.style.width = ""; delete document.body.dataset.scrollLockY; if (y > 0) window.scrollTo(0, y); globalLenis?.start(); const btn = document.getElementById("etef-mobile-menu-toggle"); btn?.setAttribute("aria-expanded", "false"); btn?.setAttribute("aria-label", "Open navigation"); btn?.querySelector("i")?.setAttribute("class", "fa-solid fa-bars text-2xl"); btn?.focus(); } });

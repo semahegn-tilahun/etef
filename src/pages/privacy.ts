@@ -87,8 +87,8 @@ const privacyEng = `
                                 <h3 class="font-bold text-primary-900 text-base mb-1">Secretariat Data Office</h3>
                                 <p class="text-primary-800 text-xs sm:text-sm">
                                     Ethiopian Transport Employers Federation Secretariat<br />
-                                    Kirkos Sub-City, Addis Ababa, Ethiopia<br />
-                                    Email: <a href="mailto:ethtransfed@gmail.com" class="font-semibold underline">ethtransfed@gmail.com</a> | Tel: +251 11 4717787
+                                    Shager City Building, 3rd Floor, B-No: 301, Akaki Kality, Addis Ababa Ethiopia<br />
+                                    Email: <a href="mailto:ethtransfed@gmail.com" class="font-semibold underline">ethtransfed@gmail.com</a> | Tel: +251 980724573 / +251935986148
                                 </p>
                             </div>
                         </div>
@@ -187,8 +187,8 @@ const privacyAm = `
                                 <h3 class="font-bold text-primary-900 text-base mb-1">የሴክሬታሪያት የመረጃ ጥበቃ ቢሮ</h3>
                                 <p class="text-primary-800 text-xs sm:text-sm">
                                     የኢትዮጵያ ትራንስፖርት አሠሪዎች ፌዴሬሽን ሴክሬታሪያት<br />
-                                    ቂርቆስ ክፍለ ከተማ፣ አዲስ አበባ፣ ኢትዮጵያ<br />
-                                    ኢሜይል፡ <a href="mailto:ethtransfed@gmail.com" class="font-semibold underline">ethtransfed@gmail.com</a> | ስልክ፡ +251 11 4717787
+                                    ሸገር ሲቲ ሕንፃ 3ኛ ፎቅ፣ ቢሮ ቁ. 301፣ አቃቂ ቃሊቲ፣ አዲስ አበባ ኢትዮጵያ<br />
+                                    ኢሜይል፡ <a href="mailto:ethtransfed@gmail.com" class="font-semibold underline">ethtransfed@gmail.com</a> | ስልክ፡ +251 980724573 / +251935986148
                                 </p>
                             </div>
                         </div>

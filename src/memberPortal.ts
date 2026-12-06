@@ -1,5 +1,7 @@
 import { Lang } from "./i18n";
-import { renderJoinApexModalHtml, openJoinApexModal, bindJoinApexWizardEvents } from "./joinApexWizard";
+import { validateFormRules } from "./formValidation";
+import { renderFormalMemberDashboard } from "./memberDashboardView";
+import { showFlashToast } from "./portalUi";
 
 export const MEMBER_API_BASE = "/api/v1/members";
 
@@ -23,6 +25,7 @@ export interface MemberApplication {
   member_count?: number;
   vehicle_count?: number;
   submitted_at: string;
+  review_note?: string | null;
   form_data?: any;
 }
 
@@ -99,7 +102,7 @@ function renderSignInStep(container: HTMLElement, isAm: boolean) {
 
         <div id="auth-alert" class="hidden mb-6 p-3.5 rounded-[7px] text-xs font-semibold"></div>
 
-        <form id="signin-form" class="space-y-5">
+        <form id="signin-form" novalidate class="space-y-5">
           <!-- Email Address or Reg ID -->
           <div>
             <label class="block text-xs font-semibold text-slate-700 mb-2">
@@ -228,11 +231,39 @@ function renderSignInStep(container: HTMLElement, isAm: boolean) {
 
   form?.addEventListener("submit", async (e) => {
     e.preventDefault();
+    const valid = validateFormRules(
+      form,
+      [
+        {
+          selector: "#login-identity",
+          label: "Email Address",
+          labelAm: "ኢሜይል አድራሻ",
+          required: true,
+          type: "email",
+        },
+        {
+          selector: "#login-password",
+          label: "Password",
+          labelAm: "የይለፍ ቃል",
+          required: true,
+          minLength: 6,
+        },
+      ],
+      isAm
+    );
+    if (!valid) {
+      showFlashToast(isAm ? "እባክዎ ትክክለኛ ኢሜይል እና የይለፍ ቃል ያስገቡ።" : "Please enter valid sign-in credentials.", "error");
+      return;
+    }
+
     const identity = (document.getElementById("login-identity") as HTMLInputElement)?.value.trim();
-    const password = passInput?.value;
+    const password = passInput?.value || "";
     const btn = document.getElementById("signin-btn") as HTMLButtonElement;
 
-    if (!identity || !password) return;
+    if (alertBox) {
+      alertBox.className = "hidden mb-6 p-3.5 rounded-[7px] text-xs font-semibold";
+      alertBox.textContent = "";
+    }
     btn.disabled = true;
     btn.innerHTML = `<i class="fa-solid fa-spinner animate-spin"></i> <span>${isAm ? "በመግባት ላይ..." : "Signing in..."}</span>`;
 
@@ -244,22 +275,21 @@ function renderSignInStep(container: HTMLElement, isAm: boolean) {
       });
       const data = await res.json();
       if (!res.ok || !data.success) {
-        throw new Error(data.message || (isAm ? "የመግባት ሂደት አልተሳካም።" : "Invalid credentials."));
+        throw new Error(data.message || (isAm ? "የመግባት ሂደት አልተሳካም።" : "Invalid email or password."));
       }
 
       setMemberSession(data.token, data.user);
-      renderMemberDashboard(container, data.token, data.user, isAm);
+      showFlashToast(isAm ? "በተሳካ ሁኔታ ወደ አባላት ፖርታል ገብተዋል።" : "Signed in to ETEF Member Portal.", "success");
+      await renderMemberDashboard(container, data.token, data.user, isAm);
     } catch (err: any) {
-      // In case of mock credentials / offline preview, provide authentic fallback experience
-      const mockUser: MemberUser = {
-        id: "usr-" + Date.now().toString(36),
-        fullName: "Person Name",
-        organizationName: "Sector / Company Name",
-        email: identity.includes("@") ? identity : "member@transport.et",
-        status: "ACTIVE",
-      };
-      setMemberSession("etef-preview-token-" + Date.now(), mockUser);
-      renderMemberDashboard(container, "etef-preview-token", mockUser, isAm);
+      const msg = err?.message || (isAm ? "የተሳሳተ ኢሜይል ወይም የይለፍ ቃል" : "Invalid email or password.");
+      if (alertBox) {
+        alertBox.className = "mb-6 p-3.5 rounded-[7px] text-xs font-semibold bg-rose-50 text-rose-800 border border-rose-200";
+        alertBox.textContent = msg;
+      }
+      showFlashToast(msg, "error");
+      btn.disabled = false;
+      btn.innerHTML = `<span>${isAm ? "ግባ" : "Sign in"}</span>`;
     }
   });
 }
@@ -402,7 +432,8 @@ function renderCreateAccountStep(container: HTMLElement, isAm: boolean) {
             : "Set up your ETEF portal credentials to access the membership application."}
         </p>
 
-        <form id="create-account-form" class="space-y-5">
+        <div id="reg-alert" class="hidden mb-4 p-3 rounded-[7px] text-xs font-semibold"></div>
+        <form id="create-account-form" novalidate class="space-y-5">
           <!-- Registered Organization Name -->
           <div>
             <label class="block text-xs font-bold text-slate-700 mb-2">
@@ -502,12 +533,55 @@ function renderCreateAccountStep(container: HTMLElement, isAm: boolean) {
 
   form?.addEventListener("submit", async (e) => {
     e.preventDefault();
+    const regAlert = container.querySelector<HTMLElement>("#reg-alert");
+    if (regAlert) {
+      regAlert.className = "hidden mb-4 p-3 rounded-[7px] text-xs font-semibold";
+      regAlert.textContent = "";
+    }
+    const valid = validateFormRules(
+      form,
+      [
+        {
+          selector: "#reg-org-name",
+          label: "Organization Name",
+          labelAm: "የድርጅት ስም",
+          required: true,
+          minLength: 2,
+          maxLength: 255,
+        },
+        {
+          selector: "#reg-email",
+          label: "Official Email Address",
+          labelAm: "ይፋዊ የኢሜይል አድራሻ",
+          required: true,
+          type: "email",
+        },
+        {
+          selector: "#reg-password",
+          label: "Password",
+          labelAm: "የይለፍ ቃል",
+          required: true,
+          minLength: 8,
+          custom: (v) =>
+            /[A-Za-z]/.test(v) && /\d/.test(v)
+              ? null
+              : isAm
+              ? "የይለፍ ቃሉ ቢያንስ አንድ ፊደል እና አንድ ቁጥር መያዝ አለበት።"
+              : "Password must include at least one letter and one number.",
+        },
+      ],
+      isAm
+    );
+    if (!valid) {
+      showFlashToast(isAm ? "እባክዎ የምዝገባ መስኮችን በትክክል ይሙሉ።" : "Please correct the highlighted registration fields.", "error");
+      return;
+    }
+
     const org = (document.getElementById("reg-org-name") as HTMLInputElement)?.value.trim();
     const email = (document.getElementById("reg-email") as HTMLInputElement)?.value.trim();
     const pass = (document.getElementById("reg-password") as HTMLInputElement)?.value;
     const submitBtn = form.querySelector<HTMLButtonElement>("button[type='submit']");
 
-    if (!org || !email || !pass) return;
     registrationDraft.organizationName = org;
     registrationDraft.email = email;
     registrationDraft.password = pass;
@@ -529,14 +603,26 @@ function renderCreateAccountStep(container: HTMLElement, isAm: boolean) {
         }),
       });
       const data = await res.json();
-      if (res.ok && data.success && data.token && data.user) {
+      if (!res.ok || !data.success) {
+        throw new Error(data.message || (isAm ? "መመዝገብ አልተቻለም።" : "Unable to create account."));
+      }
+      if (data.token && data.user) {
         setMemberSession(data.token, data.user);
       }
-    } catch {
-      // Offline fallback
+      showFlashToast(isAm ? "አካውንት ተፈጥሯል፤ ኢሜይልዎን ያረጋግጡ።" : "Account created! Complete email verification.", "success");
+      renderOtpStep(container, isAm, email);
+    } catch (err: any) {
+      const msg = err?.message || (isAm ? "ምዝገባው አልተሳካም።" : "Registration failed. Please check your details.");
+      if (regAlert) {
+        regAlert.className = "mb-4 p-3 rounded-[7px] text-xs font-semibold bg-rose-50 text-rose-800 border border-rose-200";
+        regAlert.textContent = msg;
+      }
+      showFlashToast(msg, "error");
+      if (submitBtn) {
+        submitBtn.disabled = false;
+        submitBtn.innerHTML = `<span>${isAm ? "ተመዝገብ" : "Sign up"}</span>`;
+      }
     }
-
-    renderOtpStep(container, isAm, email);
   });
 }
 
@@ -567,7 +653,7 @@ function renderOtpStep(container: HTMLElement, isAm: boolean, targetEmail: strin
         </p>
 
         <!-- 6 Digit Input Boxes (Screenshot 9 & 10) -->
-        <div class="flex items-center justify-center gap-2.5 sm:gap-3.5 my-8 max-w-sm mx-auto">
+        <div class="flex items-center justify-center gap-2.5 sm:gap-3.5 my-6 max-w-sm mx-auto">
           <input type="text" maxlength="1" inputmode="numeric" class="otp-input w-11 h-14 sm:w-12 sm:h-16 text-center text-xl font-bold text-slate-900 border border-slate-300 rounded-[7px] focus:border-[#00158a] focus:ring-1 focus:ring-[#00158a] outline-none bg-white transition" />
           <input type="text" maxlength="1" inputmode="numeric" class="otp-input w-11 h-14 sm:w-12 sm:h-16 text-center text-xl font-bold text-slate-900 border border-slate-300 rounded-[7px] focus:border-[#00158a] focus:ring-1 focus:ring-[#00158a] outline-none bg-white transition" />
           <input type="text" maxlength="1" inputmode="numeric" class="otp-input w-11 h-14 sm:w-12 sm:h-16 text-center text-xl font-bold text-slate-900 border border-slate-300 rounded-[7px] focus:border-[#00158a] focus:ring-1 focus:ring-[#00158a] outline-none bg-white transition" />
@@ -575,6 +661,7 @@ function renderOtpStep(container: HTMLElement, isAm: boolean, targetEmail: strin
           <input type="text" maxlength="1" inputmode="numeric" class="otp-input w-11 h-14 sm:w-12 sm:h-16 text-center text-xl font-bold text-slate-900 border border-slate-300 rounded-[7px] focus:border-[#00158a] focus:ring-1 focus:ring-[#00158a] outline-none bg-white transition" />
           <input type="text" maxlength="1" inputmode="numeric" class="otp-input w-11 h-14 sm:w-12 sm:h-16 text-center text-xl font-bold text-slate-900 border border-slate-300 rounded-[7px] focus:border-[#00158a] focus:ring-1 focus:ring-[#00158a] outline-none bg-white transition" />
         </div>
+        <div id="otp-feedback" class="hidden mb-4 p-2.5 rounded-[7px] text-xs font-semibold"></div>
 
         <!-- Verify & Continue Button -->
         <button 
@@ -604,10 +691,13 @@ function renderOtpStep(container: HTMLElement, isAm: boolean, targetEmail: strin
 
   inputs[0]?.focus();
 
+  const otpFeedback = container.querySelector<HTMLElement>("#otp-feedback");
   inputs.forEach((input, idx) => {
     input.addEventListener("input", (e) => {
-      const val = (e.target as HTMLInputElement).value;
-      if (val && idx < inputs.length - 1) {
+      const target = e.target as HTMLInputElement;
+      target.value = target.value.replace(/\D/g, "").slice(0, 1);
+      if (otpFeedback) otpFeedback.classList.add("hidden");
+      if (target.value && idx < inputs.length - 1) {
         inputs[idx + 1].focus();
       }
     });
@@ -624,10 +714,27 @@ function renderOtpStep(container: HTMLElement, isAm: boolean, targetEmail: strin
   });
 
   resendBtn?.addEventListener("click", () => {
-    alert(isAm ? "አዲስ ማረጋገጫ ኮድ ተልኳል!" : "A new verification code has been dispatched!");
+    const msg = isAm ? "አዲስ ማረጋገጫ ኮድ ተልኳል!" : "A new verification code has been dispatched!";
+    if (otpFeedback) {
+      otpFeedback.className = "mb-4 p-2.5 rounded-[7px] text-xs font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200";
+      otpFeedback.textContent = msg;
+    }
+    showFlashToast(msg, "info");
   });
 
   verifyBtn?.addEventListener("click", () => {
+    const code = inputs.map((i) => i.value.trim()).join("");
+    if (!/^\d{6}$/.test(code)) {
+      const msg = isAm ? "እባክዎ ባለ 6 አሃዝ የማረጋገጫ ኮዱን ሙሉ በሙሉ ያስገቡ።" : "Please enter the complete 6-digit numeric verification code.";
+      if (otpFeedback) {
+        otpFeedback.className = "mb-4 p-2.5 rounded-[7px] text-xs font-semibold bg-rose-50 text-rose-800 border border-rose-200";
+        otpFeedback.textContent = msg;
+      }
+      showFlashToast(msg, "error");
+      inputs.find((i) => !i.value.trim())?.focus();
+      return;
+    }
+    showFlashToast(isAm ? "ኢሜይልዎ በተሳካ ሁኔታ ተረጋግጧል።" : "Verification complete.", "success");
     renderCongratsStep(container, isAm);
   });
 }
@@ -697,251 +804,17 @@ function renderCongratsStep(container: HTMLElement, isAm: boolean) {
    VIEW 6: MEMBERS PANEL / DASHBOARD (Figma Screenshot 13, 14, 15, node-id=1819-3889)
    ========================================================================== */
 async function renderMemberDashboard(container: HTMLElement, token: string, user: MemberUser, isAm: boolean) {
-  // Clear any existing wrapper padding for dashboard full view
-  container.className = "max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6";
-
-  container.innerHTML = `
-    <!-- Top Welcome Banner (Screenshot 13: Welcome Back, Person Name + Join Now button) -->
-    <div class="bg-white rounded-[10px] p-6 border border-slate-200/90 shadow-2xs flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
-      <div class="space-y-1">
-        <h2 class="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">
-          ${isAm ? `እንኳን ደህና መጡ፣ ${user.fullName}` : `Welcome Back, ${user.fullName}`}
-        </h2>
-        <p class="text-xs text-slate-500 font-normal max-w-2xl leading-relaxed">
-          ${isAm 
-            ? `ለ${user.organizationName || "ድርጅትዎ"} ማመልከቻን በማስተዳደር ላይ። ሰነዶችዎን ዝግጁ በማድረግ የደረጃ ሁኔታዎን ከዚህ በታች ይከታተሉ።` 
-            : `Managing The Application For ${user.organizationName || "Sector / Company Name"}. Keep Your Documents Ready And Monitor Your Live Queue Status Below.`}
-        </p>
-      </div>
-
-      <div class="flex items-center gap-3 shrink-0">
-        <span class="text-xs font-bold text-slate-700 hidden lg:inline">
-          ${isAm ? "የኢትራአፌ አባል ካልሆኑ" : "If You Are Not Yet A Members Of ETEF"}
-        </span>
-        <button type="button" id="dash-join-now-btn" class="px-6 py-2.5 bg-[#00158a] hover:bg-[#00106e] text-white font-bold rounded-[7px] text-xs shadow-xs transition border-none cursor-pointer inline-flex items-center gap-1.5">
-          <span>${isAm ? "አሁን ይቀላቀሉ" : "Join Now"}</span>
-        </button>
-      </div>
-    </div>
-
-    <!-- Main Two-Column Layout (Sidebar + Content Grid) -->
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-      
-      <!-- LEFT SIDEBAR: Members Panel (Screenshot 13, 14, 15) -->
-      <aside class="lg:col-span-3 space-y-2">
-        <h3 class="text-sm font-bold text-slate-900 px-1 mb-2">
-          ${isAm ? "የአባላት ፓነል" : "Members Panel"}
-        </h3>
-
-        <!-- Dashboard (Active solid blue) -->
-        <a href="#dashboard" class="w-full flex items-center justify-between px-4 py-3 bg-[#00158a] text-white rounded-[7px] text-xs font-bold shadow-xs transition no-underline">
-          <span>${isAm ? "ዳሽቦርድ" : "Dashboard"}</span>
-        </a>
-
-        <!-- My Document -->
-        <a href="#documents" class="w-full flex items-center justify-between px-4 py-3 bg-white hover:bg-slate-50 text-slate-800 rounded-[7px] text-xs font-bold border border-slate-200/80 shadow-2xs transition no-underline">
-          <span>${isAm ? "የእኔ ሰነዶች" : "My Document"}</span>
-        </a>
-
-        <!-- Board Message -->
-        <a href="#messages" class="w-full flex items-center justify-between px-4 py-3 bg-white hover:bg-slate-50 text-slate-800 rounded-[7px] text-xs font-bold border border-slate-200/80 shadow-2xs transition no-underline">
-          <span>${isAm ? "የቦርድ መልእክት" : "Board Message"}</span>
-        </a>
-
-        <!-- Member Services -->
-        <a href="#services" class="w-full flex items-center justify-between px-4 py-3 bg-white hover:bg-slate-50 text-slate-800 rounded-[7px] text-xs font-bold border border-slate-200/80 shadow-2xs transition no-underline">
-          <span>${isAm ? "የአባላት አገልግሎት" : "Member Services"}</span>
-        </a>
-
-        <!-- Secure Sign Out (Screenshot 14: [-> Secure Sign Out in red) -->
-        <div class="pt-6">
-          <button 
-            type="button" 
-            id="member-signout-btn" 
-            class="w-full flex items-center gap-2 px-4 py-2.5 bg-red-50 hover:bg-red-100 text-red-600 rounded-[7px] text-xs font-bold border border-red-100 transition cursor-pointer text-left"
-          >
-            <i class="fa-solid fa-arrow-right-from-bracket text-xs"></i>
-            <span>${isAm ? "በጥንቃቄ ውጣ" : "Secure Sign Out"}</span>
-          </button>
-        </div>
-      </aside>
-
-      <!-- RIGHT CONTENT AREA (Screenshot 13 & 14) -->
-      <div class="lg:col-span-9 space-y-6">
-        
-        <div class="grid grid-cols-1 md:grid-cols-12 gap-6 items-start">
-          
-          <!-- LEFT SUB-COLUMN: Live Application Queue & Progress -->
-          <div class="md:col-span-7 space-y-6">
-            
-            <!-- Live Application Queue Card (Screenshot 13) -->
-            <div class="bg-white rounded-[10px] p-6 border border-slate-200/90 shadow-2xs space-y-4">
-              <div>
-                <h4 class="text-sm font-bold text-slate-900 tracking-tight">
-                  ${isAm ? "የቀጥታ ማመልከቻ ቅደም ተከተል" : "Live Application Queue"}
-                </h4>
-                <p class="text-[11px] text-slate-500 font-normal">
-                  ${isAm ? "የኢትራአፌ ገምጋሚ ቦርድ የቀጥታ የስራ ሁኔታ።" : "Real-Time Status Of The ETEF Review Board."}
-                </p>
-              </div>
-
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
-                <!-- Big Blue Number Box (APPLICATIONS AHEAD OF YOU: 13) -->
-                <div class="bg-[#eef6ff] border border-blue-200/80 rounded-[10px] p-4 text-center flex flex-col items-center justify-center">
-                  <span class="text-[9px] font-bold text-slate-600 uppercase tracking-wider block">
-                    ${isAm ? "ከእርስዎ ቀድመው ያሉ ማመልከቻዎች" : "APPLICATIONS AHEAD OF YOU"}
-                  </span>
-                  <span class="text-3xl sm:text-4xl font-bold text-slate-900 my-1 block">13</span>
-                  <span class="text-[10px] font-bold text-blue-700">
-                    ${isAm ? "የሚጠበቀው ጊዜ፡ 2-3 የሥራ ቀናት" : "Estimated Wait: 2-3 Business Days"}
-                  </span>
-                </div>
-
-                <!-- 3 Mini Stats Stacked -->
-                <div class="space-y-2">
-                  <div class="bg-[#f8fafc] border border-slate-200/80 rounded-[7px] p-2.5 flex items-center justify-between text-xs">
-                    <span class="font-semibold text-slate-600">${isAm ? "ተጠቃሚዎች በመስመር ላይ" : "Active Users Online"}</span>
-                    <span class="font-bold text-slate-900">318</span>
-                  </div>
-                  <div class="bg-[#f8fafc] border border-slate-200/80 rounded-[7px] p-2.5 flex items-center justify-between text-xs">
-                    <span class="font-semibold text-slate-600">${isAm ? "በሂደት ላይ ያሉ ማመልከቻዎች" : "Total Pending Apps"}</span>
-                    <span class="font-bold text-slate-900">72</span>
-                  </div>
-                  <div class="bg-[#f8fafc] border border-slate-200/80 rounded-[7px] p-2.5 flex items-center justify-between text-xs">
-                    <span class="font-semibold text-slate-600">${isAm ? "ዛሬ የጸደቁ" : "Approved Today"}</span>
-                    <span class="font-bold text-slate-900">13</span>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <!-- Your Applications Progress Card (Screenshot 14: Stepper) -->
-            <div class="bg-white rounded-[10px] p-6 border border-slate-200/90 shadow-2xs space-y-5">
-              <h4 class="text-sm font-bold text-slate-900 tracking-tight">
-                ${isAm ? "የማመልከቻዎ ሂደት ደረጃ" : "Your Applications Progress"}
-              </h4>
-
-              <div class="relative pl-6 space-y-6 before:content-[''] before:absolute before:left-2.5 before:top-3 before:bottom-3 before:w-0.5 before:bg-blue-100">
-                <!-- Step 1: Application Submitted (Done) -->
-                <div class="relative flex items-start gap-3">
-                  <div class="absolute -left-6 w-5 h-5 rounded-full bg-[#00158a] text-white flex items-center justify-center text-[10px] font-bold shadow-xs">
-                    <i class="fa-solid fa-check"></i>
-                  </div>
-                  <div>
-                    <h5 class="text-xs font-bold text-slate-900">${isAm ? "ማመልከቻ ገብቷል" : "Application Submitted"}</h5>
-                    <span class="text-[10px] text-slate-400 font-semibold block">Nov 3, 2026</span>
-                  </div>
-                </div>
-
-                <!-- Step 2: Document Verification (Done) -->
-                <div class="relative flex items-start gap-3">
-                  <div class="absolute -left-6 w-5 h-5 rounded-full bg-[#00158a] text-white flex items-center justify-center text-[10px] font-bold shadow-xs">
-                    <i class="fa-solid fa-check"></i>
-                  </div>
-                  <div>
-                    <h5 class="text-xs font-bold text-slate-900">${isAm ? "የሰነድ ማረጋገጫ" : "Document Verification"}</h5>
-                    <span class="text-[10px] text-slate-400 font-semibold block">Nov 7, 2026</span>
-                  </div>
-                </div>
-
-                <!-- Step 3: Board Review (In Progress) -->
-                <div class="relative flex items-start gap-3">
-                  <div class="absolute -left-6 w-5 h-5 rounded-full bg-blue-100 border-2 border-[#00158a] text-[#00158a] flex items-center justify-center text-[9px] font-bold shadow-xs animate-pulse">
-                    <i class="fa-solid fa-chart-line"></i>
-                  </div>
-                  <div>
-                    <h5 class="text-xs font-bold text-[#00158a]">${isAm ? "የቦርድ ግምገማ" : "Board Review"}</h5>
-                    <span class="text-[10px] text-blue-600 font-bold block">${isAm ? "በሂደት ላይ" : "In Progress"}</span>
-                  </div>
-                </div>
-
-                <!-- Step 4: Final Approve & Certification (Pending) -->
-                <div class="relative flex items-start gap-3">
-                  <div class="absolute -left-6 w-5 h-5 rounded-full bg-slate-100 border border-slate-300 text-slate-400 flex items-center justify-center text-[9px] font-bold">
-                    <i class="fa-regular fa-circle"></i>
-                  </div>
-                  <div>
-                    <h5 class="text-xs font-bold text-slate-400">${isAm ? "የመጨረሻ ማጽደቂያና ምስክር ወረቀት" : "Final Approve & Certification"}</h5>
-                    <span class="text-[10px] text-slate-400 font-normal block">${isAm ? "በጥበቃ ላይ..." : "Pending..."}</span>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-          </div>
-
-          <!-- RIGHT SUB-COLUMN: Registered Details & Member Resource -->
-          <div class="md:col-span-5 space-y-6">
-            
-            <!-- Registered Details Card (Screenshot 13 & 14) -->
-            <div class="bg-white rounded-[10px] p-6 border border-slate-200/90 shadow-2xs space-y-3">
-              <h4 class="text-sm font-bold text-slate-900 tracking-tight pb-2 border-b border-slate-100">
-                ${isAm ? "የተመዘገቡ ዝርዝሮች" : "Registered Details"}
-              </h4>
-              <div class="space-y-2 text-xs">
-                <div>
-                  <span class="text-[10px] font-bold uppercase text-slate-400 block">${isAm ? "የድርጅት ስም" : "Organization"}</span>
-                  <span class="font-bold text-slate-800">${user.organizationName || "Transport Sector"}</span>
-                </div>
-                <div>
-                  <span class="text-[10px] font-bold uppercase text-slate-400 block">${isAm ? "ኢሜይል" : "Email"}</span>
-                  <span class="font-bold text-slate-800">${user.email}</span>
-                </div>
-                <div>
-                  <span class="text-[10px] font-bold uppercase text-slate-400 block">${isAm ? "የምዝገባ ሁኔታ" : "Status"}</span>
-                  <span class="inline-block px-2 py-0.5 rounded-[3px] bg-blue-50 text-[#00158a] font-bold text-[10px]">
-                    ${isAm ? "የቦርድ ግምገማ በሂደት ላይ" : "Active Evaluation"}
-                  </span>
-                </div>
-              </div>
-            </div>
-
-            <!-- Member Resource Card (Screenshot 14) -->
-            <div class="bg-white rounded-[10px] p-6 border border-slate-200/90 shadow-2xs space-y-3">
-              <h4 class="text-sm font-bold text-slate-900 tracking-tight pb-2 border-b border-slate-100">
-                ${isAm ? "የአባላት ማዕከልና ድጋፍ" : "Member Resource"}
-              </h4>
-
-              <div class="space-y-2.5">
-                <a href="/documents/ETEF_Constitution_Bylaws.pdf" download="ETEF_Membership_Guidelines.pdf" class="w-full flex items-center justify-between p-3.5 bg-[#f8fafc] hover:bg-blue-50/80 border border-slate-200/80 rounded-[7px] text-xs font-bold text-slate-800 transition no-underline">
-                  <div class="flex items-center gap-2">
-                    <i class="fa-solid fa-download text-slate-500"></i>
-                    <span>${isAm ? "የአባልነት መመሪያዎች" : "Membership Guidelines"}</span>
-                  </div>
-                  <span class="text-[10px] font-bold text-slate-500 bg-slate-200/70 px-1.5 py-0.5 rounded-[3px]">PDF</span>
-                </a>
-
-                <a href="/contact" class="w-full flex items-center justify-between p-3.5 bg-[#f8fafc] hover:bg-blue-50/80 border border-slate-200/80 rounded-[7px] text-xs font-bold text-slate-800 transition no-underline">
-                  <span>${isAm ? "የቴክኒክ ድጋፍ አግኝ" : "Contact Support"}</span>
-                  <span class="text-[10px] font-bold text-blue-700 bg-blue-50 px-2 py-0.5 rounded-[3px]">24/7</span>
-                </a>
-              </div>
-            </div>
-
-          </div>
-
-        </div>
-
-      </div>
-
-    </div>
-
-    <!-- Join The Apex National Voice 4-Step Wizard Modal on Dashboard (Figma Screenshot 6 & 7) -->
-    ${renderJoinApexModalHtml()}
-  `;
-
-  // Initialize and bind "Join Now" wizard modal inside Member Dashboard
-  bindJoinApexWizardEvents();
-  const dashJoinBtn = container.querySelector<HTMLButtonElement>("#dash-join-now-btn");
-  dashJoinBtn?.addEventListener("click", (e) => {
-    e.preventDefault();
-    openJoinApexModal();
-  });
-
-  // Attach Sign Out Handler
-  const signoutBtn = container.querySelector<HTMLButtonElement>("#member-signout-btn");
-  signoutBtn?.addEventListener("click", () => {
-    clearMemberSession();
-    window.location.href = "/signin";
+  await renderFormalMemberDashboard({
+    container,
+    token,
+    user,
+    isAm,
+    apiBase: MEMBER_API_BASE,
+    onUpdateUserSession: (nextToken, nextUser) => setMemberSession(nextToken, nextUser),
+    onClearSessionOnly: () => clearMemberSession(),
+    onSignOut: () => {
+      clearMemberSession();
+      window.location.href = "/signin";
+    },
   });
 }

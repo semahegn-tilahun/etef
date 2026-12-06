@@ -560,13 +560,16 @@ export function renderNews(lang: Lang): string {
                       : "Stay informed on statutory transport reforms, member training programs, tariff negotiations, and monthly federation reports delivered directly to your inbox."}
                   </p>
 
-                  <form onsubmit="event.preventDefault(); const res = document.getElementById('newsletter-feedback'); if(res){ res.classList.remove('hidden'); this.reset(); }" class="flex flex-col sm:flex-row gap-2.5">
-                    <input 
-                      type="email" 
-                      required 
-                      placeholder="${isAm ? "የኢሜይል አድራሻዎን ያስገቡ..." : "Enter your corporate email address..."}" 
-                      class="px-4 py-3 rounded-xl bg-white text-slate-800 text-xs sm:text-sm font-medium outline-none focus:ring-2 focus:ring-white flex-grow border-none shadow-sm"
-                    />
+                  <form id="news-subscribe-form" novalidate class="flex flex-col sm:flex-row gap-2.5 items-start">
+                    <div class="flex-grow w-full">
+                      <input 
+                        type="email" 
+                        name="email"
+                        required 
+                        placeholder="${isAm ? "የኢሜይል አድራሻዎን ያስገቡ..." : "Enter your corporate email address..."}" 
+                        class="w-full px-4 py-3 rounded-xl bg-white text-slate-800 text-xs sm:text-sm font-medium outline-none focus:ring-2 focus:ring-white border-none shadow-sm"
+                      />
+                    </div>
                     <button type="submit" class="px-6 py-3 bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-bold rounded-xl transition shadow-md cursor-pointer border-none shrink-0 flex items-center justify-center gap-2">
                       <i class="fa-solid fa-paper-plane text-xs"></i>
                       <span>${isAm ? "ተመዝገብ" : "Subscribe"}</span>

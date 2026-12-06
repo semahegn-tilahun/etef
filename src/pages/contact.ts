@@ -157,7 +157,7 @@ export function renderContact(lang: Lang): string {
                         ${isAm ? "ስልክ" : "Phone"}
                       </h3>
                       <p class="text-xs text-slate-700 font-semibold space-y-1">
-                        <a href="tel:+251980724573" class="block hover:text-[#00158a] transition no-underline text-slate-700">+251980724573</a>
+                        <a href="tel:+251980724573" class="block hover:text-[#00158a] transition no-underline text-slate-700">+251 980724573</a>
                         <a href="tel:+251935986148" class="block hover:text-[#00158a] transition no-underline text-slate-700">+251935986148</a>
                       </p>
                     </div>
@@ -213,11 +213,11 @@ export function renderContact(lang: Lang): string {
                     : "Fill Out The Form Below And Our Team Will Get Back To You Within 24 Hours."}
                 </p>
 
-                <div id="contact-success-msg" class="hidden mb-5 p-3.5 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-900 text-xs font-medium">
+                <div id="contact-form-feedback" class="hidden mb-5 p-3.5 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-900 text-xs font-medium">
                   ${isAm ? "መልዕክትዎ በተሳካ ሁኔታ ደርሶናል። በቅርቡ ምላሽ እንሰጣለን!" : "Your message has been sent successfully. We will reply promptly!"}
                 </div>
 
-                <form id="contact-form" class="space-y-4">
+                <form id="contact-form" novalidate class="space-y-4">
                   <!-- Row 1: Full Name & Phone -->
                   <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>

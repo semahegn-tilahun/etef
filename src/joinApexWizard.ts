@@ -2,6 +2,7 @@
 // Matches Figma Node 1825:4933, 1869:1086, 1898:1331 exactly
 
 import { getCurrentLang } from "./i18n";
+import { validateFormRules } from "./formValidation";
 
 export function renderJoinApexModalHtml(): string {
   const isAm = getCurrentLang() === "አማ";
@@ -193,7 +194,7 @@ export function renderJoinApexModalHtml(): string {
 
               <div>
                 <label for="wiz-address-in" class="block text-xs font-bold text-slate-700 mb-1.5">${isAm ? "ትክክለኛ የቢሮ አድራሻ *" : "Physical Office Address *"}</label>
-                <textarea id="wiz-address-in" rows="2" required placeholder="Sub-city, Woreda, House no..." class="w-full p-2.5 rounded-[7px] border border-slate-300 focus:border-[#00158a] focus:ring-1 focus:ring-[#00158a] outline-none text-xs text-slate-900 bg-white placeholder-slate-400 transition">Kirkos Sub-City, Woreda 03, B2C Sheger Bldg 4th Floor, Addis Ababa</textarea>
+                <textarea id="wiz-address-in" rows="2" required placeholder="Sub-city, Woreda, House no..." class="w-full p-2.5 rounded-[7px] border border-slate-300 focus:border-[#00158a] focus:ring-1 focus:ring-[#00158a] outline-none text-xs text-slate-900 bg-white placeholder-slate-400 transition">Akaki Kality Sub-City, Shager City Building, 3rd Floor, B-No: 301, Addis Ababa</textarea>
               </div>
 
               <!-- Footer Buttons -->
@@ -465,12 +466,20 @@ export function bindJoinApexWizardEvents(): void {
   }
 
   // Next and Back navigation
+  const wizardForm = document.getElementById("apex-wizard-form");
+  const isAmNow = getCurrentLang() === "አማ";
+
   document.getElementById("apex-btn-to-2")?.addEventListener("click", () => {
-    const org = (document.getElementById("wiz-org-name-in") as HTMLInputElement)?.value.trim();
-    const reg = (document.getElementById("wiz-reg-no-in") as HTMLInputElement)?.value.trim();
-    if (!org || !reg) {
-      alert("Please fill in the Organization Name and Registration Number.");
-      return;
+    if (wizardForm) {
+      const ok = validateFormRules(
+        wizardForm,
+        [
+          { selector: "#wiz-org-name-in", label: "Organization Name", labelAm: "የድርጅት ስም", required: true, minLength: 2 },
+          { selector: "#wiz-reg-no-in", label: "Registration Number", labelAm: "የምዝገባ ቁጥር", required: true, minLength: 2 },
+        ],
+        isAmNow
+      );
+      if (!ok) return;
     }
     setStep(2);
   });
@@ -478,11 +487,18 @@ export function bindJoinApexWizardEvents(): void {
   document.getElementById("apex-btn-back-to-1")?.addEventListener("click", () => setStep(1));
 
   document.getElementById("apex-btn-to-3")?.addEventListener("click", () => {
-    const rep = (document.getElementById("wiz-rep-name-in") as HTMLInputElement)?.value.trim();
-    const email = (document.getElementById("wiz-email-in") as HTMLInputElement)?.value.trim();
-    if (!rep || !email) {
-      alert("Please fill in Representative Name and Email Address.");
-      return;
+    if (wizardForm) {
+      const ok = validateFormRules(
+        wizardForm,
+        [
+          { selector: "#wiz-rep-name-in", label: "Representative Name", labelAm: "የተወካይ ስም", required: true, minLength: 2 },
+          { selector: "#wiz-email-in", label: "Official Email", labelAm: "ኢሜይል", required: true, type: "email" },
+          { selector: "#wiz-phone-in", label: "Phone Number", labelAm: "ስልክ ቁጥር", required: true, type: "phone" },
+          { selector: "#wiz-address-in", label: "Physical Office Address", labelAm: "የቢሮ አድራሻ", required: true, minLength: 5 },
+        ],
+        isAmNow
+      );
+      if (!ok) return;
     }
     setStep(3);
   });

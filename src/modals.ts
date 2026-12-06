@@ -1,5 +1,6 @@
 // ETEF Modal System: Board Bios, Article Reader, Job Specifications, Talent Network & Corridor Watch
 import { getCurrentLang, Lang } from "./i18n";
+import { validateFormRules } from "./formValidation";
 
 export interface BioDetail {
   name: string;
@@ -609,7 +610,7 @@ export const articlesEng: Record<string, ArticleDetail> = {
     content: [
       "Joining an employers federation should never be a symbolic formality. For transport operators navigating high fuel costs, competitive bidding for cargo tenders, and changing tax laws, active membership is an operational asset.",
       "As an ETEF member, your company gains access to our legal defense desk, subsidized driver safety workshops, corridor checkpoint dispute mediation, and verified industry research reports.",
-      "Registration is transparent and straightforward: simply submit your valid business license, TIN certificate, and fleet registration details via our digital portal or at our Secretariat headquarters in Kirkos Sub-City, Addis Ababa.",
+      "Registration is transparent and straightforward: simply submit your valid business license, TIN certificate, and fleet registration details via our digital portal or at our Secretariat headquarters at Shager City Building, 3rd Floor, B-No: 301, Akaki Kality, Addis Ababa.",
       "Join the federation today and let us build a stronger, more resilient transport future together."
     ],
     keyTakeaways: [
@@ -766,7 +767,7 @@ export const jobsEng: Record<string, JobDetail> = {
     title: "Senior Policy & Advocacy Officer",
     employer: "ETEF Secretariat Headquarters",
     type: "Full-Time (Permanent)",
-    location: "Addis Ababa, Ethiopia (Kirkos Sub-City)",
+    location: "Akaki Kality, Addis Ababa, Ethiopia (Shager City Building)",
     category: "Policy, Legal & Government Relations",
     deadline: "15 October 2026",
     salary: "Competitive NGO/Federation Grade + Benefits",
@@ -1608,7 +1609,7 @@ export function openTalentModal(): void {
         <p class="text-xs sm:text-sm text-slate-600 mt-1">${modalDesc}</p>
       </div>
 
-      <form id="talent-registry-form" class="space-y-4">
+      <form id="talent-registry-form" novalidate class="space-y-4">
         <div id="talent-form-feedback" class="hidden p-3 rounded-lg text-xs font-semibold"></div>
 
         <div>
@@ -1666,6 +1667,18 @@ export function openTalentModal(): void {
   if (form && feedback && submitBtn) {
     form.addEventListener("submit", (e) => {
       e.preventDefault();
+      const ok = validateFormRules(
+        form,
+        [
+          { selector: "#talent-name", label: "Full Name", labelAm: "ሙሉ ስም", required: true, minLength: 2, maxLength: 150 },
+          { selector: "#talent-email", label: "Email Address", labelAm: "ኢሜይል", required: true, type: "email" },
+          { selector: "#talent-phone", label: "Phone Number", labelAm: "ስልክ ቁጥር", required: true, type: "phone" },
+          { selector: "#talent-field", label: "Primary Field", labelAm: "የሥራ መስክ", required: true },
+          { selector: "#talent-exp", label: "Experience", labelAm: "የሥራ ልምድ", required: true },
+        ],
+        isAm
+      );
+      if (!ok) return;
       submitBtn.disabled = true;
       submitBtn.innerHTML = isAm
         ? '<span>በመመዝገብ ላይ...</span> <i class="fa-solid fa-spinner fa-spin text-xs"></i>'
@@ -1777,7 +1790,7 @@ export function openCorridorModal(corridorId: string): void {
             <span class="text-[11px] text-slate-400 uppercase tracking-wider block">${labelHelpline}</span>
             <span class="text-sm font-bold text-white">${detail.helpline}</span>
           </div>
-          <a href="tel:+251114717787" class="w-full sm:w-auto text-center px-4 py-2 bg-primary-600 hover:bg-primary-500 text-white font-bold text-xs rounded-lg transition-colors shadow flex items-center justify-center gap-2">
+          <a href="tel:+251980724573" class="w-full sm:w-auto text-center px-4 py-2 bg-primary-600 hover:bg-primary-500 text-white font-bold text-xs rounded-lg transition-colors shadow flex items-center justify-center gap-2">
             <i class="fa-solid fa-phone"></i>
             <span>${callBtnText}</span>
           </a>
@@ -1883,7 +1896,7 @@ export function openIncidentModal(): void {
 
       <div id="incident-report-feedback" class="hidden mb-4 p-4 rounded-lg border"></div>
 
-      <form id="incident-report-form" class="space-y-4 text-xs mt-4">
+      <form id="incident-report-form" novalidate class="space-y-4 text-xs mt-4">
         <div>
           <label class="block font-bold text-slate-700 mb-1">${labelCorridor}</label>
           <select id="inc-corridor" required class="w-full px-3.5 py-2.5 border border-slate-300 rounded-lg bg-white outline-none focus:ring-2 focus:ring-primary-500">
@@ -1950,6 +1963,20 @@ export function openIncidentModal(): void {
   if (form && feedback) {
     form.addEventListener("submit", (e) => {
       e.preventDefault();
+      const ok = validateFormRules(
+        form,
+        [
+          { selector: "#inc-corridor", label: "Corridor", labelAm: "ኮሪደር", required: true },
+          { selector: "#inc-category", label: "Category", labelAm: "ዓይነት", required: true },
+          { selector: "#inc-urgency", label: "Urgency", labelAm: "አስቸኳይነት", required: true },
+          { selector: "#inc-plate", label: "Plate Number", labelAm: "ሰሌዳ ቁጥር", required: true, minLength: 3 },
+          { selector: "#inc-phone", label: "Contact Phone", labelAm: "ስልክ ቁጥር", required: true, type: "phone" },
+          { selector: "#inc-location", label: "Location", labelAm: "ቦታ", required: true, minLength: 3 },
+          { selector: "#inc-details", label: "Incident Details", labelAm: "ዝርዝር መረጃ", required: true, minLength: 10 },
+        ],
+        isAm
+      );
+      if (!ok) return;
       const btn = form.querySelector<HTMLButtonElement>("#inc-submit-btn");
       if (btn) {
         btn.disabled = true;

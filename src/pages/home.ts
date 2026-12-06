@@ -201,42 +201,42 @@ export function renderHome(lang: Lang): string {
             ${isAm ? "ለምን እንኖራለን?" : "Why We Exist?"}
           </h2>
 
-          <div class="grid grid-cols-3 gap-2 sm:gap-6 lg:gap-10 max-w-5xl">
+          <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 sm:gap-6 lg:gap-10 max-w-5xl">
             <!-- 1. Advocacy & Lobby -->
-            <div class="bg-[#eaf2ff] px-2 py-3 sm:px-5 sm:py-5 rounded-[7px] flex flex-col items-center justify-center text-center gap-1.5 sm:gap-2 border border-blue-100/50 shadow-2xs hover:shadow-xs transition">
-              <i class="fa-solid fa-handshake text-lg sm:text-2xl text-[#00158a]"></i>
+            <a href="/services/advocacy-lobby" class="etef-hover-card bg-[#eaf2ff] hover:bg-white px-2 py-3 sm:px-5 sm:py-5 rounded-[3px] flex flex-col items-center justify-center text-center gap-1.5 sm:gap-2 border border-blue-100/70 hover:border-[#00158a]/40 shadow-2xs group no-underline">
+              <i class="fa-solid fa-handshake text-lg sm:text-2xl text-[#00158a] group-hover:scale-110 transition-transform duration-300"></i>
               <span class="text-[10.5px] sm:text-sm font-bold text-[#00158a] leading-tight">${isAm ? "ጥብቅና እና ተሟጋችነት" : "Advocacy & Lobby"}</span>
-            </div>
+            </a>
 
             <!-- 2. Industrial Relations -->
-            <div class="bg-[#eaf2ff] px-2 py-3 sm:px-5 sm:py-5 rounded-[7px] flex flex-col items-center justify-center text-center gap-1.5 sm:gap-2 border border-blue-100/50 shadow-2xs hover:shadow-xs transition">
-              <i class="fa-solid fa-users text-lg sm:text-2xl text-[#00158a]"></i>
+            <a href="/services/industrial-relations" class="etef-hover-card bg-[#eaf2ff] hover:bg-white px-2 py-3 sm:px-5 sm:py-5 rounded-[3px] flex flex-col items-center justify-center text-center gap-1.5 sm:gap-2 border border-blue-100/70 hover:border-[#00158a]/40 shadow-2xs group no-underline">
+              <i class="fa-solid fa-users text-lg sm:text-2xl text-[#00158a] group-hover:scale-110 transition-transform duration-300"></i>
               <span class="text-[10.5px] sm:text-sm font-bold text-[#00158a] leading-tight">${isAm ? "የኢንዱስትሪ ግንኙነት" : "Industrial Relations"}</span>
-            </div>
+            </a>
 
             <!-- 3. Global Linkages -->
-            <div class="bg-[#eaf2ff] px-2 py-3 sm:px-5 sm:py-5 rounded-[7px] flex flex-col items-center justify-center text-center gap-1.5 sm:gap-2 border border-blue-100/50 shadow-2xs hover:shadow-xs transition">
-              <i class="fa-solid fa-globe text-lg sm:text-2xl text-[#00158a]"></i>
+            <a href="/services/global-linkages" class="etef-hover-card bg-[#eaf2ff] hover:bg-white px-2 py-3 sm:px-5 sm:py-5 rounded-[3px] flex flex-col items-center justify-center text-center gap-1.5 sm:gap-2 border border-blue-100/70 hover:border-[#00158a]/40 shadow-2xs group no-underline">
+              <i class="fa-solid fa-globe text-lg sm:text-2xl text-[#00158a] group-hover:scale-110 transition-transform duration-300"></i>
               <span class="text-[10.5px] sm:text-sm font-bold text-[#00158a] leading-tight">${isAm ? "ዓለም አቀፍ ትስስር" : "Global Linkages"}</span>
-            </div>
+            </a>
 
             <!-- 4. Input for Regulatory Reform -->
-            <div class="bg-[#eaf2ff] px-2 py-3 sm:px-5 sm:py-5 rounded-[7px] flex flex-col items-center justify-center text-center gap-1.5 sm:gap-2 border border-blue-100/50 shadow-2xs hover:shadow-xs transition">
-              <i class="fa-solid fa-scale-balanced text-lg sm:text-2xl text-[#00158a]"></i>
+            <a href="/services/regulatory-reform" class="etef-hover-card bg-[#eaf2ff] hover:bg-white px-2 py-3 sm:px-5 sm:py-5 rounded-[3px] flex flex-col items-center justify-center text-center gap-1.5 sm:gap-2 border border-blue-100/70 hover:border-[#00158a]/40 shadow-2xs group no-underline">
+              <i class="fa-solid fa-scale-balanced text-lg sm:text-2xl text-[#00158a] group-hover:scale-110 transition-transform duration-300"></i>
               <span class="text-[10.5px] sm:text-sm font-bold text-[#00158a] leading-tight">${isAm ? "የሕግና ፖሊሲ ግብአት" : "Input for Regulatory Reform"}</span>
-            </div>
+            </a>
 
             <!-- 5. Training -->
-            <div class="bg-[#eaf2ff] px-2 py-3 sm:px-5 sm:py-5 rounded-[7px] flex flex-col items-center justify-center text-center gap-1.5 sm:gap-2 border border-blue-100/50 shadow-2xs hover:shadow-xs transition">
-              <i class="fa-solid fa-chalkboard-user text-lg sm:text-2xl text-[#00158a]"></i>
+            <a href="/services/trainings" class="etef-hover-card bg-[#eaf2ff] hover:bg-white px-2 py-3 sm:px-5 sm:py-5 rounded-[3px] flex flex-col items-center justify-center text-center gap-1.5 sm:gap-2 border border-blue-100/70 hover:border-[#00158a]/40 shadow-2xs group no-underline">
+              <i class="fa-solid fa-chalkboard-user text-lg sm:text-2xl text-[#00158a] group-hover:scale-110 transition-transform duration-300"></i>
               <span class="text-[10.5px] sm:text-sm font-bold text-[#00158a] leading-tight">${isAm ? "ስልጠናና አቅም ግንባታ" : "Training"}</span>
-            </div>
+            </a>
 
             <!-- 6. Sector Growth -->
-            <div class="bg-[#eaf2ff] px-2 py-3 sm:px-5 sm:py-5 rounded-[7px] flex flex-col items-center justify-center text-center gap-1.5 sm:gap-2 border border-blue-100/50 shadow-2xs hover:shadow-xs transition">
-              <i class="fa-solid fa-chart-line text-lg sm:text-2xl text-[#00158a]"></i>
+            <a href="/services/sector-growth" class="etef-hover-card bg-[#eaf2ff] hover:bg-white px-2 py-3 sm:px-5 sm:py-5 rounded-[3px] flex flex-col items-center justify-center text-center gap-1.5 sm:gap-2 border border-blue-100/70 hover:border-[#00158a]/40 shadow-2xs group no-underline">
+              <i class="fa-solid fa-chart-line text-lg sm:text-2xl text-[#00158a] group-hover:scale-110 transition-transform duration-300"></i>
               <span class="text-[10.5px] sm:text-sm font-bold text-[#00158a] leading-tight">${isAm ? "የዘርፉ ሁለንተናዊ እድገት" : "Sector Growth"}</span>
-            </div>
+            </a>
           </div>
         </div>
       </section>
@@ -256,29 +256,44 @@ export function renderHome(lang: Lang): string {
               : "Strategic Institutional And Commercial Partners Driving Ethiopia's Transport Sector Forward. And Sponsors."}
           </p>
 
-          <!-- Full-Color Partner & Sponsor Logos Bar (Spins horizontally on hover, stops when not hovered) -->
-          <div class="bg-white py-5 px-4">
-            <div class="who-works-marquee-container py-2" aria-label="Partner and Sponsor Logos">
-              <div class="who-works-marquee-track">
-                <img src="/images/sponsors/partner_awash_ins.png" alt="Awash Insurance Company" class="w-[130px] sm:w-[144px] h-[65px] sm:h-[72px] object-contain shrink-0 transition-transform duration-200 hover:scale-105" />
-                <img src="/images/sponsors/partner_tsehay_ins.png" alt="Tsehay Insurance S.C." class="w-[130px] sm:w-[144px] h-[65px] sm:h-[72px] object-contain shrink-0 transition-transform duration-200 hover:scale-105" />
-                <img src="/images/sponsors/partner_ebg.png" alt="Equatorial Business Group" class="w-[130px] sm:w-[144px] h-[65px] sm:h-[72px] object-contain shrink-0 transition-transform duration-200 hover:scale-105" />
-                <img src="/images/sponsors/partner_era.png" alt="Ethiopian Roads Administration" class="w-[130px] sm:w-[144px] h-[65px] sm:h-[72px] object-contain shrink-0 transition-transform duration-200 hover:scale-105" />
-                <img src="/images/sponsors/partner_nile.png" alt="Nile Insurance Company" class="w-[130px] sm:w-[144px] h-[65px] sm:h-[72px] object-contain shrink-0 transition-transform duration-200 hover:scale-105" />
-                <img src="/images/sponsors/partner_cbe.png" alt="Commercial Bank of Ethiopia" class="w-[130px] sm:w-[144px] h-[65px] sm:h-[72px] object-contain shrink-0 transition-transform duration-200 hover:scale-105" />
-                <img src="/images/sponsors/partner_esl.png" alt="Ethiopian Shipping and Logistics" class="w-[130px] sm:w-[144px] h-[65px] sm:h-[72px] object-contain shrink-0 transition-transform duration-200 hover:scale-105" />
-                <img src="/images/sponsors/partner_africa_ins.png" alt="Africa Insurance Company" class="w-[130px] sm:w-[144px] h-[65px] sm:h-[72px] object-contain shrink-0 transition-transform duration-200 hover:scale-105" />
-                <img src="/images/sponsors/partner_global_ins.png" alt="Global Insurance Company" class="w-[130px] sm:w-[144px] h-[65px] sm:h-[72px] object-contain shrink-0 transition-transform duration-200 hover:scale-105" />
-                <!-- Duplicated set for seamless horizontal marquee loop on hover -->
-                <img src="/images/sponsors/partner_awash_ins.png" alt="" aria-hidden="true" class="w-[130px] sm:w-[144px] h-[65px] sm:h-[72px] object-contain shrink-0 transition-transform duration-200 hover:scale-105" />
-                <img src="/images/sponsors/partner_tsehay_ins.png" alt="" aria-hidden="true" class="w-[130px] sm:w-[144px] h-[65px] sm:h-[72px] object-contain shrink-0 transition-transform duration-200 hover:scale-105" />
-                <img src="/images/sponsors/partner_ebg.png" alt="" aria-hidden="true" class="w-[130px] sm:w-[144px] h-[65px] sm:h-[72px] object-contain shrink-0 transition-transform duration-200 hover:scale-105" />
-                <img src="/images/sponsors/partner_era.png" alt="" aria-hidden="true" class="w-[130px] sm:w-[144px] h-[65px] sm:h-[72px] object-contain shrink-0 transition-transform duration-200 hover:scale-105" />
-                <img src="/images/sponsors/partner_nile.png" alt="" aria-hidden="true" class="w-[130px] sm:w-[144px] h-[65px] sm:h-[72px] object-contain shrink-0 transition-transform duration-200 hover:scale-105" />
-                <img src="/images/sponsors/partner_cbe.png" alt="" aria-hidden="true" class="w-[130px] sm:w-[144px] h-[65px] sm:h-[72px] object-contain shrink-0 transition-transform duration-200 hover:scale-105" />
-                <img src="/images/sponsors/partner_esl.png" alt="" aria-hidden="true" class="w-[130px] sm:w-[144px] h-[65px] sm:h-[72px] object-contain shrink-0 transition-transform duration-200 hover:scale-105" />
-                <img src="/images/sponsors/partner_africa_ins.png" alt="" aria-hidden="true" class="w-[130px] sm:w-[144px] h-[65px] sm:h-[72px] object-contain shrink-0 transition-transform duration-200 hover:scale-105" />
-                <img src="/images/sponsors/partner_global_ins.png" alt="" aria-hidden="true" class="w-[130px] sm:w-[144px] h-[65px] sm:h-[72px] object-contain shrink-0 transition-transform duration-200 hover:scale-105" />
+          <!-- Auto-Spinning Partner & Sponsor Logos Marquee (Zero Scrollbar) -->
+          <div class="bg-white py-3 sm:py-4 px-2 sm:px-4 border border-slate-100 rounded-[3px] shadow-2xs overflow-hidden">
+            <div class="etef-logo-marquee-viewport py-2" aria-label="Partner and Sponsor Logos">
+              <div class="etef-logo-marquee-track">
+                ${[0, 1]
+                  .map(
+                    (pass) => `
+                  <div class="flex items-center gap-4 sm:gap-5 shrink-0" ${pass === 1 ? 'aria-hidden="true"' : ""}>
+                    <a href="/partners" class="etef-hover-card shrink-0 bg-white border border-slate-200/80 rounded-[3px] px-3 sm:px-4 py-2 sm:py-2.5 flex items-center justify-center hover:border-[#00158a]/40" title="Awash Insurance Company">
+                      <img src="/images/sponsors/partner_awash_ins.png" alt="Awash Insurance Company" draggable="false" class="w-[108px] sm:w-[140px] h-[54px] sm:h-[68px] object-contain pointer-events-none select-none" />
+                    </a>
+                    <a href="/partners" class="etef-hover-card shrink-0 bg-white border border-slate-200/80 rounded-[3px] px-3 sm:px-4 py-2 sm:py-2.5 flex items-center justify-center hover:border-[#00158a]/40" title="Tsehay Insurance S.C.">
+                      <img src="/images/sponsors/partner_tsehay_ins.png" alt="Tsehay Insurance S.C." draggable="false" class="w-[108px] sm:w-[140px] h-[54px] sm:h-[68px] object-contain pointer-events-none select-none" />
+                    </a>
+                    <a href="/partners" class="etef-hover-card shrink-0 bg-white border border-slate-200/80 rounded-[3px] px-3 sm:px-4 py-2 sm:py-2.5 flex items-center justify-center hover:border-[#00158a]/40" title="Equatorial Business Group">
+                      <img src="/images/sponsors/partner_ebg.png" alt="Equatorial Business Group" draggable="false" class="w-[108px] sm:w-[140px] h-[54px] sm:h-[68px] object-contain pointer-events-none select-none" />
+                    </a>
+                    <a href="/partners" class="etef-hover-card shrink-0 bg-white border border-slate-200/80 rounded-[3px] px-3 sm:px-4 py-2 sm:py-2.5 flex items-center justify-center hover:border-[#00158a]/40" title="Ethiopian Roads Administration">
+                      <img src="/images/sponsors/partner_era.png" alt="Ethiopian Roads Administration" draggable="false" class="w-[108px] sm:w-[140px] h-[54px] sm:h-[68px] object-contain pointer-events-none select-none" />
+                    </a>
+                    <a href="/partners" class="etef-hover-card shrink-0 bg-white border border-slate-200/80 rounded-[3px] px-3 sm:px-4 py-2 sm:py-2.5 flex items-center justify-center hover:border-[#00158a]/40" title="Nile Insurance Company">
+                      <img src="/images/sponsors/partner_nile.png" alt="Nile Insurance Company" draggable="false" class="w-[108px] sm:w-[140px] h-[54px] sm:h-[68px] object-contain pointer-events-none select-none" />
+                    </a>
+                    <a href="/partners" class="etef-hover-card shrink-0 bg-white border border-slate-200/80 rounded-[3px] px-3 sm:px-4 py-2 sm:py-2.5 flex items-center justify-center hover:border-[#00158a]/40" title="Commercial Bank of Ethiopia">
+                      <img src="/images/sponsors/partner_cbe.png" alt="Commercial Bank of Ethiopia" draggable="false" class="w-[108px] sm:w-[140px] h-[54px] sm:h-[68px] object-contain pointer-events-none select-none" />
+                    </a>
+                    <a href="/partners" class="etef-hover-card shrink-0 bg-white border border-slate-200/80 rounded-[3px] px-3 sm:px-4 py-2 sm:py-2.5 flex items-center justify-center hover:border-[#00158a]/40" title="Ethiopian Shipping and Logistics">
+                      <img src="/images/sponsors/partner_esl.png" alt="Ethiopian Shipping and Logistics" draggable="false" class="w-[108px] sm:w-[140px] h-[54px] sm:h-[68px] object-contain pointer-events-none select-none" />
+                    </a>
+                    <a href="/partners" class="etef-hover-card shrink-0 bg-white border border-slate-200/80 rounded-[3px] px-3 sm:px-4 py-2 sm:py-2.5 flex items-center justify-center hover:border-[#00158a]/40" title="Africa Insurance Company">
+                      <img src="/images/sponsors/partner_africa_ins.png" alt="Africa Insurance Company" draggable="false" class="w-[108px] sm:w-[140px] h-[54px] sm:h-[68px] object-contain pointer-events-none select-none" />
+                    </a>
+                    <a href="/partners" class="etef-hover-card shrink-0 bg-white border border-slate-200/80 rounded-[3px] px-3 sm:px-4 py-2 sm:py-2.5 flex items-center justify-center hover:border-[#00158a]/40" title="Global Insurance Company">
+                      <img src="/images/sponsors/partner_global_ins.png" alt="Global Insurance Company" draggable="false" class="w-[108px] sm:w-[140px] h-[54px] sm:h-[68px] object-contain pointer-events-none select-none" />
+                    </a>
+                  </div>`
+                  )
+                  .join("")}
               </div>
             </div>
           </div>

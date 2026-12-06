@@ -1180,7 +1180,7 @@ function Contact() {
           <span className="text-[10px] font-bold text-[#0F2B5C] uppercase tracking-wider mb-2">HEADQUARTERS</span>
           <h3 className="text-lg font-bold text-[#0F2B5C] mb-2">Addis Ababa, Ethiopia</h3>
           <p className="text-xs text-slate-500 leading-relaxed">
-            Kirkos Sub-City, Commercial Transportation District, Secretariat Office
+            Shager City Building, 3rd Floor, B-No: 301, Akaki Kality, Addis Ababa Ethiopia
           </p>
         </div>
 
@@ -1189,8 +1189,8 @@ function Contact() {
             <Phone className="w-7 h-7" />
           </div>
           <span className="text-[10px] font-bold text-[#0F2B5C] uppercase tracking-wider mb-2">DIRECT LINES</span>
-          <a href="tel:+251115504880" className="text-lg font-bold text-[#0F2B5C] hover:underline mb-2">
-            +251 (0) 11 550 4880
+          <a href="tel:+251980724573" className="text-lg font-bold text-[#0F2B5C] hover:underline mb-2">
+            +251 980724573 / +251935986148
           </a>
           <p className="text-xs text-slate-500 leading-relaxed">
             Secretariat Executive Line
@@ -1272,8 +1272,8 @@ function Footer() {
             <h4 className="font-bold text-white uppercase tracking-wider mb-4 text-xs">
               {t("connect", "Secretariat")}
             </h4>
-            <p className="text-slate-300">Addis Ababa, Ethiopia</p>
-            <p className="text-slate-300 mt-1">Tel: +251 (0) 11 550 4880</p>
+            <p className="text-slate-300">Headquarters Shager City Building, 3rd Floor, B-No: 301 Akaki Kality, Addis Ababa Ethiopia</p>
+            <p className="text-slate-300 mt-1">Tel: +251 980724573 / +251935986148</p>
             <p className="text-slate-300">Email: info@etef.org.et</p>
             <div className="pt-3">
               <Link

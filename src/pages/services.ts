@@ -549,14 +549,24 @@ export function renderServiceDetail(lang: Lang, service: ServiceDetailItem): str
                 : "Strategic Institutional And Commercial Partners Driving Ethiopia's Transport Sector Forward. And Sponsors."}
             </p>
 
-            <!-- Partner Logos Strip -->
-            <div class="py-4">
-              <div class="flex items-center justify-between gap-6 sm:gap-8 overflow-x-auto py-2">
-                ${PARTNERS_LIST.map(
-                  (p) => `
-                  <img src="${p.logo}" alt="${p.name}" title="${p.name}" class="h-10 sm:h-12 object-contain shrink-0 hover:scale-105 transition" />
-                `
-                ).join("")}
+            <!-- Partner Logos Auto-Spinning Marquee Strip -->
+            <div class="py-4 overflow-hidden">
+              <div class="etef-logo-marquee-viewport py-2">
+                <div class="etef-logo-marquee-track">
+                  ${[0, 1]
+                    .map(
+                      (pass) => `
+                    <div class="flex items-center gap-6 sm:gap-8 shrink-0" ${pass === 1 ? 'aria-hidden="true"' : ""}>
+                      ${PARTNERS_LIST.map(
+                        (p) => `
+                        <a href="/partners" class="etef-hover-card shrink-0 bg-white border border-slate-200/80 rounded-[3px] px-3 sm:px-4 py-2 flex items-center justify-center" title="${p.name}">
+                          <img src="${p.logo}" alt="${p.name}" class="h-10 sm:h-12 object-contain shrink-0 pointer-events-none select-none" />
+                        </a>`
+                      ).join("")}
+                    </div>`
+                    )
+                    .join("")}
+                </div>
               </div>
             </div>
           </div>

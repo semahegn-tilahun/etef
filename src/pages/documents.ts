@@ -423,11 +423,11 @@ export function renderDocuments(lang: Lang): string {
                       </div>
                       <div class="flex items-center gap-2.5">
                         <i class="fa-solid fa-phone text-blue-300 w-4"></i>
-                        <span>+251 11 557 3255 / +251 91 123 4567</span>
+                        <span>+251 980724573 / +251935986148</span>
                       </div>
                       <div class="flex items-center gap-2.5">
                         <i class="fa-solid fa-location-dot text-blue-300 w-4"></i>
-                        <span>B2C Building, Office No. 402, Addis Ababa, Ethiopia</span>
+                        <span>Shager City Building, 3rd Floor, B-No: 301, Akaki Kality, Addis Ababa Ethiopia</span>
                       </div>
                     </div>
                   </div>

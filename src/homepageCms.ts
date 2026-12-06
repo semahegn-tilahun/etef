@@ -2,6 +2,8 @@
 // Use the same-origin Vite proxy locally; set an explicit API origin for separately hosted production deployments.
 import {
   adminStore,
+  setAdminStoreCsrfToken,
+  syncAdminStoreFromBackend,
   HeroItem,
   ServiceItem,
   NewsItem,
@@ -12,6 +14,23 @@ import {
   ContentSettings,
 } from './adminStore';
 import { getCurrentLang, setCurrentLang, type Lang } from './i18n';
+import { isValidEmail, isValidPhone, isValidUrlOrPath, validateFormRules } from './formValidation';
+import { showFlashToast, openLeaveAuthConfirmModal, installAuthPageLeaveGuard, type FlashToastType } from './portalUi';
+import {
+  renderForgotPasswordScreen,
+  renderResetPasswordScreen,
+  renderProfileSecurityView,
+  type AdminUser,
+} from './adminProfileSecurity';
+import {
+  openConfirmDialog,
+  renderBilingualModalTabs,
+  wireBilingualAndRichText,
+  renderRichTextToolbar,
+  renderHomeManagerView,
+  renderDocumentsAndGalleryView,
+  renderContactInquiriesView,
+} from './adminExtraModules';
 
 const API = (import.meta.env.VITE_API_BASE_URL || '/api/v1').replace(/\/$/, '');
 
@@ -323,7 +342,7 @@ export async function renderHomeCms(root: HTMLElement) {
               <div class="space-y-2 text-xs text-slate-600 pt-1">
                 <div class="flex items-center gap-2">
                   <i class="fa-solid fa-phone text-[#0b63c5]"></i>
-                  <a href="tel:+251114717787" class="hover:text-[#0b63c5] font-semibold">(+251) 011 4717787</a>
+                  <a href="tel:+251980724573" class="hover:text-[#0b63c5] font-semibold">+251 980724573</a>
                 </div>
                 <div class="flex items-center gap-2">
                   <i class="fa-solid fa-envelope text-[#0b63c5]"></i>
@@ -441,7 +460,7 @@ function renderImageUploadInput(
   `;
 }
 
-function initImageUploaders(container: HTMLElement) {
+function initImageUploaders(container: HTMLElement, onNotify?: (msg: string) => void) {
   container.querySelectorAll<HTMLElement>('.image-upload-component').forEach((comp) => {
     const fileInput = comp.querySelector<HTMLInputElement>('.image-file-control');
     const hiddenInput = comp.querySelector<HTMLInputElement>('.image-hidden-input');
@@ -458,7 +477,8 @@ function initImageUploaders(container: HTMLElement) {
       const file = fileInput.files?.[0];
       if (file) {
         if (file.size > 8 * 1024 * 1024) {
-          alert('Image file is too large (max 8MB).');
+          if (onNotify) onNotify('Image file is too large (max 8MB).');
+          else alert('Image file is too large (max 8MB).');
           return;
         }
         const reader = new FileReader();
@@ -502,37 +522,41 @@ function initImageUploaders(container: HTMLElement) {
 // ============================================================================
 
 export const loginMarkup = `
-<section class="min-h-screen bg-slate-50 flex items-center justify-center p-4 font-sans text-slate-900">
-  <div class="w-full max-w-sm bg-white p-8 rounded-2xl shadow-sm border border-slate-200">
+<section class="min-h-dvh bg-[#f8fafc] flex items-center justify-center p-4 font-sans text-slate-900">
+  <div class="w-full max-w-sm bg-white p-7 sm:p-8 rounded-[3px] shadow-sm border border-slate-200">
     <form id="cms-login-form">
       <div class="text-center mb-6">
-        <img src="/favicon.png" alt="ETEF Logo" class="w-14 h-14 mx-auto mb-3 object-contain" />
+        <img src="/images/etef_logo_round.png" alt="ETEF Logo" class="w-14 h-14 mx-auto mb-3 rounded-full object-cover" />
+        <span class="inline-block px-2 py-0.5 rounded-[3px] bg-[#eef5fd] text-[#00158a] text-[10px] font-bold uppercase tracking-wider mb-1">Secretariat Console</span>
         <h1 class="text-xl font-bold text-slate-900 tracking-tight">ETEF Admin</h1>
-        <p class="text-slate-500 text-xs mt-1">Sign in to manage website content</p>
+        <p class="text-slate-500 text-xs mt-1">Sign in to manage public pages &amp; operations</p>
       </div>
 
       <div class="space-y-4">
         <div>
           <label class="block text-xs font-semibold text-slate-700 mb-1">Email</label>
-          <input name="email" type="email" required autocomplete="username" value="admin@etef.com" class="w-full px-3.5 py-2.5 bg-white border border-slate-300 rounded-xl text-xs text-slate-900 focus:outline-none focus:border-primary-600 focus:ring-1 focus:ring-primary-600 transition-all font-medium" />
+          <input name="email" type="email" required autocomplete="username" placeholder="admin@example.org" class="w-full px-3.5 py-2.5 bg-white border border-slate-300 rounded-[3px] text-xs text-slate-900 focus:outline-none focus:border-[#00158a] focus:ring-1 focus:ring-[#00158a] transition-all font-medium" />
         </div>
 
         <div>
-          <label class="block text-xs font-semibold text-slate-700 mb-1">Password</label>
-          <input name="password" type="password" required autocomplete="current-password" placeholder="Admin@12345678" class="w-full px-3.5 py-2.5 bg-white border border-slate-300 rounded-xl text-xs text-slate-900 focus:outline-none focus:border-primary-600 focus:ring-1 focus:ring-primary-600 transition-all" />
+          <div class="flex items-center justify-between mb-1">
+            <label class="block text-xs font-semibold text-slate-700">Password</label>
+            <a href="/admin/forgot-password" id="cms-forgot-link" class="text-[11px] font-bold text-[#00158a] hover:underline">Forgot Password?</a>
+          </div>
+          <input name="password" type="password" required autocomplete="current-password" placeholder="••••••••••••" class="w-full px-3.5 py-2.5 bg-white border border-slate-300 rounded-[3px] text-xs text-slate-900 focus:outline-none focus:border-[#00158a] focus:ring-1 focus:ring-[#00158a] transition-all" />
         </div>
       </div>
 
-      <div id="cms-login-error" class="text-slate-800 text-xs font-semibold mt-3 min-h-[1.25rem] text-center" role="alert"></div>
+      <div id="cms-login-error" class="text-rose-700 text-xs font-semibold mt-3 min-h-[1.25rem] text-center" role="alert"></div>
 
-      <button id="cms-login-btn" type="submit" class="w-full mt-2 bg-primary-600 hover:bg-primary-700 text-white rounded-xl py-2.5 font-semibold text-xs shadow-xs transition-colors flex items-center justify-center gap-2 cursor-pointer">
+      <button id="cms-login-btn" type="submit" class="w-full mt-2 bg-[#00158a] hover:bg-[#00116e] text-white rounded-[3px] py-2.5 font-bold text-xs shadow-xs transition-colors flex items-center justify-center gap-2 cursor-pointer">
         <span class="btn-text">Sign In</span>
         <span class="btn-spinner hidden"><i class="fa-solid fa-circle-notch fa-spin"></i> Signing in...</span>
       </button>
 
       <div class="mt-6 pt-4 border-t border-slate-200 text-center">
-        <a href="/" class="text-xs text-slate-500 hover:text-primary-600 transition-colors">
-          Return to website
+        <a href="/" class="text-xs text-slate-500 hover:text-[#00158a] transition-colors">
+          Return to public website
         </a>
       </div>
     </form>
@@ -541,40 +565,40 @@ export const loginMarkup = `
 `;
 
 // ============================================================================
-// MODERN ADMIN PANEL LAYOUT (Sidebar + Content Workspace)
+// ETEF NATIVE ADMIN PANEL LAYOUT (Sticky Sidebar + Natural Mouse-Wheel Scroll)
 // ============================================================================
 
 export const adminCmsMarkup = `
-<div id="etef-admin-console" class="flex h-screen w-full bg-slate-50 overflow-hidden font-sans text-slate-800">
+<div id="etef-admin-console" class="flex min-h-dvh w-full bg-[#f8fafc] font-sans text-slate-800">
   
   <!-- Mobile Sidebar Backdrop (Responsive Overlay) -->
   <div id="admin-mobile-backdrop" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-40 hidden md:hidden transition-opacity"></div>
 
-  <!-- Left Sidebar Navigation (Unified, Grouped, Clean Corporate White & Royal Blue) -->
-  <aside id="admin-sidebar" class="w-64 bg-white border-r border-slate-200 flex flex-col shrink-0 h-screen z-50 fixed md:static inset-y-0 left-0 -translate-x-full md:translate-x-0 transition-transform duration-200 ease-in-out shadow-xl md:shadow-none select-none">
+  <!-- Left Sidebar Navigation (Sticky Icon-Only Rail on Mobile, Expandable via Hamburger) -->
+  <aside id="admin-sidebar" data-lenis-prevent class="w-64 h-dvh max-h-dvh bg-white border-r border-slate-200 flex flex-col shrink-0 transition-all duration-200 ease-in-out shadow-xl md:shadow-none select-none">
     
     <!-- Sidebar Brand Header -->
-    <div class="admin-brand-header h-16 flex items-center justify-between px-5 border-b border-slate-200 shrink-0">
-      <a href="/admin" class="flex items-center gap-3 min-w-0">
-        <img id="admin-header-logo" src="/favicon.png" alt="ETEF Logo" class="h-9 w-9 object-contain rounded-[3px] border border-slate-200 p-0.5 shrink-0" />
+    <div class="admin-brand-header h-14 sm:h-16 flex items-center justify-between px-4 border-b border-slate-200 shrink-0">
+      <a href="/admin" class="flex items-center gap-2.5 min-w-0 no-underline">
+        <img id="admin-header-logo" src="/images/etef_logo_round.png" alt="ETEF Logo" class="h-9 w-9 object-cover rounded-full border border-slate-200 shrink-0" />
         <div class="admin-brand-text min-w-0">
-          <div class="font-bold text-slate-900 text-sm tracking-tight leading-none truncate">ETEF Admin</div>
-          <span class="text-[11px] text-slate-500 font-medium block mt-1 truncate">Management Studio</span>
+          <div class="font-extrabold text-[#00158a] text-sm tracking-tight leading-none truncate">ETEF Admin</div>
+          <span class="text-[10.5px] text-slate-500 font-semibold block mt-1 truncate">Secretariat CMS</span>
         </div>
       </a>
-      <button id="admin-mobile-close-btn" class="md:hidden text-slate-400 hover:text-slate-700 p-1.5 rounded-[3px] hover:bg-slate-100 transition-colors" aria-label="Close menu">
+      <button id="admin-mobile-close-btn" class="admin-footer-meta md:hidden text-slate-400 hover:text-slate-700 p-1.5 rounded-[3px] hover:bg-slate-100 transition-colors cursor-pointer" aria-label="Collapse menu">
         <i class="fa-solid fa-xmark text-base"></i>
       </button>
     </div>
 
     <!-- Grouped Sidebar Navigation Menu -->
-    <div class="flex-grow overflow-y-auto px-3 py-4 space-y-5" id="admin-category-nav">
+    <div class="min-h-0 flex-1 overflow-y-auto overscroll-contain px-2.5 py-3.5 space-y-4" id="admin-category-nav">
       
       <!-- Group 1: OVERVIEW -->
       <div>
-        <span class="admin-nav-group-title px-3 text-[11px] font-bold uppercase tracking-wider text-slate-400 block mb-1.5" data-i18n="group_overview">Overview</span>
+        <span class="admin-nav-group-title px-3 text-[10px] font-extrabold uppercase tracking-wider text-slate-400 block mb-1" data-i18n="group_overview">Overview</span>
         <nav class="space-y-0.5 text-xs font-semibold">
-          <button data-cat="dashboard" title="Dashboard" class="cat-nav-btn active w-full flex items-center justify-between px-3.5 py-2.5 rounded-[3px] bg-[#0b63c5] text-white shadow-xs transition-colors cursor-pointer text-left">
+          <button data-cat="dashboard" title="Dashboard" class="cat-nav-btn active w-full flex items-center justify-between px-3 py-2 rounded-[3px] bg-[#00158a] text-white shadow-xs transition-colors cursor-pointer text-left">
             <span class="flex items-center gap-2.5">
               <i class="fa-solid fa-chart-pie w-4 text-center text-xs shrink-0"></i>
               <span class="admin-nav-label" data-i18n="nav_dashboard">Dashboard</span>
@@ -583,103 +607,127 @@ export const adminCmsMarkup = `
         </nav>
       </div>
 
-      <!-- Group 2: CONTENT & MEDIA -->
+      <!-- Group 2: PUBLIC PAGES & CONTENT -->
       <div>
-        <span class="admin-nav-group-title px-3 text-[11px] font-bold uppercase tracking-wider text-slate-400 block mb-1.5" data-i18n="group_content">Content &amp; Media</span>
+        <span class="admin-nav-group-title px-3 text-[10px] font-extrabold uppercase tracking-wider text-slate-400 block mb-1" data-i18n="group_content">Public Pages &amp; Content</span>
         <nav class="space-y-0.5 text-xs font-medium">
-          <button data-cat="heroes" title="Page Heroes" class="cat-nav-btn w-full flex items-center justify-between px-3 py-2 rounded-[3px] text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-colors cursor-pointer text-left">
+          <button data-cat="home-manager" title="Home Page Manager" class="cat-nav-btn w-full flex items-center justify-between px-3 py-1.5 rounded-[3px] text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-colors cursor-pointer text-left">
+            <span class="flex items-center gap-2.5">
+              <i class="fa-solid fa-house w-4 text-center text-xs shrink-0"></i>
+              <span class="admin-nav-label" data-i18n="nav_home_mgr">Home Page Manager</span>
+            </span>
+          </button>
+
+          <button data-cat="heroes" title="Page Hero Covers" class="cat-nav-btn w-full flex items-center justify-between px-3 py-1.5 rounded-[3px] text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-colors cursor-pointer text-left">
             <span class="flex items-center gap-2.5">
               <i class="fa-solid fa-image w-4 text-center text-xs shrink-0"></i>
-              <span class="admin-nav-label" data-i18n="nav_heroes">Page Heroes</span>
+              <span class="admin-nav-label" data-i18n="nav_heroes">Page Hero Covers</span>
             </span>
-            <span id="nav-count-heroes" class="admin-nav-badge px-1.5 py-0.5 text-[10px] font-bold rounded bg-slate-100 text-slate-600">10</span>
+            <span id="nav-count-heroes" class="admin-nav-badge px-1.5 py-0.5 text-[10px] font-bold rounded-[3px] bg-slate-100 text-slate-600">10</span>
           </button>
 
-          <button data-cat="board" title="Board Members" class="cat-nav-btn w-full flex items-center justify-between px-3 py-2 rounded-[3px] text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-colors cursor-pointer text-left">
-            <span class="flex items-center gap-2.5">
-              <i class="fa-solid fa-users w-4 text-center text-xs shrink-0"></i>
-              <span class="admin-nav-label" data-i18n="nav_board">Board Members</span>
-            </span>
-            <span id="nav-count-board" class="admin-nav-badge px-1.5 py-0.5 text-[10px] font-bold rounded bg-slate-100 text-slate-600">13</span>
-          </button>
-
-          <button data-cat="vacancies" title="Job Vacancies" class="cat-nav-btn w-full flex items-center justify-between px-3 py-2 rounded-[3px] text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-colors cursor-pointer text-left">
-            <span class="flex items-center gap-2.5">
-              <i class="fa-solid fa-briefcase w-4 text-center text-xs shrink-0"></i>
-              <span class="admin-nav-label" data-i18n="nav_vacancies">Job Vacancies</span>
-            </span>
-            <span id="nav-count-vacancies" class="admin-nav-badge px-1.5 py-0.5 text-[10px] font-bold rounded bg-slate-100 text-slate-600">4</span>
-          </button>
-
-          <button data-cat="news" title="News & Bulletins" class="cat-nav-btn w-full flex items-center justify-between px-3 py-2 rounded-[3px] text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-colors cursor-pointer text-left">
+          <button data-cat="news" title="News & Bulletins" class="cat-nav-btn w-full flex items-center justify-between px-3 py-1.5 rounded-[3px] text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-colors cursor-pointer text-left">
             <span class="flex items-center gap-2.5">
               <i class="fa-solid fa-newspaper w-4 text-center text-xs shrink-0"></i>
               <span class="admin-nav-label" data-i18n="nav_news">News &amp; Bulletins</span>
             </span>
-            <span id="nav-count-news" class="admin-nav-badge px-1.5 py-0.5 text-[10px] font-bold rounded bg-slate-100 text-slate-600">4</span>
+            <span id="nav-count-news" class="admin-nav-badge px-1.5 py-0.5 text-[10px] font-bold rounded-[3px] bg-slate-100 text-slate-600">4</span>
           </button>
 
-          <button data-cat="partners" title="Partners & Sponsors" class="cat-nav-btn w-full flex items-center justify-between px-3 py-2 rounded-[3px] text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-colors cursor-pointer text-left">
+          <button data-cat="vacancies" title="Job Vacancies" class="cat-nav-btn w-full flex items-center justify-between px-3 py-1.5 rounded-[3px] text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-colors cursor-pointer text-left">
             <span class="flex items-center gap-2.5">
-              <i class="fa-solid fa-handshake w-4 text-center text-xs shrink-0"></i>
-              <span class="admin-nav-label" data-i18n="nav_partners">Partners &amp; Sponsors</span>
+              <i class="fa-solid fa-briefcase w-4 text-center text-xs shrink-0"></i>
+              <span class="admin-nav-label" data-i18n="nav_vacancies">Job Vacancies</span>
             </span>
-            <span id="nav-count-partners" class="admin-nav-badge px-1.5 py-0.5 text-[10px] font-bold rounded bg-slate-100 text-slate-600">4</span>
+            <span id="nav-count-vacancies" class="admin-nav-badge px-1.5 py-0.5 text-[10px] font-bold rounded-[3px] bg-slate-100 text-slate-600">4</span>
           </button>
 
-          <button data-cat="services" title="Services" class="cat-nav-btn w-full flex items-center justify-between px-3 py-2 rounded-[3px] text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-colors cursor-pointer text-left">
+          <button data-cat="board" title="About & Board Members" class="cat-nav-btn w-full flex items-center justify-between px-3 py-1.5 rounded-[3px] text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-colors cursor-pointer text-left">
+            <span class="flex items-center gap-2.5">
+              <i class="fa-solid fa-users w-4 text-center text-xs shrink-0"></i>
+              <span class="admin-nav-label" data-i18n="nav_board">About &amp; Board Members</span>
+            </span>
+            <span id="nav-count-board" class="admin-nav-badge px-1.5 py-0.5 text-[10px] font-bold rounded-[3px] bg-slate-100 text-slate-600">13</span>
+          </button>
+
+          <button data-cat="services" title="Services" class="cat-nav-btn w-full flex items-center justify-between px-3 py-1.5 rounded-[3px] text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-colors cursor-pointer text-left">
             <span class="flex items-center gap-2.5">
               <i class="fa-solid fa-layer-group w-4 text-center text-xs shrink-0"></i>
               <span class="admin-nav-label" data-i18n="nav_services">Services</span>
             </span>
+            <span id="nav-count-services" class="admin-nav-badge px-1.5 py-0.5 text-[10px] font-bold rounded-[3px] bg-slate-100 text-slate-600">6</span>
           </button>
 
-          <button data-cat="faqs" title="FAQs" class="cat-nav-btn w-full flex items-center justify-between px-3 py-2 rounded-[3px] text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-colors cursor-pointer text-left">
+          <button data-cat="media" title="Documents & Gallery" class="cat-nav-btn w-full flex items-center justify-between px-3 py-1.5 rounded-[3px] text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-colors cursor-pointer text-left">
+            <span class="flex items-center gap-2.5">
+              <i class="fa-solid fa-folder-open w-4 text-center text-xs shrink-0"></i>
+              <span class="admin-nav-label" data-i18n="nav_media">Documents &amp; Gallery</span>
+            </span>
+          </button>
+
+          <button data-cat="partners" title="Partners & Sponsors" class="cat-nav-btn w-full flex items-center justify-between px-3 py-1.5 rounded-[3px] text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-colors cursor-pointer text-left">
+            <span class="flex items-center gap-2.5">
+              <i class="fa-solid fa-handshake w-4 text-center text-xs shrink-0"></i>
+              <span class="admin-nav-label" data-i18n="nav_partners">Partners &amp; Sponsors</span>
+            </span>
+            <span id="nav-count-partners" class="admin-nav-badge px-1.5 py-0.5 text-[10px] font-bold rounded-[3px] bg-slate-100 text-slate-600">4</span>
+          </button>
+
+          <button data-cat="faqs" title="FAQs" class="cat-nav-btn w-full flex items-center justify-between px-3 py-1.5 rounded-[3px] text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-colors cursor-pointer text-left">
             <span class="flex items-center gap-2.5">
               <i class="fa-solid fa-circle-question w-4 text-center text-xs shrink-0"></i>
               <span class="admin-nav-label" data-i18n="nav_faqs">FAQs</span>
             </span>
+            <span id="nav-count-faqs" class="admin-nav-badge px-1.5 py-0.5 text-[10px] font-bold rounded-[3px] bg-slate-100 text-slate-600">7</span>
           </button>
         </nav>
       </div>
 
-      <!-- Group 3: MANAGEMENT -->
+      <!-- Group 3: OPERATIONS -->
       <div>
-        <span class="admin-nav-group-title px-3 text-[11px] font-bold uppercase tracking-wider text-slate-400 block mb-1.5" data-i18n="group_management">Management</span>
+        <span class="admin-nav-group-title px-3 text-[10px] font-extrabold uppercase tracking-wider text-slate-400 block mb-1" data-i18n="group_management">Operations</span>
         <nav class="space-y-0.5 text-xs font-medium">
-          <button data-cat="memberships" title="Memberships" class="cat-nav-btn w-full flex items-center justify-between px-3 py-2 rounded-[3px] text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-colors cursor-pointer text-left">
+          <button data-cat="memberships" title="Memberships" class="cat-nav-btn w-full flex items-center justify-between px-3 py-1.5 rounded-[3px] text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-colors cursor-pointer text-left">
             <span class="flex items-center gap-2.5">
               <i class="fa-solid fa-id-card w-4 text-center text-xs shrink-0"></i>
               <span class="admin-nav-label" data-i18n="nav_memberships">Memberships</span>
             </span>
-            <span id="nav-count-members" class="admin-nav-badge px-1.5 py-0.5 text-[10px] font-bold rounded bg-slate-100 text-slate-600">342</span>
+            <span id="nav-count-members" class="admin-nav-badge px-1.5 py-0.5 text-[10px] font-bold rounded-[3px] bg-slate-100 text-slate-600">6</span>
           </button>
 
-          <button data-cat="audit" title="Activity Logs" class="cat-nav-btn w-full flex items-center justify-between px-3 py-2 rounded-[3px] text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-colors cursor-pointer text-left">
+          <button data-cat="inquiries" title="Contact Inquiries" class="cat-nav-btn w-full flex items-center justify-between px-3 py-1.5 rounded-[3px] text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-colors cursor-pointer text-left">
+            <span class="flex items-center gap-2.5">
+              <i class="fa-solid fa-inbox w-4 text-center text-xs shrink-0"></i>
+              <span class="admin-nav-label" data-i18n="nav_inquiries">Contact Inquiries</span>
+            </span>
+            <span id="nav-count-inquiries" class="admin-nav-badge px-1.5 py-0.5 text-[10px] font-bold rounded-[3px] bg-amber-50 text-amber-800 border border-amber-200">1</span>
+          </button>
+
+          <button data-cat="audit" title="Activity Logs" class="cat-nav-btn w-full flex items-center justify-between px-3 py-1.5 rounded-[3px] text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-colors cursor-pointer text-left">
             <span class="flex items-center gap-2.5">
               <i class="fa-solid fa-clock-rotate-left w-4 text-center text-xs shrink-0"></i>
               <span class="admin-nav-label" data-i18n="nav_audit">Activity Logs</span>
             </span>
-            <span class="admin-nav-badge px-1.5 py-0.5 text-[10px] font-bold rounded bg-emerald-50 text-emerald-700 border border-emerald-200">Live</span>
+            <span class="admin-nav-badge px-1.5 py-0.5 text-[10px] font-bold rounded-[3px] bg-emerald-50 text-emerald-700 border border-emerald-200">Live</span>
           </button>
         </nav>
       </div>
 
-      <!-- Group 4: SETTINGS -->
+      <!-- Group 4: SETTINGS & ACCOUNT -->
       <div>
-        <span class="admin-nav-group-title px-3 text-[11px] font-bold uppercase tracking-wider text-slate-400 block mb-1.5" data-i18n="group_settings">Settings</span>
+        <span class="admin-nav-group-title px-3 text-[10px] font-extrabold uppercase tracking-wider text-slate-400 block mb-1" data-i18n="group_settings">Settings &amp; Account</span>
         <nav class="space-y-0.5 text-xs font-medium">
-          <button data-cat="contact" title="Branding & Contacts" class="cat-nav-btn w-full flex items-center justify-between px-3 py-2 rounded-[3px] text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-colors cursor-pointer text-left">
+          <button data-cat="contact" title="Branding & Site Contacts" class="cat-nav-btn w-full flex items-center justify-between px-3 py-1.5 rounded-[3px] text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-colors cursor-pointer text-left">
             <span class="flex items-center gap-2.5">
               <i class="fa-solid fa-sliders w-4 text-center text-xs shrink-0"></i>
               <span class="admin-nav-label" data-i18n="nav_contact">Branding &amp; Contacts</span>
             </span>
           </button>
 
-          <button data-cat="profile" title="Profile Settings" class="cat-nav-btn w-full flex items-center justify-between px-3 py-2 rounded-[3px] text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-colors cursor-pointer text-left">
+          <button data-cat="profile" title="Profile & Security" class="cat-nav-btn w-full flex items-center justify-between px-3 py-1.5 rounded-[3px] text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-colors cursor-pointer text-left">
             <span class="flex items-center gap-2.5">
-              <i class="fa-solid fa-user-gear w-4 text-center text-xs shrink-0"></i>
-              <span class="admin-nav-label" data-i18n="nav_profile">Profile Settings</span>
+              <i class="fa-solid fa-user-shield w-4 text-center text-xs shrink-0"></i>
+              <span class="admin-nav-label" data-i18n="nav_profile">Profile &amp; Security</span>
             </span>
           </button>
         </nav>
@@ -688,10 +736,10 @@ export const adminCmsMarkup = `
     </div>
 
     <!-- User / Session Footer -->
-    <div class="p-3.5 border-t border-slate-200 bg-slate-50/80 shrink-0 space-y-2">
+    <div class="p-3 border-t border-slate-200 bg-slate-50/80 shrink-0 space-y-2">
       <div class="admin-footer-row flex items-center justify-between px-1">
         <div class="flex items-center gap-2.5 min-w-0">
-          <div id="admin-sidebar-avatar" class="w-8 h-8 rounded-full bg-[#0b63c5] text-white flex items-center justify-center font-bold text-xs shrink-0 shadow-2xs">
+          <div id="admin-sidebar-avatar" class="w-8 h-8 rounded-full bg-[#00158a] text-white flex items-center justify-center font-bold text-xs shrink-0 shadow-2xs">
             AD
           </div>
           <div class="admin-footer-meta min-w-0">
@@ -699,11 +747,11 @@ export const adminCmsMarkup = `
             <div id="admin-sidebar-role" class="text-[10px] text-slate-500 truncate">Administrator</div>
           </div>
         </div>
-        <button id="cms-logout" class="admin-footer-meta text-xs text-slate-400 hover:text-slate-700 p-1.5 rounded-[3px] hover:bg-slate-200 transition-colors cursor-pointer" title="Sign Out">
+        <button id="cms-logout" class="admin-footer-meta text-xs text-slate-400 hover:text-rose-700 p-1.5 rounded-[3px] hover:bg-rose-50 transition-colors cursor-pointer" title="Sign Out">
           <i class="fa-solid fa-right-from-bracket"></i>
         </button>
       </div>
-      <a href="/" target="_blank" rel="noopener noreferrer" title="View Public Website" class="admin-footer-row flex items-center justify-between w-full px-3 py-1.5 rounded-[3px] text-slate-600 hover:text-[#0b63c5] hover:bg-white text-[11px] font-semibold transition-colors border border-transparent hover:border-slate-200">
+      <a href="/" data-auth-leave-link="1" data-leave-label="Public Website" target="_blank" rel="noopener noreferrer" title="View Public Website" class="admin-footer-row flex items-center justify-between w-full px-3 py-1.5 rounded-[3px] text-slate-600 hover:text-[#00158a] hover:bg-white text-[11px] font-semibold transition-colors border border-transparent hover:border-slate-200 no-underline">
         <span class="flex items-center gap-1.5">
           <i class="fa-solid fa-globe text-[11px] shrink-0"></i>
           <span class="admin-footer-meta" data-i18n="view_public">View Public Website</span>
@@ -713,58 +761,53 @@ export const adminCmsMarkup = `
     </div>
   </aside>
 
-  <!-- Right Main Workspace -->
-  <div class="flex-1 flex flex-col min-w-0 h-screen overflow-hidden">
+  <!-- Right Main Workspace (Natural Browser Window Scrolling) -->
+  <div class="flex-1 flex flex-col min-w-0 min-h-dvh">
     
-    <!-- Top Bar (Collapsible Sidebar Toggle, Search, Language, Notifications, Profile, Live Site) -->
-    <header class="h-16 bg-white border-b border-slate-200 px-4 sm:px-6 flex items-center justify-between gap-3 shrink-0 sticky top-0 z-30">
+    <!-- Top Bar (Sticky, High-Density ETEF Native) -->
+    <header id="admin-topbar" class="h-14 sm:h-16 bg-white border-b border-slate-200 px-3 sm:px-6 flex items-center justify-between gap-2.5 shrink-0 sticky top-0 left-0 z-30">
       <div class="flex items-center gap-2.5 min-w-0">
-        <button id="admin-mobile-toggle-btn" class="md:hidden text-slate-600 hover:text-slate-900 p-2 rounded-[3px] hover:bg-slate-100 transition-colors cursor-pointer" aria-label="Open navigation">
-          <i class="fa-solid fa-bars text-lg"></i>
-        </button>
-        <button id="admin-sidebar-collapse-btn" type="button" class="hidden md:inline-flex items-center justify-center w-8 h-8 rounded-[3px] border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-600 hover:text-[#0b63c5] transition-colors cursor-pointer" title="Collapse / Expand Sidebar" aria-label="Collapse / Expand Sidebar">
-          <i class="fa-solid fa-bars-staggered text-xs"></i>
+        <button id="admin-sidebar-collapse-btn" type="button" class="inline-flex items-center justify-center w-8 h-8 rounded-[3px] border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 hover:text-[#00158a] transition-colors cursor-pointer shrink-0" title="Expand / Collapse Sidebar" aria-label="Expand / Collapse Sidebar">
+          <i class="fa-solid fa-bars text-xs"></i>
         </button>
         <h2 id="top-bar-title" class="font-bold text-slate-900 text-sm sm:text-base truncate">Admin Overview</h2>
       </div>
 
-      <div class="flex items-center gap-2 sm:gap-2.5 shrink-0">
+      <div class="flex items-center gap-2 shrink-0">
         <!-- Search -->
-        <div class="relative hidden lg:block w-56 xl:w-64">
-          <input type="text" id="admin-global-search" placeholder="Search pages, vacancies, news..." class="w-full pl-8 pr-3 py-1.5 text-xs border border-slate-200 rounded-[3px] focus:ring-2 focus:ring-[#0b63c5] outline-none bg-slate-50 text-slate-900" />
+        <div class="relative hidden lg:block w-52 xl:w-64">
+          <input type="text" id="admin-global-search" placeholder="Search current view..." class="w-full pl-8 pr-3 py-1.5 text-xs border border-slate-200 rounded-[3px] focus:ring-1 focus:ring-[#00158a] focus:border-[#00158a] outline-none bg-slate-50 text-slate-900" />
           <i class="fa-solid fa-magnifying-glass absolute left-2.5 top-2 text-slate-400 text-xs"></i>
         </div>
 
         <!-- Language Selection -->
-        <div class="relative">
-          <select id="admin-lang-select" aria-label="Admin Language" class="pl-2.5 pr-6 py-1.5 text-xs font-bold border border-slate-200 rounded-[3px] bg-white hover:border-[#0b63c5] text-slate-700 cursor-pointer outline-none">
-            <option value="ENG">ENG</option>
-            <option value="አማ">አማ</option>
-          </select>
-        </div>
+        <select id="admin-lang-select" aria-label="Admin Language" class="px-2 py-1.5 text-xs font-bold border border-slate-200 rounded-[3px] bg-white hover:border-[#00158a] text-slate-700 cursor-pointer outline-none">
+          <option value="ENG">ENG</option>
+          <option value="አማ">አማ</option>
+        </select>
 
         <!-- Notifications Bell & Dropdown -->
         <div class="relative">
-          <button id="admin-notif-btn" type="button" class="relative w-8 h-8 rounded-[3px] border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 hover:text-[#0b63c5] flex items-center justify-center transition-colors cursor-pointer" aria-label="Notifications" title="Notifications">
+          <button id="admin-notif-btn" type="button" class="relative w-8 h-8 rounded-[3px] border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 hover:text-[#00158a] flex items-center justify-center transition-colors cursor-pointer" aria-label="Notifications" title="Notifications">
             <i class="fa-regular fa-bell text-xs"></i>
             <span id="admin-notif-badge" class="absolute -top-1 -right-1 min-w-[16px] h-4 px-1 rounded-full bg-rose-600 text-white text-[9px] font-bold flex items-center justify-center">0</span>
           </button>
           <div id="admin-notif-dropdown" class="hidden absolute right-0 mt-2 w-72 sm:w-80 bg-white border border-slate-200 rounded-[3px] shadow-xl z-50 overflow-hidden">
             <div class="px-3.5 py-2.5 border-b border-slate-100 flex items-center justify-between bg-slate-50">
               <span class="text-xs font-bold text-slate-900" data-i18n="notif_title">Notifications</span>
-              <button id="admin-notif-mark-read" type="button" class="text-[10px] font-bold text-[#0b63c5] hover:underline cursor-pointer bg-transparent border-0 p-0">Mark all read</button>
+              <button id="admin-notif-mark-read" type="button" class="text-[10px] font-bold text-[#00158a] hover:underline cursor-pointer bg-transparent border-0 p-0">Mark all read</button>
             </div>
             <div id="admin-notif-list" class="max-h-64 overflow-y-auto divide-y divide-slate-100"></div>
             <div class="px-3.5 py-2 border-t border-slate-100 bg-slate-50 text-center">
-              <button type="button" data-goto="audit" class="text-[11px] font-bold text-[#0b63c5] hover:underline cursor-pointer bg-transparent border-0 p-0">View All Activity Logs</button>
+              <button type="button" data-goto="audit" class="text-[11px] font-bold text-[#00158a] hover:underline cursor-pointer bg-transparent border-0 p-0">View All Activity Logs</button>
             </div>
           </div>
         </div>
 
         <!-- Profile Settings Dropdown -->
         <div class="relative">
-          <button id="admin-profile-btn" type="button" class="flex items-center gap-2 pl-1.5 pr-2.5 py-1 rounded-[3px] border border-slate-200 bg-white hover:bg-slate-50 transition-colors cursor-pointer" title="Profile & Settings">
-            <span id="admin-topbar-avatar" class="w-6 h-6 rounded-full bg-[#0b63c5] text-white text-[10px] font-bold flex items-center justify-center shrink-0">AD</span>
+          <button id="admin-profile-btn" type="button" class="flex items-center gap-1.5 pl-1.5 pr-2 py-1 rounded-[3px] border border-slate-200 bg-white hover:bg-slate-50 transition-colors cursor-pointer" title="Profile & Security">
+            <span id="admin-topbar-avatar" class="w-6 h-6 rounded-full bg-[#00158a] text-white text-[10px] font-bold flex items-center justify-center shrink-0">AD</span>
             <span id="admin-topbar-name" class="hidden sm:inline text-xs font-bold text-slate-800 max-w-[100px] truncate">Admin</span>
             <i class="fa-solid fa-chevron-down text-[9px] text-slate-400"></i>
           </button>
@@ -774,11 +817,11 @@ export const adminCmsMarkup = `
               <div id="admin-dropdown-email" class="text-[10px] text-slate-500 truncate">admin@etef.com</div>
             </div>
             <div class="p-1.5 space-y-0.5">
-              <button type="button" id="admin-open-profile-btn" class="w-full flex items-center gap-2 px-2.5 py-2 rounded-[3px] text-xs font-semibold text-slate-700 hover:bg-slate-100 hover:text-[#0b63c5] transition-colors cursor-pointer text-left">
-                <i class="fa-solid fa-user-gear w-4 text-center text-[11px]"></i>
-                <span data-i18n="nav_profile">Profile Settings</span>
+              <button type="button" id="admin-open-profile-btn" class="w-full flex items-center gap-2 px-2.5 py-2 rounded-[3px] text-xs font-semibold text-slate-700 hover:bg-slate-100 hover:text-[#00158a] transition-colors cursor-pointer text-left">
+                <i class="fa-solid fa-user-shield w-4 text-center text-[11px]"></i>
+                <span data-i18n="nav_profile">Profile &amp; Security</span>
               </button>
-              <button type="button" id="admin-open-branding-btn" class="w-full flex items-center gap-2 px-2.5 py-2 rounded-[3px] text-xs font-semibold text-slate-700 hover:bg-slate-100 hover:text-[#0b63c5] transition-colors cursor-pointer text-left">
+              <button type="button" id="admin-open-branding-btn" class="w-full flex items-center gap-2 px-2.5 py-2 rounded-[3px] text-xs font-semibold text-slate-700 hover:bg-slate-100 hover:text-[#00158a] transition-colors cursor-pointer text-left">
                 <i class="fa-solid fa-sliders w-4 text-center text-[11px]"></i>
                 <span data-i18n="nav_contact">Branding &amp; Contacts</span>
               </button>
@@ -790,207 +833,19 @@ export const adminCmsMarkup = `
           </div>
         </div>
 
-        <a href="/" target="_blank" rel="noopener noreferrer" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[3px] border border-slate-300 hover:border-[#0b63c5] text-slate-700 hover:text-[#0b63c5] text-xs font-bold transition-colors bg-white shadow-2xs">
+        <a href="/" data-auth-leave-link="1" data-leave-label="Live Site" target="_blank" rel="noopener noreferrer" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[3px] border border-slate-300 hover:border-[#00158a] text-slate-700 hover:text-[#00158a] text-xs font-bold transition-colors bg-white shadow-2xs no-underline">
           <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i>
           <span data-i18n="live_site">Live Site</span>
         </a>
       </div>
     </header>
 
-    <!-- Workspace Content (Smooth Scrollable) -->
-    <main id="admin-main-scroll" class="flex-1 p-4 sm:p-8 max-w-7xl w-full mx-auto overflow-y-auto scroll-smooth">
+    <!-- Workspace Content (Native Smooth Window Scrolling) -->
+    <main id="admin-main-scroll" class="flex-1 p-3.5 sm:p-6 max-w-7xl w-full mx-auto">
       <div id="admin-workspace-content">
-        <div class="space-y-6">
-          
-          <!-- Welcome Banner (Matching Screenshot 1) -->
-          <div class="bg-white border border-slate-200 rounded-2xl p-6 sm:p-8 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-6 relative overflow-hidden">
-            <div class="max-w-2xl relative z-10">
-              <div class="flex items-center gap-2 mb-1.5">
-                <span class="w-2 h-2 rounded-full bg-[#0b63c5] animate-pulse"></span>
-                <span class="text-xs font-bold uppercase tracking-wider text-[#0b63c5]">ETEF Secretariat</span>
-              </div>
-              <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight leading-tight">
-                Welcome to the Administration Console
-              </h1>
-              <p class="text-xs sm:text-sm text-slate-600 mt-1.5 leading-relaxed">
-                Easily manage website cover photos, board leadership, job postings, bulletins, and registered members.
-              </p>
-            </div>
-            <div class="flex flex-wrap items-center gap-3 shrink-0 relative z-10">
-              <button id="quick-edit-covers-btn" class="px-5 py-2.5 rounded-xl bg-[#0b63c5] hover:bg-[#0952a5] text-white font-extrabold text-xs shadow-md transition-all cursor-pointer flex items-center gap-1.5">
-                <i class="fa-solid fa-image text-xs"></i>
-                <span>Edit Covers</span>
-              </button>
-              <button id="quick-add-news-btn" class="px-4 py-2.5 rounded-xl bg-white hover:bg-slate-50 text-slate-800 border border-slate-300 font-bold text-xs transition-colors cursor-pointer flex items-center gap-1.5 shadow-2xs">
-                <i class="fa-solid fa-plus text-xs"></i>
-                <span>+ New Article</span>
-              </button>
-            </div>
-          </div>
-
-          <!-- KPI Metric Cards (Matching Screenshot 1) -->
-          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
-            <div class="bg-white border border-slate-200 rounded-2xl p-5 sm:p-6 shadow-xs hover:border-[#0b63c5] transition-all cursor-pointer group" data-goto="memberships">
-              <div class="flex items-center justify-between text-xs font-bold text-slate-500 mb-2">
-                <span>Total Members</span>
-                <span class="text-[10px] font-semibold text-slate-400">17 Associations</span>
-              </div>
-              <div class="text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight" id="kpi-total-members">342</div>
-              <div class="mt-3 flex items-center justify-between text-[11px] font-semibold text-[#0b63c5]">
-                <span>Review Applications</span>
-                <i class="fa-solid fa-arrow-right text-[10px] group-hover:translate-x-1 transition-transform"></i>
-              </div>
-            </div>
-
-            <div class="bg-white border border-slate-200 rounded-2xl p-5 sm:p-6 shadow-xs hover:border-[#0b63c5] transition-all cursor-pointer group" data-goto="heroes">
-              <div class="flex items-center justify-between text-xs font-bold text-slate-500 mb-2">
-                <span>Page Heroes</span>
-                <span class="text-[10px] font-semibold text-emerald-600 bg-emerald-50 px-1.5 py-0.5 rounded">All Active</span>
-              </div>
-              <div class="text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight" id="kpi-page-heroes">7</div>
-              <div class="mt-3 flex items-center justify-between text-[11px] font-semibold text-[#0b63c5]">
-                <span>Edit Covers</span>
-                <i class="fa-solid fa-arrow-right text-[10px] group-hover:translate-x-1 transition-transform"></i>
-              </div>
-            </div>
-
-            <div class="bg-white border border-slate-200 rounded-2xl p-5 sm:p-6 shadow-xs hover:border-[#0b63c5] transition-all cursor-pointer group" data-goto="board">
-              <div class="flex items-center justify-between text-xs font-bold text-slate-500 mb-2">
-                <span>Board Members</span>
-                <span class="text-[10px] font-semibold text-slate-400">Directory</span>
-              </div>
-              <div class="text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight" id="kpi-board-members">13</div>
-              <div class="mt-3 flex items-center justify-between text-[11px] font-semibold text-[#0b63c5]">
-                <span>Manage Board</span>
-                <i class="fa-solid fa-arrow-right text-[10px] group-hover:translate-x-1 transition-transform"></i>
-              </div>
-            </div>
-
-            <div class="bg-white border border-slate-200 rounded-2xl p-5 sm:p-6 shadow-xs hover:border-[#0b63c5] transition-all cursor-pointer group" data-goto="vacancies">
-              <div class="flex items-center justify-between text-xs font-bold text-slate-500 mb-2">
-                <span>Active Vacancies</span>
-                <span class="text-[10px] font-semibold text-blue-600 bg-blue-50 px-1.5 py-0.5 rounded">Recruiting</span>
-              </div>
-              <div class="text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight" id="kpi-active-vacancies">4</div>
-              <div class="mt-3 flex items-center justify-between text-[11px] font-semibold text-[#0b63c5]">
-                <span>Manage Jobs</span>
-                <i class="fa-solid fa-arrow-right text-[10px] group-hover:translate-x-1 transition-transform"></i>
-              </div>
-            </div>
-          </div>
-
-          <!-- Quick Actions Strip (Matching Screenshot 1) -->
-          <div class="bg-white border border-slate-200 rounded-2xl p-5 sm:p-6 shadow-xs">
-            <div class="flex items-center justify-between mb-3.5">
-              <div class="text-xs font-extrabold uppercase tracking-wider text-slate-400">Manage Public Pages</div>
-              <span class="text-[11px] text-slate-500">Click any page to edit its content or cover</span>
-            </div>
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-              <div class="p-3.5 rounded-xl border border-slate-200 hover:border-[#0b63c5] bg-slate-50/50 flex items-center justify-between gap-2 transition-all">
-                <button data-goto="heroes" class="flex items-center gap-2.5 text-left cursor-pointer bg-transparent border-none p-0 min-w-0">
-                  <i class="fa-solid fa-house text-xs text-[#0b63c5] shrink-0"></i>
-                  <span class="truncate"><strong class="block text-xs font-bold text-slate-900">Home Page</strong><span class="text-[10px] text-slate-500">10s Hero, Promotions &amp; Video</span></span>
-                </button>
-                <a href="/" target="_blank" class="text-[10px] font-bold text-[#0b63c5] hover:underline shrink-0">View ↗</a>
-              </div>
-              <div class="p-3.5 rounded-xl border border-slate-200 hover:border-[#0b63c5] bg-slate-50/50 flex items-center justify-between gap-2 transition-all">
-                <button data-goto="board" class="flex items-center gap-2.5 text-left cursor-pointer bg-transparent border-none p-0 min-w-0">
-                  <i class="fa-solid fa-users text-xs text-[#0b63c5] shrink-0"></i>
-                  <span class="truncate"><strong class="block text-xs font-bold text-slate-900">About &amp; Directors</strong><span class="text-[10px] text-slate-500">Board Members &amp; Bios</span></span>
-                </button>
-                <a href="/about" target="_blank" class="text-[10px] font-bold text-[#0b63c5] hover:underline shrink-0">View ↗</a>
-              </div>
-              <div class="p-3.5 rounded-xl border border-slate-200 hover:border-[#0b63c5] bg-slate-50/50 flex items-center justify-between gap-2 transition-all">
-                <button data-goto="services" class="flex items-center gap-2.5 text-left cursor-pointer bg-transparent border-none p-0 min-w-0">
-                  <i class="fa-solid fa-layer-group text-xs text-[#0b63c5] shrink-0"></i>
-                  <span class="truncate"><strong class="block text-xs font-bold text-slate-900">Services Page</strong><span class="text-[10px] text-slate-500">Core Services &amp; Pillars</span></span>
-                </button>
-                <a href="/services" target="_blank" class="text-[10px] font-bold text-[#0b63c5] hover:underline shrink-0">View ↗</a>
-              </div>
-              <div class="p-3.5 rounded-xl border border-slate-200 hover:border-[#0b63c5] bg-slate-50/50 flex items-center justify-between gap-2 transition-all">
-                <button data-goto="news" class="flex items-center gap-2.5 text-left cursor-pointer bg-transparent border-none p-0 min-w-0">
-                  <i class="fa-solid fa-newspaper text-xs text-[#0b63c5] shrink-0"></i>
-                  <span class="truncate"><strong class="block text-xs font-bold text-slate-900">News &amp; Media</strong><span class="text-[10px] text-slate-500">Articles &amp; Bulletins</span></span>
-                </button>
-                <a href="/news" target="_blank" class="text-[10px] font-bold text-[#0b63c5] hover:underline shrink-0">View ↗</a>
-              </div>
-              <div class="p-3.5 rounded-xl border border-slate-200 hover:border-[#0b63c5] bg-slate-50/50 flex items-center justify-between gap-2 transition-all">
-                <button data-goto="vacancies" class="flex items-center gap-2.5 text-left cursor-pointer bg-transparent border-none p-0 min-w-0">
-                  <i class="fa-solid fa-briefcase text-xs text-[#0b63c5] shrink-0"></i>
-                  <span class="truncate"><strong class="block text-xs font-bold text-slate-900">Job Vacancies</strong><span class="text-[10px] text-slate-500">Open Positions &amp; Careers</span></span>
-                </button>
-                <a href="/vacancies" target="_blank" class="text-[10px] font-bold text-[#0b63c5] hover:underline shrink-0">View ↗</a>
-              </div>
-              <div class="p-3.5 rounded-xl border border-slate-200 hover:border-[#0b63c5] bg-slate-50/50 flex items-center justify-between gap-2 transition-all">
-                <button data-goto="partners" class="flex items-center gap-2.5 text-left cursor-pointer bg-transparent border-none p-0 min-w-0">
-                  <i class="fa-solid fa-handshake text-xs text-[#0b63c5] shrink-0"></i>
-                  <span class="truncate"><strong class="block text-xs font-bold text-slate-900">Partners &amp; Sponsors</strong><span class="text-[10px] text-slate-500">Institutional Alliances</span></span>
-                </button>
-                <a href="/partners" target="_blank" class="text-[10px] font-bold text-[#0b63c5] hover:underline shrink-0">View ↗</a>
-              </div>
-              <div class="p-3.5 rounded-xl border border-slate-200 hover:border-[#0b63c5] bg-slate-50/50 flex items-center justify-between gap-2 transition-all">
-                <button data-goto="faqs" class="flex items-center gap-2.5 text-left cursor-pointer bg-transparent border-none p-0 min-w-0">
-                  <i class="fa-solid fa-circle-question text-xs text-[#0b63c5] shrink-0"></i>
-                  <span class="truncate"><strong class="block text-xs font-bold text-slate-900">FAQ Page</strong><span class="text-[10px] text-slate-500">Questions &amp; Answers</span></span>
-                </button>
-                <a href="/faq" target="_blank" class="text-[10px] font-bold text-[#0b63c5] hover:underline shrink-0">View ↗</a>
-              </div>
-              <div class="p-3.5 rounded-xl border border-slate-200 hover:border-[#0b63c5] bg-slate-50/50 flex items-center justify-between gap-2 transition-all">
-                <button data-goto="heroes" class="flex items-center gap-2.5 text-left cursor-pointer bg-transparent border-none p-0 min-w-0">
-                  <i class="fa-solid fa-images text-xs text-[#0b63c5] shrink-0"></i>
-                  <span class="truncate"><strong class="block text-xs font-bold text-slate-900">Documents &amp; Gallery</strong><span class="text-[10px] text-slate-500">All Page Hero Covers</span></span>
-                </button>
-                <a href="/documents" target="_blank" class="text-[10px] font-bold text-[#0b63c5] hover:underline shrink-0">View ↗</a>
-              </div>
-              <div class="p-3.5 rounded-xl border border-slate-200 hover:border-[#0b63c5] bg-slate-50/50 flex items-center justify-between gap-2 transition-all">
-                <button data-goto="contact" class="flex items-center gap-2.5 text-left cursor-pointer bg-transparent border-none p-0 min-w-0">
-                  <i class="fa-solid fa-address-book text-xs text-[#0b63c5] shrink-0"></i>
-                  <span class="truncate"><strong class="block text-xs font-bold text-slate-900">Contact &amp; Branding</strong><span class="text-[10px] text-slate-500">Phone, Email, Address, Logo</span></span>
-                </button>
-                <a href="/contact" target="_blank" class="text-[10px] font-bold text-[#0b63c5] hover:underline shrink-0">View ↗</a>
-              </div>
-            </div>
-          </div>
-
-          <!-- Recent Actions (Matching Screenshot 1) -->
-          <div class="bg-white border border-slate-200 rounded-2xl shadow-xs overflow-hidden">
-            <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between">
-              <div class="flex items-center gap-2">
-                <i class="fa-solid fa-clock-rotate-left text-slate-400 text-xs"></i>
-                <h3 class="font-bold text-slate-900 text-sm">Recent Actions</h3>
-              </div>
-              <button data-goto="audit" class="text-xs font-bold text-[#0b63c5] hover:underline cursor-pointer">
-                View All
-              </button>
-            </div>
-            <div class="divide-y divide-slate-100" id="admin-recent-actions-list">
-              <div class="px-6 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs hover:bg-slate-50/60 transition-colors">
-                <div class="flex items-center gap-2.5">
-                  <span class="px-2 py-0.5 rounded text-[10px] font-extrabold uppercase bg-slate-100 text-slate-700 border border-slate-200 font-mono">STATUS_CHANGE</span>
-                  <span class="font-bold text-slate-900">FAQs:</span>
-                  <span class="text-slate-600 line-clamp-1">FAQ 'qsa' set to Published</span>
-                </div>
-                <span class="text-slate-400 font-mono text-[11px] shrink-0">Live</span>
-              </div>
-              <div class="px-6 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs hover:bg-slate-50/60 transition-colors">
-                <div class="flex items-center gap-2.5">
-                  <span class="px-2 py-0.5 rounded text-[10px] font-extrabold uppercase bg-slate-100 text-slate-700 border border-slate-200 font-mono">UPDATE</span>
-                  <span class="font-bold text-slate-900">Board:</span>
-                  <span class="text-slate-600 line-clamp-1">11 Board Photos Standardized (4:5 Uniform Executive Cover)</span>
-                </div>
-                <span class="text-slate-400 font-mono text-[11px] shrink-0">Live</span>
-              </div>
-              <div class="px-6 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs hover:bg-slate-50/60 transition-colors">
-                <div class="flex items-center gap-2.5">
-                  <span class="px-2 py-0.5 rounded text-[10px] font-extrabold uppercase bg-slate-100 text-slate-700 border border-slate-200 font-mono">CREATE</span>
-                  <span class="font-bold text-slate-900">Board:</span>
-                  <span class="text-slate-600 line-clamp-1">Ato Tadesse Ejegu & Ato Abeba Kassa State Placeholders Added</span>
-                </div>
-                <span class="text-slate-400 font-mono text-[11px] shrink-0">Live</span>
-              </div>
-            </div>
-          </div>
-
+        <div class="bg-white border border-slate-200 rounded-[3px] p-6 text-xs text-slate-500 flex items-center gap-2">
+          <i class="fa-solid fa-circle-notch fa-spin text-[#00158a]"></i>
+          <span>Loading ETEF Administration Console...</span>
         </div>
       </div>
     </main>
@@ -999,25 +854,25 @@ export const adminCmsMarkup = `
 
   <!-- Universal Modal Container -->
   <div id="admin-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/40 backdrop-blur-xs p-4 overflow-y-auto">
-    <div class="bg-white rounded-2xl shadow-xl border border-slate-200 w-full max-w-lg overflow-hidden my-6">
+    <div class="bg-white rounded-[3px] shadow-xl border border-slate-200 w-full max-w-2xl overflow-hidden my-6">
       
-      <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between">
-        <h3 id="admin-modal-title" class="font-bold text-slate-900 text-base">Edit Item</h3>
-        <button id="admin-modal-close" class="text-slate-400 hover:text-slate-700 w-8 h-8 rounded-lg flex items-center justify-center cursor-pointer transition-colors">
+      <div class="px-5 py-3.5 border-b border-slate-200 flex items-center justify-between bg-slate-50">
+        <h3 id="admin-modal-title" class="font-bold text-slate-900 text-sm sm:text-base">Edit Item</h3>
+        <button id="admin-modal-close" class="text-slate-400 hover:text-slate-700 w-8 h-8 rounded-[3px] flex items-center justify-center cursor-pointer transition-colors">
           <i class="fa-solid fa-xmark text-sm"></i>
         </button>
       </div>
 
-      <form id="admin-modal-form" class="p-6 space-y-4 max-h-[75vh] overflow-y-auto">
+      <form id="admin-modal-form" class="p-5 sm:p-6 space-y-4 max-h-[78vh] overflow-y-auto">
         <div id="admin-modal-fields" class="space-y-4"></div>
 
-        <div id="admin-modal-error" class="text-slate-900 text-xs font-semibold min-h-[1rem]"></div>
+        <div id="admin-modal-error" class="text-rose-700 text-xs font-semibold min-h-[1rem]"></div>
 
         <div class="pt-4 border-t border-slate-200 flex items-center justify-end gap-2.5">
-          <button type="button" id="admin-modal-cancel" class="px-4 py-2 rounded-xl border border-slate-300 text-slate-700 hover:bg-slate-50 font-semibold text-xs cursor-pointer transition-colors">
+          <button type="button" id="admin-modal-cancel" class="px-4 py-2 rounded-[3px] border border-slate-300 text-slate-700 hover:bg-slate-50 font-semibold text-xs cursor-pointer transition-colors">
             Cancel
           </button>
-          <button type="submit" id="admin-modal-submit" class="px-5 py-2 rounded-xl bg-primary-600 hover:bg-primary-700 text-white font-semibold text-xs cursor-pointer shadow-xs transition-colors flex items-center gap-1.5">
+          <button type="submit" id="admin-modal-submit" class="px-5 py-2 rounded-[3px] bg-[#00158a] hover:bg-[#00116e] text-white font-bold text-xs cursor-pointer shadow-xs transition-colors flex items-center gap-1.5">
             <span>Save Changes</span>
           </button>
         </div>
@@ -1061,27 +916,49 @@ export const adminCmsMarkup = `
 
 export async function mountCmsAdmin(root: HTMLElement, onAuth: () => void) {
   let csrf = '';
-
-  const showToast = (msg: string) => {
-    const toast = root.querySelector<HTMLElement>('#admin-toast');
-    const toastMsg = root.querySelector<HTMLElement>('#admin-toast-msg');
-    if (!toast || !toastMsg) return;
-
-    toastMsg.textContent = msg;
-    toast.classList.remove('hidden');
-    toast.classList.add('flex');
-
-    setTimeout(() => {
-      toast.classList.add('hidden');
-      toast.classList.remove('flex');
-    }, 2800);
+  let currentUser: AdminUser = {
+    fullName: 'ETEF Administrator',
+    email: 'admin@etef.com',
+    role: 'Administrator',
+    phone: '',
+    avatarUrl: '',
   };
+
+  const showToast = (msg: string, type?: FlashToastType) => {
+    showFlashToast(msg, type);
+  };
+
+  const previousCmsErrorHandler = (window as any).__etefCmsPersistenceErrorHandler as ((event: Event) => void) | undefined;
+  if (previousCmsErrorHandler) window.removeEventListener('etef:cms-persistence-error', previousCmsErrorHandler);
+  const cmsErrorHandler = (event: Event) => {
+    const detail = (event as CustomEvent<{ key?: string; message?: string }>).detail;
+    showToast(`Save failed${detail?.key ? ` (${detail.key.replace(/^etef_/, '')})` : ''}: ${detail?.message || 'Please retry.'}`);
+  };
+  (window as any).__etefCmsPersistenceErrorHandler = cmsErrorHandler;
+  window.addEventListener('etef:cms-persistence-error', cmsErrorHandler);
 
   const showLogin = () => {
     root.innerHTML = loginMarkup;
+    root.querySelector('#cms-forgot-link')?.addEventListener('click', (e) => {
+      e.preventDefault();
+      window.history.pushState({}, '', '/admin/forgot-password');
+      renderForgotPasswordScreen(root, api, showLogin);
+    });
+
     root.querySelector<HTMLFormElement>('#cms-login-form')?.addEventListener('submit', async (e) => {
       e.preventDefault();
       const form = e.currentTarget as HTMLFormElement;
+      const validLogin = validateFormRules(
+        form,
+        [
+          { name: 'email', label: 'Email', required: true, type: 'email' },
+          { name: 'password', label: 'Password', required: true, minLength: 4 },
+        ]
+      );
+      if (!validLogin) {
+        showToast('Please enter a valid admin email and password.', 'error');
+        return;
+      }
       const fd = new FormData(form);
       const error = root.querySelector<HTMLElement>('#cms-login-error');
       const submitBtn = root.querySelector<HTMLButtonElement>('#cms-login-btn');
@@ -1100,10 +977,25 @@ export async function mountCmsAdmin(root: HTMLElement, onAuth: () => void) {
           body: JSON.stringify({ email: fd.get('email'), password: fd.get('password') }),
         });
         csrf = login.csrfToken;
+        setAdminStoreCsrfToken(csrf);
+        try {
+          await syncAdminStoreFromBackend(csrf);
+        } catch (syncError) {
+          console.error("Unable to hydrate the shared CMS store after sign-in:", syncError);
+        }
+        if (login.user) {
+          currentUser = {
+            ...currentUser,
+            ...login.user,
+          };
+        }
         onAuth();
+        showToast('Signed in to ETEF Administration Console.', 'success');
         await showStudio();
       } catch (err) {
-        if (error) error.textContent = (err as Error).message;
+        const msg = (err as Error).message || 'Unable to sign in.';
+        if (error) error.textContent = msg;
+        showToast(msg, 'error');
       } finally {
         if (submitBtn) submitBtn.disabled = false;
         if (btnText) btnText.classList.remove('hidden');
@@ -1112,10 +1004,13 @@ export async function mountCmsAdmin(root: HTMLElement, onAuth: () => void) {
     });
   };
 
-  const showStudio = async () => {
+  const showStudio = async (initialCat?: string) => {
     root.innerHTML = adminCmsMarkup;
 
-    let activeCategory = 'dashboard';
+    const p = window.location.pathname.toLowerCase();
+    let activeCategory =
+      initialCat ||
+      (p.startsWith('/admin/profile') || p.startsWith('/admin/settings/profile') ? 'profile' : 'dashboard');
     const workspace = root.querySelector<HTMLElement>('#admin-workspace-content')!;
     const topBarTitle = root.querySelector<HTMLElement>('#top-bar-title')!;
     const modal = root.querySelector<HTMLElement>('#admin-modal')!;
@@ -1167,7 +1062,8 @@ export async function mountCmsAdmin(root: HTMLElement, onAuth: () => void) {
       modalTitle.textContent = title;
       modalFields.innerHTML = fieldsHtml;
       modalForm.reset();
-      initImageUploaders(modalFields);
+      initImageUploaders(modalFields, showToast);
+      wireBilingualAndRichText(modalFields);
       if (modalError) modalError.textContent = '';
       onModalSubmit = onSubmit;
       modal.classList.remove('hidden');
@@ -1183,6 +1079,36 @@ export async function mountCmsAdmin(root: HTMLElement, onAuth: () => void) {
     modalForm.addEventListener('submit', async (e) => {
       e.preventDefault();
       if (!onModalSubmit) return;
+      if (modalError) modalError.textContent = '';
+
+      // Validate all visible modal controls cleanly before submitting
+      const rules: import('./formValidation').FieldRule[] = [];
+      modalFields.querySelectorAll<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>('input, textarea, select').forEach((el) => {
+        if (!el.name || el.type === 'hidden' || el.type === 'file' || el.type === 'checkbox') return;
+        const label = el.closest('div')?.querySelector('label')?.textContent?.trim() || el.name;
+        rules.push({
+          name: el.name,
+          label,
+          required: el.hasAttribute('required'),
+          type:
+            el.type === 'email'
+              ? 'email'
+              : el.type === 'tel'
+              ? 'phone'
+              : el.type === 'url'
+              ? 'url'
+              : el.type === 'number'
+              ? 'number'
+              : undefined,
+          min: el instanceof HTMLInputElement && el.min ? Number(el.min) : undefined,
+        });
+      });
+      if (rules.length && !validateFormRules(modalForm, rules)) {
+        if (modalError) modalError.textContent = 'Please fix the highlighted fields above.';
+        showToast('Please correct the highlighted required fields.', 'error');
+        return;
+      }
+
       const submitBtn = root.querySelector<HTMLButtonElement>('#admin-modal-submit')!;
       const origText = submitBtn.innerHTML;
       submitBtn.disabled = true;
@@ -1191,7 +1117,9 @@ export async function mountCmsAdmin(root: HTMLElement, onAuth: () => void) {
         await onModalSubmit(new FormData(modalForm));
         closeModal();
       } catch (err) {
-        if (modalError) modalError.textContent = (err as Error).message;
+        const msg = (err as Error).message || 'Save failed. Please review your inputs.';
+        if (modalError) modalError.textContent = msg;
+        showToast(msg, 'error');
       } finally {
         submitBtn.disabled = false;
         submitBtn.innerHTML = origText;
@@ -1200,7 +1128,7 @@ export async function mountCmsAdmin(root: HTMLElement, onAuth: () => void) {
 
     const updateNavBadges = () => {
       const hrCount = root.querySelector('#nav-count-heroes');
-      if (hrCount) hrCount.textContent = String(adminStore.getHeroes().length || 7);
+      if (hrCount) hrCount.textContent = String(adminStore.getHeroes().length || 10);
 
       const svCount = root.querySelector('#nav-count-services');
       if (svCount) svCount.textContent = String(adminStore.getServices().length);
@@ -1211,6 +1139,9 @@ export async function mountCmsAdmin(root: HTMLElement, onAuth: () => void) {
       const vcCount = root.querySelector('#nav-count-vacancies');
       if (vcCount) vcCount.textContent = String(adminStore.getVacancies().length);
 
+      const bdCount = root.querySelector('#nav-count-board');
+      if (bdCount) bdCount.textContent = String(adminStore.getBoard().length);
+
       const ptCount = root.querySelector('#nav-count-partners');
       if (ptCount) ptCount.textContent = String(adminStore.getPartners().length);
 
@@ -1219,6 +1150,12 @@ export async function mountCmsAdmin(root: HTMLElement, onAuth: () => void) {
 
       const mbCount = root.querySelector('#nav-count-members');
       if (mbCount) mbCount.textContent = String(adminStore.getMembers().length);
+
+      const inqCount = root.querySelector('#nav-count-inquiries');
+      if (inqCount) {
+        const unreadInq = adminStore.getInquiries().filter((i) => i.status === 'New').length;
+        inqCount.textContent = String(unreadInq);
+      }
     };
 
     const renderPaginationControls = (
@@ -1286,201 +1223,196 @@ export async function mountCmsAdmin(root: HTMLElement, onAuth: () => void) {
     // TAB: DASHBOARD (Unified, Human-Centered, Matching Screenshot 1)
     // ------------------------------------------------------------------------
     const renderDashboard = async () => {
-      topBarTitle.textContent = 'Admin Overview';
+      topBarTitle.textContent = getCurrentLang() === 'አማ' ? 'ዳሽቦርድ' : 'Admin Overview';
       const services = adminStore.getServices();
       const news = adminStore.getNews();
       const vacancies = adminStore.getVacancies();
-      const partners = adminStore.getPartners();
-      const heroes = adminStore.getHeroes();
+      const inquiries = adminStore.getInquiries();
       const logs = adminStore.getLogs();
 
-      let appCount = 0;
+      let approvedMembers = 0;
+      let pendingApps = 0;
+      let unreadInquiries = 0;
       try {
-        const appRes = await api('/admin/applications');
-        appCount = (appRes.items || []).length;
-      } catch (e) {}
+        const [appRes, inquiryRes] = await Promise.all([
+          api('/admin/applications'),
+          api('/admin/contact-inquiries'),
+        ]);
+        const applications = Array.isArray(appRes.items) ? appRes.items : [];
+        approvedMembers = applications.filter((a: any) => ['approved', 'active'].includes(String(a.status || '').toLowerCase())).length;
+        pendingApps = applications.filter((a: any) => ['pending', 'submitted', ''].includes(String(a.status || '').toLowerCase())).length;
+        const inquiryItems = Array.isArray(inquiryRes.items) ? inquiryRes.items : [];
+        unreadInquiries = inquiryItems.filter((i: any) => String(i.status || '').toUpperCase() === 'NEW').length;
+        adminStore.saveInquiries(inquiryItems.map((i: any) => ({
+          id: String(i.id), fullName: i.full_name, email: i.email, phone: i.phone, subject: i.subject,
+          message: i.message, status: ({ NEW: 'New', READ: 'Read', REPLIED: 'Replied' } as Record<string, 'New' | 'Read' | 'Replied'>)[String(i.status || 'NEW').toUpperCase()] || 'New',
+          submittedAt: i.submitted_at ? new Date(i.submitted_at).toLocaleString() : '', adminNote: i.admin_note || '',
+        })));
+      } catch {
+        // Keep the last known count when the API is temporarily unavailable.
+        unreadInquiries = inquiries.filter((i) => i.status === 'New').length;
+      }
 
-      const publishedServices = services.filter((s) => s.status === 'Published').length;
+      const publishedNews = news.filter((n) => n.status === 'Published').length;
       const activeVacancies = vacancies.filter((v) => v.status === 'Active').length;
+      const totalMembers = approvedMembers;
+
+      const publicPageShortcuts = [
+        { cat: 'home-manager', icon: 'fa-house', title: 'Home Page Manager', sub: 'Hero slides, video, promos & counters', href: '/' },
+        { cat: 'heroes', icon: 'fa-image', title: 'Page Hero Covers', sub: 'Banner images, titles & subtitles (10 pages)', href: '/' },
+        { cat: 'news', icon: 'fa-newspaper', title: 'News & Bulletins', sub: `${news.length} articles • Bilingual rich editor`, href: '/news' },
+        { cat: 'vacancies', icon: 'fa-briefcase', title: 'Job Vacancies', sub: `${activeVacancies} open positions • Deadline control`, href: '/vacancies' },
+        { cat: 'board', icon: 'fa-users', title: 'About & Board Members', sub: `History, vision & ${adminStore.getBoard().length} directors`, href: '/about' },
+        { cat: 'services', icon: 'fa-layer-group', title: 'Services', sub: `${services.length} institutional services & pillars`, href: '/services' },
+        { cat: 'media', icon: 'fa-folder-open', title: 'Documents & Gallery', sub: `${adminStore.getDocuments().length} PDFs • ${adminStore.getGallery().length} media items`, href: '/documents' },
+        { cat: 'partners', icon: 'fa-handshake', title: 'Partners & Sponsors', sub: `${adminStore.getPartners().length} institutional alliances`, href: '/partners' },
+        { cat: 'faqs', icon: 'fa-circle-question', title: 'FAQs', sub: `${adminStore.getFaqs().length} categorized Q&As`, href: '/faq' },
+        { cat: 'memberships', icon: 'fa-id-card', title: 'Memberships', sub: `${pendingApps} pending applications & directory`, href: '/membership' },
+        { cat: 'inquiries', icon: 'fa-inbox', title: 'Contact Inquiries', sub: `${unreadInquiries} unread messages from /contact`, href: '/contact' },
+        { cat: 'contact', icon: 'fa-sliders', title: 'Branding & Site Contacts', sub: 'Logo, phone, email, address & footer', href: '/contact' },
+      ];
 
       workspace.innerHTML = `
-        <div class="space-y-6">
-          
-          <!-- Welcome Banner (Matching Screenshot 1) -->
-          <div class="bg-white border border-slate-200 rounded-2xl p-6 sm:p-8 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-6 relative overflow-hidden">
-            <div class="max-w-2xl relative z-10">
-              <div class="flex items-center gap-2 mb-1.5">
-                <span class="w-2 h-2 rounded-full bg-[#0b63c5] animate-pulse"></span>
-                <span class="text-xs font-bold uppercase tracking-wider text-[#0b63c5]">ETEF Secretariat</span>
+        <div class="space-y-5">
+          <!-- Compact Institutional Action Header -->
+          <div class="bg-white border border-slate-200 rounded-[3px] p-4 sm:p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div>
+              <div class="flex items-center gap-2 mb-0.5">
+                <span class="w-2 h-2 rounded-full bg-[#00158a]"></span>
+                <span class="text-[10px] font-extrabold uppercase tracking-wider text-[#00158a]">Ethiopian Transport Employers' Federation • Secretariat CMS</span>
               </div>
-              <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight leading-tight">
-                Welcome to the Administration Console
+              <h1 class="text-base sm:text-lg font-extrabold text-slate-900 tracking-tight">
+                Administration Console
               </h1>
-              <p class="text-xs sm:text-sm text-slate-600 mt-1.5 leading-relaxed">
-                Easily manage website cover photos, board leadership, job postings, bulletins, and registered members.
+              <p class="text-xs text-slate-500 mt-0.5">
+                1-to-1 institutional management of every public page, bilingual newsroom, job vacancies, memberships, and security settings.
               </p>
             </div>
-            <div class="flex flex-wrap items-center gap-3 shrink-0 relative z-10">
-              <button id="quick-edit-covers-btn" class="px-5 py-2.5 rounded-xl bg-[#0b63c5] hover:bg-[#0952a5] text-white font-extrabold text-xs shadow-md transition-all cursor-pointer flex items-center gap-1.5">
-                <i class="fa-solid fa-image text-xs"></i>
-                <span>Edit Covers</span>
+            <div class="flex flex-wrap items-center gap-2 shrink-0">
+              <button type="button" id="quick-add-news-btn" class="px-3.5 py-2 rounded-[3px] bg-[#00158a] hover:bg-[#00116e] text-white font-bold text-xs cursor-pointer flex items-center gap-1.5">
+                <i class="fa-solid fa-plus text-[10px]"></i>
+                <span>+ New Post</span>
               </button>
-              <button id="quick-add-news-btn" class="px-4 py-2.5 rounded-xl bg-white hover:bg-slate-50 text-slate-800 border border-slate-300 font-bold text-xs transition-colors cursor-pointer flex items-center gap-1.5 shadow-2xs">
-                <i class="fa-solid fa-plus text-xs"></i>
-                <span>+ New Article</span>
+              <button type="button" id="quick-add-vacancy-btn" class="px-3.5 py-2 rounded-[3px] border border-[#00158a] text-[#00158a] hover:bg-[#eef5fd] bg-white font-bold text-xs cursor-pointer flex items-center gap-1.5">
+                <i class="fa-solid fa-briefcase text-[10px]"></i>
+                <span>+ New Vacancy</span>
+              </button>
+              <button type="button" id="quick-review-apps-btn" class="px-3.5 py-2 rounded-[3px] border border-slate-300 hover:border-[#00158a] text-slate-700 hover:text-[#00158a] bg-white font-bold text-xs cursor-pointer flex items-center gap-1.5">
+                <i class="fa-solid fa-clipboard-check text-[10px]"></i>
+                <span>Review Applications</span>
               </button>
             </div>
           </div>
 
-          <!-- KPI Metric Cards (Matching Screenshot 1) -->
-          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
-            <div class="bg-white border border-slate-200 rounded-2xl p-5 sm:p-6 shadow-xs hover:border-[#0b63c5] transition-all cursor-pointer group" data-goto="memberships">
-              <div class="flex items-center justify-between text-xs font-bold text-slate-500 mb-2">
-                <span>Total Members</span>
-                <span class="text-[10px] font-semibold text-slate-400">17 Associations</span>
-              </div>
-              <div class="text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">${342 + appCount}</div>
-              <div class="mt-3 flex items-center justify-between text-[11px] font-semibold text-[#0b63c5]">
-                <span>Manage Directory</span>
-                <i class="fa-solid fa-arrow-right text-[10px] group-hover:translate-x-1 transition-transform"></i>
+          <!-- High-Density KPI Strip (2 columns mobile, 5 columns desktop) -->
+          <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5 sm:gap-3">
+            <div class="bg-white border border-slate-200 rounded-[3px] p-3.5 hover:border-[#00158a] transition-colors cursor-pointer group" data-goto="memberships">
+              <div class="text-[11px] font-bold text-slate-500 truncate">Total Members</div>
+              <div class="text-2xl font-extrabold text-slate-900 mt-1">${totalMembers}</div>
+              <div class="mt-1.5 flex items-center justify-between text-[10px] font-bold text-[#00158a]">
+                <span>Approved</span>
+                <i class="fa-solid fa-arrow-right text-[9px] group-hover:translate-x-0.5 transition-transform"></i>
               </div>
             </div>
 
-            <div class="bg-white border border-slate-200 rounded-2xl p-5 sm:p-6 shadow-xs hover:border-[#0b63c5] transition-all cursor-pointer group" data-goto="heroes">
-              <div class="flex items-center justify-between text-xs font-bold text-slate-500 mb-2">
-                <span>Page Heroes</span>
-                <span class="text-[10px] font-semibold text-emerald-600 bg-emerald-50 px-1.5 py-0.5 rounded">All Active</span>
-              </div>
-              <div class="text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">${heroes.length || 7}</div>
-              <div class="mt-3 flex items-center justify-between text-[11px] font-semibold text-[#0b63c5]">
-                <span>Edit Covers</span>
-                <i class="fa-solid fa-arrow-right text-[10px] group-hover:translate-x-1 transition-transform"></i>
+            <div class="bg-white border border-slate-200 rounded-[3px] p-3.5 hover:border-[#00158a] transition-colors cursor-pointer group" data-goto="memberships">
+              <div class="text-[11px] font-bold text-slate-500 truncate">Pending Applications</div>
+              <div class="text-2xl font-extrabold text-slate-900 mt-1">${pendingApps}</div>
+              <div class="mt-1.5 flex items-center justify-between text-[10px] font-bold text-amber-700">
+                <span>Needs Review</span>
+                <i class="fa-solid fa-arrow-right text-[9px] group-hover:translate-x-0.5 transition-transform"></i>
               </div>
             </div>
 
-            <div class="bg-white border border-slate-200 rounded-2xl p-5 sm:p-6 shadow-xs hover:border-[#0b63c5] transition-all cursor-pointer group" data-goto="board">
-              <div class="flex items-center justify-between text-xs font-bold text-slate-500 mb-2">
-                <span>Board Members</span>
-                <span class="text-[10px] font-semibold text-slate-400">Directory</span>
-              </div>
-              <div class="text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">${adminStore.getBoard().length || 13}</div>
-              <div class="mt-3 flex items-center justify-between text-[11px] font-semibold text-[#0b63c5]">
-                <span>Manage Board</span>
-                <i class="fa-solid fa-arrow-right text-[10px] group-hover:translate-x-1 transition-transform"></i>
+            <div class="bg-white border border-slate-200 rounded-[3px] p-3.5 hover:border-[#00158a] transition-colors cursor-pointer group" data-goto="news">
+              <div class="text-[11px] font-bold text-slate-500 truncate">Published News</div>
+              <div class="text-2xl font-extrabold text-slate-900 mt-1">${publishedNews}</div>
+              <div class="mt-1.5 flex items-center justify-between text-[10px] font-bold text-[#00158a]">
+                <span>Bulletins</span>
+                <i class="fa-solid fa-arrow-right text-[9px] group-hover:translate-x-0.5 transition-transform"></i>
               </div>
             </div>
 
-            <div class="bg-white border border-slate-200 rounded-2xl p-5 sm:p-6 shadow-xs hover:border-[#0b63c5] transition-all cursor-pointer group" data-goto="vacancies">
-              <div class="flex items-center justify-between text-xs font-bold text-slate-500 mb-2">
-                <span>Active Vacancies</span>
-                <span class="text-[10px] font-semibold text-blue-600 bg-blue-50 px-1.5 py-0.5 rounded">Recruiting</span>
+            <div class="bg-white border border-slate-200 rounded-[3px] p-3.5 hover:border-[#00158a] transition-colors cursor-pointer group" data-goto="vacancies">
+              <div class="text-[11px] font-bold text-slate-500 truncate">Active Vacancies</div>
+              <div class="text-2xl font-extrabold text-slate-900 mt-1">${activeVacancies}</div>
+              <div class="mt-1.5 flex items-center justify-between text-[10px] font-bold text-[#00158a]">
+                <span>Open Roles</span>
+                <i class="fa-solid fa-arrow-right text-[9px] group-hover:translate-x-0.5 transition-transform"></i>
               </div>
-              <div class="text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">${activeVacancies}</div>
-              <div class="mt-3 flex items-center justify-between text-[11px] font-semibold text-[#0b63c5]">
-                <span>Manage Jobs</span>
-                <i class="fa-solid fa-arrow-right text-[10px] group-hover:translate-x-1 transition-transform"></i>
+            </div>
+
+            <div class="bg-white border border-slate-200 rounded-[3px] p-3.5 hover:border-[#00158a] transition-colors cursor-pointer group col-span-2 sm:col-span-1" data-goto="inquiries">
+              <div class="text-[11px] font-bold text-slate-500 truncate">Unread Inquiries</div>
+              <div class="text-2xl font-extrabold text-slate-900 mt-1">${unreadInquiries}</div>
+              <div class="mt-1.5 flex items-center justify-between text-[10px] font-bold text-[#00158a]">
+                <span>Contact Inbox</span>
+                <i class="fa-solid fa-arrow-right text-[9px] group-hover:translate-x-0.5 transition-transform"></i>
               </div>
             </div>
           </div>
 
-          <!-- Quick Actions Strip (Matching Screenshot 1) -->
-          <div class="bg-white border border-slate-200 rounded-2xl p-5 sm:p-6 shadow-xs">
-            <div class="flex items-center justify-between mb-3.5">
-              <div class="text-xs font-extrabold uppercase tracking-wider text-slate-400">Manage Public Pages</div>
-              <span class="text-[11px] text-slate-500">Click any page to edit its content or cover</span>
+          <!-- Public Page Shortcuts (1-to-1 CMS Map) -->
+          <div class="bg-white border border-slate-200 rounded-[3px] p-4 sm:p-5">
+            <div class="flex items-center justify-between mb-3 pb-2 border-b border-slate-100">
+              <div class="text-xs font-extrabold uppercase tracking-wider text-slate-700">Public Page Shortcuts</div>
+              <span class="hidden sm:inline text-[11px] text-slate-500">Edit page content directly or preview the live route</span>
             </div>
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-              <div class="p-3.5 rounded-xl border border-slate-200 hover:border-[#0b63c5] bg-slate-50/50 flex items-center justify-between gap-2 transition-all">
-                <button data-goto="heroes" class="flex items-center gap-2.5 text-left cursor-pointer bg-transparent border-none p-0 min-w-0">
-                  <i class="fa-solid fa-house text-xs text-[#0b63c5] shrink-0"></i>
-                  <span class="truncate"><strong class="block text-xs font-bold text-slate-900">Home Page</strong><span class="text-[10px] text-slate-500">10s Hero, Promotions &amp; Video</span></span>
-                </button>
-                <a href="/" target="_blank" class="text-[10px] font-bold text-[#0b63c5] hover:underline shrink-0">View ↗</a>
-              </div>
-              <div class="p-3.5 rounded-xl border border-slate-200 hover:border-[#0b63c5] bg-slate-50/50 flex items-center justify-between gap-2 transition-all">
-                <button data-goto="board" class="flex items-center gap-2.5 text-left cursor-pointer bg-transparent border-none p-0 min-w-0">
-                  <i class="fa-solid fa-users text-xs text-[#0b63c5] shrink-0"></i>
-                  <span class="truncate"><strong class="block text-xs font-bold text-slate-900">About &amp; Directors</strong><span class="text-[10px] text-slate-500">Board Members &amp; Bios</span></span>
-                </button>
-                <a href="/about" target="_blank" class="text-[10px] font-bold text-[#0b63c5] hover:underline shrink-0">View ↗</a>
-              </div>
-              <div class="p-3.5 rounded-xl border border-slate-200 hover:border-[#0b63c5] bg-slate-50/50 flex items-center justify-between gap-2 transition-all">
-                <button data-goto="services" class="flex items-center gap-2.5 text-left cursor-pointer bg-transparent border-none p-0 min-w-0">
-                  <i class="fa-solid fa-layer-group text-xs text-[#0b63c5] shrink-0"></i>
-                  <span class="truncate"><strong class="block text-xs font-bold text-slate-900">Services Page</strong><span class="text-[10px] text-slate-500">Core Services &amp; Pillars</span></span>
-                </button>
-                <a href="/services" target="_blank" class="text-[10px] font-bold text-[#0b63c5] hover:underline shrink-0">View ↗</a>
-              </div>
-              <div class="p-3.5 rounded-xl border border-slate-200 hover:border-[#0b63c5] bg-slate-50/50 flex items-center justify-between gap-2 transition-all">
-                <button data-goto="news" class="flex items-center gap-2.5 text-left cursor-pointer bg-transparent border-none p-0 min-w-0">
-                  <i class="fa-solid fa-newspaper text-xs text-[#0b63c5] shrink-0"></i>
-                  <span class="truncate"><strong class="block text-xs font-bold text-slate-900">News &amp; Media</strong><span class="text-[10px] text-slate-500">Articles &amp; Bulletins</span></span>
-                </button>
-                <a href="/news" target="_blank" class="text-[10px] font-bold text-[#0b63c5] hover:underline shrink-0">View ↗</a>
-              </div>
-              <div class="p-3.5 rounded-xl border border-slate-200 hover:border-[#0b63c5] bg-slate-50/50 flex items-center justify-between gap-2 transition-all">
-                <button data-goto="vacancies" class="flex items-center gap-2.5 text-left cursor-pointer bg-transparent border-none p-0 min-w-0">
-                  <i class="fa-solid fa-briefcase text-xs text-[#0b63c5] shrink-0"></i>
-                  <span class="truncate"><strong class="block text-xs font-bold text-slate-900">Job Vacancies</strong><span class="text-[10px] text-slate-500">Open Positions &amp; Careers</span></span>
-                </button>
-                <a href="/vacancies" target="_blank" class="text-[10px] font-bold text-[#0b63c5] hover:underline shrink-0">View ↗</a>
-              </div>
-              <div class="p-3.5 rounded-xl border border-slate-200 hover:border-[#0b63c5] bg-slate-50/50 flex items-center justify-between gap-2 transition-all">
-                <button data-goto="partners" class="flex items-center gap-2.5 text-left cursor-pointer bg-transparent border-none p-0 min-w-0">
-                  <i class="fa-solid fa-handshake text-xs text-[#0b63c5] shrink-0"></i>
-                  <span class="truncate"><strong class="block text-xs font-bold text-slate-900">Partners &amp; Sponsors</strong><span class="text-[10px] text-slate-500">Institutional Alliances</span></span>
-                </button>
-                <a href="/partners" target="_blank" class="text-[10px] font-bold text-[#0b63c5] hover:underline shrink-0">View ↗</a>
-              </div>
-              <div class="p-3.5 rounded-xl border border-slate-200 hover:border-[#0b63c5] bg-slate-50/50 flex items-center justify-between gap-2 transition-all">
-                <button data-goto="faqs" class="flex items-center gap-2.5 text-left cursor-pointer bg-transparent border-none p-0 min-w-0">
-                  <i class="fa-solid fa-circle-question text-xs text-[#0b63c5] shrink-0"></i>
-                  <span class="truncate"><strong class="block text-xs font-bold text-slate-900">FAQ Page</strong><span class="text-[10px] text-slate-500">Questions &amp; Answers</span></span>
-                </button>
-                <a href="/faq" target="_blank" class="text-[10px] font-bold text-[#0b63c5] hover:underline shrink-0">View ↗</a>
-              </div>
-              <div class="p-3.5 rounded-xl border border-slate-200 hover:border-[#0b63c5] bg-slate-50/50 flex items-center justify-between gap-2 transition-all">
-                <button data-goto="heroes" class="flex items-center gap-2.5 text-left cursor-pointer bg-transparent border-none p-0 min-w-0">
-                  <i class="fa-solid fa-images text-xs text-[#0b63c5] shrink-0"></i>
-                  <span class="truncate"><strong class="block text-xs font-bold text-slate-900">Documents &amp; Gallery</strong><span class="text-[10px] text-slate-500">All Page Hero Covers</span></span>
-                </button>
-                <a href="/documents" target="_blank" class="text-[10px] font-bold text-[#0b63c5] hover:underline shrink-0">View ↗</a>
-              </div>
-              <div class="p-3.5 rounded-xl border border-slate-200 hover:border-[#0b63c5] bg-slate-50/50 flex items-center justify-between gap-2 transition-all">
-                <button data-goto="contact" class="flex items-center gap-2.5 text-left cursor-pointer bg-transparent border-none p-0 min-w-0">
-                  <i class="fa-solid fa-address-book text-xs text-[#0b63c5] shrink-0"></i>
-                  <span class="truncate"><strong class="block text-xs font-bold text-slate-900">Contact &amp; Branding</strong><span class="text-[10px] text-slate-500">Phone, Email, Address, Logo</span></span>
-                </button>
-                <a href="/contact" target="_blank" class="text-[10px] font-bold text-[#0b63c5] hover:underline shrink-0">View ↗</a>
-              </div>
+            <div class="grid grid-cols-2 lg:grid-cols-3 gap-2.5">
+              ${publicPageShortcuts
+                .map(
+                  (card) => `
+                <div class="p-3 rounded-[3px] border border-slate-200 hover:border-[#00158a] bg-slate-50/40 hover:bg-white flex items-center justify-between gap-2 transition-colors">
+                  <button type="button" data-goto="${card.cat}" class="flex items-center gap-2.5 text-left cursor-pointer bg-transparent border-none p-0 min-w-0 flex-1">
+                    <div class="w-8 h-8 rounded-[3px] bg-[#eef5fd] text-[#00158a] flex items-center justify-center shrink-0">
+                      <i class="fa-solid ${card.icon} text-xs"></i>
+                    </div>
+                    <span class="min-w-0">
+                      <strong class="block text-xs font-bold text-slate-900 truncate">${escapeHtml(card.title)}</strong>
+                      <span class="block text-[10px] text-slate-500 truncate">${escapeHtml(card.sub)}</span>
+                    </span>
+                  </button>
+                  <a href="${card.href}" target="_blank" rel="noopener noreferrer" title="Preview live page" class="text-[10px] font-bold text-[#00158a] hover:underline shrink-0 px-1.5 py-1 rounded-[3px] hover:bg-[#eef5fd] no-underline">
+                    Preview ↗
+                  </a>
+                </div>`
+                )
+                .join('')}
             </div>
           </div>
 
-          <!-- Recent Activity (Matching Screenshot 1) -->
-          <div class="bg-white border border-slate-200 rounded-2xl shadow-xs overflow-hidden">
-            <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between">
+          <!-- Compact Recent Activity Log -->
+          <div class="bg-white border border-slate-200 rounded-[3px] overflow-hidden">
+            <div class="px-4 sm:px-5 py-3 border-b border-slate-200 flex items-center justify-between bg-slate-50">
               <div class="flex items-center gap-2">
                 <i class="fa-solid fa-clock-rotate-left text-slate-400 text-xs"></i>
-                <h3 class="font-bold text-slate-900 text-sm">Recent Actions</h3>
+                <h3 class="font-bold text-slate-900 text-xs uppercase tracking-wider">Recent Activity</h3>
               </div>
-              <button data-goto="audit" class="text-xs font-bold text-[#0b63c5] hover:underline cursor-pointer">
-                View All
+              <button type="button" data-goto="audit" class="text-xs font-bold text-[#00158a] hover:underline cursor-pointer bg-transparent border-0 p-0">
+                View All Logs
               </button>
             </div>
             <div class="divide-y divide-slate-100">
-              ${logs.slice(0, 6).map(l => `
-                <div class="px-6 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs hover:bg-slate-50/60 transition-colors">
-                  <div class="flex items-center gap-2.5">
-                    <span class="px-2 py-0.5 rounded text-[10px] font-extrabold uppercase bg-slate-100 text-slate-700 border border-slate-200 font-mono">${l.action}</span>
-                    <span class="font-bold text-slate-900">${l.category}:</span>
-                    <span class="text-slate-600 line-clamp-1">${escapeHtml(l.target)}</span>
+              ${
+                logs.length
+                  ? logs
+                      .slice(0, 6)
+                      .map(
+                        (l) => `
+                <div class="px-4 sm:px-5 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-1 text-xs hover:bg-slate-50/70">
+                  <div class="flex items-center gap-2 min-w-0">
+                    <span class="px-1.5 py-0.5 rounded-[3px] text-[10px] font-bold uppercase bg-slate-100 text-slate-700 border border-slate-200 font-mono shrink-0">${escapeHtml(l.action)}</span>
+                    <span class="font-bold text-slate-900 shrink-0">${escapeHtml(l.category)}:</span>
+                    <span class="text-slate-600 truncate">${escapeHtml(l.target)}</span>
                   </div>
-                  <span class="text-slate-400 font-mono text-[11px] shrink-0">${l.timestamp}</span>
-                </div>
-              `).join('')}
+                  <span class="text-slate-400 font-mono text-[11px] shrink-0">${escapeHtml(l.timestamp)}</span>
+                </div>`
+                      )
+                      .join('')
+                  : '<div class="px-5 py-6 text-center text-xs text-slate-400">No activity recorded yet.</div>'
+              }
             </div>
           </div>
-
         </div>
       `;
 
@@ -1491,12 +1423,17 @@ export async function mountCmsAdmin(root: HTMLElement, onAuth: () => void) {
         });
       });
 
-      workspace.querySelector('#quick-edit-covers-btn')?.addEventListener('click', () => {
-        switchCategory('heroes');
-      });
       workspace.querySelector('#quick-add-news-btn')?.addEventListener('click', () => {
         switchCategory('news');
-        setTimeout(() => (workspace.querySelector('#btn-add-news') as HTMLElement)?.click(), 60);
+        setTimeout(() => (workspace.querySelector('#btn-add-news') as HTMLElement)?.click(), 80);
+      });
+      workspace.querySelector('#quick-add-vacancy-btn')?.addEventListener('click', () => {
+        switchCategory('vacancies');
+        setTimeout(() => (workspace.querySelector('#btn-add-vacancy') as HTMLElement)?.click(), 80);
+      });
+      workspace.querySelector('#quick-review-apps-btn')?.addEventListener('click', () => {
+        state.membershipTab = 'applications';
+        switchCategory('memberships');
       });
     };
 
@@ -1655,45 +1592,66 @@ export async function mountCmsAdmin(root: HTMLElement, onAuth: () => void) {
         btn.addEventListener('click', () => {
           const id = (btn as HTMLElement).dataset.id!;
           const item = allServices.find((s) => s.id === id);
-          if (!confirm(`Delete "${item?.title || 'this service'}"?`)) return;
-          adminStore.deleteService(id);
-          showToast('Service deleted');
-          renderServices();
-          updateNavBadges();
+          openConfirmDialog({
+            root: workspace,
+            title: 'Delete Service',
+            message: `Delete "${item?.title || 'this service'}"? This cannot be undone.`,
+            onConfirm: () => {
+              adminStore.deleteService(id);
+              showToast('Service deleted');
+              renderServices();
+              updateNavBadges();
+            },
+          });
         });
       });
 
       const openServiceForm = (existing?: ServiceItem) => {
         const isEdit = Boolean(existing);
-        const fields = `
+        const engHtml = `
           <div>
-            <label class="block text-xs font-semibold text-slate-800 mb-1">Service Title</label>
-            <input name="title" required value="${escapeHtml(existing?.title || '')}" placeholder="Title..." class="w-full px-3.5 py-2 bg-white border border-slate-300 rounded-xl text-xs text-slate-900 focus:outline-none focus:border-primary-600 focus:ring-1 focus:ring-primary-600" />
+            <label class="block text-xs font-semibold text-slate-800 mb-1">Service Title (English)</label>
+            <input name="title" required value="${escapeHtml(existing?.title || '')}" placeholder="Title..." class="w-full px-3 py-2 bg-white border border-slate-300 rounded-[3px] text-xs text-slate-900 focus:outline-none focus:border-[#00158a]" />
           </div>
-
-          <div class="grid sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-800 mb-1">Description (English)</label>
+            ${renderRichTextToolbar('description')}
+            <textarea name="description" rows="3" required class="w-full px-3 py-2 bg-white border border-slate-300 rounded-[3px] text-xs text-slate-900 focus:outline-none focus:border-[#00158a] leading-relaxed">${escapeHtml(existing?.description || '')}</textarea>
+          </div>
+        `;
+        const amHtml = `
+          <div>
+            <label class="block text-xs font-semibold text-slate-800 mb-1">የአገልግሎቱ ርዕስ (አማርኛ)</label>
+            <input name="titleAm" value="${escapeHtml(existing?.titleAm || '')}" placeholder="የአገልግሎት ርዕስ..." class="w-full px-3 py-2 bg-white border border-slate-300 rounded-[3px] text-xs text-slate-900 focus:outline-none focus:border-[#00158a]" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-800 mb-1">ዝርዝር መግለጫ (አማርኛ)</label>
+            ${renderRichTextToolbar('descriptionAm')}
+            <textarea name="descriptionAm" rows="3" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-[3px] text-xs text-slate-900 focus:outline-none focus:border-[#00158a] leading-relaxed">${escapeHtml(existing?.descriptionAm || '')}</textarea>
+          </div>
+        `;
+        const fields = `
+          ${renderBilingualModalTabs(engHtml, amHtml)}
+          <div class="grid sm:grid-cols-3 gap-3 pt-2 border-t border-slate-100">
             <div>
               <label class="block text-xs font-semibold text-slate-800 mb-1">Category</label>
-              <input name="category" required value="${escapeHtml(existing?.category || 'Legal & Advocacy')}" class="w-full px-3.5 py-2 bg-white border border-slate-300 rounded-xl text-xs text-slate-900 focus:outline-none focus:border-primary-600 focus:ring-1 focus:ring-primary-600" />
+              <input name="category" required value="${escapeHtml(existing?.category || 'Legal & Advocacy')}" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-[3px] text-xs text-slate-900 focus:outline-none focus:border-[#00158a]" />
             </div>
-
+            <div>
+              <label class="block text-xs font-semibold text-slate-800 mb-1">Order</label>
+              <input name="sortOrder" type="number" min="1" value="${existing?.sortOrder ?? 1}" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-[3px] text-xs text-slate-900 focus:outline-none focus:border-[#00158a]" />
+            </div>
             <div>
               <label class="block text-xs font-semibold text-slate-800 mb-1">Status</label>
-              <select name="status" class="w-full px-3.5 py-2 bg-white border border-slate-300 rounded-xl text-xs text-slate-900 focus:outline-none focus:border-primary-600">
+              <select name="status" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-[3px] text-xs text-slate-900 focus:outline-none focus:border-[#00158a]">
                 <option value="Published" ${existing?.status === 'Published' ? 'selected' : ''}>Published</option>
                 <option value="Draft" ${existing?.status === 'Draft' ? 'selected' : ''}>Draft</option>
               </select>
             </div>
           </div>
-
           <div>
             <label class="block text-xs font-semibold text-slate-800 mb-1">Icon Class</label>
-            <input name="icon" value="${escapeHtml(existing?.icon || 'fa-scale-balanced')}" class="w-full px-3.5 py-2 bg-white border border-slate-300 rounded-xl text-xs text-slate-900 font-mono focus:outline-none focus:border-primary-600 focus:ring-1 focus:ring-primary-600" />
-          </div>
-
-          <div>
-            <label class="block text-xs font-semibold text-slate-800 mb-1">Description</label>
-            <textarea name="description" rows="3" required class="w-full px-3.5 py-2 bg-white border border-slate-300 rounded-xl text-xs text-slate-900 focus:outline-none focus:border-primary-600 focus:ring-1 focus:ring-primary-600 leading-relaxed">${escapeHtml(existing?.description || '')}</textarea>
+            <input name="icon" value="${escapeHtml(existing?.icon || 'fa-scale-balanced')}" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-[3px] text-xs text-slate-900 font-mono focus:outline-none focus:border-[#00158a]" />
           </div>
         `;
 
@@ -1701,8 +1659,11 @@ export async function mountCmsAdmin(root: HTMLElement, onAuth: () => void) {
           const item: ServiceItem = {
             id: existing ? existing.id : 'srv-' + Date.now(),
             title: String(fd.get('title')).trim(),
+            titleAm: String(fd.get('titleAm') || '').trim(),
             description: String(fd.get('description')).trim(),
+            descriptionAm: String(fd.get('descriptionAm') || '').trim(),
             category: String(fd.get('category')).trim(),
+            sortOrder: Number(fd.get('sortOrder') || 1),
             icon: String(fd.get('icon')).trim() || 'fa-scale-balanced',
             status: (fd.get('status') as any) || 'Published',
           };
@@ -1888,67 +1849,96 @@ export async function mountCmsAdmin(root: HTMLElement, onAuth: () => void) {
         btn.addEventListener('click', () => {
           const id = (btn as HTMLElement).dataset.id!;
           const item = allNews.find((n) => n.id === id);
-          if (!confirm(`Delete "${item?.title || 'this article'}"?`)) return;
-          adminStore.deleteNews(id);
-          showToast('Article deleted');
-          renderNews();
-          updateNavBadges();
+          openConfirmDialog({
+            root: workspace,
+            title: 'Delete Article',
+            message: `Delete "${item?.title || 'this article'}" from News & Bulletins?`,
+            onConfirm: () => {
+              adminStore.deleteNews(id);
+              showToast('Article deleted');
+              renderNews();
+              updateNavBadges();
+            },
+          });
         });
       });
 
       const openNewsForm = (existing?: NewsItem) => {
         const isEdit = Boolean(existing);
-        const fields = `
+        const engHtml = `
           <div>
-            <label class="block text-xs font-semibold text-slate-800 mb-1">Headline</label>
-            <input name="title" required value="${escapeHtml(existing?.title || '')}" placeholder="Article title..." class="w-full px-3.5 py-2 bg-white border border-slate-300 rounded-xl text-xs text-slate-900 focus:outline-none focus:border-primary-600 focus:ring-1 focus:ring-primary-600" />
+            <label class="block text-xs font-semibold text-slate-800 mb-1">Headline (English)</label>
+            <input name="title" required value="${escapeHtml(existing?.title || '')}" placeholder="Article title..." class="w-full px-3 py-2 bg-white border border-slate-300 rounded-[3px] text-xs text-slate-900 focus:outline-none focus:border-[#00158a]" />
           </div>
-
-          <div class="grid sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-800 mb-1">Content (English)</label>
+            ${renderRichTextToolbar('content')}
+            <textarea name="content" rows="5" required class="w-full px-3 py-2 bg-white border border-slate-300 rounded-[3px] text-xs text-slate-900 focus:outline-none focus:border-[#00158a] leading-relaxed">${escapeHtml(existing?.content || '')}</textarea>
+          </div>
+        `;
+        const amHtml = `
+          <div>
+            <label class="block text-xs font-semibold text-slate-800 mb-1">የዜናው ርዕስ (አማርኛ)</label>
+            <input name="titleAm" value="${escapeHtml(existing?.titleAm || '')}" placeholder="የዜና ርዕስ..." class="w-full px-3 py-2 bg-white border border-slate-300 rounded-[3px] text-xs text-slate-900 focus:outline-none focus:border-[#00158a]" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-800 mb-1">ዝርዝር ይዘት (አማርኛ)</label>
+            ${renderRichTextToolbar('contentAm')}
+            <textarea name="contentAm" rows="5" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-[3px] text-xs text-slate-900 focus:outline-none focus:border-[#00158a] leading-relaxed">${escapeHtml(existing?.contentAm || '')}</textarea>
+          </div>
+        `;
+        const fields = `
+          ${renderBilingualModalTabs(engHtml, amHtml)}
+          <div class="grid sm:grid-cols-3 gap-3 pt-2 border-t border-slate-100">
             <div>
               <label class="block text-xs font-semibold text-slate-800 mb-1">Category</label>
-              <input name="category" required value="${escapeHtml(existing?.category || 'Transport Policy')}" class="w-full px-3.5 py-2 bg-white border border-slate-300 rounded-xl text-xs text-slate-900 focus:outline-none focus:border-primary-600" />
+              <input name="category" required value="${escapeHtml(existing?.category || 'Transport Policy')}" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-[3px] text-xs text-slate-900 focus:outline-none focus:border-[#00158a]" />
             </div>
-
+            <div>
+              <label class="block text-xs font-semibold text-slate-800 mb-1">Publish Date</label>
+              <input name="publishDate" value="${escapeHtml(existing?.publishDate || new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }))}" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-[3px] text-xs text-slate-900 focus:outline-none focus:border-[#00158a]" />
+            </div>
             <div>
               <label class="block text-xs font-semibold text-slate-800 mb-1">Status</label>
-              <select name="status" class="w-full px-3.5 py-2 bg-white border border-slate-300 rounded-xl text-xs text-slate-900 focus:outline-none focus:border-primary-600">
+              <select name="status" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-[3px] text-xs text-slate-900 focus:outline-none focus:border-[#00158a]">
                 <option value="Published" ${existing?.status === 'Published' ? 'selected' : ''}>Published</option>
                 <option value="Draft" ${existing?.status === 'Draft' ? 'selected' : ''}>Draft</option>
               </select>
             </div>
           </div>
 
-          <div>
-            <label class="block text-xs font-semibold text-slate-800 mb-1">Author</label>
-            <input name="author" value="${escapeHtml(existing?.author || 'Secretariat Directorate')}" class="w-full px-3.5 py-2 bg-white border border-slate-300 rounded-xl text-xs text-slate-900 focus:outline-none focus:border-primary-600" />
+          <div class="grid sm:grid-cols-2 gap-3 items-end">
+            <div>
+              <label class="block text-xs font-semibold text-slate-800 mb-1">Author</label>
+              <input name="author" value="${escapeHtml(existing?.author || 'Secretariat Directorate')}" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-[3px] text-xs text-slate-900 focus:outline-none focus:border-[#00158a]" />
+            </div>
+            <label class="flex items-center gap-2 px-3 py-2 border border-slate-200 rounded-[3px] bg-slate-50 text-xs font-semibold text-slate-800 cursor-pointer">
+              <input type="checkbox" name="featured" ${existing?.featured ? 'checked' : ''} class="rounded border-slate-300 text-[#00158a]" />
+              <span>Featured on Home Hero / Newsroom</span>
+            </label>
           </div>
 
-          <!-- File Upload for News Image -->
           ${renderImageUploadInput('image', 'Cover Image File', existing?.image || '', [
             { label: 'Transport Hub', value: '/images/hero_transport_hub.jpg' },
             { label: 'Media & Press', value: '/images/news_hero_press.jpg' },
             { label: 'Fleet Terminal', value: '/images/about_hero_fleet.jpg' },
           ])}
-
-          <div>
-            <label class="block text-xs font-semibold text-slate-800 mb-1">Content</label>
-            <textarea name="content" rows="4" required class="w-full px-3.5 py-2 bg-white border border-slate-300 rounded-xl text-xs text-slate-900 focus:outline-none focus:border-primary-600 leading-relaxed">${escapeHtml(existing?.content || '')}</textarea>
-          </div>
         `;
 
         openModal(isEdit ? 'Edit Article' : 'New Article', fields, async (fd) => {
           const item: NewsItem = {
             id: existing ? existing.id : 'news-' + Date.now(),
             title: String(fd.get('title')).trim(),
+            titleAm: String(fd.get('titleAm') || '').trim(),
             category: String(fd.get('category')).trim(),
             status: (fd.get('status') as any) || 'Published',
+            featured: fd.get('featured') === 'on',
             author: String(fd.get('author')).trim(),
             image: String(fd.get('image')).trim() || '/images/hero_transport_hub.jpg',
             content: String(fd.get('content')).trim(),
-            publishDate: existing
-              ? existing.publishDate
-              : new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }),
+            contentAm: String(fd.get('contentAm') || '').trim(),
+            publishDate: String(fd.get('publishDate') || '').trim() ||
+              new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }),
             views: existing ? existing.views : 120,
             readTime: '3 min read',
           };
@@ -1980,6 +1970,13 @@ export async function mountCmsAdmin(root: HTMLElement, onAuth: () => void) {
     // ------------------------------------------------------------------------
     const renderVacancies = () => {
       topBarTitle.textContent = 'Job Vacancies';
+      const todayMs = new Date().setHours(0, 0, 0, 0);
+      adminStore.getVacancies().forEach((v) => {
+        const dl = Date.parse(v.deadline);
+        if (v.status === 'Active' && !Number.isNaN(dl) && dl < todayMs) {
+          adminStore.updateVacancy(v.id, { status: 'Closed' });
+        }
+      });
       const allVacancies = adminStore.getVacancies();
       const st = state.vacancies;
 
@@ -2128,78 +2125,117 @@ export async function mountCmsAdmin(root: HTMLElement, onAuth: () => void) {
         btn.addEventListener('click', () => {
           const id = (btn as HTMLElement).dataset.id!;
           const item = allVacancies.find((v) => v.id === id);
-          if (!confirm(`Delete "${item?.title || 'this vacancy'}"?`)) return;
-          adminStore.deleteVacancy(id);
-          showToast('Vacancy deleted');
-          renderVacancies();
-          updateNavBadges();
+          openConfirmDialog({
+            root: workspace,
+            title: 'Delete Vacancy',
+            message: `Delete "${item?.title || 'this vacancy'}"? This cannot be undone.`,
+            onConfirm: () => {
+              adminStore.deleteVacancy(id);
+              showToast('Vacancy deleted');
+              renderVacancies();
+              updateNavBadges();
+            },
+          });
         });
       });
 
       const openVacancyForm = (existing?: VacancyItem) => {
         const isEdit = Boolean(existing);
-        const fields = `
+        const engHtml = `
           <div>
-            <label class="block text-xs font-semibold text-slate-800 mb-1">Position Title</label>
-            <input name="title" required value="${escapeHtml(existing?.title || '')}" class="w-full px-3.5 py-2 bg-white border border-slate-300 rounded-xl text-xs text-slate-900 focus:outline-none focus:border-primary-600 focus:ring-1 focus:ring-primary-600" />
+            <label class="block text-xs font-semibold text-slate-800 mb-1">Position Title (English)</label>
+            <input name="title" required value="${escapeHtml(existing?.title || '')}" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-[3px] text-xs text-slate-900 focus:outline-none focus:border-[#00158a]" />
           </div>
-
-          <div class="grid sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-800 mb-1">Role Overview (English)</label>
+            ${renderRichTextToolbar('overview')}
+            <textarea name="overview" rows="3" required class="w-full px-3 py-2 bg-white border border-slate-300 rounded-[3px] text-xs text-slate-900 focus:outline-none focus:border-[#00158a] leading-relaxed">${escapeHtml(existing?.overview || '')}</textarea>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-800 mb-1">Requirements &amp; Qualifications (English)</label>
+            <textarea name="requirementsEng" rows="3" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-[3px] text-xs text-slate-900 focus:outline-none focus:border-[#00158a] leading-relaxed">${escapeHtml(existing?.requirementsEng || '')}</textarea>
+          </div>
+        `;
+        const amHtml = `
+          <div>
+            <label class="block text-xs font-semibold text-slate-800 mb-1">የሥራ መደቡ መጠሪያ (አማርኛ)</label>
+            <input name="titleAm" value="${escapeHtml(existing?.titleAm || '')}" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-[3px] text-xs text-slate-900 focus:outline-none focus:border-[#00158a]" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-800 mb-1">የሥራ ዝርዝር (አማርኛ)</label>
+            ${renderRichTextToolbar('overviewAm')}
+            <textarea name="overviewAm" rows="3" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-[3px] text-xs text-slate-900 focus:outline-none focus:border-[#00158a] leading-relaxed">${escapeHtml(existing?.overviewAm || '')}</textarea>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-800 mb-1">ተፈላጊ ችሎታዎች (አማርኛ)</label>
+            <textarea name="requirementsAm" rows="3" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-[3px] text-xs text-slate-900 focus:outline-none focus:border-[#00158a] leading-relaxed">${escapeHtml(existing?.requirementsAm || '')}</textarea>
+          </div>
+        `;
+        const fields = `
+          ${renderBilingualModalTabs(engHtml, amHtml)}
+          <div class="grid sm:grid-cols-3 gap-3 pt-2 border-t border-slate-100">
+            <div>
+              <label class="block text-xs font-semibold text-slate-800 mb-1">Department</label>
+              <input name="department" value="${escapeHtml(existing?.department || existing?.category || 'Operations Directorate')}" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-[3px] text-xs text-slate-900 focus:outline-none focus:border-[#00158a]" />
+            </div>
             <div>
               <label class="block text-xs font-semibold text-slate-800 mb-1">Duty Station</label>
-              <input name="station" required value="${escapeHtml(existing?.station || 'Addis Ababa HQ')}" class="w-full px-3.5 py-2 bg-white border border-slate-300 rounded-xl text-xs text-slate-900 focus:outline-none focus:border-primary-600" />
+              <input name="station" required value="${escapeHtml(existing?.station || 'Addis Ababa HQ')}" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-[3px] text-xs text-slate-900 focus:outline-none focus:border-[#00158a]" />
             </div>
-
             <div>
               <label class="block text-xs font-semibold text-slate-800 mb-1">Contract Type</label>
-              <select name="type" class="w-full px-3.5 py-2 bg-white border border-slate-300 rounded-xl text-xs text-slate-900 focus:outline-none focus:border-primary-600">
+              <select name="type" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-[3px] text-xs text-slate-900 focus:outline-none focus:border-[#00158a]">
                 <option value="Full-Time" ${existing?.type === 'Full-Time' ? 'selected' : ''}>Full-Time</option>
                 <option value="Contract" ${existing?.type === 'Contract' ? 'selected' : ''}>Contract</option>
               </select>
             </div>
           </div>
-
           <div class="grid sm:grid-cols-2 gap-3">
             <div>
-              <label class="block text-xs font-semibold text-slate-800 mb-1">Deadline</label>
-              <input name="deadline" required value="${escapeHtml(existing?.deadline || 'Nov 30, 2026')}" class="w-full px-3.5 py-2 bg-white border border-slate-300 rounded-xl text-xs text-slate-900 focus:outline-none focus:border-primary-600" />
+              <label class="block text-xs font-semibold text-slate-800 mb-1">Application Deadline (auto-closes if past due)</label>
+              <input name="deadline" required value="${escapeHtml(existing?.deadline || 'Dec 31, 2026')}" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-[3px] text-xs text-slate-900 focus:outline-none focus:border-[#00158a]" />
             </div>
-
             <div>
               <label class="block text-xs font-semibold text-slate-800 mb-1">Status</label>
-              <select name="status" class="w-full px-3.5 py-2 bg-white border border-slate-300 rounded-xl text-xs text-slate-900 focus:outline-none focus:border-primary-600">
-                <option value="Active" ${existing?.status === 'Active' ? 'selected' : ''}>Active</option>
+              <select name="status" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-[3px] text-xs text-slate-900 focus:outline-none focus:border-[#00158a]">
+                <option value="Active" ${existing?.status === 'Active' ? 'selected' : ''}>Active (Open)</option>
                 <option value="Closed" ${existing?.status === 'Closed' ? 'selected' : ''}>Closed</option>
               </select>
             </div>
           </div>
-
-          <div>
-            <label class="block text-xs font-semibold text-slate-800 mb-1">Overview / Requirements</label>
-            <textarea name="overview" rows="3" required class="w-full px-3.5 py-2 bg-white border border-slate-300 rounded-xl text-xs text-slate-900 focus:outline-none focus:border-primary-600 leading-relaxed">${escapeHtml(existing?.overview || '')}</textarea>
-          </div>
         `;
 
         openModal(isEdit ? 'Edit Vacancy' : 'New Vacancy', fields, async (fd) => {
+          const deadlineVal = String(fd.get('deadline')).trim();
+          const parsedDeadline = Date.parse(deadlineVal);
+          const isPastDeadline = !Number.isNaN(parsedDeadline) && parsedDeadline < new Date().setHours(0, 0, 0, 0);
+          const requestedStatus = (fd.get('status') as 'Active' | 'Closed') || 'Active';
+          const finalStatus = isPastDeadline && requestedStatus === 'Active' ? 'Closed' : requestedStatus;
+
           const item: VacancyItem = {
             id: existing ? existing.id : 'vac-' + Date.now(),
             title: String(fd.get('title')).trim(),
+            titleAm: String(fd.get('titleAm') || '').trim(),
+            department: String(fd.get('department') || 'Operations Directorate').trim(),
             station: String(fd.get('station')).trim(),
             type: String(fd.get('type')).trim(),
-            deadline: String(fd.get('deadline')).trim(),
-            status: (fd.get('status') as any) || 'Active',
+            deadline: deadlineVal,
+            status: finalStatus,
             overview: String(fd.get('overview')).trim(),
-            category: 'Operations',
+            overviewAm: String(fd.get('overviewAm') || '').trim(),
+            requirementsEng: String(fd.get('requirementsEng') || '').trim(),
+            requirementsAm: String(fd.get('requirementsAm') || '').trim(),
+            category: String(fd.get('department') || 'Operations').trim(),
             salary: 'Standard Scale',
             candidates: existing ? existing.candidates : 0,
           };
 
           if (isEdit) {
             adminStore.updateVacancy(existing!.id, item);
-            showToast('Vacancy updated');
+            showToast(isPastDeadline ? 'Vacancy auto-closed (deadline passed)' : 'Vacancy updated');
           } else {
             adminStore.addVacancy(item);
-            showToast('Vacancy posted');
+            showToast(isPastDeadline ? 'Vacancy posted & auto-closed (past deadline)' : 'Vacancy posted');
           }
           renderVacancies();
           updateNavBadges();
@@ -2375,11 +2411,17 @@ export async function mountCmsAdmin(root: HTMLElement, onAuth: () => void) {
         btn.addEventListener('click', () => {
           const id = (btn as HTMLElement).dataset.id!;
           const item = allPartners.find((p) => p.id === id);
-          if (!confirm(`Delete "${item?.name || 'this partner'}"?`)) return;
-          adminStore.deletePartner(id);
-          showToast('Partner deleted');
-          renderPartners();
-          updateNavBadges();
+          openConfirmDialog({
+            root: workspace,
+            title: 'Delete Partner',
+            message: `Delete "${item?.name || 'this partner'}"? This cannot be undone.`,
+            onConfirm: () => {
+              adminStore.deletePartner(id);
+              showToast('Partner deleted');
+              renderPartners();
+              updateNavBadges();
+            },
+          });
         });
       });
 
@@ -2388,35 +2430,43 @@ export async function mountCmsAdmin(root: HTMLElement, onAuth: () => void) {
         const fields = `
           <div>
             <label class="block text-xs font-semibold text-slate-800 mb-1">Partner Organization Name</label>
-            <input name="name" required value="${escapeHtml(existing?.name || '')}" placeholder="Name..." class="w-full px-3.5 py-2 bg-white border border-slate-300 rounded-xl text-xs text-slate-900 focus:outline-none focus:border-primary-600 focus:ring-1 focus:ring-primary-600" />
+            <input name="name" required value="${escapeHtml(existing?.name || '')}" placeholder="Name..." class="w-full px-3 py-2 bg-white border border-slate-300 rounded-[3px] text-xs text-slate-900 focus:outline-none focus:border-[#00158a]" />
+          </div>
+
+          <div class="grid sm:grid-cols-3 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-800 mb-1">Sector</label>
+              <input name="sector" required value="${escapeHtml(existing?.sector || 'Financial & Fleet Credit')}" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-[3px] text-xs text-slate-900 focus:outline-none focus:border-[#00158a]" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-800 mb-1">Website Link</label>
+              <input name="websiteUrl" type="url" value="${escapeHtml(existing?.websiteUrl || '')}" placeholder="https://..." class="w-full px-3 py-2 bg-white border border-slate-300 rounded-[3px] text-xs text-slate-900 focus:outline-none focus:border-[#00158a]" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-800 mb-1">Display Order</label>
+              <input name="sortOrder" type="number" min="1" value="${existing?.sortOrder ?? 1}" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-[3px] text-xs text-slate-900 focus:outline-none focus:border-[#00158a]" />
+            </div>
           </div>
 
           <div class="grid sm:grid-cols-2 gap-3">
             <div>
-              <label class="block text-xs font-semibold text-slate-800 mb-1">Sector</label>
-              <input name="sector" required value="${escapeHtml(existing?.sector || 'Financial & Fleet Credit')}" class="w-full px-3.5 py-2 bg-white border border-slate-300 rounded-xl text-xs text-slate-900 focus:outline-none focus:border-primary-600" />
-            </div>
-
-            <div>
               <label class="block text-xs font-semibold text-slate-800 mb-1">Partnership Tier</label>
-              <select name="tier" class="w-full px-3.5 py-2 bg-white border border-slate-300 rounded-xl text-xs text-slate-900 focus:outline-none focus:border-primary-600">
+              <select name="tier" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-[3px] text-xs text-slate-900 focus:outline-none focus:border-[#00158a]">
                 <option value="Institutional Accord" ${existing?.tier === 'Institutional Accord' ? 'selected' : ''}>Institutional Accord</option>
                 <option value="Tier 1 Partner" ${existing?.tier === 'Tier 1 Partner' ? 'selected' : ''}>Tier 1 Partner</option>
                 <option value="Strategic Financial Partner" ${existing?.tier === 'Strategic Financial Partner' ? 'selected' : ''}>Strategic Financial Partner</option>
                 <option value="Tripartite Social Partner" ${existing?.tier === 'Tripartite Social Partner' ? 'selected' : ''}>Tripartite Social Partner</option>
               </select>
             </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-800 mb-1">Status</label>
+              <select name="status" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-[3px] text-xs text-slate-900 focus:outline-none focus:border-[#00158a]">
+                <option value="Published" ${(existing?.status || 'Published') === 'Published' ? 'selected' : ''}>Published</option>
+                <option value="Draft" ${(existing?.status || 'Published') === 'Draft' ? 'selected' : ''}>Draft</option>
+              </select>
+            </div>
           </div>
 
-          <div>
-            <label class="block text-xs font-semibold text-slate-800 mb-1">Status</label>
-            <select name="status" class="w-full px-3.5 py-2 bg-white border border-slate-300 rounded-xl text-xs text-slate-900 focus:outline-none focus:border-primary-600">
-              <option value="Published" ${(existing?.status || 'Published') === 'Published' ? 'selected' : ''}>Published</option>
-              <option value="Draft" ${(existing?.status || 'Published') === 'Draft' ? 'selected' : ''}>Draft</option>
-            </select>
-          </div>
-
-          <!-- File Upload for Partner Logo -->
           ${renderImageUploadInput('logo', 'Partner Logo Image File', existing?.logo || '', [
             { label: 'CBE Bank Logo', value: '/images/sponsors/partner_cbe.png' },
             { label: 'Roads Admin Logo', value: '/images/partner_era.png' },
@@ -2426,7 +2476,7 @@ export async function mountCmsAdmin(root: HTMLElement, onAuth: () => void) {
 
           <div>
             <label class="block text-xs font-semibold text-slate-800 mb-1">Description</label>
-            <textarea name="description" rows="3" required class="w-full px-3.5 py-2 bg-white border border-slate-300 rounded-xl text-xs text-slate-900 focus:outline-none focus:border-primary-600 leading-relaxed">${escapeHtml(existing?.description || '')}</textarea>
+            <textarea name="description" rows="3" required class="w-full px-3 py-2 bg-white border border-slate-300 rounded-[3px] text-xs text-slate-900 focus:outline-none focus:border-[#00158a] leading-relaxed">${escapeHtml(existing?.description || '')}</textarea>
           </div>
         `;
 
@@ -2435,6 +2485,8 @@ export async function mountCmsAdmin(root: HTMLElement, onAuth: () => void) {
             id: existing ? existing.id : 'partner-' + Date.now(),
             name: String(fd.get('name')).trim(),
             sector: String(fd.get('sector')).trim(),
+            websiteUrl: String(fd.get('websiteUrl') || '').trim(),
+            sortOrder: Number(fd.get('sortOrder') || 1),
             tier: String(fd.get('tier')).trim(),
             logo: String(fd.get('logo')).trim() || '/images/etef_logo.png',
             status: (fd.get('status') as any) || 'Published',
@@ -2616,40 +2668,62 @@ export async function mountCmsAdmin(root: HTMLElement, onAuth: () => void) {
         btn.addEventListener('click', () => {
           const id = (btn as HTMLElement).dataset.id!;
           const item = allFaqs.find((f) => f.id === id);
-          if (!confirm(`Delete "${item?.question || 'this question'}"?`)) return;
-          adminStore.deleteFaq(id);
-          showToast('FAQ deleted');
-          renderFaqs();
-          updateNavBadges();
+          openConfirmDialog({
+            root: workspace,
+            title: 'Delete FAQ',
+            message: `Delete "${item?.question || 'this question'}"? This cannot be undone.`,
+            onConfirm: () => {
+              adminStore.deleteFaq(id);
+              showToast('FAQ deleted');
+              renderFaqs();
+              updateNavBadges();
+            },
+          });
         });
       });
 
       const openFaqForm = (existing?: FaqItem) => {
         const isEdit = Boolean(existing);
-        const fields = `
+        const engHtml = `
           <div>
-            <label class="block text-xs font-semibold text-slate-800 mb-1">Question</label>
-            <input name="question" required value="${escapeHtml(existing?.question || '')}" placeholder="Question..." class="w-full px-3.5 py-2 bg-white border border-slate-300 rounded-xl text-xs text-slate-900 focus:outline-none focus:border-primary-600 focus:ring-1 focus:ring-primary-600" />
+            <label class="block text-xs font-semibold text-slate-800 mb-1">Question (English)</label>
+            <input name="question" required value="${escapeHtml(existing?.question || '')}" placeholder="Question..." class="w-full px-3 py-2 bg-white border border-slate-300 rounded-[3px] text-xs text-slate-900 focus:outline-none focus:border-[#00158a]" />
           </div>
-
-          <div class="grid sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-800 mb-1">Answer (English)</label>
+            ${renderRichTextToolbar('answer')}
+            <textarea name="answer" rows="4" required class="w-full px-3 py-2 bg-white border border-slate-300 rounded-[3px] text-xs text-slate-900 focus:outline-none focus:border-[#00158a] leading-relaxed">${escapeHtml(existing?.answer || '')}</textarea>
+          </div>
+        `;
+        const amHtml = `
+          <div>
+            <label class="block text-xs font-semibold text-slate-800 mb-1">ጥያቄ (አማርኛ)</label>
+            <input name="questionAm" value="${escapeHtml(existing?.questionAm || '')}" placeholder="ጥያቄ..." class="w-full px-3 py-2 bg-white border border-slate-300 rounded-[3px] text-xs text-slate-900 focus:outline-none focus:border-[#00158a]" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-800 mb-1">መልስ (አማርኛ)</label>
+            ${renderRichTextToolbar('answerAm')}
+            <textarea name="answerAm" rows="4" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-[3px] text-xs text-slate-900 focus:outline-none focus:border-[#00158a] leading-relaxed">${escapeHtml(existing?.answerAm || '')}</textarea>
+          </div>
+        `;
+        const fields = `
+          ${renderBilingualModalTabs(engHtml, amHtml)}
+          <div class="grid sm:grid-cols-3 gap-3 pt-2 border-t border-slate-100">
             <div>
               <label class="block text-xs font-semibold text-slate-800 mb-1">Category</label>
-              <input name="category" required value="${escapeHtml(existing?.category || 'Institutional')}" class="w-full px-3.5 py-2 bg-white border border-slate-300 rounded-xl text-xs text-slate-900 focus:outline-none focus:border-primary-600" />
+              <input name="category" required value="${escapeHtml(existing?.category || 'Institutional')}" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-[3px] text-xs text-slate-900 focus:outline-none focus:border-[#00158a]" />
             </div>
-
+            <div>
+              <label class="block text-xs font-semibold text-slate-800 mb-1">Order</label>
+              <input name="sortOrder" type="number" min="1" value="${existing?.sortOrder ?? 1}" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-[3px] text-xs text-slate-900 focus:outline-none focus:border-[#00158a]" />
+            </div>
             <div>
               <label class="block text-xs font-semibold text-slate-800 mb-1">Status</label>
-              <select name="status" class="w-full px-3.5 py-2 bg-white border border-slate-300 rounded-xl text-xs text-slate-900 focus:outline-none focus:border-primary-600">
+              <select name="status" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-[3px] text-xs text-slate-900 focus:outline-none focus:border-[#00158a]">
                 <option value="Published" ${existing?.status === 'Published' ? 'selected' : ''}>Published</option>
                 <option value="Draft" ${existing?.status === 'Draft' ? 'selected' : ''}>Draft</option>
               </select>
             </div>
-          </div>
-
-          <div>
-            <label class="block text-xs font-semibold text-slate-800 mb-1">Answer</label>
-            <textarea name="answer" rows="4" required class="w-full px-3.5 py-2 bg-white border border-slate-300 rounded-xl text-xs text-slate-900 focus:outline-none focus:border-primary-600 leading-relaxed">${escapeHtml(existing?.answer || '')}</textarea>
           </div>
         `;
 
@@ -2657,8 +2731,11 @@ export async function mountCmsAdmin(root: HTMLElement, onAuth: () => void) {
           const item: FaqItem = {
             id: existing ? existing.id : 'faq-' + Date.now(),
             question: String(fd.get('question')).trim(),
+            questionAm: String(fd.get('questionAm') || '').trim(),
             answer: String(fd.get('answer')).trim(),
+            answerAm: String(fd.get('answerAm') || '').trim(),
             category: String(fd.get('category')).trim(),
+            sortOrder: Number(fd.get('sortOrder') || 1),
             status: (fd.get('status') as any) || 'Published',
           };
 
@@ -2698,12 +2775,12 @@ export async function mountCmsAdmin(root: HTMLElement, onAuth: () => void) {
         workspace.innerHTML = `
           <div class="space-y-5">
             
-            <!-- Page Selector Tabs -->
-            <div class="flex items-center gap-1.5 overflow-x-auto pb-1" id="hero-page-selector">
+            <!-- Page Selector Tabs (Wraps cleanly across screen widths — no overflow scrollbar) -->
+            <div class="flex flex-wrap items-center gap-1.5 pb-1" id="hero-page-selector">
               ${heroes
                 .map(
                   (hero) => `
-                <button data-heroid="${hero.id}" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold shrink-0 transition-colors cursor-pointer ${
+                <button data-heroid="${hero.id}" class="px-2.5 sm:px-3.5 py-1.5 rounded-[3px] text-[11px] sm:text-xs font-semibold shrink-0 transition-colors cursor-pointer ${
                     hero.id === selectedHeroId
                       ? 'bg-primary-600 text-white shadow-2xs'
                       : 'bg-white hover:bg-slate-100 text-slate-700 border border-slate-200'
@@ -2931,7 +3008,7 @@ export async function mountCmsAdmin(root: HTMLElement, onAuth: () => void) {
           </div>
         `;
 
-        initImageUploaders(workspace);
+        initImageUploaders(workspace, showToast);
 
         workspace.querySelectorAll('#hero-page-selector button').forEach((btn) => {
           btn.addEventListener('click', () => {
@@ -2959,7 +3036,14 @@ export async function mountCmsAdmin(root: HTMLElement, onAuth: () => void) {
 
         workspace.querySelector('#hero-edit-form')?.addEventListener('submit', async (e) => {
           e.preventDefault();
-          const fd = new FormData(e.currentTarget as HTMLFormElement);
+          const heroForm = e.currentTarget as HTMLFormElement;
+          const okHero = validateFormRules(heroForm, [
+            { name: 'title', label: 'Headline (English)', required: true, minLength: 3 },
+            { name: 'subtitle', label: 'Subtitle', required: true, minLength: 5 },
+            { name: 'videoUrl', label: 'Slow-Motion Video URL', type: 'url', allowRelativeUrl: true },
+          ]);
+          if (!okHero) return;
+          const fd = new FormData(heroForm);
           const updates: Partial<HeroItem> = {
             title: String(fd.get('title')).trim(),
             titleAm: fd.get('titleAm') !== null ? String(fd.get('titleAm')).trim() : h.titleAm,
@@ -2992,7 +3076,14 @@ export async function mountCmsAdmin(root: HTMLElement, onAuth: () => void) {
 
         workspace.querySelector('#hero-promo-add-form')?.addEventListener('submit', (e) => {
           e.preventDefault();
-          const fd = new FormData(e.currentTarget as HTMLFormElement);
+          const promoForm = e.currentTarget as HTMLFormElement;
+          const okPromo = validateFormRules(promoForm, [
+            { name: 'titleEng', label: 'Promotion Headline (English)', required: true, minLength: 3 },
+            { name: 'image', label: 'Poster Image URL', type: 'url', allowRelativeUrl: true },
+            { name: 'videoUrl', label: 'Video URL', type: 'url', allowRelativeUrl: true },
+          ]);
+          if (!okPromo) return;
+          const fd = new FormData(promoForm);
           adminStore.addHeroPromotion({
             id: `promo-${Date.now()}`,
             titleEng: String(fd.get('titleEng') || '').trim(),
@@ -3045,56 +3136,89 @@ export async function mountCmsAdmin(root: HTMLElement, onAuth: () => void) {
       topBarTitle.textContent = 'Board Members & Leadership';
       const draw = () => {
         const board = adminStore.getBoard();
+        const aboutSections = adminStore.getAboutSections();
         workspace.innerHTML = `
           <div class="space-y-6">
+            <!-- About Page Institutional Sections Editor -->
+            <div class="bg-white border border-slate-200 rounded-[3px] p-4 sm:p-5 space-y-3">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-2.5 border-b border-slate-100">
+                <div>
+                  <h2 class="text-sm sm:text-base font-bold text-slate-900">About Page Sections (History, Vision, Mission &amp; Goal)</h2>
+                  <p class="text-xs text-slate-500">Bilingual institutional narrative displayed on the public About Us page.</p>
+                </div>
+                <a href="/about" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-[3px] border border-slate-300 hover:border-[#00158a] text-xs font-bold text-slate-700 hover:text-[#00158a] no-underline shrink-0">
+                  Preview About ↗
+                </a>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+                ${aboutSections
+                  .map(
+                    (sec) => `
+                  <div class="border border-slate-200 rounded-[3px] p-3 bg-slate-50/40 flex flex-col justify-between gap-2">
+                    <div>
+                      <div class="text-xs font-bold text-[#00158a]">${escapeHtml(sec.labelEng)}</div>
+                      <div class="text-[11px] font-medium text-slate-500">${escapeHtml(sec.labelAm)}</div>
+                      <p class="text-[11px] text-slate-600 line-clamp-2 mt-1.5 leading-relaxed">${escapeHtml(sec.bodyEng)}</p>
+                    </div>
+                    <div class="flex justify-end pt-1.5 border-t border-slate-100">
+                      <button type="button" class="btn-edit-about-sec px-2.5 py-1 rounded-[3px] border border-slate-300 bg-white hover:border-[#00158a] text-[11px] font-bold text-slate-700 hover:text-[#00158a] cursor-pointer" data-sec-id="${escapeHtml(sec.id)}">
+                        Edit EN / አማ
+                      </button>
+                    </div>
+                  </div>`
+                  )
+                  .join('')}
+              </div>
+            </div>
+
             <!-- Header Strip -->
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div>
-                <h1 class="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight">Board of Directors &amp; Leadership</h1>
+                <h1 class="text-lg sm:text-xl font-extrabold text-slate-900 tracking-tight">Board of Directors &amp; Leadership</h1>
                 <p class="text-xs sm:text-sm text-slate-500 mt-1">Manage executive board members, executive designations, photos, and biographies published on the public About page.</p>
               </div>
               <div class="flex items-center gap-3 shrink-0">
-                <span class="px-3 py-1.5 rounded-xl bg-blue-50 text-[#0b63c5] border border-blue-200 text-xs font-bold font-mono">
+                <span class="px-3 py-1.5 rounded-[3px] bg-[#eef5fd] text-[#00158a] border border-blue-200 text-xs font-bold font-mono">
                   ${board.length} Members Active
                 </span>
-                <button id="btn-add-board-member" class="px-4 py-2 bg-[#0b63c5] hover:bg-[#0952a5] text-white rounded-xl font-bold text-xs shadow-xs transition-colors cursor-pointer flex items-center gap-1.5">
+                <button id="btn-add-board-member" class="px-4 py-2 bg-[#00158a] hover:bg-[#00116e] text-white rounded-[3px] font-bold text-xs shadow-xs transition-colors cursor-pointer flex items-center gap-1.5">
                   <i class="fa-solid fa-plus text-xs"></i>
                   <span>Add Board Member</span>
                 </button>
               </div>
             </div>
 
-            <!-- Board Members Cards Grid -->
-            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+            <!-- Board Members Cards Grid (2 small columns on mobile, 3 on desktop) -->
+            <div class="grid grid-cols-2 lg:grid-cols-3 gap-2.5 sm:gap-5">
               ${board.map((m, idx) => `
-                <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs hover:border-[#0b63c5] transition-all flex flex-col justify-between group">
+                <div class="bg-white rounded-[3px] border border-slate-200 p-2.5 sm:p-5 shadow-xs hover:border-[#0b63c5] transition-all flex flex-col justify-between group min-w-0">
                   <div>
-                    <div class="flex items-start gap-4 mb-4">
-                      <div class="w-16 h-20 rounded-xl overflow-hidden bg-slate-100 border border-slate-200 shrink-0 shadow-2xs">
+                    <div class="flex flex-col sm:flex-row sm:items-start gap-2 sm:gap-4 mb-2.5 sm:mb-4">
+                      <div class="w-12 h-14 sm:w-16 sm:h-20 rounded-[3px] overflow-hidden bg-slate-100 border border-slate-200 shrink-0 shadow-2xs">
                         <img src="${escapeHtml(m.image || '/images/board/board_placeholder.jpg')}" alt="${escapeHtml(m.nameEng)}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" onerror="this.src='/images/board/board_placeholder.jpg'"/>
                       </div>
                       <div class="min-w-0 flex-1">
-                        <span class="inline-block px-2 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider bg-blue-50 text-[#0b63c5] border border-blue-100 mb-1">
+                        <span class="inline-block px-1.5 sm:px-2 py-0.5 rounded-[3px] text-[9px] sm:text-[10px] font-extrabold uppercase tracking-wider bg-blue-50 text-[#0b63c5] border border-blue-100 mb-1 truncate max-w-full">
                           ${escapeHtml(m.roleBadgeEng || m.roleEng || 'Board Member')}
                         </span>
-                        <h3 class="font-bold text-slate-900 text-sm truncate">${escapeHtml(m.nameEng)}</h3>
-                        <p class="text-xs text-slate-500 font-medium truncate">${escapeHtml(m.nameAm || '')}</p>
-                        <p class="text-[11px] text-[#0b63c5] font-semibold mt-0.5 truncate">${escapeHtml(m.roleEng)}</p>
+                        <h3 class="font-bold text-slate-900 text-xs sm:text-sm truncate">${escapeHtml(m.nameEng)}</h3>
+                        <p class="text-[10.5px] sm:text-xs text-slate-500 font-medium truncate">${escapeHtml(m.nameAm || '')}</p>
+                        <p class="hidden sm:block text-[11px] text-[#0b63c5] font-semibold mt-0.5 truncate">${escapeHtml(m.roleEng)}</p>
                       </div>
                     </div>
-                    <p class="text-xs text-slate-600 line-clamp-3 leading-relaxed mb-4 font-normal">
+                    <p class="text-[10.5px] sm:text-xs text-slate-600 line-clamp-2 sm:line-clamp-3 leading-relaxed mb-2.5 sm:mb-4 font-normal">
                       ${escapeHtml(m.descEng || m.descAm || 'Official executive representation before regulatory authorities.')}
                     </p>
                   </div>
 
-                  <div class="pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
-                    <span class="text-[11px] font-mono text-slate-400">#${idx + 1}</span>
-                    <div class="flex items-center gap-1.5">
-                      <button class="btn-edit-board px-3 py-1.5 rounded-lg border border-slate-200 hover:border-[#0b63c5] text-slate-700 hover:text-[#0b63c5] text-xs font-bold transition-colors cursor-pointer" data-key="${escapeHtml(m.bioKey)}">
-                        <i class="fa-solid fa-pen-to-square text-[11px] mr-1"></i> Edit
+                  <div class="pt-2 sm:pt-3 border-t border-slate-100 flex items-center justify-between gap-1.5">
+                    <span class="text-[10px] font-mono text-slate-400">#${idx + 1}</span>
+                    <div class="flex items-center gap-1">
+                      <button class="btn-edit-board px-2 sm:px-3 py-1 rounded-[3px] border border-slate-200 hover:border-[#0b63c5] text-slate-700 hover:text-[#0b63c5] text-[10.5px] sm:text-xs font-bold transition-colors cursor-pointer" data-key="${escapeHtml(m.bioKey)}">
+                        <i class="fa-solid fa-pen-to-square text-[10px] mr-0.5 sm:mr-1"></i> Edit
                       </button>
-                      <button class="btn-delete-board p-1.5 rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-50 transition-colors cursor-pointer" data-key="${escapeHtml(m.bioKey)}" title="Delete member">
-                        <i class="fa-solid fa-trash-can text-xs"></i>
+                      <button class="btn-delete-board p-1 sm:p-1.5 rounded-[3px] text-slate-400 hover:text-red-600 hover:bg-red-50 transition-colors cursor-pointer" data-key="${escapeHtml(m.bioKey)}" title="Delete member">
+                        <i class="fa-solid fa-trash-can text-[11px]"></i>
                       </button>
                     </div>
                   </div>
@@ -3246,6 +3370,31 @@ export async function mountCmsAdmin(root: HTMLElement, onAuth: () => void) {
           });
         });
 
+        // Edit About Section Buttons
+        workspace.querySelectorAll<HTMLButtonElement>('.btn-edit-about-sec').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const secId = btn.dataset.secId as any;
+            const sec = aboutSections.find((s) => s.id === secId);
+            if (!sec) return;
+            const fields = renderBilingualModalTabs(
+              `<div><label class="block text-xs font-semibold mb-1">Section Title (English)</label><input name="labelEng" required value="${escapeHtml(sec.labelEng)}" class="w-full px-3 py-2 border border-slate-300 rounded-[3px] text-xs" /></div>
+               <div><label class="block text-xs font-semibold mb-1">Content (English)</label>${renderRichTextToolbar('bodyEng')}<textarea name="bodyEng" rows="5" required class="w-full px-3 py-2 border border-slate-300 rounded-[3px] text-xs">${escapeHtml(sec.bodyEng)}</textarea></div>`,
+              `<div><label class="block text-xs font-semibold mb-1">ርዕስ (አማርኛ)</label><input name="labelAm" required value="${escapeHtml(sec.labelAm)}" class="w-full px-3 py-2 border border-slate-300 rounded-[3px] text-xs" /></div>
+               <div><label class="block text-xs font-semibold mb-1">ይዘት (አማርኛ)</label>${renderRichTextToolbar('bodyAm')}<textarea name="bodyAm" rows="5" required class="w-full px-3 py-2 border border-slate-300 rounded-[3px] text-xs">${escapeHtml(sec.bodyAm)}</textarea></div>`
+            );
+            openModal(`Edit About Section: ${sec.labelEng}`, fields, async (fd) => {
+              adminStore.updateAboutSection(sec.id, {
+                labelEng: String(fd.get('labelEng') || '').trim(),
+                labelAm: String(fd.get('labelAm') || '').trim(),
+                bodyEng: String(fd.get('bodyEng') || '').trim(),
+                bodyAm: String(fd.get('bodyAm') || '').trim(),
+              });
+              showToast('About page section updated');
+              draw();
+            });
+          });
+        });
+
         // Delete Member Buttons
         workspace.querySelectorAll('.btn-delete-board').forEach((btn) => {
           btn.addEventListener('click', () => {
@@ -3253,11 +3402,16 @@ export async function mountCmsAdmin(root: HTMLElement, onAuth: () => void) {
             if (!key) return;
             const m = board.find((b) => b.bioKey === key);
             if (!m) return;
-            if (confirm('Are you sure you want to delete board member "' + m.nameEng + '"?')) {
-              adminStore.deleteBoardMember(key);
-              showToast('Board Member removed');
-              draw();
-            }
+            openConfirmDialog({
+              root,
+              title: 'Delete board member',
+              message: `Delete ${m.nameEng}? This removes the director from the public directory.`,
+              onConfirm: () => {
+                adminStore.deleteBoardMember(key);
+                showToast('Board member removed');
+                draw();
+              },
+            });
           });
         });
       };
@@ -3408,11 +3562,28 @@ export async function mountCmsAdmin(root: HTMLElement, onAuth: () => void) {
         </form>
       `;
 
-      initImageUploaders(workspace);
+      initImageUploaders(workspace, showToast);
 
       workspace.querySelector('#contact-edit-form')?.addEventListener('submit', (e) => {
         e.preventDefault();
-        const fd = new FormData(e.currentTarget as HTMLFormElement);
+        const cForm = e.currentTarget as HTMLFormElement;
+        const okContact = validateFormRules(cForm, [
+          { name: 'federationNameEng', label: 'Federation Name (English)', required: true, minLength: 3 },
+          { name: 'federationNameAm', label: 'Federation Name (Amharic)', required: true, minLength: 3 },
+          { name: 'contactEmail', label: 'Official Email', required: true, type: 'email' },
+          { name: 'contactPhone', label: 'Official Phone', required: true, type: 'phone' },
+          { name: 'contactAddress', label: 'Headquarters Address', required: true, minLength: 5 },
+          { name: 'facebookUrl', label: 'Facebook URL', type: 'url', allowRelativeUrl: false },
+          { name: 'telegramUrl', label: 'Telegram URL', type: 'url', allowRelativeUrl: false },
+          { name: 'linkedinUrl', label: 'LinkedIn URL', type: 'url', allowRelativeUrl: false },
+          { name: 'twitterUrl', label: 'X / Twitter URL', type: 'url', allowRelativeUrl: false },
+        ]);
+        if (!okContact) return;
+        const fd = new FormData(cForm);
+        if (!isValidEmail(String(fd.get('contactEmail'))) || !isValidPhone(String(fd.get('contactPhone'))) || !isValidUrlOrPath(String(fd.get('logoUrl') || ''), true)) {
+          showToast('Please verify email, phone, and URL fields.');
+          return;
+        }
         const settings: ContentSettings = {
           federationNameEng: String(fd.get('federationNameEng')).trim(),
           federationNameAm: String(fd.get('federationNameAm')).trim(),
@@ -3463,6 +3634,8 @@ export async function mountCmsAdmin(root: HTMLElement, onAuth: () => void) {
         ? '<span class="px-3 py-1 rounded-full text-xs font-extrabold uppercase bg-emerald-600 text-white">APPROVED • Official Member</span>'
         : app.status === 'REVIEW'
         ? '<span class="px-3 py-1 rounded-full text-xs font-extrabold uppercase bg-blue-600 text-white">UNDER REVIEW</span>'
+        : app.status === 'REVISION'
+        ? '<span class="px-3 py-1 rounded-full text-xs font-extrabold uppercase bg-orange-600 text-white">REVISION REQUESTED</span>'
         : app.status === 'REJECTED'
         ? '<span class="px-3 py-1 rounded-full text-xs font-extrabold uppercase bg-rose-600 text-white">REJECTED</span>'
         : '<span class="px-3 py-1 rounded-full text-xs font-extrabold uppercase bg-amber-500 text-white">PENDING SECRETARIAT REVIEW</span>';
@@ -3478,6 +3651,7 @@ export async function mountCmsAdmin(root: HTMLElement, onAuth: () => void) {
           <h3 class="text-sm font-bold text-[#0b63c5] uppercase tracking-wide">Ethiopian Transport Employers Federation</h3>
           <p class="text-xs font-semibold text-slate-600 mt-1">የትራንስፖርት ድርጅቶች የአባልነት መሙያ ቅጽ (ቅጽ.doc Record)</p>
           <div class="mt-2 text-[11px] font-mono text-slate-500">Official Tracking Reference: <strong>${app.reference || 'ETEF-2026'}</strong></div>
+          ${app.status === 'REVISION' && app.review_note ? `<div class="mt-3 text-left p-3 bg-orange-50 border border-orange-200 rounded-xl"><div class="text-[10px] font-extrabold uppercase tracking-wide text-orange-800 mb-1">Revision required from applicant</div><p class="text-xs text-orange-950 whitespace-pre-wrap">${escapeHtml(app.review_note)}</p></div>` : ''}
         </div>
 
         <!-- Section 1: Sector Identification -->
@@ -3674,12 +3848,20 @@ export async function mountCmsAdmin(root: HTMLElement, onAuth: () => void) {
             <i class="fa-solid fa-magnifying-glass text-xs"></i>
             <span>Set Under Review</span>
           </button>
+          <button type="button" id="doc-action-revision" class="px-4 py-2.5 rounded-xl bg-orange-600 hover:bg-orange-700 text-white font-bold text-xs shadow-md transition-all cursor-pointer flex items-center gap-1.5">
+            <i class="fa-solid fa-rotate text-xs"></i>
+            <span>Request Revision</span>
+          </button>
           <button type="button" id="doc-action-reject" class="px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs shadow-md transition-all cursor-pointer flex items-center gap-1.5">
             <i class="fa-solid fa-ban text-xs"></i>
             <span>Reject</span>
           </button>
         </div>
         <div class="flex items-center gap-2">
+          <a href="${API}/admin/applications/${encodeURIComponent(app.id)}/document" target="_blank" rel="noopener noreferrer" class="px-4 py-2 rounded-xl bg-white border border-blue-200 hover:bg-blue-50 text-[#0b63c5] font-semibold text-xs cursor-pointer inline-flex items-center gap-1.5">
+            <i class="fa-solid fa-file-pdf"></i>
+            <span>Open A4 Document</span>
+          </a>
           <button type="button" onclick="window.print()" class="px-4 py-2 rounded-xl bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 font-semibold text-xs cursor-pointer inline-flex items-center gap-1.5">
             <i class="fa-solid fa-print"></i>
             <span>Print / PDF</span>
@@ -3690,23 +3872,29 @@ export async function mountCmsAdmin(root: HTMLElement, onAuth: () => void) {
         </div>
       `;
 
-      const setStatus = async (newStatus: string) => {
+      const setStatus = async (newStatus: string, reviewNote = '') => {
         try {
           await api('/admin/applications/' + app.id, {
             method: 'PATCH',
             headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': csrf },
-            body: JSON.stringify({ status: newStatus }),
+            body: JSON.stringify({ status: newStatus, reviewNote }),
           });
-          showToast(`Application marked as ${newStatus}`);
+          showToast(newStatus === 'REVISION' ? 'Revision request sent to applicant' : `Application marked as ${newStatus}`);
           closeDocModal();
           renderMemberships();
         } catch (e: any) {
-          alert('Failed to update status: ' + e.message);
+          showToast('Failed to update status: ' + e.message);
         }
       };
 
       docModalActions.querySelector('#doc-action-approve')?.addEventListener('click', () => setStatus('APPROVED'));
       docModalActions.querySelector('#doc-action-review')?.addEventListener('click', () => setStatus('REVIEW'));
+      docModalActions.querySelector('#doc-action-revision')?.addEventListener('click', () => {
+        const note = window.prompt('Describe what the applicant must correct or provide:');
+        if (note === null) return;
+        if (!note.trim()) { alert('A revision note is required.'); return; }
+        void setStatus('REVISION', note.trim());
+      });
       docModalActions.querySelector('#doc-action-reject')?.addEventListener('click', () => setStatus('REJECTED'));
       docModalActions.querySelector('#doc-action-close')?.addEventListener('click', closeDocModal);
 
@@ -3716,8 +3904,27 @@ export async function mountCmsAdmin(root: HTMLElement, onAuth: () => void) {
 
     const renderMemberships = async () => {
       topBarTitle.textContent = 'Memberships & Applications';
-      const allMembers = adminStore.getMembers();
+      let allMembers: Array<{ id: string; name: string; sector: string; region: string; fleetCount: string; status: 'Active' | 'Suspended'; joinedDate: string; reference: string }> = [];
+      let directoryLoadError = '';
       const currentTab = state.membershipTab || 'applications';
+
+      // The directory is sourced from approved PostgreSQL applications, never browser-local demo data.
+      try {
+        const directoryResponse = await api('/admin/members');
+        allMembers = (Array.isArray(directoryResponse.items) ? directoryResponse.items : []).map((m: any) => ({
+          id: String(m.id),
+          name: String(m.organization_name || 'Unnamed organization'),
+          sector: String(m.transport_sector || m.organization_type || 'Transport'),
+          region: [m.city, m.region].filter(Boolean).map(String).join(', ') || 'Ethiopia',
+          fleetCount: `${Number(m.vehicle_count || 0)} vehicles • ${Number(m.member_count || 0)} members`,
+          status: String(m.directory_status || 'ACTIVE').toUpperCase() === 'SUSPENDED' ? 'Suspended' : 'Active',
+          joinedDate: m.submitted_at ? new Date(m.submitted_at).toLocaleDateString() : '',
+          reference: String(m.reference || ''),
+        }));
+      } catch (err) {
+        directoryLoadError = (err as Error).message || 'Unable to load the member directory.';
+        console.warn('Could not fetch approved member directory:', err);
+      }
 
       // Load applications from backend API
       let applications: any[] = [];
@@ -3728,7 +3935,7 @@ export async function mountCmsAdmin(root: HTMLElement, onAuth: () => void) {
         console.warn('Could not fetch server applications:', err);
       }
 
-      const pendingCount = applications.filter((a) => a.status === 'PENDING' || a.status === 'REVIEW').length;
+      const pendingCount = applications.filter((a) => ['PENDING', 'REVIEW', 'REVISION'].includes(a.status)).length;
 
       workspace.innerHTML = `
         <div class="space-y-5">
@@ -3796,6 +4003,7 @@ export async function mountCmsAdmin(root: HTMLElement, onAuth: () => void) {
                   <option value="all" ${appState.status === 'all' ? 'selected' : ''}>All Statuses</option>
                   <option value="PENDING" ${appState.status === 'PENDING' ? 'selected' : ''}>Pending Review</option>
                   <option value="REVIEW" ${appState.status === 'REVIEW' ? 'selected' : ''}>Under Review</option>
+                  <option value="REVISION" ${appState.status === 'REVISION' ? 'selected' : ''}>Revision Requested</option>
                   <option value="APPROVED" ${appState.status === 'APPROVED' ? 'selected' : ''}>Approved</option>
                   <option value="REJECTED" ${appState.status === 'REJECTED' ? 'selected' : ''}>Rejected</option>
                 </select>
@@ -3830,6 +4038,8 @@ export async function mountCmsAdmin(root: HTMLElement, onAuth: () => void) {
                               ? '<span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-50 text-emerald-700 border border-emerald-200">APPROVED</span>'
                               : app.status === 'REVIEW'
                               ? '<span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-blue-50 text-blue-700 border border-blue-200">REVIEW</span>'
+                              : app.status === 'REVISION'
+                              ? '<span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-orange-50 text-orange-700 border border-orange-200">REVISION</span>'
                               : app.status === 'REJECTED'
                               ? '<span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-rose-50 text-rose-700 border border-rose-200">REJECTED</span>'
                               : '<span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-50 text-amber-700 border border-amber-200">PENDING</span>';
@@ -3905,14 +4115,15 @@ export async function mountCmsAdmin(root: HTMLElement, onAuth: () => void) {
         return;
       }
 
-      // TAB 2: ENROLLED MEMBER DIRECTORY
+      // TAB 2: ENROLLED MEMBER DIRECTORY — approved applications are the source of truth.
       const st = state.members;
-      let filtered = allMembers.filter((m) => {
-        const matchesQuery =
-          !st.search ||
-          m.name.toLowerCase().includes(st.search.toLowerCase()) ||
-          m.sector.toLowerCase().includes(st.search.toLowerCase()) ||
-          m.region.toLowerCase().includes(st.search.toLowerCase());
+      const filtered = allMembers.filter((m) => {
+        const query = st.search.toLowerCase();
+        const matchesQuery = !query ||
+          m.name.toLowerCase().includes(query) ||
+          m.sector.toLowerCase().includes(query) ||
+          m.region.toLowerCase().includes(query) ||
+          m.reference.toLowerCase().includes(query);
         const matchesStatus = st.status === 'all' || m.status === st.status;
         return matchesQuery && matchesStatus;
       });
@@ -3925,23 +4136,26 @@ export async function mountCmsAdmin(root: HTMLElement, onAuth: () => void) {
       subMount.innerHTML = `
         <div class="space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-3">
-            <div class="flex items-center gap-2">
-              <input id="mb-search" type="text" placeholder="Search members..." value="${escapeHtml(
-                st.search
-              )}" class="px-3 py-2 bg-white border border-slate-300 rounded-xl text-xs text-slate-900 focus:outline-none focus:border-[#0b63c5] focus:ring-1 focus:ring-[#0b63c5] w-48 sm:w-64" />
-
+            <div class="flex flex-wrap items-center gap-2">
+              <input id="mb-search" type="text" placeholder="Search organization, sector, region or reference..." value="${escapeHtml(st.search)}" class="px-3 py-2 bg-white border border-slate-300 rounded-xl text-xs text-slate-900 focus:outline-none focus:border-[#0b63c5] focus:ring-1 focus:ring-[#0b63c5] w-56 sm:w-80" />
               <select id="mb-status-filter" class="px-3 py-2 bg-white border border-slate-300 rounded-xl text-xs text-slate-700 focus:outline-none focus:border-[#0b63c5]">
-                <option value="all">All Status</option>
+                <option value="all" ${st.status === 'all' ? 'selected' : ''}>All Statuses</option>
                 <option value="Active" ${st.status === 'Active' ? 'selected' : ''}>Active</option>
                 <option value="Suspended" ${st.status === 'Suspended' ? 'selected' : ''}>Suspended</option>
               </select>
             </div>
-
-            <button id="btn-add-member" class="px-4 py-2 rounded-xl bg-[#0b63c5] hover:bg-[#0952a5] text-white font-semibold text-xs shadow-xs transition-colors flex items-center gap-1.5 cursor-pointer">
-              <i class="fa-solid fa-plus text-[10px]"></i>
-              <span>New Member</span>
-            </button>
+            <div class="flex items-center gap-3">
+              <span class="text-xs text-slate-500">${filtered.length} of ${allMembers.length} approved members</span>
+              <button id="btn-export-members" class="px-3.5 py-2 rounded-xl bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 font-semibold text-xs transition-colors flex items-center gap-1.5 cursor-pointer">
+                <i class="fa-solid fa-file-csv text-[#0b63c5]"></i><span>Export CSV</span>
+              </button>
+            </div>
           </div>
+
+          <div class="rounded-xl border border-blue-100 bg-blue-50/60 px-4 py-3 text-xs text-blue-900">
+            The directory is generated from approved membership applications. New organizations appear here automatically after an application is approved; use the status badge to suspend or reactivate a listing.
+          </div>
+          ${directoryLoadError ? `<div role="alert" class="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs text-rose-800">Could not load the official member directory: ${escapeHtml(directoryLoadError)}. Confirm that database migrations have been applied and the API is available.</div>` : ''}
 
           <div class="bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-2xs">
             <div class="overflow-x-auto">
@@ -3951,68 +4165,47 @@ export async function mountCmsAdmin(root: HTMLElement, onAuth: () => void) {
                     <th class="py-3 px-4 w-12">#</th>
                     <th class="py-3 px-4">Member Organization</th>
                     <th class="py-3 px-4">Sector</th>
-                    <th class="py-3 px-4">Fleet</th>
-                    <th class="py-3 px-4 text-center">Status</th>
-                    <th class="py-3 px-4 text-right">Actions</th>
+                    <th class="py-3 px-4">Fleet / Members</th>
+                    <th class="py-3 px-4">Joined</th>
+                    <th class="py-3 px-4 text-center">Directory Status</th>
+                    <th class="py-3 px-4 text-right">Application</th>
                   </tr>
                 </thead>
                 <tbody class="divide-y divide-slate-100">
-                  ${
-                    pageItems.length === 0
-                      ? `<tr><td colspan="6" class="py-10 text-center text-slate-400">No members found.</td></tr>`
-                      : pageItems
-                          .map(
-                            (m, idx) => `
-                    <tr class="hover:bg-slate-50/60 transition-colors">
-                      <td class="py-3 px-4 font-mono text-slate-400">${start + idx + 1}</td>
-                      <td class="py-3 px-4">
-                        <div class="font-semibold text-slate-900">${escapeHtml(m.name)}</div>
-                        <div class="text-slate-500 text-[11px]">${escapeHtml(m.region)}</div>
-                      </td>
-                      <td class="py-3 px-4 text-slate-600">${escapeHtml(m.sector)}</td>
-                      <td class="py-3 px-4 font-mono text-slate-600">${escapeHtml(m.fleetCount)}</td>
-                      <td class="py-3 px-4 text-center">
-                        <button data-action="toggle-member" data-id="${m.id}" class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold cursor-pointer transition-colors ${
-                              m.status === 'Active'
-                                ? 'bg-blue-50 text-[#0b63c5] border border-blue-200'
-                                : 'bg-slate-100 text-slate-600 border border-slate-200'
-                            }">
-                          <i class="fa-solid ${m.status === 'Active' ? 'fa-check text-[10px]' : 'fa-minus text-[10px]'}"></i>
-                          <span>${m.status}</span>
-                        </button>
-                      </td>
-                      <td class="py-3 px-4 text-right">
-                        <div class="flex items-center justify-end gap-1">
-                          <button data-action="edit-member" data-id="${m.id}" class="px-2.5 py-1 text-slate-700 hover:text-[#0b63c5] font-semibold cursor-pointer">
-                            Edit
+                  ${pageItems.length === 0
+                    ? `<tr><td colspan="7" class="py-12 text-center text-slate-500"><div class="font-semibold text-slate-700">No approved members found</div><div class="mt-1 text-[11px]">Approve a submitted membership application to add an organization to this directory.</div></td></tr>`
+                    : pageItems.map((m, idx) => `
+                      <tr class="hover:bg-slate-50/60 transition-colors">
+                        <td class="py-3 px-4 font-mono text-slate-400">${start + idx + 1}</td>
+                        <td class="py-3 px-4">
+                          <div class="font-semibold text-slate-900">${escapeHtml(m.name)}</div>
+                          <div class="text-slate-500 text-[11px]">${escapeHtml(m.region)}${m.reference ? ` · ${escapeHtml(m.reference)}` : ''}</div>
+                        </td>
+                        <td class="py-3 px-4 text-slate-600">${escapeHtml(m.sector)}</td>
+                        <td class="py-3 px-4 font-mono text-slate-600">${escapeHtml(m.fleetCount)}</td>
+                        <td class="py-3 px-4 text-slate-600">${escapeHtml(m.joinedDate)}</td>
+                        <td class="py-3 px-4 text-center">
+                          <button data-action="toggle-member" data-id="${escapeHtml(m.id)}" data-status="${m.status}" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold cursor-pointer transition-colors ${m.status === 'Active' ? 'bg-blue-50 text-[#0b63c5] border border-blue-200' : 'bg-slate-100 text-slate-600 border border-slate-200'}" aria-label="${m.status === 'Active' ? 'Suspend' : 'Reactivate'} ${escapeHtml(m.name)}">
+                            <i class="fa-solid ${m.status === 'Active' ? 'fa-check text-[10px]' : 'fa-minus text-[10px]'}"></i><span>${m.status}</span>
                           </button>
-                          <button data-action="delete-member" data-id="${m.id}" class="px-2.5 py-1 text-slate-500 hover:text-slate-900 font-semibold cursor-pointer">
-                            Delete
-                          </button>
-                        </div>
-                      </td>
-                    </tr>`
-                          )
-                          .join('')
-                  }
+                        </td>
+                        <td class="py-3 px-4 text-right">
+                          <button data-action="view-member-application" data-id="${escapeHtml(m.id)}" class="px-2.5 py-1 text-[#0b63c5] hover:text-[#0952a5] font-semibold cursor-pointer">View application</button>
+                        </td>
+                      </tr>`).join('')}
                 </tbody>
               </table>
             </div>
-
             <div id="mb-pagination-mount"></div>
           </div>
         </div>
       `;
 
       const mount = subMount.querySelector('#mb-pagination-mount');
-      if (mount) {
-        mount.appendChild(
-          renderPaginationControls(filtered.length, st.page, st.pageSize, (newPage) => {
-            st.page = newPage;
-            renderMemberships();
-          })
-        );
-      }
+      if (mount) mount.appendChild(renderPaginationControls(filtered.length, st.page, st.pageSize, (newPage) => {
+        st.page = newPage;
+        renderMemberships();
+      }));
 
       subMount.querySelector('#mb-search')?.addEventListener('input', (e) => {
         st.search = (e.target as HTMLInputElement).value;
@@ -4025,94 +4218,50 @@ export async function mountCmsAdmin(root: HTMLElement, onAuth: () => void) {
         renderMemberships();
       });
 
-      subMount.querySelectorAll('[data-action="toggle-member"]').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          const id = (btn as HTMLElement).dataset.id!;
-          const newStatus = adminStore.toggleMemberStatus(id);
-          showToast(`Status: ${newStatus}`);
-          renderMemberships();
-          updateNavBadges();
-        });
+      subMount.querySelector('#btn-export-members')?.addEventListener('click', () => {
+        const headers = ['Organization', 'Sector', 'Region', 'Fleet and Members', 'Status', 'Joined', 'Reference'];
+        const csvRows = [headers, ...filtered.map((m) => [m.name, m.sector, m.region, m.fleetCount, m.status, m.joinedDate, m.reference])];
+        const csv = csvRows.map((row) => row.map((value) => `"${String(value ?? '').replace(/"/g, '""')}"`).join(',')).join('\r\n');
+        const blob = new Blob(['\uFEFF', csv], { type: 'text/csv;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = `etef-member-directory-${new Date().toISOString().slice(0, 10)}.csv`;
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        URL.revokeObjectURL(url);
+        showToast('Member directory exported');
       });
 
-      subMount.querySelectorAll('[data-action="delete-member"]').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          const id = (btn as HTMLElement).dataset.id!;
-          const item = allMembers.find((m) => m.id === id);
-          if (!confirm(`Delete "${item?.name || 'this member'}"?`)) return;
-          adminStore.deleteMember(id);
-          showToast('Member removed');
-          renderMemberships();
-          updateNavBadges();
-        });
-      });
-
-      const openMemberForm = (existing?: MemberItem) => {
-        const isEdit = Boolean(existing);
-        const fields = `
-          <div>
-            <label class="block text-xs font-semibold text-slate-800 mb-1">Organization Name</label>
-            <input name="name" required value="${escapeHtml(existing?.name || '')}" class="w-full px-3.5 py-2 bg-white border border-slate-300 rounded-xl text-xs text-slate-900 focus:outline-none focus:border-[#0b63c5] focus:ring-1 focus:ring-[#0b63c5]" />
-          </div>
-
-          <div class="grid sm:grid-cols-2 gap-3">
-            <div>
-              <label class="block text-xs font-semibold text-slate-800 mb-1">Sector</label>
-              <input name="sector" required value="${escapeHtml(existing?.sector || 'Dry Cargo Transport')}" class="w-full px-3.5 py-2 bg-white border border-slate-300 rounded-xl text-xs text-slate-900 focus:outline-none focus:border-[#0b63c5]" />
-            </div>
-
-            <div>
-              <label class="block text-xs font-semibold text-slate-800 mb-1">Fleet Count</label>
-              <input name="fleetCount" required value="${escapeHtml(existing?.fleetCount || '150 Vehicles')}" class="w-full px-3.5 py-2 bg-white border border-slate-300 rounded-xl text-xs text-slate-900 focus:outline-none focus:border-[#0b63c5]" />
-            </div>
-          </div>
-
-          <div class="grid sm:grid-cols-2 gap-3">
-            <div>
-              <label class="block text-xs font-semibold text-slate-800 mb-1">Region</label>
-              <input name="region" required value="${escapeHtml(existing?.region || 'Addis Ababa')}" class="w-full px-3.5 py-2 bg-white border border-slate-300 rounded-xl text-xs text-slate-900 focus:outline-none focus:border-[#0b63c5]" />
-            </div>
-
-            <div>
-              <label class="block text-xs font-semibold text-slate-800 mb-1">Status</label>
-              <select name="status" class="w-full px-3.5 py-2 bg-white border border-slate-300 rounded-xl text-xs text-slate-900 focus:outline-none focus:border-[#0b63c5]">
-                <option value="Active" ${existing?.status === 'Active' ? 'selected' : ''}>Active</option>
-                <option value="Suspended" ${existing?.status === 'Suspended' ? 'selected' : ''}>Suspended</option>
-              </select>
-            </div>
-          </div>
-        `;
-
-        openModal(isEdit ? 'Edit Member' : 'New Member', fields, async (fd) => {
-          const item: MemberItem = {
-            id: existing ? existing.id : 'mem-' + Date.now(),
-            name: String(fd.get('name')).trim(),
-            sector: String(fd.get('sector')).trim(),
-            fleetCount: String(fd.get('fleetCount')).trim(),
-            region: String(fd.get('region')).trim(),
-            tier: 'Institutional Member',
-            status: (fd.get('status') as any) || 'Active',
-            joinedDate: existing ? existing.joinedDate : new Date().toISOString().substring(0, 10),
-          };
-
-          if (isEdit) {
-            adminStore.updateMember(existing!.id, item);
-            showToast('Member updated');
-          } else {
-            adminStore.addMember(item);
-            showToast('Member enrolled');
+      subMount.querySelectorAll<HTMLButtonElement>('[data-action="toggle-member"]').forEach((button) => {
+        button.addEventListener('click', async () => {
+          const id = button.dataset.id;
+          const currentlyActive = button.dataset.status === 'Active';
+          if (!id) return;
+          button.disabled = true;
+          try {
+            await api(`/admin/members/${encodeURIComponent(id)}/status`, {
+              method: 'PATCH',
+              headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': csrf },
+              body: JSON.stringify({ status: currentlyActive ? 'SUSPENDED' : 'ACTIVE' }),
+            });
+            showToast(currentlyActive ? 'Member suspended' : 'Member reactivated');
+            renderMemberships();
+            updateNavBadges();
+          } catch (error) {
+            showToast(`Could not update member: ${(error as Error).message}`);
+            button.disabled = false;
           }
-          renderMemberships();
-          updateNavBadges();
         });
-      };
+      });
 
-      subMount.querySelector('#btn-add-member')?.addEventListener('click', () => openMemberForm());
-      subMount.querySelectorAll('[data-action="edit-member"]').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          const id = (btn as HTMLElement).dataset.id!;
-          const item = allMembers.find((m) => m.id === id);
-          if (item) openMemberForm(item);
+      subMount.querySelectorAll<HTMLButtonElement>('[data-action="view-member-application"]').forEach((button) => {
+        button.addEventListener('click', () => {
+          const id = button.dataset.id;
+          const targetApp = applications.find((app) => String(app.id) === String(id));
+          if (targetApp) openApplicationDocModal(targetApp);
+          else showToast('The original application record could not be loaded.');
         });
       });
     };
@@ -4120,270 +4269,199 @@ export async function mountCmsAdmin(root: HTMLElement, onAuth: () => void) {
     // ------------------------------------------------------------------------
     // TAB: ACTIVITY AUDIT LOG
     // ------------------------------------------------------------------------
-    const renderAudit = () => {
+    const renderAudit = async () => {
       topBarTitle.textContent = 'Activity Log';
-      const allLogs = adminStore.getLogs();
       const st = state.audit;
+      let allLogs: Array<{ timestamp: string; action: string; category: string; target: string; operator: string }> = [];
+      let loadError = '';
+      try {
+        const response = await api('/admin/audit-logs?limit=1000');
+        allLogs = (Array.isArray(response.items) ? response.items : []).map((row: any) => {
+          const actionText = String(row.action || '');
+          const method = actionText.split(' ')[0].toUpperCase();
+          const action = method === 'POST' ? 'CREATE' : method === 'DELETE' ? 'DELETE' : 'UPDATE';
+          const metadata = row.metadata && typeof row.metadata === 'object' ? row.metadata : {};
+          const target = `${actionText}${metadata.statusCode ? ` • HTTP ${metadata.statusCode}` : ''}`;
+          return {
+            timestamp: row.created_at ? new Date(row.created_at).toLocaleString() : '',
+            action,
+            category: String(row.entity_type || 'System').replace(/[-_]/g, ' '),
+            target,
+            operator: String(row.operator || 'Administrator'),
+          };
+        });
+      } catch (error) {
+        loadError = (error as Error).message || 'Unable to load audit history.';
+      }
 
-      let filtered = allLogs.filter((l) => {
-        const matchesQuery =
-          !st.search ||
-          l.target.toLowerCase().includes(st.search.toLowerCase()) ||
-          l.operator.toLowerCase().includes(st.search.toLowerCase());
-        const matchesCat = st.category === 'all' || l.category === st.category;
+      const filtered = allLogs.filter((log) => {
+        const q = st.search.toLowerCase();
+        const matchesQuery = !q || log.target.toLowerCase().includes(q) || log.operator.toLowerCase().includes(q) || log.category.toLowerCase().includes(q);
+        const matchesCat = st.category === 'all' || log.category === st.category;
         return matchesQuery && matchesCat;
       });
-
       const totalPages = Math.max(1, Math.ceil(filtered.length / st.pageSize));
       if (st.page > totalPages) st.page = totalPages;
       const start = (st.page - 1) * st.pageSize;
       const pageItems = filtered.slice(start, start + st.pageSize);
-
-      const categories = Array.from(new Set(allLogs.map((l) => l.category)));
+      const categories = Array.from(new Set(allLogs.map((log) => log.category))).sort();
 
       workspace.innerHTML = `
         <div class="space-y-4">
-          
           <div class="flex flex-wrap items-center justify-between gap-3">
             <div class="flex items-center gap-2">
-              <input id="log-search" type="text" placeholder="Search activity..." value="${escapeHtml(
-                st.search
-              )}" class="px-3 py-2 bg-white border border-slate-300 rounded-xl text-xs text-slate-900 focus:outline-none focus:border-primary-600 focus:ring-1 focus:ring-primary-600 w-48 sm:w-64" />
-
-              <select id="log-cat-filter" class="px-3 py-2 bg-white border border-slate-300 rounded-xl text-xs text-slate-700 focus:outline-none focus:border-primary-600">
+              <input id="log-search" type="text" placeholder="Search activity..." value="${escapeHtml(st.search)}" class="px-3 py-2 bg-white border border-slate-300 rounded-[3px] text-xs text-slate-900 focus:outline-none focus:border-[#0b63c5] w-48 sm:w-64" />
+              <select id="log-cat-filter" class="px-3 py-2 bg-white border border-slate-300 rounded-[3px] text-xs text-slate-700 focus:outline-none focus:border-[#0b63c5]">
                 <option value="all">All Categories</option>
-                ${categories.map((c) => `<option value="${escapeHtml(c)}" ${st.category === c ? 'selected' : ''}>${escapeHtml(c)}</option>`).join('')}
+                ${categories.map((category) => `<option value="${escapeHtml(category)}" ${st.category === category ? 'selected' : ''}>${escapeHtml(category)}</option>`).join('')}
               </select>
             </div>
-
-            <button id="btn-clear-logs" class="px-3.5 py-2 rounded-xl border border-slate-300 hover:border-slate-400 bg-white text-slate-700 text-xs font-semibold transition-colors cursor-pointer">
-              Clear Log
-            </button>
+            <button id="btn-refresh-logs" class="px-3.5 py-2 rounded-[3px] border border-slate-300 hover:border-[#0b63c5] bg-white text-slate-700 text-xs font-semibold transition-colors cursor-pointer">Refresh</button>
           </div>
-
-          <div class="bg-white border border-slate-200 rounded-xl overflow-hidden shadow-2xs">
+          <div class="bg-white border border-slate-200 rounded-[3px] overflow-hidden">
             <div class="overflow-x-auto">
               <table class="w-full text-left border-collapse text-xs">
-                <thead>
-                  <tr class="bg-slate-50 border-b border-slate-200 text-slate-500 uppercase tracking-wider font-semibold text-[11px]">
-                    <th class="py-3 px-4 w-12">#</th>
-                    <th class="py-3 px-4">Timestamp</th>
-                    <th class="py-3 px-4">Action</th>
-                    <th class="py-3 px-4">Category</th>
-                    <th class="py-3 px-4">Details</th>
-                    <th class="py-3 px-4">Operator</th>
-                  </tr>
-                </thead>
+                <thead><tr class="bg-slate-50 border-b border-slate-200 text-slate-500 uppercase tracking-wider font-semibold text-[11px]"><th class="py-3 px-4 w-12">#</th><th class="py-3 px-4">Timestamp</th><th class="py-3 px-4">Action</th><th class="py-3 px-4">Category</th><th class="py-3 px-4">Details</th><th class="py-3 px-4">Operator</th></tr></thead>
                 <tbody class="divide-y divide-slate-100">
-                  ${
-                    pageItems.length === 0
-                      ? `<tr><td colspan="6" class="py-10 text-center text-slate-400">No records found.</td></tr>`
-                      : pageItems
-                          .map(
-                            (l, idx) => `
-                    <tr class="hover:bg-slate-50/60 transition-colors">
-                      <td class="py-3 px-4 font-mono text-slate-400">${start + idx + 1}</td>
-                      <td class="py-3 px-4 font-mono text-slate-500 whitespace-nowrap">${escapeHtml(l.timestamp)}</td>
-                      <td class="py-3 px-4">
-                        <span class="px-2 py-0.5 rounded text-[10px] font-semibold bg-slate-100 text-slate-700">${l.action}</span>
-                      </td>
-                      <td class="py-3 px-4 font-medium text-slate-700">${escapeHtml(l.category)}</td>
-                      <td class="py-3 px-4 font-medium text-slate-900">${escapeHtml(l.target)}</td>
-                      <td class="py-3 px-4 text-slate-500 whitespace-nowrap">${escapeHtml(l.operator)}</td>
-                    </tr>`
-                          )
-                          .join('')
-                  }
+                  ${loadError
+                    ? `<tr><td colspan="6" class="py-10 text-center text-rose-700">${escapeHtml(loadError)}</td></tr>`
+                    : pageItems.length === 0
+                      ? `<tr><td colspan="6" class="py-10 text-center text-slate-400">No audit records found.</td></tr>`
+                      : pageItems.map((log, idx) => `
+                        <tr class="hover:bg-slate-50/60"><td class="py-3 px-4 font-mono text-slate-400">${start + idx + 1}</td><td class="py-3 px-4 font-mono text-slate-500 whitespace-nowrap">${escapeHtml(log.timestamp)}</td><td class="py-3 px-4"><span class="px-2 py-0.5 rounded-[3px] text-[10px] font-semibold bg-slate-100 text-slate-700">${escapeHtml(log.action)}</span></td><td class="py-3 px-4 font-medium text-slate-700">${escapeHtml(log.category)}</td><td class="py-3 px-4 font-medium text-slate-900">${escapeHtml(log.target)}</td><td class="py-3 px-4 text-slate-500 whitespace-nowrap">${escapeHtml(log.operator)}</td></tr>`).join('')}
                 </tbody>
               </table>
             </div>
-
             <div id="log-pagination-mount"></div>
           </div>
+          <p class="text-[11px] text-slate-500">Audit events are retained in the server database and are read-only from this screen.</p>
         </div>
       `;
 
       const mount = workspace.querySelector('#log-pagination-mount');
-      if (mount) {
-        mount.appendChild(
-          renderPaginationControls(filtered.length, st.page, st.pageSize, (newPage) => {
-            st.page = newPage;
-            renderAudit();
-          })
-        );
-      }
-
-      workspace.querySelector('#log-search')?.addEventListener('input', (e) => {
-        st.search = (e.target as HTMLInputElement).value;
+      if (mount) mount.appendChild(renderPaginationControls(filtered.length, st.page, st.pageSize, (newPage) => { st.page = newPage; void renderAudit(); }));
+      workspace.querySelector('#log-search')?.addEventListener('input', (event) => {
+        st.search = (event.target as HTMLInputElement).value;
         st.page = 1;
-        renderAudit();
+        void renderAudit();
       });
-      workspace.querySelector('#log-cat-filter')?.addEventListener('change', (e) => {
-        st.category = (e.target as HTMLSelectElement).value;
+      workspace.querySelector('#log-cat-filter')?.addEventListener('change', (event) => {
+        st.category = (event.target as HTMLSelectElement).value;
         st.page = 1;
-        renderAudit();
+        void renderAudit();
       });
-      workspace.querySelector('#btn-clear-logs')?.addEventListener('click', () => {
-        if (!confirm('Clear all logs?')) return;
-        adminStore.clearLogs();
-        showToast('Logs cleared');
-        renderAudit();
-      });
+      workspace.querySelector('#btn-refresh-logs')?.addEventListener('click', () => void renderAudit());
     };
 
-    // TAB: PROFILE SETTINGS
+    // TAB: PROFILE & SECURITY SETTINGS
     // ------------------------------------------------------------------------
-    const loadAdminProfile = () => {
-      try {
-        const raw = localStorage.getItem('etef_admin_profile');
-        if (raw) return JSON.parse(raw);
-      } catch {
-        // ignore
-      }
-      return {
-        name: 'ETEF Administrator',
-        email: 'admin@etef.com',
-        role: 'Administrator',
-        initials: 'AD',
-        notifyMembers: true,
-        notifyUpdates: true,
-      };
-    };
-
     const applyAdminProfileToChrome = () => {
-      const prof = loadAdminProfile();
-      const initials = (prof.initials || prof.name?.slice(0, 2) || 'AD').toUpperCase().slice(0, 2);
+      const name = currentUser.fullName || 'ETEF Administrator';
+      const email = currentUser.email || 'admin@etef.com';
+      const role = currentUser.role || 'Administrator';
+      const initials =
+        name
+          .split(/\s+/)
+          .map((s) => s[0])
+          .join('')
+          .toUpperCase()
+          .slice(0, 2) || 'AD';
+
       const setText = (sel: string, val: string) => {
         const el = root.querySelector<HTMLElement>(sel);
         if (el) el.textContent = val;
       };
-      setText('#admin-sidebar-avatar', initials);
-      setText('#admin-topbar-avatar', initials);
-      setText('#admin-sidebar-email', prof.email || 'admin@etef.com');
-      setText('#admin-sidebar-role', prof.role || 'Administrator');
-      setText('#admin-topbar-name', prof.name || 'Admin');
-      setText('#admin-dropdown-name', prof.name || 'ETEF Administrator');
-      setText('#admin-dropdown-email', prof.email || 'admin@etef.com');
+      const renderAvatar = (sel: string) => {
+        const el = root.querySelector<HTMLElement>(sel);
+        if (!el) return;
+        if (currentUser.avatarUrl) {
+          el.innerHTML = `<img src="${escapeHtml(currentUser.avatarUrl)}" alt="${escapeHtml(name)}" class="w-full h-full object-cover rounded-full" />`;
+        } else {
+          el.textContent = initials;
+        }
+      };
+
+      renderAvatar('#admin-sidebar-avatar');
+      renderAvatar('#admin-topbar-avatar');
+      setText('#admin-sidebar-email', email);
+      setText('#admin-sidebar-role', role);
+      setText('#admin-topbar-name', name);
+      setText('#admin-dropdown-name', name);
+      setText('#admin-dropdown-email', email);
     };
 
     const renderProfile = () => {
-      const prof = loadAdminProfile();
       const isAm = getCurrentLang() === 'አማ';
-      topBarTitle.textContent = isAm ? 'የመገለጫ ቅንብሮች' : 'Profile Settings';
-      workspace.innerHTML = `
-        <div class="max-w-3xl space-y-6">
-          <div class="bg-white border border-slate-200 rounded-[3px] p-5 sm:p-6 shadow-xs flex items-center gap-4">
-            <div class="w-14 h-14 rounded-full bg-[#0b63c5] text-white flex items-center justify-center font-extrabold text-lg shrink-0">
-              ${escapeHtml((prof.initials || 'AD').toUpperCase().slice(0, 2))}
-            </div>
-            <div>
-              <h3 class="text-base font-bold text-slate-900">${escapeHtml(prof.name)}</h3>
-              <p class="text-xs text-slate-500">${escapeHtml(prof.role)} • ${escapeHtml(prof.email)}</p>
-            </div>
-          </div>
-
-          <form id="admin-profile-form" class="bg-white border border-slate-200 rounded-[3px] p-5 sm:p-6 shadow-xs space-y-4">
-            <h4 class="text-sm font-bold text-slate-900 border-b border-slate-100 pb-2">
-              ${isAm ? 'የአስተዳዳሪ መለያ መረጃ' : 'Administrator Account Details'}
-            </h4>
-            <div class="grid sm:grid-cols-2 gap-4">
-              <div>
-                <label class="block text-xs font-semibold text-slate-800 mb-1">${isAm ? 'ሙሉ ስም' : 'Display Name'}</label>
-                <input name="name" required value="${escapeHtml(prof.name)}" class="w-full px-3.5 py-2 bg-white border border-slate-300 rounded-[3px] text-xs text-slate-900" />
-              </div>
-              <div>
-                <label class="block text-xs font-semibold text-slate-800 mb-1">${isAm ? 'ኢሜይል' : 'Email Address'}</label>
-                <input name="email" type="email" required value="${escapeHtml(prof.email)}" class="w-full px-3.5 py-2 bg-white border border-slate-300 rounded-[3px] text-xs text-slate-900" />
-              </div>
-            </div>
-            <div class="grid sm:grid-cols-2 gap-4">
-              <div>
-                <label class="block text-xs font-semibold text-slate-800 mb-1">${isAm ? 'የሥራ ድርሻ' : 'Role Title'}</label>
-                <input name="role" value="${escapeHtml(prof.role)}" class="w-full px-3.5 py-2 bg-white border border-slate-300 rounded-[3px] text-xs text-slate-900" />
-              </div>
-              <div>
-                <label class="block text-xs font-semibold text-slate-800 mb-1">${isAm ? 'የመለያ ፊደላት' : 'Avatar Initials (2 chars)'}</label>
-                <input name="initials" maxlength="2" value="${escapeHtml(prof.initials)}" class="w-full px-3.5 py-2 bg-white border border-slate-300 rounded-[3px] text-xs text-slate-900 uppercase" />
-              </div>
-            </div>
-
-            <div class="pt-2 space-y-2 border-t border-slate-100">
-              <div class="text-xs font-bold text-slate-800">${isAm ? 'የማሳወቂያ ምርጫዎች' : 'Notification Preferences'}</div>
-              <label class="flex items-center gap-2 text-xs text-slate-700 cursor-pointer">
-                <input type="checkbox" name="notifyMembers" ${prof.notifyMembers ? 'checked' : ''} class="rounded border-slate-300 text-[#0b63c5]" />
-                <span>${isAm ? 'አዲስ የአባልነት ማመልከቻዎች ሲመጡ አሳውቀኝ' : 'Alert on new membership applications'}</span>
-              </label>
-              <label class="flex items-center gap-2 text-xs text-slate-700 cursor-pointer">
-                <input type="checkbox" name="notifyUpdates" ${prof.notifyUpdates ? 'checked' : ''} class="rounded border-slate-300 text-[#0b63c5]" />
-                <span>${isAm ? 'የይዘት ለውጦች በማሳወቂያ ዝርዝር ውስጥ ይታዩ' : 'Show content & hero updates in notification feed'}</span>
-              </label>
-            </div>
-
-            <div class="pt-3 border-t border-slate-100 flex justify-end">
-              <button type="submit" class="px-5 py-2 rounded-[3px] bg-[#0b63c5] hover:bg-[#0952a3] text-white font-bold text-xs cursor-pointer">
-                ${isAm ? 'ቅንብሮችን አስቀምጥ' : 'Save Profile Settings'}
-              </button>
-            </div>
-          </form>
-        </div>
-      `;
-
-      workspace.querySelector('#admin-profile-form')?.addEventListener('submit', (e) => {
-        e.preventDefault();
-        const fd = new FormData(e.currentTarget as HTMLFormElement);
-        const updated = {
-          name: String(fd.get('name') || 'ETEF Administrator').trim(),
-          email: String(fd.get('email') || 'admin@etef.com').trim(),
-          role: String(fd.get('role') || 'Administrator').trim(),
-          initials: String(fd.get('initials') || 'AD').trim().toUpperCase().slice(0, 2) || 'AD',
-          notifyMembers: fd.get('notifyMembers') === 'on',
-          notifyUpdates: fd.get('notifyUpdates') === 'on',
-        };
-        try {
-          localStorage.setItem('etef_admin_profile', JSON.stringify(updated));
-        } catch {
-          // ignore
-        }
-        adminStore.addLog('System', 'UPDATE', `Admin profile updated (${updated.email})`);
-        applyAdminProfileToChrome();
-        showToast(isAm ? 'የመገለጫ ቅንብሮች ተቀምጠዋል' : 'Profile settings saved');
-        renderProfile();
+      topBarTitle.textContent = isAm ? 'የመገለጫ እና ደህንነት ቅንብሮች' : 'Profile & Security Settings';
+      renderProfileSecurityView({
+        workspace,
+        currentUser,
+        csrf,
+        setCsrf: (next) => {
+          csrf = next;
+          setAdminStoreCsrfToken(next);
+        },
+        setCurrentUser: (u) => {
+          currentUser = u;
+        },
+        apiFn: api,
+        showToast,
+        refreshChrome: applyAdminProfileToChrome,
+        isAm,
       });
     };
 
-    // Collapsible Desktop Sidebar + Language + Notifications + Profile Chrome
+    // Collapsible Sidebar (Desktop Icon-Rail Toggle + Mobile Expand/Collapse Hamburger)
     const adminShell = root.querySelector<HTMLElement>('#etef-admin-console');
     const collapseBtn = root.querySelector<HTMLButtonElement>('#admin-sidebar-collapse-btn');
+    const mobileBackdrop = root.querySelector<HTMLElement>('#admin-mobile-backdrop');
+    const mobileCloseBtn = root.querySelector<HTMLButtonElement>('#admin-mobile-close-btn');
+
+    const closeMobileMenu = () => {
+      adminShell?.classList.remove('admin-sidebar-mobile-expanded');
+      mobileBackdrop?.classList.add('hidden');
+    };
+
     if (localStorage.getItem('etef_admin_sidebar_collapsed') === 'true') {
       adminShell?.classList.add('admin-sidebar-collapsed');
     }
     collapseBtn?.addEventListener('click', () => {
-      const collapsed = adminShell?.classList.toggle('admin-sidebar-collapsed');
-      try {
-        localStorage.setItem('etef_admin_sidebar_collapsed', String(Boolean(collapsed)));
-      } catch {
-        // ignore
+      if (window.innerWidth < 768) {
+        const expanded = adminShell?.classList.toggle('admin-sidebar-mobile-expanded');
+        mobileBackdrop?.classList.toggle('hidden', !expanded);
+      } else {
+        const collapsed = adminShell?.classList.toggle('admin-sidebar-collapsed');
+        try {
+          localStorage.setItem('etef_admin_sidebar_collapsed', String(Boolean(collapsed)));
+        } catch {
+          // ignore
+        }
       }
     });
+    mobileCloseBtn?.addEventListener('click', closeMobileMenu);
+    mobileBackdrop?.addEventListener('click', closeMobileMenu);
 
     const adminI18nMap: Record<Lang, Record<string, string>> = {
       ENG: {
         group_overview: 'Overview',
-        group_content: 'Content & Media',
-        group_management: 'Management',
-        group_settings: 'Settings',
+        group_content: 'Public Pages & Content',
+        group_management: 'Operations',
+        group_settings: 'Settings & Account',
         nav_dashboard: 'Dashboard',
-        nav_heroes: 'Page Heroes',
-        nav_board: 'Board Members',
+        nav_home_manager: 'Home Page Manager',
+        nav_heroes: 'Page Hero Covers',
+        nav_board: 'About & Board Members',
         nav_vacancies: 'Job Vacancies',
         nav_news: 'News & Bulletins',
+        nav_media: 'Documents & Gallery',
         nav_partners: 'Partners & Sponsors',
         nav_services: 'Services',
         nav_faqs: 'FAQs',
         nav_memberships: 'Memberships',
+        nav_inquiries: 'Contact Inquiries',
         nav_audit: 'Activity Logs',
         nav_contact: 'Branding & Contacts',
-        nav_profile: 'Profile Settings',
+        nav_profile: 'Profile & Security',
         view_public: 'View Public Website',
         notif_title: 'Notifications',
         sign_out: 'Sign Out',
@@ -4391,21 +4469,24 @@ export async function mountCmsAdmin(root: HTMLElement, onAuth: () => void) {
       },
       'አማ': {
         group_overview: 'አጠቃላይ እይታ',
-        group_content: 'ይዘት እና ሚዲያ',
+        group_content: 'የህዝብ ገጾች እና ይዘት',
         group_management: 'አስተዳደር',
-        group_settings: 'ቅንብሮች',
+        group_settings: 'ቅንብሮች እና መለያ',
         nav_dashboard: 'ዳሽቦርድ',
+        nav_home_manager: 'የመነሻ ገጽ አስተዳዳሪ',
         nav_heroes: 'የገጽ ሽፋኖች',
-        nav_board: 'የቦርድ አባላት',
+        nav_board: 'ስለ እኛ እና የቦርድ አባላት',
         nav_vacancies: 'ክፍት የሥራ ቦታዎች',
         nav_news: 'ዜናዎች እና መግለጫዎች',
+        nav_media: 'ሰነዶች እና ማዕከለ-ስዕላት',
         nav_partners: 'አጋሮች እና ስፖንሰሮች',
         nav_services: 'አገልግሎቶች',
         nav_faqs: 'ተደጋጋሚ ጥያቄዎች',
         nav_memberships: 'አባልነቶች',
+        nav_inquiries: 'የመገኛ መልዕክቶች',
         nav_audit: 'የእንቅስቃሴ መዝገብ',
         nav_contact: 'አድራሻ እና ብራንዲንግ',
-        nav_profile: 'የመገለጫ ቅንብሮች',
+        nav_profile: 'መገለጫ እና ደህንነት',
         view_public: 'ዋናውን ድረ-ገጽ ይመልከቱ',
         notif_title: 'ማሳወቂያዎች',
         sign_out: 'ውጣ',
@@ -4514,39 +4595,14 @@ export async function mountCmsAdmin(root: HTMLElement, onAuth: () => void) {
       }
     });
 
-    // Responsive Mobile Drawer Setup
-    const sidebar = root.querySelector<HTMLElement>('#admin-sidebar');
-    const mobileBackdrop = root.querySelector<HTMLElement>('#admin-mobile-backdrop');
-    const mobileToggleBtn = root.querySelector<HTMLButtonElement>('#admin-mobile-toggle-btn');
-    const mobileCloseBtn = root.querySelector<HTMLButtonElement>('#admin-mobile-close-btn');
-
-    const openMobileMenu = () => {
-      sidebar?.classList.remove('-translate-x-full');
-      sidebar?.classList.add('translate-x-0');
-      mobileBackdrop?.classList.remove('hidden');
-    };
-
-    const closeMobileMenu = () => {
-      sidebar?.classList.add('-translate-x-full');
-      sidebar?.classList.remove('translate-x-0');
-      mobileBackdrop?.classList.add('hidden');
-    };
-
-    mobileToggleBtn?.addEventListener('click', openMobileMenu);
-    mobileCloseBtn?.addEventListener('click', closeMobileMenu);
-    mobileBackdrop?.addEventListener('click', closeMobileMenu);
-
-    // Category Switching Router
-    const mainScrollEl = root.querySelector<HTMLElement>('#admin-main-scroll');
+    // Category Switching Router (Native Window Scrolling)
     const switchCategory = (cat: string) => {
       activeCategory = cat;
       closeMobileMenu();
       notifDropdown?.classList.add('hidden');
       profileDropdown?.classList.add('hidden');
 
-      if (mainScrollEl) {
-        mainScrollEl.scrollTo({ top: 0, behavior: 'smooth' });
-      }
+      window.scrollTo({ top: 0, behavior: 'auto' });
       workspace.classList.remove('admin-workspace-enter');
       void workspace.offsetWidth;
       workspace.classList.add('admin-workspace-enter');
@@ -4555,26 +4611,79 @@ export async function mountCmsAdmin(root: HTMLElement, onAuth: () => void) {
         const isMatch = btn.dataset.cat === cat;
         if (isMatch) {
           btn.classList.remove('text-slate-600', 'hover:text-slate-900', 'hover:bg-slate-100', 'font-medium');
-          btn.classList.add('active', 'bg-[#0b63c5]', 'text-white', 'font-semibold');
+          btn.classList.add('active', 'bg-[#00158a]', 'text-white', 'font-semibold');
         } else {
-          btn.classList.remove('active', 'bg-[#0b63c5]', 'text-white', 'font-semibold');
+          btn.classList.remove('active', 'bg-[#00158a]', 'text-white', 'font-semibold');
           btn.classList.add('text-slate-600', 'hover:text-slate-900', 'hover:bg-slate-100', 'font-medium');
         }
       });
 
       if (cat === 'dashboard') void renderDashboard();
+      else if (cat === 'home-manager')
+        renderHomeManagerView({
+          workspace,
+          topBarTitle,
+          showToast,
+          updateNavBadges,
+          onGoToHeroes: () => switchCategory('heroes'),
+          onGoToNews: () => switchCategory('news'),
+        });
       else if (cat === 'heroes') renderHeroes();
       else if (cat === 'board') renderBoard();
       else if (cat === 'services') renderServices();
       else if (cat === 'news') renderNews();
       else if (cat === 'vacancies') renderVacancies();
+      else if (cat === 'media')
+        renderDocumentsAndGalleryView({
+          workspace,
+          topBarTitle,
+          openModal,
+          showToast,
+          updateNavBadges,
+        });
       else if (cat === 'partners') renderPartners();
       else if (cat === 'faqs') renderFaqs();
       else if (cat === 'memberships') void renderMemberships();
-      else if (cat === 'audit') renderAudit();
+      else if (cat === 'inquiries')
+        renderContactInquiriesView({
+          workspace,
+          topBarTitle,
+          openModal,
+          showToast,
+          updateNavBadges,
+          apiFn: api,
+          getCsrf: () => csrf,
+        });
+      else if (cat === 'audit') void renderAudit();
       else if (cat === 'contact') renderContact();
       else if (cat === 'profile') renderProfile();
       else void renderDashboard();
+
+      // Lightweight entrance transition using viewport intersection
+      window.requestAnimationFrame(() => {
+        if (typeof IntersectionObserver === 'undefined') return;
+        const adminCards = workspace.querySelectorAll<HTMLElement>('.bg-white, form, table');
+        const observer = new IntersectionObserver(
+          (entries, obs) => {
+            entries.forEach((entry) => {
+              if (entry.isIntersecting) {
+                entry.target.classList.add('is-visible');
+                obs.unobserve(entry.target);
+              }
+            });
+          },
+          { root: null, threshold: 0.04 }
+        );
+        adminCards.forEach((el) => {
+          const r = el.getBoundingClientRect();
+          el.classList.add('etef-reveal');
+          if (r.top < window.innerHeight) {
+            el.classList.add('is-visible');
+          } else {
+            observer.observe(el);
+          }
+        });
+      });
     };
 
     // Nav click handlers
@@ -4596,13 +4705,62 @@ export async function mountCmsAdmin(root: HTMLElement, onAuth: () => void) {
       }
     });
 
-    // Sign Out (Sidebar + Topbar)
-    const handleLogout = async () => {
+    const prevAdminLeaveCleanup = (window as any).__etefAdminLeaveCleanup as (() => void) | undefined;
+    prevAdminLeaveCleanup?.();
+
+    const performAdminSessionClear = async () => {
       try {
         await api('/auth/logout', { method: 'POST', headers: { 'X-CSRF-Token': csrf } });
       } finally {
-        showLogin();
+        setAdminStoreCsrfToken(null);
       }
+    };
+
+    const cleanupAdminLeaveGuard = installAuthPageLeaveGuard({
+      container: root,
+      isAm: () => getCurrentLang() === 'አማ',
+      portalLabel: getCurrentLang() === 'አማ' ? 'የአስተዳደር ኮንሶል (Admin Studio)' : 'ETEF Admin Console',
+      isActiveRoute: () =>
+        window.location.pathname === '/admin' || window.location.pathname.startsWith('/admin/'),
+      performSignOut: async () => {
+        await performAdminSessionClear();
+        showToast(
+          getCurrentLang() === 'አማ'
+            ? 'ከአስተዳደር ኮንሶል በጥንቃቄ ወጥተዋል።'
+            : 'Signed out of Admin Console safely.',
+          'info'
+        );
+      },
+      navigateTo: (url, newTab) => {
+        if (newTab) {
+          window.open(url, '_blank', 'noopener,noreferrer');
+        } else {
+          window.location.href = url;
+        }
+      },
+    });
+    (window as any).__etefAdminLeaveCleanup = cleanupAdminLeaveGuard;
+
+    // Sign Out (Sidebar + Topbar) — Informed confirmation & agreement required before signing out
+    const handleLogout = () => {
+      profileDropdown?.classList.add('hidden');
+      notifDropdown?.classList.add('hidden');
+      openLeaveAuthConfirmModal({
+        mode: 'signout',
+        isAm: getCurrentLang() === 'አማ',
+        portalLabel: getCurrentLang() === 'አማ' ? 'የአስተዳደር ኮንሶል (Admin Studio)' : 'ETEF Admin Console',
+        onConfirmSignOut: async () => {
+          cleanupAdminLeaveGuard();
+          await performAdminSessionClear();
+          showToast(
+            getCurrentLang() === 'አማ'
+              ? 'ከአስተዳደር ኮንሶል በጥንቃቄ ወጥተዋል።'
+              : 'You have been signed out of the Admin Console.',
+            'success'
+          );
+          showLogin();
+        },
+      });
     };
     root.querySelector('#cms-logout')?.addEventListener('click', handleLogout);
     root.querySelector('#cms-logout-top')?.addEventListener('click', handleLogout);
@@ -4614,9 +4772,32 @@ export async function mountCmsAdmin(root: HTMLElement, onAuth: () => void) {
     switchCategory(activeCategory);
   };
 
+  const pathNow = window.location.pathname.toLowerCase();
+  if (pathNow === '/admin/forgot-password') {
+    renderForgotPasswordScreen(root, api, showLogin);
+    return;
+  }
+  if (pathNow === '/admin/reset-password') {
+    const token = new URLSearchParams(window.location.search).get('token') || '';
+    renderResetPasswordScreen(root, token, api, showLogin);
+    return;
+  }
+
   try {
     const me = await api('/auth/me');
     csrf = me.csrfToken;
+    setAdminStoreCsrfToken(csrf);
+    try {
+      await syncAdminStoreFromBackend(csrf);
+    } catch (syncError) {
+      console.error("Unable to hydrate the shared CMS store:", syncError);
+    }
+    if (me.user) {
+      currentUser = {
+        ...currentUser,
+        ...me.user,
+      };
+    }
     await showStudio();
   } catch {
     showLogin();

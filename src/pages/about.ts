@@ -237,7 +237,7 @@ export function renderAbout(lang: Lang): string {
                         </div>
                         <span>${isAm ? "ራዕያችን" : "Our Vision"}</span>
                       </div>
-                      <p class="text-xs sm:text-sm text-slate-700 leading-relaxed font-normal">
+                      <p data-about-body="vision" class="text-xs sm:text-sm text-slate-700 leading-relaxed font-normal">
                         ${isAm
                           ? "«በኢትዮጵያ የትራንስፖርት ዘርፍ ጠንካራ እና ተደማጭ ወኪል ሆኖ ማየት።»"
                           : "\"To become a strong and influential representative within Ethiopia's transport sector.\""}
@@ -254,7 +254,7 @@ export function renderAbout(lang: Lang): string {
                         </div>
                         <span>${isAm ? "ተልዕኳችን" : "Our Mission"}</span>
                       </div>
-                      <p class="text-xs sm:text-sm text-slate-700 leading-relaxed font-normal">
+                      <p data-about-body="mission" class="text-xs sm:text-sm text-slate-700 leading-relaxed font-normal">
                         ${isAm
                           ? "«የኢትዮጵያ ትራንስፖርት አሠሪዎች ፌዴሬሽን የኢንዱስትሪው ሰላም እንዲረጋገጥና ሥራዎች ውጤታማና ቀልጣፋ እንዲሆኑ የአባላቱን ሕጋዊ፣ ምጣኔ-ሃብታዊ እና ሌሎች መብቶቻቸውን ለማስከበር በትኩረት ይሠራል።»"
                           : "\"To ensure industrial peace and the effectiveness and efficiency of operations, the Ethiopian Transport Employers' Federation works to safeguard the legal, economic, and other rights of its members.\""}
@@ -271,7 +271,7 @@ export function renderAbout(lang: Lang): string {
                         </div>
                         <span>${isAm ? "ስልታዊ ግብ" : "Strategic Goal"}</span>
                       </div>
-                      <p class="text-xs sm:text-sm text-slate-700 leading-relaxed font-normal">
+                      <p data-about-body="goal" class="text-xs sm:text-sm text-slate-700 leading-relaxed font-normal">
                         ${isAm
                           ? "«በኢትዮጵያ ትራንስፖርት ዘርፍ የተሰማሩ አባላቱን መብትና ጥቅም ከማስከበር ባለፈ በሃገራችን ምጣኔ-ሃብታዊ፣ ማህበራዊ፣ ፖለቲካዊ እና ታሪካዊ እድገት ላይ የራሱን አሻራ ማሳረፍና ጉልህ ሚና መጫወት።»"
                           : "\"Beyond advocating for the rights and interests of its members, to leave a lasting mark and play a significant role in the country's economic, social, political, and historical development.\""}

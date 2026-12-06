@@ -265,29 +265,44 @@ export function renderPartners(lang: Lang): string {
                 </p>
               </div>
 
-              <!-- Full Color Partner & Sponsor Logos Bar (Spins horizontally on hover, stops when not hovered) -->
-              <div class="py-4">
-                <div class="who-works-marquee-container py-2" aria-label="Partner and Sponsor Logos">
-                  <div class="who-works-marquee-track">
-                    <img src="/images/sponsors/partner_awash_ins.png" alt="Awash Insurance" class="w-[130px] sm:w-[144px] h-[65px] sm:h-[72px] object-contain shrink-0 transition-transform duration-200 hover:scale-105" />
-                    <img src="/images/sponsors/partner_tsehay_ins.png" alt="Tsehay Insurance" class="w-[130px] sm:w-[144px] h-[65px] sm:h-[72px] object-contain shrink-0 transition-transform duration-200 hover:scale-105" />
-                    <img src="/images/sponsors/partner_ebg.png" alt="Equatorial Business Group" class="w-[130px] sm:w-[144px] h-[65px] sm:h-[72px] object-contain shrink-0 transition-transform duration-200 hover:scale-105" />
-                    <img src="/images/sponsors/partner_era.png" alt="Ethiopian Roads Administration" class="w-[130px] sm:w-[144px] h-[65px] sm:h-[72px] object-contain shrink-0 transition-transform duration-200 hover:scale-105" />
-                    <img src="/images/sponsors/partner_nile.png" alt="Nile Insurance" class="w-[130px] sm:w-[144px] h-[65px] sm:h-[72px] object-contain shrink-0 transition-transform duration-200 hover:scale-105" />
-                    <img src="/images/sponsors/partner_cbe.png" alt="Commercial Bank of Ethiopia" class="w-[130px] sm:w-[144px] h-[65px] sm:h-[72px] object-contain shrink-0 transition-transform duration-200 hover:scale-105" />
-                    <img src="/images/sponsors/partner_esl.png" alt="Ethiopian Shipping and Logistics" class="w-[130px] sm:w-[144px] h-[65px] sm:h-[72px] object-contain shrink-0 transition-transform duration-200 hover:scale-105" />
-                    <img src="/images/sponsors/partner_africa_ins.png" alt="Africa Insurance" class="w-[130px] sm:w-[144px] h-[65px] sm:h-[72px] object-contain shrink-0 transition-transform duration-200 hover:scale-105" />
-                    <img src="/images/sponsors/partner_global_ins.png" alt="Global Insurance" class="w-[130px] sm:w-[144px] h-[65px] sm:h-[72px] object-contain shrink-0 transition-transform duration-200 hover:scale-105" />
-                    <!-- Duplicated set for seamless horizontal marquee loop on hover -->
-                    <img src="/images/sponsors/partner_awash_ins.png" alt="" aria-hidden="true" class="w-[130px] sm:w-[144px] h-[65px] sm:h-[72px] object-contain shrink-0 transition-transform duration-200 hover:scale-105" />
-                    <img src="/images/sponsors/partner_tsehay_ins.png" alt="" aria-hidden="true" class="w-[130px] sm:w-[144px] h-[65px] sm:h-[72px] object-contain shrink-0 transition-transform duration-200 hover:scale-105" />
-                    <img src="/images/sponsors/partner_ebg.png" alt="" aria-hidden="true" class="w-[130px] sm:w-[144px] h-[65px] sm:h-[72px] object-contain shrink-0 transition-transform duration-200 hover:scale-105" />
-                    <img src="/images/sponsors/partner_era.png" alt="" aria-hidden="true" class="w-[130px] sm:w-[144px] h-[65px] sm:h-[72px] object-contain shrink-0 transition-transform duration-200 hover:scale-105" />
-                    <img src="/images/sponsors/partner_nile.png" alt="" aria-hidden="true" class="w-[130px] sm:w-[144px] h-[65px] sm:h-[72px] object-contain shrink-0 transition-transform duration-200 hover:scale-105" />
-                    <img src="/images/sponsors/partner_cbe.png" alt="" aria-hidden="true" class="w-[130px] sm:w-[144px] h-[65px] sm:h-[72px] object-contain shrink-0 transition-transform duration-200 hover:scale-105" />
-                    <img src="/images/sponsors/partner_esl.png" alt="" aria-hidden="true" class="w-[130px] sm:w-[144px] h-[65px] sm:h-[72px] object-contain shrink-0 transition-transform duration-200 hover:scale-105" />
-                    <img src="/images/sponsors/partner_africa_ins.png" alt="" aria-hidden="true" class="w-[130px] sm:w-[144px] h-[65px] sm:h-[72px] object-contain shrink-0 transition-transform duration-200 hover:scale-105" />
-                    <img src="/images/sponsors/partner_global_ins.png" alt="" aria-hidden="true" class="w-[130px] sm:w-[144px] h-[65px] sm:h-[72px] object-contain shrink-0 transition-transform duration-200 hover:scale-105" />
+              <!-- Auto-Spinning Partner & Sponsor Logos Marquee (Zero Scrollbar) -->
+              <div class="py-2 overflow-hidden">
+                <div class="etef-logo-marquee-viewport py-2" aria-label="Partner and Sponsor Logos">
+                  <div class="etef-logo-marquee-track">
+                    ${[0, 1]
+                      .map(
+                        (pass) => `
+                      <div class="flex items-center gap-4 sm:gap-5 shrink-0" ${pass === 1 ? 'aria-hidden="true"' : ""}>
+                        <div class="etef-hover-card shrink-0 bg-white border border-slate-200/80 rounded-[3px] px-3 sm:px-4 py-2 sm:py-2.5 flex items-center justify-center hover:border-[#00158a]/40" title="Awash Insurance">
+                          <img src="/images/sponsors/partner_awash_ins.png" alt="Awash Insurance" draggable="false" class="w-[108px] sm:w-[140px] h-[54px] sm:h-[68px] object-contain pointer-events-none select-none" />
+                        </div>
+                        <div class="etef-hover-card shrink-0 bg-white border border-slate-200/80 rounded-[3px] px-3 sm:px-4 py-2 sm:py-2.5 flex items-center justify-center hover:border-[#00158a]/40" title="Tsehay Insurance">
+                          <img src="/images/sponsors/partner_tsehay_ins.png" alt="Tsehay Insurance" draggable="false" class="w-[108px] sm:w-[140px] h-[54px] sm:h-[68px] object-contain pointer-events-none select-none" />
+                        </div>
+                        <div class="etef-hover-card shrink-0 bg-white border border-slate-200/80 rounded-[3px] px-3 sm:px-4 py-2 sm:py-2.5 flex items-center justify-center hover:border-[#00158a]/40" title="Equatorial Business Group">
+                          <img src="/images/sponsors/partner_ebg.png" alt="Equatorial Business Group" draggable="false" class="w-[108px] sm:w-[140px] h-[54px] sm:h-[68px] object-contain pointer-events-none select-none" />
+                        </div>
+                        <div class="etef-hover-card shrink-0 bg-white border border-slate-200/80 rounded-[3px] px-3 sm:px-4 py-2 sm:py-2.5 flex items-center justify-center hover:border-[#00158a]/40" title="Ethiopian Roads Administration">
+                          <img src="/images/sponsors/partner_era.png" alt="Ethiopian Roads Administration" draggable="false" class="w-[108px] sm:w-[140px] h-[54px] sm:h-[68px] object-contain pointer-events-none select-none" />
+                        </div>
+                        <div class="etef-hover-card shrink-0 bg-white border border-slate-200/80 rounded-[3px] px-3 sm:px-4 py-2 sm:py-2.5 flex items-center justify-center hover:border-[#00158a]/40" title="Nile Insurance">
+                          <img src="/images/sponsors/partner_nile.png" alt="Nile Insurance" draggable="false" class="w-[108px] sm:w-[140px] h-[54px] sm:h-[68px] object-contain pointer-events-none select-none" />
+                        </div>
+                        <div class="etef-hover-card shrink-0 bg-white border border-slate-200/80 rounded-[3px] px-3 sm:px-4 py-2 sm:py-2.5 flex items-center justify-center hover:border-[#00158a]/40" title="Commercial Bank of Ethiopia">
+                          <img src="/images/sponsors/partner_cbe.png" alt="Commercial Bank of Ethiopia" draggable="false" class="w-[108px] sm:w-[140px] h-[54px] sm:h-[68px] object-contain pointer-events-none select-none" />
+                        </div>
+                        <div class="etef-hover-card shrink-0 bg-white border border-slate-200/80 rounded-[3px] px-3 sm:px-4 py-2 sm:py-2.5 flex items-center justify-center hover:border-[#00158a]/40" title="Ethiopian Shipping and Logistics">
+                          <img src="/images/sponsors/partner_esl.png" alt="Ethiopian Shipping and Logistics" draggable="false" class="w-[108px] sm:w-[140px] h-[54px] sm:h-[68px] object-contain pointer-events-none select-none" />
+                        </div>
+                        <div class="etef-hover-card shrink-0 bg-white border border-slate-200/80 rounded-[3px] px-3 sm:px-4 py-2 sm:py-2.5 flex items-center justify-center hover:border-[#00158a]/40" title="Africa Insurance">
+                          <img src="/images/sponsors/partner_africa_ins.png" alt="Africa Insurance" draggable="false" class="w-[108px] sm:w-[140px] h-[54px] sm:h-[68px] object-contain pointer-events-none select-none" />
+                        </div>
+                        <div class="etef-hover-card shrink-0 bg-white border border-slate-200/80 rounded-[3px] px-3 sm:px-4 py-2 sm:py-2.5 flex items-center justify-center hover:border-[#00158a]/40" title="Global Insurance">
+                          <img src="/images/sponsors/partner_global_ins.png" alt="Global Insurance" draggable="false" class="w-[108px] sm:w-[140px] h-[54px] sm:h-[68px] object-contain pointer-events-none select-none" />
+                        </div>
+                      </div>`
+                      )
+                      .join("")}
                   </div>
                 </div>
               </div>

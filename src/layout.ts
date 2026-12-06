@@ -397,11 +397,11 @@ export function renderFooter(lang: Lang): string {
             <ul class="space-y-2 text-white/90 font-medium">
               <li class="flex items-start gap-2">
                 <i class="fa-solid fa-location-dot text-blue-200 mt-0.5 shrink-0"></i>
-                <span class="footer-contact-address">${isAm ? "አዲስ አበባ፣ ኢትዮጵያ" : "Addis Ababa, Ethiopia"}</span>
+                <span class="footer-contact-address">${isAm ? "ዋናው መሥሪያ ቤት፤ ሸገር ሲቲ ሕንፃ፣ 3ኛ ፎቅ፣ ቢሮ ቁ. 301፣ አቃቂ ቃሊቲ፣ አዲስ አበባ ኢትዮጵያ" : "Headquarters Shager City Building, 3rd Floor, B-No: 301 Akaki Kality, Addis Ababa Ethiopia"}</span>
               </li>
               <li class="flex items-center gap-2">
                 <i class="fa-solid fa-phone text-blue-200 shrink-0"></i>
-                <a href="tel:+251980724573" class="footer-contact-phone hover:text-white transition">+251 980 724 573</a>
+                <a href="tel:+251980724573" class="footer-contact-phone hover:text-white transition">+251 980724573</a>
               </li>
               <li class="flex items-center gap-2">
                 <i class="fa-solid fa-envelope text-blue-200 shrink-0"></i>
