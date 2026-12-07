@@ -1,6 +1,8 @@
 import { adminStore, type DocumentItem, type GalleryItem, type ContactInquiryItem } from "./adminStore";
 import { validateFormRules } from "./formValidation";
 import { acquireModalLock, showFlashToast } from "./portalUi";
+import { getCurrentLang } from "./i18n";
+import { translateMissingCounterparts } from "./translator";
 
 const esc = (s: unknown) =>
   String(s ?? "").replace(
@@ -68,20 +70,8 @@ export function openConfirmDialog(opts: {
 }
 
 export function renderBilingualModalTabs(engHtml: string, amHtml: string): string {
-  return `
-    <div class="bilingual-tabs-wrap space-y-3">
-      <div class="inline-flex bg-slate-100 p-0.5 rounded-[3px] border border-slate-200">
-        <button type="button" data-btab="eng" class="btab-btn px-3 py-1 rounded-[3px] text-[11px] font-bold bg-[#00158a] text-white cursor-pointer">
-          English
-        </button>
-        <button type="button" data-btab="am" class="btab-btn px-3 py-1 rounded-[3px] text-[11px] font-bold text-slate-600 hover:text-slate-900 cursor-pointer">
-          አማርኛ (Amharic)
-        </button>
-      </div>
-      <div data-bpanel="eng" class="space-y-3">${engHtml}</div>
-      <div data-bpanel="am" class="hidden space-y-3">${amHtml}</div>
-    </div>
-  `;
+  const isAm = getCurrentLang() === "አማ";
+  return `<div class="space-y-3">${isAm ? amHtml : engHtml}</div>`;
 }
 
 export function wireBilingualAndRichText(container: HTMLElement) {
@@ -146,7 +136,9 @@ export function renderHomeManagerView(opts: {
   onGoToNews: () => void;
 }) {
   const { workspace, topBarTitle, showToast, updateNavBadges } = opts;
-  topBarTitle.textContent = "Home Page Manager";
+  const lang = getCurrentLang();
+  const isAm = lang === "አማ";
+  topBarTitle.textContent = isAm ? "የመነሻ ገጽ አስተዳዳሪ" : "Home Page Manager";
 
   const draw = () => {
     const content = adminStore.getContent();
@@ -231,9 +223,8 @@ export function renderHomeManagerView(opts: {
         <div class="bg-white border border-slate-200 rounded-[3px] p-4 sm:p-5 space-y-4">
           <h3 class="text-sm font-bold text-slate-900 border-b border-slate-100 pb-2">Promotional Banners &amp; Slow-Motion Video Slides</h3>
           <form id="hm-promo-form" class="bg-slate-50 border border-slate-200 rounded-[3px] p-3.5 space-y-3">
-            <div class="grid sm:grid-cols-2 gap-3">
-              <input name="titleEng" required placeholder="Headline (English)" class="w-full px-3 py-1.5 bg-white border border-slate-300 rounded-[3px] text-xs" />
-              <input name="titleAm" required placeholder="ርዕስ (Amharic)" class="w-full px-3 py-1.5 bg-white border border-slate-300 rounded-[3px] text-xs" />
+            <div>
+              <input name="promoTitle" required placeholder="${isAm ? "ርዕስ (አማርኛ)" : "Headline (English)"}" class="w-full px-3 py-1.5 bg-white border border-slate-300 rounded-[3px] text-xs" />
             </div>
             <div class="grid sm:grid-cols-3 gap-3">
               <select name="mediaType" class="w-full px-3 py-1.5 bg-white border border-slate-300 rounded-[3px] text-xs">
@@ -243,9 +234,8 @@ export function renderHomeManagerView(opts: {
               <input name="image" value="/images/about_hero_fleet.jpg" placeholder="Poster Image URL" class="w-full px-3 py-1.5 bg-white border border-slate-300 rounded-[3px] text-xs" />
               <input name="videoUrl" placeholder="Video URL (optional .mp4)" class="w-full px-3 py-1.5 bg-white border border-slate-300 rounded-[3px] text-xs" />
             </div>
-            <div class="grid sm:grid-cols-3 gap-3">
-              <input name="ctaLabelEng" value="Apply Now" placeholder="CTA Label (ENG)" class="w-full px-3 py-1.5 bg-white border border-slate-300 rounded-[3px] text-xs" />
-              <input name="ctaLabelAm" value="አሁን ያመልክቱ" placeholder="CTA Label (AM)" class="w-full px-3 py-1.5 bg-white border border-slate-300 rounded-[3px] text-xs" />
+            <div class="grid sm:grid-cols-2 gap-3">
+              <input name="promoCtaLabel" value="${isAm ? "አሁን ያመልክቱ" : "Apply Now"}" placeholder="${isAm ? "የቁልፍ ጽሑፍ (አማርኛ)" : "CTA Label (English)"}" class="w-full px-3 py-1.5 bg-white border border-slate-300 rounded-[3px] text-xs" />
               <select name="ctaHref" class="w-full px-3 py-1.5 bg-white border border-slate-300 rounded-[3px] text-xs">
                 <option value="/membership">Membership (/membership)</option>
                 <option value="/services">Services (/services)</option>
@@ -265,8 +255,7 @@ export function renderHomeManagerView(opts: {
               <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 p-3 border border-slate-200 rounded-[3px]">
                 <div class="min-w-0">
                   <span class="px-2 py-0.5 rounded-[3px] text-[10px] font-bold uppercase ${p.active ? "bg-emerald-50 text-emerald-700 border border-emerald-200" : "bg-slate-100 text-slate-500"}">${p.active ? "Active" : "Paused"}</span>
-                  <span class="ml-2 text-xs font-bold text-slate-900">${esc(p.titleEng)}</span>
-                  <span class="block text-[11px] text-slate-500 truncate">${esc(p.titleAm)}</span>
+                  <span class="ml-2 text-xs font-bold text-slate-900">${esc(isAm ? p.titleAm || p.titleEng : p.titleEng)}</span>
                 </div>
                 <div class="flex items-center gap-2 shrink-0">
                   <button type="button" data-hm-toggle="${esc(p.id)}" class="px-2.5 py-1 rounded-[3px] border border-slate-200 text-[11px] font-bold text-slate-700 cursor-pointer">${p.active ? "Pause" : "Activate"}</button>
@@ -305,31 +294,40 @@ export function renderHomeManagerView(opts: {
       draw();
     });
 
-    workspace.querySelector<HTMLFormElement>("#hm-promo-form")?.addEventListener("submit", (e) => {
+    workspace.querySelector<HTMLFormElement>("#hm-promo-form")?.addEventListener("submit", async (e) => {
       e.preventDefault();
       const pForm = e.currentTarget as HTMLFormElement;
       if (!validateFormRules(pForm, [
-        { name: "titleEng", label: "Promotion Title (English)", required: true, minLength: 3 },
+        { name: "promoTitle", label: isAm ? "ርዕስ" : "Promotion Title", required: true, minLength: 3 },
         { name: "image", label: "Poster Image URL", type: "url", allowRelativeUrl: true },
         { name: "videoUrl", label: "Video URL", type: "url", allowRelativeUrl: true },
       ])) return;
       const fd = new FormData(pForm);
+      const promoTitleVal = String(fd.get("promoTitle") || "").trim();
+      const ctaVal = String(fd.get("promoCtaLabel") || (isAm ? "ተጨማሪ ይመልከቱ" : "Learn More")).trim();
+      const [titlePair, ctaPair] = await translateMissingCounterparts(
+        [
+          { eng: isAm ? "" : promoTitleVal, am: isAm ? promoTitleVal : "" },
+          { eng: isAm ? "" : ctaVal, am: isAm ? ctaVal : "" },
+        ],
+        lang
+      );
       adminStore.addHeroPromotion({
         id: `promo-${Date.now()}`,
         badgeEng: "Promotion",
         badgeAm: "ልዩ ማስተዋወቂያ",
-        titleEng: String(fd.get("titleEng") || "").trim(),
-        titleAm: String(fd.get("titleAm") || "").trim(),
+        titleEng: titlePair.eng,
+        titleAm: titlePair.am,
         mediaType: fd.get("mediaType") === "video" ? "video" : "image",
         image: String(fd.get("image") || "/images/about_hero_fleet.jpg").trim(),
         videoUrl: String(fd.get("videoUrl") || "").trim(),
-        ctaLabelEng: String(fd.get("ctaLabelEng") || "Learn More").trim(),
-        ctaLabelAm: String(fd.get("ctaLabelAm") || "ተጨማሪ ይመልከቱ").trim(),
+        ctaLabelEng: ctaPair.eng,
+        ctaLabelAm: ctaPair.am,
         ctaHref: String(fd.get("ctaHref") || "/membership").trim(),
         active: true,
       });
       updateNavBadges();
-      showToast("Promotion slide posted to Home Hero");
+      showToast(isAm ? "ማስተዋወቂያው ወደ መነሻ ገጽ ተጨምሯል" : "Promotion slide posted to Home Hero");
       draw();
     });
 
@@ -372,7 +370,9 @@ export function renderDocumentsAndGalleryView(opts: {
   updateNavBadges: () => void;
 }) {
   const { workspace, topBarTitle, openModal, showToast, updateNavBadges } = opts;
-  topBarTitle.textContent = "Documents & Gallery";
+  const lang = getCurrentLang();
+  const isAm = lang === "አማ";
+  topBarTitle.textContent = isAm ? "ሰነዶች እና ማዕከለ-ስዕላት" : "Documents & Gallery";
   let activeTab: "documents" | "gallery" = "documents";
 
   const draw = () => {
@@ -423,8 +423,7 @@ export function renderDocumentsAndGalleryView(opts: {
                     <tr class="hover:bg-slate-50/60">
                       <td class="py-3 px-4 font-mono text-slate-400">${idx + 1}</td>
                       <td class="py-3 px-4">
-                        <div class="font-bold text-slate-900">${esc(d.titleEng)}</div>
-                        <div class="text-[11px] text-slate-500">${esc(d.titleAm)}</div>
+                        <div class="font-bold text-slate-900">${esc(isAm ? d.titleAm || d.titleEng : d.titleEng)}</div>
                       </td>
                       <td class="py-3 px-4 text-slate-600">${esc(d.category)}</td>
                       <td class="py-3 px-4 font-mono text-slate-600">${esc(d.format)} • ${esc(d.size)}</td>
@@ -462,8 +461,7 @@ export function renderDocumentsAndGalleryView(opts: {
                   </div>
                   <div class="p-3">
                     <span class="text-[10px] font-bold text-[#00158a] uppercase">${esc(g.category)}</span>
-                    <h4 class="text-xs sm:text-sm font-bold text-slate-900 truncate mt-0.5">${esc(g.titleEng)}</h4>
-                    <p class="text-[11px] text-slate-500 truncate">${esc(g.titleAm)}</p>
+                    <h4 class="text-xs sm:text-sm font-bold text-slate-900 truncate mt-0.5">${esc(isAm ? g.titleAm || g.titleEng : g.titleEng)}</h4>
                   </div>
                 </div>
                 <div class="px-3 py-2 border-t border-slate-100 flex items-center justify-between text-[11px]">
@@ -491,10 +489,9 @@ export function renderDocumentsAndGalleryView(opts: {
 
     const openDocModal = (existing?: DocumentItem) => {
       const fields =
-        renderBilingualModalTabs(
-          `<div><label class="block text-xs font-semibold mb-1">Title (English)</label><input name="titleEng" required value="${esc(existing?.titleEng || "")}" class="w-full px-3 py-2 border border-slate-300 rounded-[3px] text-xs" /></div>`,
-          `<div><label class="block text-xs font-semibold mb-1">ርዕስ (Amharic)</label><input name="titleAm" value="${esc(existing?.titleAm || "")}" class="w-full px-3 py-2 border border-slate-300 rounded-[3px] text-xs" /></div>`
-        ) +
+        (isAm
+          ? `<div><label class="block text-xs font-semibold mb-1">የሰነዱ ርዕስ (አማርኛ)</label><input name="titleAm" required value="${esc(existing?.titleAm || existing?.titleEng || "")}" class="w-full px-3 py-2 border border-slate-300 rounded-[3px] text-xs" /></div>`
+          : `<div><label class="block text-xs font-semibold mb-1">Title (English)</label><input name="titleEng" required value="${esc(existing?.titleEng || existing?.titleAm || "")}" class="w-full px-3 py-2 border border-slate-300 rounded-[3px] text-xs" /></div>`) +
         `<div class="grid sm:grid-cols-2 gap-3 pt-2">
           <div><label class="block text-xs font-semibold mb-1">Category</label><input name="category" value="${esc(existing?.category || "Latest Proclamation")}" class="w-full px-3 py-2 border border-slate-300 rounded-[3px] text-xs" /></div>
           <div><label class="block text-xs font-semibold mb-1">Format</label><select name="format" class="w-full px-3 py-2 border border-slate-300 rounded-[3px] text-xs"><option value="PDF" ${existing?.format !== "DOCX" ? "selected" : ""}>PDF</option><option value="DOCX" ${existing?.format === "DOCX" ? "selected" : ""}>DOCX</option></select></div>
@@ -506,10 +503,15 @@ export function renderDocumentsAndGalleryView(opts: {
           <div><label class="block text-xs font-semibold mb-1">Status</label><select name="status" class="w-full px-3 py-2 border border-slate-300 rounded-[3px] text-xs"><option value="Published" ${existing?.status !== "Draft" ? "selected" : ""}>Published</option><option value="Draft" ${existing?.status === "Draft" ? "selected" : ""}>Draft</option></select></div>
         </div>`;
 
-      openModal(existing ? "Edit Document" : "Add Legal / Policy Document", fields, async (fd) => {
+      openModal(existing ? (isAm ? "ሰነድ አስተካክል" : "Edit Document") : (isAm ? "አዲስ ሰነድ ጨምር" : "Add Legal / Policy Document"), fields, async (fd) => {
+        const titleInput = String(fd.get(isAm ? "titleAm" : "titleEng") || "").trim();
+        const [titlePair] = await translateMissingCounterparts(
+          [{ eng: isAm ? "" : titleInput, am: isAm ? titleInput : "" }],
+          lang
+        );
         const payload = {
-          titleEng: String(fd.get("titleEng") || "").trim(),
-          titleAm: String(fd.get("titleAm") || "").trim(),
+          titleEng: titlePair.eng,
+          titleAm: titlePair.am,
           category: String(fd.get("category") || "Policy").trim(),
           fileUrl: String(fd.get("fileUrl") || "").trim(),
           size: String(fd.get("size") || "1.5 MB").trim(),
@@ -521,19 +523,18 @@ export function renderDocumentsAndGalleryView(opts: {
         if (existing) adminStore.updateDocument(existing.id, payload);
         else adminStore.addDocument({ id: `doc-${Date.now()}`, ...payload });
         updateNavBadges();
-        showToast(existing ? "Document updated" : "Document added");
+        showToast(existing ? (isAm ? "ሰነዱ ተሻሽሏል" : "Document updated") : (isAm ? "ሰነዱ ተጨምሯል" : "Document added"));
         draw();
       });
     };
 
     const openGalModal = (existing?: GalleryItem) => {
       const fields =
-        renderBilingualModalTabs(
-          `<div><label class="block text-xs font-semibold mb-1">Title (English)</label><input name="titleEng" required value="${esc(existing?.titleEng || "")}" class="w-full px-3 py-2 border border-slate-300 rounded-[3px] text-xs" /></div>
-           <div><label class="block text-xs font-semibold mb-1">Caption (English)</label><textarea name="captionEng" rows="2" class="w-full px-3 py-2 border border-slate-300 rounded-[3px] text-xs">${esc(existing?.captionEng || "")}</textarea></div>`,
-          `<div><label class="block text-xs font-semibold mb-1">ርዕስ (Amharic)</label><input name="titleAm" value="${esc(existing?.titleAm || "")}" class="w-full px-3 py-2 border border-slate-300 rounded-[3px] text-xs" /></div>
-           <div><label class="block text-xs font-semibold mb-1">መግለጫ (Amharic)</label><textarea name="captionAm" rows="2" class="w-full px-3 py-2 border border-slate-300 rounded-[3px] text-xs">${esc(existing?.captionAm || "")}</textarea></div>`
-        ) +
+        (isAm
+          ? `<div><label class="block text-xs font-semibold mb-1">ርዕስ (አማርኛ)</label><input name="titleAm" required value="${esc(existing?.titleAm || existing?.titleEng || "")}" class="w-full px-3 py-2 border border-slate-300 rounded-[3px] text-xs" /></div>
+             <div><label class="block text-xs font-semibold mb-1">መግለጫ (አማርኛ)</label><textarea name="captionAm" rows="2" class="w-full px-3 py-2 border border-slate-300 rounded-[3px] text-xs">${esc(existing?.captionAm || existing?.captionEng || "")}</textarea></div>`
+          : `<div><label class="block text-xs font-semibold mb-1">Title (English)</label><input name="titleEng" required value="${esc(existing?.titleEng || existing?.titleAm || "")}" class="w-full px-3 py-2 border border-slate-300 rounded-[3px] text-xs" /></div>
+             <div><label class="block text-xs font-semibold mb-1">Caption (English)</label><textarea name="captionEng" rows="2" class="w-full px-3 py-2 border border-slate-300 rounded-[3px] text-xs">${esc(existing?.captionEng || existing?.captionAm || "")}</textarea></div>`) +
         `<div class="grid sm:grid-cols-2 gap-3 pt-2">
           <div><label class="block text-xs font-semibold mb-1">Media Type</label><select name="mediaType" class="w-full px-3 py-2 border border-slate-300 rounded-[3px] text-xs"><option value="image" ${existing?.mediaType !== "video" ? "selected" : ""}>Photo (Image)</option><option value="video" ${existing?.mediaType === "video" ? "selected" : ""}>Video (.mp4 / .webm)</option></select></div>
           <div><label class="block text-xs font-semibold mb-1">Category</label><input name="category" value="${esc(existing?.category || "General Assembly")}" class="w-full px-3 py-2 border border-slate-300 rounded-[3px] text-xs" /></div>
@@ -544,12 +545,21 @@ export function renderDocumentsAndGalleryView(opts: {
           <div><label class="block text-xs font-semibold mb-1">Status</label><select name="status" class="w-full px-3 py-2 border border-slate-300 rounded-[3px] text-xs"><option value="Published" ${existing?.status !== "Draft" ? "selected" : ""}>Published</option><option value="Draft" ${existing?.status === "Draft" ? "selected" : ""}>Draft</option></select></div>
         </div>`;
 
-      openModal(existing ? "Edit Gallery Item" : "Add Photo / Video Item", fields, async (fd) => {
+      openModal(existing ? (isAm ? "የማዕከለ-ስዕላት መረጃ አስተካክል" : "Edit Gallery Item") : (isAm ? "አዲስ ፎቶ / ቪዲዮ ጨምር" : "Add Photo / Video Item"), fields, async (fd) => {
+        const titleInput = String(fd.get(isAm ? "titleAm" : "titleEng") || "").trim();
+        const captionInput = String(fd.get(isAm ? "captionAm" : "captionEng") || "").trim();
+        const [titlePair, captionPair] = await translateMissingCounterparts(
+          [
+            { eng: isAm ? "" : titleInput, am: isAm ? titleInput : "" },
+            { eng: isAm ? "" : captionInput, am: isAm ? captionInput : "" },
+          ],
+          lang
+        );
         const payload = {
-          titleEng: String(fd.get("titleEng") || "").trim(),
-          titleAm: String(fd.get("titleAm") || "").trim(),
-          captionEng: String(fd.get("captionEng") || "").trim(),
-          captionAm: String(fd.get("captionAm") || "").trim(),
+          titleEng: titlePair.eng,
+          titleAm: titlePair.am,
+          captionEng: captionPair.eng,
+          captionAm: captionPair.am,
           category: String(fd.get("category") || "Operations").trim(),
           mediaType: (fd.get("mediaType") === "video" ? "video" : "image") as "image" | "video",
           mediaUrl: String(fd.get("mediaUrl") || "").trim(),
@@ -559,7 +569,7 @@ export function renderDocumentsAndGalleryView(opts: {
         if (existing) adminStore.updateGalleryItem(existing.id, payload);
         else adminStore.addGalleryItem({ id: `gal-${Date.now()}`, ...payload });
         updateNavBadges();
-        showToast(existing ? "Gallery item updated" : "Gallery item added");
+        showToast(existing ? (isAm ? "ተሻሽሏል" : "Gallery item updated") : (isAm ? "ተጨምሯል" : "Gallery item added"));
         draw();
       });
     };

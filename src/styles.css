@@ -2,7 +2,7 @@
 @import "tailwindcss";
 
 :root {
-  font-family: Inter, "Noto Sans Ethiopic", sans-serif;
+  font-family: "Visual Geez Unicode", "Noto Sans Ethiopic", "Inter", sans-serif;
   color: #1e293b;
   background: #ffffff;
   --blue-950: #0a1c3d;

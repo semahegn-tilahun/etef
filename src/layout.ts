@@ -94,7 +94,7 @@ export function renderNavbar(activePath: string, lang: Lang, breadcrumbLabel?: s
 
           <!-- Interactive Language Trigger positioned at top: 0 -->
           <div class="relative z-30 h-[34px] flex items-center pr-6 sm:pr-8 pl-8 bg-[#0523a9] sm:bg-transparent">
-            <div class="lang-dropdown-container relative flex items-center">
+            <div class="lang-dropdown-container relative flex items-center" data-no-translate="true">
               <button type="button" class="lang-dropdown-btn flex items-center gap-2.5 text-white font-semibold text-xs sm:text-[13px] tracking-wide bg-transparent border-none cursor-pointer outline-none transition hover:brightness-110" aria-label="Choose Language">
                 <i class="fa-solid fa-globe text-base text-white"></i>
                 <span>${isAm ? "አማ" : "ENG"}</span>

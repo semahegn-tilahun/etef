@@ -116,7 +116,7 @@ export function renderPartners(lang: Lang): string {
                         ? "ብሔራዊ የትራንስፖርት ፖሊሲን፣ የቁጥጥር አስተዳደርንና የመሠረተ ልማት ደረጃዎችን የሚመራ የፌዴራል አስፈፃሚ አካል።" 
                         : "The federal executive ministry responsible for formulating national transport policy, regulatory governance, and transport infrastructure standards."}
                     </p>
-                    <a href="https://motl.gov.et" target="_blank" rel="noopener noreferrer" class="text-[#00158a] text-xs font-bold inline-flex items-center gap-1.5 hover:underline">
+                    <a href="https://motl.gov.et" target="_blank" rel="noopener noreferrer" data-external-partner="true" data-partner-name="${isAm ? "የትራንስፖርትና ሎጂስቲክስ ሚኒስቴር" : "Ministry of Transport and Logistics"}" class="text-[#00158a] text-xs font-bold inline-flex items-center gap-1.5 hover:underline">
                       <span>${isAm ? "ይፋዊ ፖርታልን ይጎብኙ" : "Visit Official Portal"}</span>
                       <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i>
                     </a>
@@ -137,7 +137,7 @@ export function renderPartners(lang: Lang): string {
                         ? "በሀገር አቀፍ የሀይዌይ አውታር ጥገና፣ የክብደት መቆጣጠሪያ ጣቢያዎች አሰራርና የመንገድ ደህንነት ላይ በቅርበት ይሰራል::" 
                         : "Collaborating on expressway network maintenance, freight weighbridge compliance standards, and road safety enforcement nationwide."}
                     </p>
-                    <a href="https://motl.gov.et" target="_blank" rel="noopener noreferrer" class="text-[#00158a] text-xs font-bold inline-flex items-center gap-1.5 hover:underline">
+                    <a href="https://www.era.gov.et" target="_blank" rel="noopener noreferrer" data-external-partner="true" data-partner-name="${isAm ? "የኢትዮጵያ መንገዶች አስተዳደር" : "Ethiopian Roads Administration (ERA)"}" class="text-[#00158a] text-xs font-bold inline-flex items-center gap-1.5 hover:underline">
                       <span>${isAm ? "ይፋዊ ፖርታልን ይጎብኙ" : "Visit Official Portal"}</span>
                       <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i>
                     </a>
@@ -273,33 +273,33 @@ export function renderPartners(lang: Lang): string {
                       .map(
                         (pass) => `
                       <div class="flex items-center gap-4 sm:gap-5 shrink-0" ${pass === 1 ? 'aria-hidden="true"' : ""}>
-                        <div class="etef-hover-card shrink-0 bg-white border border-slate-200/80 rounded-[3px] px-3 sm:px-4 py-2 sm:py-2.5 flex items-center justify-center hover:border-[#00158a]/40" title="Awash Insurance">
+                        <a href="https://www.awashinsurance.com" target="_blank" rel="noopener noreferrer" data-external-partner="true" data-partner-name="${isAm ? "አዋሽ ኢንሹራንስ ኩባንያ" : "Awash Insurance"}" class="etef-hover-card shrink-0 bg-white border border-slate-200/80 rounded-[3px] px-3 sm:px-4 py-2 sm:py-2.5 flex items-center justify-center hover:border-[#00158a]/40" title="Awash Insurance">
                           <img src="/images/sponsors/partner_awash_ins.png" alt="Awash Insurance" draggable="false" class="w-[108px] sm:w-[140px] h-[54px] sm:h-[68px] object-contain pointer-events-none select-none" />
-                        </div>
-                        <div class="etef-hover-card shrink-0 bg-white border border-slate-200/80 rounded-[3px] px-3 sm:px-4 py-2 sm:py-2.5 flex items-center justify-center hover:border-[#00158a]/40" title="Tsehay Insurance">
+                        </a>
+                        <a href="https://tsehayinsurance.com" target="_blank" rel="noopener noreferrer" data-external-partner="true" data-partner-name="${isAm ? "ፀሐይ ኢንሹራንስ አ.ማ." : "Tsehay Insurance"}" class="etef-hover-card shrink-0 bg-white border border-slate-200/80 rounded-[3px] px-3 sm:px-4 py-2 sm:py-2.5 flex items-center justify-center hover:border-[#00158a]/40" title="Tsehay Insurance">
                           <img src="/images/sponsors/partner_tsehay_ins.png" alt="Tsehay Insurance" draggable="false" class="w-[108px] sm:w-[140px] h-[54px] sm:h-[68px] object-contain pointer-events-none select-none" />
-                        </div>
-                        <div class="etef-hover-card shrink-0 bg-white border border-slate-200/80 rounded-[3px] px-3 sm:px-4 py-2 sm:py-2.5 flex items-center justify-center hover:border-[#00158a]/40" title="Equatorial Business Group">
+                        </a>
+                        <a href="https://ebg.com.et" target="_blank" rel="noopener noreferrer" data-external-partner="true" data-partner-name="${isAm ? "ኢኳቶሪያል ቢዝነስ ግሩፕ" : "Equatorial Business Group"}" class="etef-hover-card shrink-0 bg-white border border-slate-200/80 rounded-[3px] px-3 sm:px-4 py-2 sm:py-2.5 flex items-center justify-center hover:border-[#00158a]/40" title="Equatorial Business Group">
                           <img src="/images/sponsors/partner_ebg.png" alt="Equatorial Business Group" draggable="false" class="w-[108px] sm:w-[140px] h-[54px] sm:h-[68px] object-contain pointer-events-none select-none" />
-                        </div>
-                        <div class="etef-hover-card shrink-0 bg-white border border-slate-200/80 rounded-[3px] px-3 sm:px-4 py-2 sm:py-2.5 flex items-center justify-center hover:border-[#00158a]/40" title="Ethiopian Roads Administration">
+                        </a>
+                        <a href="https://www.era.gov.et" target="_blank" rel="noopener noreferrer" data-external-partner="true" data-partner-name="${isAm ? "የኢትዮጵያ መንገዶች አስተዳደር" : "Ethiopian Roads Administration"}" class="etef-hover-card shrink-0 bg-white border border-slate-200/80 rounded-[3px] px-3 sm:px-4 py-2 sm:py-2.5 flex items-center justify-center hover:border-[#00158a]/40" title="Ethiopian Roads Administration">
                           <img src="/images/sponsors/partner_era.png" alt="Ethiopian Roads Administration" draggable="false" class="w-[108px] sm:w-[140px] h-[54px] sm:h-[68px] object-contain pointer-events-none select-none" />
-                        </div>
-                        <div class="etef-hover-card shrink-0 bg-white border border-slate-200/80 rounded-[3px] px-3 sm:px-4 py-2 sm:py-2.5 flex items-center justify-center hover:border-[#00158a]/40" title="Nile Insurance">
+                        </a>
+                        <a href="https://nileinsurancesc.com" target="_blank" rel="noopener noreferrer" data-external-partner="true" data-partner-name="${isAm ? "ናይል ኢንሹራንስ ኩባንያ" : "Nile Insurance"}" class="etef-hover-card shrink-0 bg-white border border-slate-200/80 rounded-[3px] px-3 sm:px-4 py-2 sm:py-2.5 flex items-center justify-center hover:border-[#00158a]/40" title="Nile Insurance">
                           <img src="/images/sponsors/partner_nile.png" alt="Nile Insurance" draggable="false" class="w-[108px] sm:w-[140px] h-[54px] sm:h-[68px] object-contain pointer-events-none select-none" />
-                        </div>
-                        <div class="etef-hover-card shrink-0 bg-white border border-slate-200/80 rounded-[3px] px-3 sm:px-4 py-2 sm:py-2.5 flex items-center justify-center hover:border-[#00158a]/40" title="Commercial Bank of Ethiopia">
+                        </a>
+                        <a href="https://combanketh.et" target="_blank" rel="noopener noreferrer" data-external-partner="true" data-partner-name="${isAm ? "የኢትዮጵያ ንግድ ባንክ" : "Commercial Bank of Ethiopia"}" class="etef-hover-card shrink-0 bg-white border border-slate-200/80 rounded-[3px] px-3 sm:px-4 py-2 sm:py-2.5 flex items-center justify-center hover:border-[#00158a]/40" title="Commercial Bank of Ethiopia">
                           <img src="/images/sponsors/partner_cbe.png" alt="Commercial Bank of Ethiopia" draggable="false" class="w-[108px] sm:w-[140px] h-[54px] sm:h-[68px] object-contain pointer-events-none select-none" />
-                        </div>
-                        <div class="etef-hover-card shrink-0 bg-white border border-slate-200/80 rounded-[3px] px-3 sm:px-4 py-2 sm:py-2.5 flex items-center justify-center hover:border-[#00158a]/40" title="Ethiopian Shipping and Logistics">
+                        </a>
+                        <a href="https://www.eslse.et" target="_blank" rel="noopener noreferrer" data-external-partner="true" data-partner-name="${isAm ? "የኢትዮጵያ የባህር ትራንስፖርትና ሎጂስቲክስ" : "Ethiopian Shipping and Logistics"}" class="etef-hover-card shrink-0 bg-white border border-slate-200/80 rounded-[3px] px-3 sm:px-4 py-2 sm:py-2.5 flex items-center justify-center hover:border-[#00158a]/40" title="Ethiopian Shipping and Logistics">
                           <img src="/images/sponsors/partner_esl.png" alt="Ethiopian Shipping and Logistics" draggable="false" class="w-[108px] sm:w-[140px] h-[54px] sm:h-[68px] object-contain pointer-events-none select-none" />
-                        </div>
-                        <div class="etef-hover-card shrink-0 bg-white border border-slate-200/80 rounded-[3px] px-3 sm:px-4 py-2 sm:py-2.5 flex items-center justify-center hover:border-[#00158a]/40" title="Africa Insurance">
+                        </a>
+                        <a href="https://www.africainsurancesc.com" target="_blank" rel="noopener noreferrer" data-external-partner="true" data-partner-name="${isAm ? "አፍሪካ ኢንሹራንስ ኩባንያ" : "Africa Insurance"}" class="etef-hover-card shrink-0 bg-white border border-slate-200/80 rounded-[3px] px-3 sm:px-4 py-2 sm:py-2.5 flex items-center justify-center hover:border-[#00158a]/40" title="Africa Insurance">
                           <img src="/images/sponsors/partner_africa_ins.png" alt="Africa Insurance" draggable="false" class="w-[108px] sm:w-[140px] h-[54px] sm:h-[68px] object-contain pointer-events-none select-none" />
-                        </div>
-                        <div class="etef-hover-card shrink-0 bg-white border border-slate-200/80 rounded-[3px] px-3 sm:px-4 py-2 sm:py-2.5 flex items-center justify-center hover:border-[#00158a]/40" title="Global Insurance">
+                        </a>
+                        <a href="https://www.globalinsurancesc.com" target="_blank" rel="noopener noreferrer" data-external-partner="true" data-partner-name="${isAm ? "ግሎባል ኢንሹራንስ ኩባንያ" : "Global Insurance"}" class="etef-hover-card shrink-0 bg-white border border-slate-200/80 rounded-[3px] px-3 sm:px-4 py-2 sm:py-2.5 flex items-center justify-center hover:border-[#00158a]/40" title="Global Insurance">
                           <img src="/images/sponsors/partner_global_ins.png" alt="Global Insurance" draggable="false" class="w-[108px] sm:w-[140px] h-[54px] sm:h-[68px] object-contain pointer-events-none select-none" />
-                        </div>
+                        </a>
                       </div>`
                       )
                       .join("")}

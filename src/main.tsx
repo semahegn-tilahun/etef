@@ -4,7 +4,8 @@ import { createRoot } from "react-dom/client";
 import Lenis from "lenis";
 import { api } from "./api";
 import { validateFormRules } from "./formValidation";
-import { runWithAuthNavigationGuard, showFlashToast } from "./portalUi";
+import { runWithAuthNavigationGuard, showFlashToast, openExternalRedirectModal } from "./portalUi";
+import { installGlobalAutoTranslator, translateElementTree } from "./translator";
 
 let globalLenis: Lenis | null = null;
 let lenisRafId: number | null = null;
@@ -469,7 +470,9 @@ function Page({ page }: { page: PageData }) {
       void adminStore.syncFromBackend().then(() => {
         const currentRoot = document.getElementById("page-content");
         if (!currentRoot) return;
-        adminStore.hydratePublicPage(location.pathname, getCurrentLang());
+        const currentLang = getCurrentLang();
+        adminStore.hydratePublicPage(location.pathname, currentLang);
+        void translateElementTree(document.body, currentLang);
         if (location.pathname === "/" || location.pathname === "/home") {
           void renderHomeCms(currentRoot);
         }
@@ -589,6 +592,7 @@ function Page({ page }: { page: PageData }) {
     if (location.pathname !== "/admin") {
       adminStore.hydratePublicPage(location.pathname, lang);
     }
+    void translateElementTree(document.body, lang);
 
     // Set up About, Services, Resources & More dropdown hover reset
     root.querySelectorAll<HTMLElement>(".about-dropdown-container, .services-dropdown-container, .resources-dropdown-container, .more-dropdown-container").forEach((container) => {
@@ -3061,7 +3065,7 @@ function Page({ page }: { page: PageData }) {
                 </button>
               </form>
               <!-- Language Switcher Row (matching ILO mobile drawer) -->
-              <details class="mt-2.5">
+              <details class="mt-2.5" data-no-translate="true">
                 <summary class="list-none cursor-pointer flex items-center justify-between py-2 px-1 text-sm font-semibold text-white hover:text-blue-200 transition select-none">
                   <span>${isAm ? "አማርኛ" : "English"}</span>
                   <i class="fa-solid fa-globe text-base text-white/95"></i>
@@ -3186,6 +3190,17 @@ function Page({ page }: { page: PageData }) {
         return;
       }
 
+      // Intercept external partner website links to notify the user before leaving ETEF
+      if (anchor.hasAttribute("data-external-partner") && /^https?:\/\//i.test(href)) {
+        event.preventDefault();
+        openExternalRedirectModal({
+          url: href,
+          partnerName: anchor.getAttribute("data-partner-name") || anchor.getAttribute("title") || "",
+          isAm: getCurrentLang() === "አማ",
+        });
+        return;
+      }
+
       // Ignore external or protocol links
       if (
         href.startsWith("http://") ||
@@ -3275,6 +3290,8 @@ function App() {
     React.createElement(Routes, null, routes),
   );
 }
+
+installGlobalAutoTranslator();
 
 createRoot(document.getElementById("root")!).render(
   React.createElement(React.StrictMode, null, React.createElement(App)),

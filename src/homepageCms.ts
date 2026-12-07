@@ -14,6 +14,8 @@ import {
   ContentSettings,
 } from './adminStore';
 import { getCurrentLang, setCurrentLang, type Lang } from './i18n';
+import { resolvePartnerWebsite } from './partnersData';
+import { translateMissingCounterparts, translateElementTree } from './translator';
 import { isValidEmail, isValidPhone, isValidUrlOrPath, validateFormRules } from './formValidation';
 import {
   showFlashToast,
@@ -31,7 +33,6 @@ import {
 } from './adminProfileSecurity';
 import {
   openConfirmDialog,
-  renderBilingualModalTabs,
   wireBilingualAndRichText,
   renderRichTextToolbar,
   renderHomeManagerView,
@@ -178,20 +179,31 @@ async function api(path: string, init: RequestInit = {}) {
 export async function renderHomeCms(root: HTMLElement) {
   const mount = root.querySelector<HTMLElement>('#homepage-cms-sections');
   if (!mount) return;
+  const lang = getCurrentLang();
+  const isAm = lang === 'አማ';
 
   const publishedServices = adminStore.getServices().filter((s) => s.status === 'Published');
   const serviceItems = publishedServices.length > 0
-    ? publishedServices.map((s) => ({ title: s.title, description: s.description }))
+    ? publishedServices.map((s) => ({
+        title: isAm ? s.titleAm || s.title : s.title,
+        description: isAm ? s.descriptionAm || s.description : s.description,
+      }))
     : fallback.services.items || [];
 
   const activePartners = adminStore.getPartners().filter((p) => p.status !== 'Draft');
   const partnerItems = activePartners.length > 0
-    ? activePartners.map((p) => ({ title: p.name, logo: p.logo }))
+    ? activePartners.map((p) => ({
+        title: isAm ? p.nameAm || p.name : p.name,
+        logo: p.logo,
+      }))
     : fallback.partners.items || [];
 
   const publishedFaqs = adminStore.getFaqs().filter((f) => f.status === 'Published');
   const faqItems = publishedFaqs.length > 0
-    ? publishedFaqs.map((f) => ({ title: f.question, description: f.answer }))
+    ? publishedFaqs.map((f) => ({
+        title: isAm ? f.questionAm || f.question : f.question,
+        description: isAm ? f.answerAm || f.answer : f.answer,
+      }))
     : fallback.faq.items || [];
 
   const service = { ...fallback.services, items: serviceItems };
@@ -206,17 +218,19 @@ export async function renderHomeCms(root: HTMLElement) {
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-end pb-6">
           <div class="lg:col-span-6">
             <h2 class="text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight leading-tight">
-              We always provide the best statutory service
+              ${isAm ? 'ሁልጊዜም ምርጡን ተቋማዊ አገልግሎት እንሰጣለን' : 'We always provide the best statutory service'}
             </h2>
           </div>
           <div class="lg:col-span-6">
             <span class="text-xs font-bold text-[#0b63c5] uppercase tracking-wider block mb-1">
-              Apex Federation Services
+              ${isAm ? 'የፌዴሬሽኑ ዋና አገልግሎቶች' : 'Apex Federation Services'}
             </span>
             <p class="text-sm sm:text-base text-slate-600 leading-relaxed font-normal">
               ${escapeHtml(
-                service.intro ||
-                  'Comprehensive legal defense, collective bargaining conciliation, and market networking for commercial transport employers.'
+                isAm
+                  ? 'ለንግድ ትራንስፖርት አሠሪዎች ሁሉን አቀፍ የሕግ ከለላ፣ የጋራ ድርድር ማስማማት እና የገበያ ትስስር አገልግሎት።'
+                  : service.intro ||
+                      'Comprehensive legal defense, collective bargaining conciliation, and market networking for commercial transport employers.'
               )}
             </p>
           </div>
@@ -297,16 +311,20 @@ export async function renderHomeCms(root: HTMLElement) {
                 (index) =>
                   `<div class="etef-logo-group" ${index ? 'aria-hidden="true"' : ''}>` +
                   (partners.items || [])
-                    .map(
-                      (item) => `
-                        <div class="etef-logo-item" ${index ? 'aria-hidden="true"' : ''} title="${escapeHtml(item.title)}">
-                          <div class="etef-logo-thumb">
-                            <img loading="lazy" src="${escapeHtml(
-                              item.logo || '/favicon.png'
-                            )}" alt="${escapeHtml(item.title)}" onerror="this.src='/favicon.png'"/>
-                          </div>
-                        </div>`
-                    )
+                    .map((item) => {
+                      const extUrl = resolvePartnerWebsite(item.title, item.logo);
+                      return extUrl
+                        ? `<a href="${escapeHtml(extUrl)}" target="_blank" rel="noopener noreferrer" data-external-partner="true" data-partner-name="${escapeHtml(item.title)}" class="etef-logo-item" ${index ? 'aria-hidden="true"' : ''} title="${escapeHtml(item.title)}">
+                            <div class="etef-logo-thumb">
+                              <img loading="lazy" src="${escapeHtml(item.logo || '/favicon.png')}" alt="${escapeHtml(item.title)}" onerror="this.src='/favicon.png'"/>
+                            </div>
+                          </a>`
+                        : `<div class="etef-logo-item" ${index ? 'aria-hidden="true"' : ''} title="${escapeHtml(item.title)}">
+                            <div class="etef-logo-thumb">
+                              <img loading="lazy" src="${escapeHtml(item.logo || '/favicon.png')}" alt="${escapeHtml(item.title)}" onerror="this.src='/favicon.png'"/>
+                            </div>
+                          </div>`;
+                    })
                     .join('') +
                   `</div>`
               )
@@ -788,7 +806,7 @@ export const adminCmsMarkup = `
         </div>
 
         <!-- Language Selection -->
-        <select id="admin-lang-select" aria-label="Admin Language" class="px-2 py-1.5 text-xs font-bold border border-slate-200 rounded-[3px] bg-white hover:border-[#00158a] text-slate-700 cursor-pointer outline-none">
+        <select id="admin-lang-select" data-no-translate="true" aria-label="Admin Language" class="px-2 py-1.5 text-xs font-bold border border-slate-200 rounded-[3px] bg-white hover:border-[#00158a] text-slate-700 cursor-pointer outline-none">
           <option value="ENG">ENG</option>
           <option value="አማ">አማ</option>
         </select>
@@ -1715,30 +1733,33 @@ export async function mountCmsAdmin(root: HTMLElement, onAuth: () => void) {
 
       const openServiceForm = (existing?: ServiceItem) => {
         const isEdit = Boolean(existing);
-        const engHtml = `
-          <div>
-            <label class="block text-xs font-semibold text-slate-800 mb-1">Service Title (English)</label>
-            <input name="title" required value="${escapeHtml(existing?.title || '')}" placeholder="Title..." class="w-full px-3 py-2 bg-white border border-slate-300 rounded-[3px] text-xs text-slate-900 focus:outline-none focus:border-[#00158a]" />
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-800 mb-1">Description (English)</label>
-            ${renderRichTextToolbar('description')}
-            <textarea name="description" rows="3" required class="w-full px-3 py-2 bg-white border border-slate-300 rounded-[3px] text-xs text-slate-900 focus:outline-none focus:border-[#00158a] leading-relaxed">${escapeHtml(existing?.description || '')}</textarea>
-          </div>
-        `;
-        const amHtml = `
-          <div>
-            <label class="block text-xs font-semibold text-slate-800 mb-1">የአገልግሎቱ ርዕስ (አማርኛ)</label>
-            <input name="titleAm" value="${escapeHtml(existing?.titleAm || '')}" placeholder="የአገልግሎት ርዕስ..." class="w-full px-3 py-2 bg-white border border-slate-300 rounded-[3px] text-xs text-slate-900 focus:outline-none focus:border-[#00158a]" />
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-800 mb-1">ዝርዝር መግለጫ (አማርኛ)</label>
-            ${renderRichTextToolbar('descriptionAm')}
-            <textarea name="descriptionAm" rows="3" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-[3px] text-xs text-slate-900 focus:outline-none focus:border-[#00158a] leading-relaxed">${escapeHtml(existing?.descriptionAm || '')}</textarea>
-          </div>
-        `;
+        const activeLang = getCurrentLang();
+        const isAmMode = activeLang === 'አማ';
+        const singleLangFields = isAmMode
+          ? `
+            <div>
+              <label class="block text-xs font-semibold text-slate-800 mb-1">የአገልግሎቱ ርዕስ (አማርኛ)</label>
+              <input name="titleAm" required value="${escapeHtml(existing?.titleAm || existing?.title || '')}" placeholder="የአገልግሎት ርዕስ..." class="w-full px-3 py-2 bg-white border border-slate-300 rounded-[3px] text-xs text-slate-900 focus:outline-none focus:border-[#00158a]" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-800 mb-1">ዝርዝር መግለጫ (አማርኛ)</label>
+              ${renderRichTextToolbar('descriptionAm')}
+              <textarea name="descriptionAm" rows="3" required class="w-full px-3 py-2 bg-white border border-slate-300 rounded-[3px] text-xs text-slate-900 focus:outline-none focus:border-[#00158a] leading-relaxed">${escapeHtml(existing?.descriptionAm || existing?.description || '')}</textarea>
+            </div>
+          `
+          : `
+            <div>
+              <label class="block text-xs font-semibold text-slate-800 mb-1">Service Title (English)</label>
+              <input name="title" required value="${escapeHtml(existing?.title || existing?.titleAm || '')}" placeholder="Title..." class="w-full px-3 py-2 bg-white border border-slate-300 rounded-[3px] text-xs text-slate-900 focus:outline-none focus:border-[#00158a]" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-800 mb-1">Description (English)</label>
+              ${renderRichTextToolbar('description')}
+              <textarea name="description" rows="3" required class="w-full px-3 py-2 bg-white border border-slate-300 rounded-[3px] text-xs text-slate-900 focus:outline-none focus:border-[#00158a] leading-relaxed">${escapeHtml(existing?.description || existing?.descriptionAm || '')}</textarea>
+            </div>
+          `;
         const fields = `
-          ${renderBilingualModalTabs(engHtml, amHtml)}
+          ${singleLangFields}
           <div class="grid sm:grid-cols-3 gap-3 pt-2 border-t border-slate-100">
             <div>
               <label class="block text-xs font-semibold text-slate-800 mb-1">Category</label>
@@ -1762,29 +1783,42 @@ export async function mountCmsAdmin(root: HTMLElement, onAuth: () => void) {
           </div>
         `;
 
-        openModal(isEdit ? 'Edit Service' : 'New Service', fields, async (fd) => {
-          const item: ServiceItem = {
-            id: existing ? existing.id : 'srv-' + Date.now(),
-            title: String(fd.get('title')).trim(),
-            titleAm: String(fd.get('titleAm') || '').trim(),
-            description: String(fd.get('description')).trim(),
-            descriptionAm: String(fd.get('descriptionAm') || '').trim(),
-            category: String(fd.get('category')).trim(),
-            sortOrder: Number(fd.get('sortOrder') || 1),
-            icon: String(fd.get('icon')).trim() || 'fa-scale-balanced',
-            status: (fd.get('status') as any) || 'Published',
-          };
+        openModal(
+          isEdit ? (isAmMode ? 'አገልግሎት አስተካክል' : 'Edit Service') : (isAmMode ? 'አዲስ አገልግሎት ጨምር' : 'New Service'),
+          fields,
+          async (fd) => {
+            const titleInput = String(fd.get(isAmMode ? 'titleAm' : 'title') || '').trim();
+            const descInput = String(fd.get(isAmMode ? 'descriptionAm' : 'description') || '').trim();
+            const [titlePair, descPair] = await translateMissingCounterparts(
+              [
+                { eng: isAmMode ? '' : titleInput, am: isAmMode ? titleInput : '' },
+                { eng: isAmMode ? '' : descInput, am: isAmMode ? descInput : '' },
+              ],
+              activeLang
+            );
+            const item: ServiceItem = {
+              id: existing ? existing.id : 'srv-' + Date.now(),
+              title: titlePair.eng,
+              titleAm: titlePair.am,
+              description: descPair.eng,
+              descriptionAm: descPair.am,
+              category: String(fd.get('category')).trim(),
+              sortOrder: Number(fd.get('sortOrder') || 1),
+              icon: String(fd.get('icon')).trim() || 'fa-scale-balanced',
+              status: (fd.get('status') as any) || 'Published',
+            };
 
-          if (isEdit) {
-            adminStore.updateService(existing!.id, item);
-            showToast('Service updated');
-          } else {
-            adminStore.addService(item);
-            showToast('Service created');
+            if (isEdit) {
+              adminStore.updateService(existing!.id, item);
+              showToast(isAmMode ? 'አገልግሎቱ ተሻሽሏል' : 'Service updated');
+            } else {
+              adminStore.addService(item);
+              showToast(isAmMode ? 'አዲስ አገልግሎት ተፈጥሯል' : 'Service created');
+            }
+            renderServices();
+            updateNavBadges();
           }
-          renderServices();
-          updateNavBadges();
-        });
+        );
       };
 
       workspace.querySelector('#btn-add-service')?.addEventListener('click', () => openServiceForm());
@@ -1972,30 +2006,33 @@ export async function mountCmsAdmin(root: HTMLElement, onAuth: () => void) {
 
       const openNewsForm = (existing?: NewsItem) => {
         const isEdit = Boolean(existing);
-        const engHtml = `
-          <div>
-            <label class="block text-xs font-semibold text-slate-800 mb-1">Headline (English)</label>
-            <input name="title" required value="${escapeHtml(existing?.title || '')}" placeholder="Article title..." class="w-full px-3 py-2 bg-white border border-slate-300 rounded-[3px] text-xs text-slate-900 focus:outline-none focus:border-[#00158a]" />
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-800 mb-1">Content (English)</label>
-            ${renderRichTextToolbar('content')}
-            <textarea name="content" rows="5" required class="w-full px-3 py-2 bg-white border border-slate-300 rounded-[3px] text-xs text-slate-900 focus:outline-none focus:border-[#00158a] leading-relaxed">${escapeHtml(existing?.content || '')}</textarea>
-          </div>
-        `;
-        const amHtml = `
-          <div>
-            <label class="block text-xs font-semibold text-slate-800 mb-1">የዜናው ርዕስ (አማርኛ)</label>
-            <input name="titleAm" value="${escapeHtml(existing?.titleAm || '')}" placeholder="የዜና ርዕስ..." class="w-full px-3 py-2 bg-white border border-slate-300 rounded-[3px] text-xs text-slate-900 focus:outline-none focus:border-[#00158a]" />
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-800 mb-1">ዝርዝር ይዘት (አማርኛ)</label>
-            ${renderRichTextToolbar('contentAm')}
-            <textarea name="contentAm" rows="5" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-[3px] text-xs text-slate-900 focus:outline-none focus:border-[#00158a] leading-relaxed">${escapeHtml(existing?.contentAm || '')}</textarea>
-          </div>
-        `;
+        const activeLang = getCurrentLang();
+        const isAmMode = activeLang === 'አማ';
+        const singleLangFields = isAmMode
+          ? `
+            <div>
+              <label class="block text-xs font-semibold text-slate-800 mb-1">የዜናው ርዕስ (አማርኛ)</label>
+              <input name="titleAm" required value="${escapeHtml(existing?.titleAm || existing?.title || '')}" placeholder="የዜና ርዕስ..." class="w-full px-3 py-2 bg-white border border-slate-300 rounded-[3px] text-xs text-slate-900 focus:outline-none focus:border-[#00158a]" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-800 mb-1">ዝርዝር ይዘት (አማርኛ)</label>
+              ${renderRichTextToolbar('contentAm')}
+              <textarea name="contentAm" rows="5" required class="w-full px-3 py-2 bg-white border border-slate-300 rounded-[3px] text-xs text-slate-900 focus:outline-none focus:border-[#00158a] leading-relaxed">${escapeHtml(existing?.contentAm || existing?.content || '')}</textarea>
+            </div>
+          `
+          : `
+            <div>
+              <label class="block text-xs font-semibold text-slate-800 mb-1">Headline (English)</label>
+              <input name="title" required value="${escapeHtml(existing?.title || existing?.titleAm || '')}" placeholder="Article title..." class="w-full px-3 py-2 bg-white border border-slate-300 rounded-[3px] text-xs text-slate-900 focus:outline-none focus:border-[#00158a]" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-800 mb-1">Content (English)</label>
+              ${renderRichTextToolbar('content')}
+              <textarea name="content" rows="5" required class="w-full px-3 py-2 bg-white border border-slate-300 rounded-[3px] text-xs text-slate-900 focus:outline-none focus:border-[#00158a] leading-relaxed">${escapeHtml(existing?.content || existing?.contentAm || '')}</textarea>
+            </div>
+          `;
         const fields = `
-          ${renderBilingualModalTabs(engHtml, amHtml)}
+          ${singleLangFields}
           <div class="grid sm:grid-cols-3 gap-3 pt-2 border-t border-slate-100">
             <div>
               <label class="block text-xs font-semibold text-slate-800 mb-1">Category</label>
@@ -2032,34 +2069,47 @@ export async function mountCmsAdmin(root: HTMLElement, onAuth: () => void) {
           ])}
         `;
 
-        openModal(isEdit ? 'Edit Article' : 'New Article', fields, async (fd) => {
-          const item: NewsItem = {
-            id: existing ? existing.id : 'news-' + Date.now(),
-            title: String(fd.get('title')).trim(),
-            titleAm: String(fd.get('titleAm') || '').trim(),
-            category: String(fd.get('category')).trim(),
-            status: (fd.get('status') as any) || 'Published',
-            featured: fd.get('featured') === 'on',
-            author: String(fd.get('author')).trim(),
-            image: String(fd.get('image')).trim() || '/images/hero_transport_hub.jpg',
-            content: String(fd.get('content')).trim(),
-            contentAm: String(fd.get('contentAm') || '').trim(),
-            publishDate: String(fd.get('publishDate') || '').trim() ||
-              new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }),
-            views: existing ? existing.views : 120,
-            readTime: '3 min read',
-          };
+        openModal(
+          isEdit ? (isAmMode ? 'ዜና አስተካክል' : 'Edit Article') : (isAmMode ? 'አዲስ ዜና ጨምር' : 'New Article'),
+          fields,
+          async (fd) => {
+            const titleInput = String(fd.get(isAmMode ? 'titleAm' : 'title') || '').trim();
+            const contentInput = String(fd.get(isAmMode ? 'contentAm' : 'content') || '').trim();
+            const [titlePair, contentPair] = await translateMissingCounterparts(
+              [
+                { eng: isAmMode ? '' : titleInput, am: isAmMode ? titleInput : '' },
+                { eng: isAmMode ? '' : contentInput, am: isAmMode ? contentInput : '' },
+              ],
+              activeLang
+            );
+            const item: NewsItem = {
+              id: existing ? existing.id : 'news-' + Date.now(),
+              title: titlePair.eng,
+              titleAm: titlePair.am,
+              category: String(fd.get('category')).trim(),
+              status: (fd.get('status') as any) || 'Published',
+              featured: fd.get('featured') === 'on',
+              author: String(fd.get('author')).trim(),
+              image: String(fd.get('image')).trim() || '/images/hero_transport_hub.jpg',
+              content: contentPair.eng,
+              contentAm: contentPair.am,
+              publishDate: String(fd.get('publishDate') || '').trim() ||
+                new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }),
+              views: existing ? existing.views : 120,
+              readTime: '3 min read',
+            };
 
-          if (isEdit) {
-            adminStore.updateNews(existing!.id, item);
-            showToast('Article updated');
-          } else {
-            adminStore.addNews(item);
-            showToast('Article published');
+            if (isEdit) {
+              adminStore.updateNews(existing!.id, item);
+              showToast(isAmMode ? 'ዜናው ተሻሽሏል' : 'Article updated');
+            } else {
+              adminStore.addNews(item);
+              showToast(isAmMode ? 'ዜናው ታትሟል' : 'Article published');
+            }
+            renderNews();
+            updateNavBadges();
           }
-          renderNews();
-          updateNavBadges();
-        });
+        );
       };
 
       workspace.querySelector('#btn-add-news')?.addEventListener('click', () => openNewsForm());
@@ -2248,38 +2298,41 @@ export async function mountCmsAdmin(root: HTMLElement, onAuth: () => void) {
 
       const openVacancyForm = (existing?: VacancyItem) => {
         const isEdit = Boolean(existing);
-        const engHtml = `
-          <div>
-            <label class="block text-xs font-semibold text-slate-800 mb-1">Position Title (English)</label>
-            <input name="title" required value="${escapeHtml(existing?.title || '')}" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-[3px] text-xs text-slate-900 focus:outline-none focus:border-[#00158a]" />
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-800 mb-1">Role Overview (English)</label>
-            ${renderRichTextToolbar('overview')}
-            <textarea name="overview" rows="3" required class="w-full px-3 py-2 bg-white border border-slate-300 rounded-[3px] text-xs text-slate-900 focus:outline-none focus:border-[#00158a] leading-relaxed">${escapeHtml(existing?.overview || '')}</textarea>
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-800 mb-1">Requirements &amp; Qualifications (English)</label>
-            <textarea name="requirementsEng" rows="3" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-[3px] text-xs text-slate-900 focus:outline-none focus:border-[#00158a] leading-relaxed">${escapeHtml(existing?.requirementsEng || '')}</textarea>
-          </div>
-        `;
-        const amHtml = `
-          <div>
-            <label class="block text-xs font-semibold text-slate-800 mb-1">የሥራ መደቡ መጠሪያ (አማርኛ)</label>
-            <input name="titleAm" value="${escapeHtml(existing?.titleAm || '')}" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-[3px] text-xs text-slate-900 focus:outline-none focus:border-[#00158a]" />
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-800 mb-1">የሥራ ዝርዝር (አማርኛ)</label>
-            ${renderRichTextToolbar('overviewAm')}
-            <textarea name="overviewAm" rows="3" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-[3px] text-xs text-slate-900 focus:outline-none focus:border-[#00158a] leading-relaxed">${escapeHtml(existing?.overviewAm || '')}</textarea>
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-800 mb-1">ተፈላጊ ችሎታዎች (አማርኛ)</label>
-            <textarea name="requirementsAm" rows="3" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-[3px] text-xs text-slate-900 focus:outline-none focus:border-[#00158a] leading-relaxed">${escapeHtml(existing?.requirementsAm || '')}</textarea>
-          </div>
-        `;
+        const activeLang = getCurrentLang();
+        const isAmMode = activeLang === 'አማ';
+        const singleLangFields = isAmMode
+          ? `
+            <div>
+              <label class="block text-xs font-semibold text-slate-800 mb-1">የሥራ መደቡ መጠሪያ (አማርኛ)</label>
+              <input name="titleAm" required value="${escapeHtml(existing?.titleAm || existing?.title || '')}" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-[3px] text-xs text-slate-900 focus:outline-none focus:border-[#00158a]" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-800 mb-1">የሥራ ዝርዝር (አማርኛ)</label>
+              ${renderRichTextToolbar('overviewAm')}
+              <textarea name="overviewAm" rows="3" required class="w-full px-3 py-2 bg-white border border-slate-300 rounded-[3px] text-xs text-slate-900 focus:outline-none focus:border-[#00158a] leading-relaxed">${escapeHtml(existing?.overviewAm || existing?.overview || '')}</textarea>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-800 mb-1">ተፈላጊ ችሎታዎች (አማርኛ)</label>
+              <textarea name="requirementsAm" rows="3" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-[3px] text-xs text-slate-900 focus:outline-none focus:border-[#00158a] leading-relaxed">${escapeHtml(existing?.requirementsAm || existing?.requirementsEng || '')}</textarea>
+            </div>
+          `
+          : `
+            <div>
+              <label class="block text-xs font-semibold text-slate-800 mb-1">Position Title (English)</label>
+              <input name="title" required value="${escapeHtml(existing?.title || existing?.titleAm || '')}" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-[3px] text-xs text-slate-900 focus:outline-none focus:border-[#00158a]" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-800 mb-1">Role Overview (English)</label>
+              ${renderRichTextToolbar('overview')}
+              <textarea name="overview" rows="3" required class="w-full px-3 py-2 bg-white border border-slate-300 rounded-[3px] text-xs text-slate-900 focus:outline-none focus:border-[#00158a] leading-relaxed">${escapeHtml(existing?.overview || existing?.overviewAm || '')}</textarea>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-800 mb-1">Requirements &amp; Qualifications (English)</label>
+              <textarea name="requirementsEng" rows="3" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-[3px] text-xs text-slate-900 focus:outline-none focus:border-[#00158a] leading-relaxed">${escapeHtml(existing?.requirementsEng || existing?.requirementsAm || '')}</textarea>
+            </div>
+          `;
         const fields = `
-          ${renderBilingualModalTabs(engHtml, amHtml)}
+          ${singleLangFields}
           <div class="grid sm:grid-cols-3 gap-3 pt-2 border-t border-slate-100">
             <div>
               <label class="block text-xs font-semibold text-slate-800 mb-1">Department</label>
@@ -2312,41 +2365,57 @@ export async function mountCmsAdmin(root: HTMLElement, onAuth: () => void) {
           </div>
         `;
 
-        openModal(isEdit ? 'Edit Vacancy' : 'New Vacancy', fields, async (fd) => {
-          const deadlineVal = String(fd.get('deadline')).trim();
-          const parsedDeadline = Date.parse(deadlineVal);
-          const isPastDeadline = !Number.isNaN(parsedDeadline) && parsedDeadline < new Date().setHours(0, 0, 0, 0);
-          const requestedStatus = (fd.get('status') as 'Active' | 'Closed') || 'Active';
-          const finalStatus = isPastDeadline && requestedStatus === 'Active' ? 'Closed' : requestedStatus;
+        openModal(
+          isEdit ? (isAmMode ? 'ክፍት የሥራ ቦታ አስተካክል' : 'Edit Vacancy') : (isAmMode ? 'አዲስ ክፍት የሥራ ቦታ' : 'New Vacancy'),
+          fields,
+          async (fd) => {
+            const deadlineVal = String(fd.get('deadline')).trim();
+            const parsedDeadline = Date.parse(deadlineVal);
+            const isPastDeadline = !Number.isNaN(parsedDeadline) && parsedDeadline < new Date().setHours(0, 0, 0, 0);
+            const requestedStatus = (fd.get('status') as 'Active' | 'Closed') || 'Active';
+            const finalStatus = isPastDeadline && requestedStatus === 'Active' ? 'Closed' : requestedStatus;
 
-          const item: VacancyItem = {
-            id: existing ? existing.id : 'vac-' + Date.now(),
-            title: String(fd.get('title')).trim(),
-            titleAm: String(fd.get('titleAm') || '').trim(),
-            department: String(fd.get('department') || 'Operations Directorate').trim(),
-            station: String(fd.get('station')).trim(),
-            type: String(fd.get('type')).trim(),
-            deadline: deadlineVal,
-            status: finalStatus,
-            overview: String(fd.get('overview')).trim(),
-            overviewAm: String(fd.get('overviewAm') || '').trim(),
-            requirementsEng: String(fd.get('requirementsEng') || '').trim(),
-            requirementsAm: String(fd.get('requirementsAm') || '').trim(),
-            category: String(fd.get('department') || 'Operations').trim(),
-            salary: 'Standard Scale',
-            candidates: existing ? existing.candidates : 0,
-          };
+            const titleInput = String(fd.get(isAmMode ? 'titleAm' : 'title') || '').trim();
+            const overviewInput = String(fd.get(isAmMode ? 'overviewAm' : 'overview') || '').trim();
+            const reqInput = String(fd.get(isAmMode ? 'requirementsAm' : 'requirementsEng') || '').trim();
+            const [titlePair, overviewPair, reqPair] = await translateMissingCounterparts(
+              [
+                { eng: isAmMode ? '' : titleInput, am: isAmMode ? titleInput : '' },
+                { eng: isAmMode ? '' : overviewInput, am: isAmMode ? overviewInput : '' },
+                { eng: isAmMode ? '' : reqInput, am: isAmMode ? reqInput : '' },
+              ],
+              activeLang
+            );
 
-          if (isEdit) {
-            adminStore.updateVacancy(existing!.id, item);
-            showToast(isPastDeadline ? 'Vacancy auto-closed (deadline passed)' : 'Vacancy updated');
-          } else {
-            adminStore.addVacancy(item);
-            showToast(isPastDeadline ? 'Vacancy posted & auto-closed (past deadline)' : 'Vacancy posted');
+            const item: VacancyItem = {
+              id: existing ? existing.id : 'vac-' + Date.now(),
+              title: titlePair.eng,
+              titleAm: titlePair.am,
+              department: String(fd.get('department') || 'Operations Directorate').trim(),
+              station: String(fd.get('station')).trim(),
+              type: String(fd.get('type')).trim(),
+              deadline: deadlineVal,
+              status: finalStatus,
+              overview: overviewPair.eng,
+              overviewAm: overviewPair.am,
+              requirementsEng: reqPair.eng,
+              requirementsAm: reqPair.am,
+              category: String(fd.get('department') || 'Operations').trim(),
+              salary: 'Standard Scale',
+              candidates: existing ? existing.candidates : 0,
+            };
+
+            if (isEdit) {
+              adminStore.updateVacancy(existing!.id, item);
+              showToast(isPastDeadline ? 'Vacancy auto-closed (deadline passed)' : (isAmMode ? 'ተሻሽሏል' : 'Vacancy updated'));
+            } else {
+              adminStore.addVacancy(item);
+              showToast(isPastDeadline ? 'Vacancy posted & auto-closed (past deadline)' : (isAmMode ? 'ተለጥፏል' : 'Vacancy posted'));
+            }
+            renderVacancies();
+            updateNavBadges();
           }
-          renderVacancies();
-          updateNavBadges();
-        });
+        );
       };
 
       workspace.querySelector('#btn-add-vacancy')?.addEventListener('click', () => openVacancyForm());
@@ -2534,16 +2603,18 @@ export async function mountCmsAdmin(root: HTMLElement, onAuth: () => void) {
 
       const openPartnerForm = (existing?: PartnerItem) => {
         const isEdit = Boolean(existing);
+        const activeLang = getCurrentLang();
+        const isAmMode = activeLang === 'አማ';
         const fields = `
           <div>
-            <label class="block text-xs font-semibold text-slate-800 mb-1">Partner Organization Name</label>
-            <input name="name" required value="${escapeHtml(existing?.name || '')}" placeholder="Name..." class="w-full px-3 py-2 bg-white border border-slate-300 rounded-[3px] text-xs text-slate-900 focus:outline-none focus:border-[#00158a]" />
+            <label class="block text-xs font-semibold text-slate-800 mb-1">${isAmMode ? 'የአጋሩ ድርጅት ስም (አማርኛ)' : 'Partner Organization Name (English)'}</label>
+            <input name="partnerName" required value="${escapeHtml(isAmMode ? existing?.nameAm || existing?.name || '' : existing?.name || existing?.nameAm || '')}" placeholder="${isAmMode ? 'የድርጅቱ ስም...' : 'Name...'}" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-[3px] text-xs text-slate-900 focus:outline-none focus:border-[#00158a]" />
           </div>
 
           <div class="grid sm:grid-cols-3 gap-3">
             <div>
-              <label class="block text-xs font-semibold text-slate-800 mb-1">Sector</label>
-              <input name="sector" required value="${escapeHtml(existing?.sector || 'Financial & Fleet Credit')}" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-[3px] text-xs text-slate-900 focus:outline-none focus:border-[#00158a]" />
+              <label class="block text-xs font-semibold text-slate-800 mb-1">${isAmMode ? 'ዘርፍ (አማርኛ)' : 'Sector (English)'}</label>
+              <input name="partnerSector" required value="${escapeHtml(isAmMode ? existing?.sectorAm || existing?.sector || 'የፋይናንስ እና የተሽከርካሪ ብድር' : existing?.sector || existing?.sectorAm || 'Financial & Fleet Credit')}" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-[3px] text-xs text-slate-900 focus:outline-none focus:border-[#00158a]" />
             </div>
             <div>
               <label class="block text-xs font-semibold text-slate-800 mb-1">Website Link</label>
@@ -2582,36 +2653,57 @@ export async function mountCmsAdmin(root: HTMLElement, onAuth: () => void) {
           ])}
 
           <div>
-            <label class="block text-xs font-semibold text-slate-800 mb-1">Description</label>
-            <textarea name="description" rows="3" required class="w-full px-3 py-2 bg-white border border-slate-300 rounded-[3px] text-xs text-slate-900 focus:outline-none focus:border-[#00158a] leading-relaxed">${escapeHtml(existing?.description || '')}</textarea>
+            <label class="block text-xs font-semibold text-slate-800 mb-1">${isAmMode ? 'ዝርዝር መግለጫ (አማርኛ)' : 'Description (English)'}</label>
+            <textarea name="partnerDesc" rows="3" required class="w-full px-3 py-2 bg-white border border-slate-300 rounded-[3px] text-xs text-slate-900 focus:outline-none focus:border-[#00158a] leading-relaxed">${escapeHtml(isAmMode ? existing?.descriptionAm || existing?.description || '' : existing?.description || existing?.descriptionAm || '')}</textarea>
           </div>
         `;
 
-        openModal(isEdit ? 'Edit Partner' : 'New Partner', fields, async (fd) => {
-          const item: PartnerItem = {
-            id: existing ? existing.id : 'partner-' + Date.now(),
-            name: String(fd.get('name')).trim(),
-            sector: String(fd.get('sector')).trim(),
-            websiteUrl: String(fd.get('websiteUrl') || '').trim(),
-            sortOrder: Number(fd.get('sortOrder') || 1),
-            tier: String(fd.get('tier')).trim(),
-            logo: String(fd.get('logo')).trim() || '/images/etef_logo.png',
-            status: (fd.get('status') as any) || 'Published',
-            description: String(fd.get('description')).trim(),
-            since: existing ? existing.since : '2026',
-            accordType: String(fd.get('tier')).trim(),
-          };
+        openModal(
+          isEdit ? (isAmMode ? 'አጋር አስተካክል' : 'Edit Partner') : (isAmMode ? 'አዲስ አጋር ጨምር' : 'New Partner'),
+          fields,
+          async (fd) => {
+            const nameInput = String(fd.get('partnerName') || '').trim();
+            const sectorInput = String(fd.get('partnerSector') || '').trim();
+            const descInput = String(fd.get('partnerDesc') || '').trim();
+            const tierVal = String(fd.get('tier') || '').trim();
+            const [namePair, sectorPair, descPair, tierPair] = await translateMissingCounterparts(
+              [
+                { eng: isAmMode ? '' : nameInput, am: isAmMode ? nameInput : '' },
+                { eng: isAmMode ? '' : sectorInput, am: isAmMode ? sectorInput : '' },
+                { eng: isAmMode ? '' : descInput, am: isAmMode ? descInput : '' },
+                { eng: tierVal, am: '' },
+              ],
+              activeLang
+            );
+            const item: PartnerItem = {
+              id: existing ? existing.id : 'partner-' + Date.now(),
+              name: namePair.eng,
+              nameAm: namePair.am,
+              sector: sectorPair.eng,
+              sectorAm: sectorPair.am,
+              websiteUrl: String(fd.get('websiteUrl') || '').trim(),
+              sortOrder: Number(fd.get('sortOrder') || 1),
+              tier: tierVal,
+              tierAm: tierPair.am,
+              logo: String(fd.get('logo')).trim() || '/images/etef_logo.png',
+              status: (fd.get('status') as any) || 'Published',
+              description: descPair.eng,
+              descriptionAm: descPair.am,
+              since: existing ? existing.since : '2026',
+              accordType: tierVal,
+            };
 
-          if (isEdit) {
-            adminStore.updatePartner(existing!.id, item);
-            showToast('Partner updated');
-          } else {
-            adminStore.addPartner(item);
-            showToast('Partner added');
+            if (isEdit) {
+              adminStore.updatePartner(existing!.id, item);
+              showToast(isAmMode ? 'አጋሩ ተሻሽሏል' : 'Partner updated');
+            } else {
+              adminStore.addPartner(item);
+              showToast(isAmMode ? 'አጋሩ ተጨምሯል' : 'Partner added');
+            }
+            renderPartners();
+            updateNavBadges();
           }
-          renderPartners();
-          updateNavBadges();
-        });
+        );
       };
 
       workspace.querySelector('#btn-add-partner')?.addEventListener('click', () => openPartnerForm());
@@ -2791,30 +2883,33 @@ export async function mountCmsAdmin(root: HTMLElement, onAuth: () => void) {
 
       const openFaqForm = (existing?: FaqItem) => {
         const isEdit = Boolean(existing);
-        const engHtml = `
-          <div>
-            <label class="block text-xs font-semibold text-slate-800 mb-1">Question (English)</label>
-            <input name="question" required value="${escapeHtml(existing?.question || '')}" placeholder="Question..." class="w-full px-3 py-2 bg-white border border-slate-300 rounded-[3px] text-xs text-slate-900 focus:outline-none focus:border-[#00158a]" />
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-800 mb-1">Answer (English)</label>
-            ${renderRichTextToolbar('answer')}
-            <textarea name="answer" rows="4" required class="w-full px-3 py-2 bg-white border border-slate-300 rounded-[3px] text-xs text-slate-900 focus:outline-none focus:border-[#00158a] leading-relaxed">${escapeHtml(existing?.answer || '')}</textarea>
-          </div>
-        `;
-        const amHtml = `
-          <div>
-            <label class="block text-xs font-semibold text-slate-800 mb-1">ጥያቄ (አማርኛ)</label>
-            <input name="questionAm" value="${escapeHtml(existing?.questionAm || '')}" placeholder="ጥያቄ..." class="w-full px-3 py-2 bg-white border border-slate-300 rounded-[3px] text-xs text-slate-900 focus:outline-none focus:border-[#00158a]" />
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-800 mb-1">መልስ (አማርኛ)</label>
-            ${renderRichTextToolbar('answerAm')}
-            <textarea name="answerAm" rows="4" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-[3px] text-xs text-slate-900 focus:outline-none focus:border-[#00158a] leading-relaxed">${escapeHtml(existing?.answerAm || '')}</textarea>
-          </div>
-        `;
+        const activeLang = getCurrentLang();
+        const isAmMode = activeLang === 'አማ';
+        const singleLangFields = isAmMode
+          ? `
+            <div>
+              <label class="block text-xs font-semibold text-slate-800 mb-1">ጥያቄ (አማርኛ)</label>
+              <input name="questionAm" required value="${escapeHtml(existing?.questionAm || existing?.question || '')}" placeholder="ጥያቄ..." class="w-full px-3 py-2 bg-white border border-slate-300 rounded-[3px] text-xs text-slate-900 focus:outline-none focus:border-[#00158a]" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-800 mb-1">መልስ (አማርኛ)</label>
+              ${renderRichTextToolbar('answerAm')}
+              <textarea name="answerAm" rows="4" required class="w-full px-3 py-2 bg-white border border-slate-300 rounded-[3px] text-xs text-slate-900 focus:outline-none focus:border-[#00158a] leading-relaxed">${escapeHtml(existing?.answerAm || existing?.answer || '')}</textarea>
+            </div>
+          `
+          : `
+            <div>
+              <label class="block text-xs font-semibold text-slate-800 mb-1">Question (English)</label>
+              <input name="question" required value="${escapeHtml(existing?.question || existing?.questionAm || '')}" placeholder="Question..." class="w-full px-3 py-2 bg-white border border-slate-300 rounded-[3px] text-xs text-slate-900 focus:outline-none focus:border-[#00158a]" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-800 mb-1">Answer (English)</label>
+              ${renderRichTextToolbar('answer')}
+              <textarea name="answer" rows="4" required class="w-full px-3 py-2 bg-white border border-slate-300 rounded-[3px] text-xs text-slate-900 focus:outline-none focus:border-[#00158a] leading-relaxed">${escapeHtml(existing?.answer || existing?.answerAm || '')}</textarea>
+            </div>
+          `;
         const fields = `
-          ${renderBilingualModalTabs(engHtml, amHtml)}
+          ${singleLangFields}
           <div class="grid sm:grid-cols-3 gap-3 pt-2 border-t border-slate-100">
             <div>
               <label class="block text-xs font-semibold text-slate-800 mb-1">Category</label>
@@ -2843,28 +2938,41 @@ export async function mountCmsAdmin(root: HTMLElement, onAuth: () => void) {
           </div>
         `;
 
-        openModal(isEdit ? 'Edit FAQ' : 'New FAQ', fields, async (fd) => {
-          const item: FaqItem = {
-            id: existing ? existing.id : 'faq-' + Date.now(),
-            question: String(fd.get('question')).trim(),
-            questionAm: String(fd.get('questionAm') || '').trim(),
-            answer: String(fd.get('answer')).trim(),
-            answerAm: String(fd.get('answerAm') || '').trim(),
-            category: String(fd.get('category')).trim(),
-            sortOrder: Number(fd.get('sortOrder') || 1),
-            status: (fd.get('status') as any) || 'Published',
-          };
+        openModal(
+          isEdit ? (isAmMode ? 'ጥያቄ አስተካክል' : 'Edit FAQ') : (isAmMode ? 'አዲስ ጥያቄ ጨምር' : 'New FAQ'),
+          fields,
+          async (fd) => {
+            const qInput = String(fd.get(isAmMode ? 'questionAm' : 'question') || '').trim();
+            const aInput = String(fd.get(isAmMode ? 'answerAm' : 'answer') || '').trim();
+            const [qPair, aPair] = await translateMissingCounterparts(
+              [
+                { eng: isAmMode ? '' : qInput, am: isAmMode ? qInput : '' },
+                { eng: isAmMode ? '' : aInput, am: isAmMode ? aInput : '' },
+              ],
+              activeLang
+            );
+            const item: FaqItem = {
+              id: existing ? existing.id : 'faq-' + Date.now(),
+              question: qPair.eng,
+              questionAm: qPair.am,
+              answer: aPair.eng,
+              answerAm: aPair.am,
+              category: String(fd.get('category')).trim(),
+              sortOrder: Number(fd.get('sortOrder') || 1),
+              status: (fd.get('status') as any) || 'Published',
+            };
 
-          if (isEdit) {
-            adminStore.updateFaq(existing!.id, item);
-            showToast('FAQ updated');
-          } else {
-            adminStore.addFaq(item);
-            showToast('FAQ added');
+            if (isEdit) {
+              adminStore.updateFaq(existing!.id, item);
+              showToast(isAmMode ? 'ጥያቄው ተሻሽሏል' : 'FAQ updated');
+            } else {
+              adminStore.addFaq(item);
+              showToast(isAmMode ? 'ጥያቄው ተጨምሯል' : 'FAQ added');
+            }
+            renderFaqs();
+            updateNavBadges();
           }
-          renderFaqs();
-          updateNavBadges();
-        });
+        );
       };
 
       workspace.querySelector('#btn-add-faq')?.addEventListener('click', () => openFaqForm());
@@ -2927,46 +3035,33 @@ export async function mountCmsAdmin(root: HTMLElement, onAuth: () => void) {
 
             <!-- Form -->
             <form id="hero-edit-form" class="bg-white border border-slate-200 rounded-xl p-5 space-y-4">
-              <div class="grid sm:grid-cols-2 gap-3">
-                <div>
-                  <label class="block text-xs font-semibold text-slate-800 mb-1">Headline (English)</label>
-                  <input name="title" required value="${escapeHtml(
-                    h.title
-                  )}" class="w-full px-3.5 py-2 bg-white border border-slate-300 rounded-xl text-xs text-slate-900 focus:outline-none focus:border-primary-600" />
-                </div>
-                ${
-                  h.id === 'home'
-                    ? `<div>
-                  <label class="block text-xs font-semibold text-slate-800 mb-1">Headline (Amharic / አማርኛ)</label>
-                  <input name="titleAm" value="${escapeHtml(
-                    h.titleAm || ''
-                  )}" placeholder="የኢትዮጵያ ትራንስፖርት አሠሪዎች የጋራ ድምፅ።" class="w-full px-3.5 py-2 bg-white border border-slate-300 rounded-xl text-xs text-slate-900 focus:outline-none focus:border-primary-600" />
-                </div>`
-                    : ''
-                }
+              ${(() => {
+                const activeLang = getCurrentLang();
+                const isAmMode = activeLang === 'አማ';
+                return `
+              <div>
+                <label class="block text-xs font-semibold text-slate-800 mb-1">${isAmMode ? 'ዋና ርዕስ (አማርኛ)' : 'Headline (English)'}</label>
+                <input name="heroTitle" required value="${escapeHtml(isAmMode ? h.titleAm || h.title : h.title || h.titleAm || '')}" class="w-full px-3.5 py-2 bg-white border border-slate-300 rounded-xl text-xs text-slate-900 focus:outline-none focus:border-primary-600" />
               </div>
 
               <div>
-                <label class="block text-xs font-semibold text-slate-800 mb-1">Subtitle</label>
-                <textarea name="subtitle" rows="2" class="w-full px-3.5 py-2 bg-white border border-slate-300 rounded-xl text-xs text-slate-900 focus:outline-none focus:border-primary-600 leading-relaxed">${escapeHtml(
-                  h.subtitle
-                )}</textarea>
+                <label class="block text-xs font-semibold text-slate-800 mb-1">${isAmMode ? 'ንዑስ ርዕስ (አማርኛ)' : 'Subtitle (English)'}</label>
+                <textarea name="heroSubtitle" rows="2" class="w-full px-3.5 py-2 bg-white border border-slate-300 rounded-xl text-xs text-slate-900 focus:outline-none focus:border-primary-600 leading-relaxed">${escapeHtml(isAmMode ? h.subtitleAm || h.subtitle : h.subtitle || h.subtitleAm || '')}</textarea>
               </div>
 
               <div class="grid sm:grid-cols-2 gap-3">
                 <div>
-                  <label class="block text-xs font-semibold text-slate-800 mb-1">Badge Text (English)</label>
-                  <input name="badge" value="${escapeHtml(
-                    h.badge
-                  )}" class="w-full px-3.5 py-2 bg-white border border-slate-300 rounded-xl text-xs text-slate-900 focus:outline-none focus:border-primary-600" />
+                  <label class="block text-xs font-semibold text-slate-800 mb-1">${isAmMode ? 'ባጅ ጽሑፍ (አማርኛ)' : 'Badge Text (English)'}</label>
+                  <input name="heroBadge" value="${escapeHtml(isAmMode ? h.badgeAm || h.badge : h.badge || h.badgeAm || '')}" class="w-full px-3.5 py-2 bg-white border border-slate-300 rounded-xl text-xs text-slate-900 focus:outline-none focus:border-primary-600" />
                 </div>
                 ${
                   h.id === 'home'
                     ? `<div>
-                  <label class="block text-xs font-semibold text-slate-800 mb-1">Badge Text (Amharic / አማርኛ)</label>
-                  <input name="badgeAm" value="${escapeHtml(
-                    h.badgeAm || ''
-                  )}" placeholder="አዲስ መረጃ" class="w-full px-3.5 py-2 bg-white border border-slate-300 rounded-xl text-xs text-slate-900 focus:outline-none focus:border-primary-600" />
+                  <label class="block text-xs font-semibold text-slate-800 mb-1">Media Type</label>
+                  <select name="mediaType" class="w-full px-3.5 py-2 bg-white border border-slate-300 rounded-xl text-xs text-slate-900 focus:outline-none focus:border-primary-600">
+                    <option value="image" ${h.mediaType !== 'video' ? 'selected' : ''}>Image (Slow-Motion Pan)</option>
+                    <option value="video" ${h.mediaType === 'video' ? 'selected' : ''}>Slow-Motion Video (.mp4/.webm)</option>
+                  </select>
                 </div>`
                     : `<div>
                   <label class="block text-xs font-semibold text-slate-800 mb-1">Brightness</label>
@@ -2982,19 +3077,10 @@ export async function mountCmsAdmin(root: HTMLElement, onAuth: () => void) {
 
               ${
                 h.id === 'home'
-                  ? `<div class="grid sm:grid-cols-3 gap-3">
-                <div>
-                  <label class="block text-xs font-semibold text-slate-800 mb-1">Media Type</label>
-                  <select name="mediaType" class="w-full px-3.5 py-2 bg-white border border-slate-300 rounded-xl text-xs text-slate-900 focus:outline-none focus:border-primary-600">
-                    <option value="image" ${h.mediaType !== 'video' ? 'selected' : ''}>Image (Slow-Motion Pan)</option>
-                    <option value="video" ${h.mediaType === 'video' ? 'selected' : ''}>Slow-Motion Video (.mp4/.webm)</option>
-                  </select>
-                </div>
+                  ? `<div class="grid sm:grid-cols-2 gap-3">
                 <div>
                   <label class="block text-xs font-semibold text-slate-800 mb-1">Slow-Motion Video URL</label>
-                  <input name="videoUrl" value="${escapeHtml(
-                    h.videoUrl || ''
-                  )}" placeholder="https://.../video.mp4" class="w-full px-3.5 py-2 bg-white border border-slate-300 rounded-xl text-xs text-slate-900 focus:outline-none focus:border-primary-600" />
+                  <input name="videoUrl" value="${escapeHtml(h.videoUrl || '')}" placeholder="https://.../video.mp4" class="w-full px-3.5 py-2 bg-white border border-slate-300 rounded-xl text-xs text-slate-900 focus:outline-none focus:border-primary-600" />
                 </div>
                 <div>
                   <label class="block text-xs font-semibold text-slate-800 mb-1">Brightness</label>
@@ -3007,7 +3093,8 @@ export async function mountCmsAdmin(root: HTMLElement, onAuth: () => void) {
                 </div>
               </div>`
                   : ''
-              }
+              }`;
+              })()}
 
               <!-- Hero Image File Upload -->
               ${renderImageUploadInput('image', 'Hero Background Image / Video Poster', h.image, [
@@ -3033,6 +3120,7 @@ export async function mountCmsAdmin(root: HTMLElement, onAuth: () => void) {
                 ? (() => {
                     const promos = adminStore.getHeroPromotions();
                     const rotSlides = adminStore.getHomeHeroSlides(false);
+                    const isAmPromo = getCurrentLang() === 'አማ';
                     return `
             <!-- Home Hero 10s Auto-Rotation & Promotions Manager -->
             <div class="bg-white border border-slate-200 rounded-xl p-5 space-y-5">
@@ -3050,16 +3138,11 @@ export async function mountCmsAdmin(root: HTMLElement, onAuth: () => void) {
               <form id="hero-promo-add-form" class="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-3">
                 <h4 class="text-xs font-bold text-slate-800 uppercase tracking-wider">+ Post New Home Hero Promotion / Video Slide</h4>
                 <div class="grid sm:grid-cols-2 gap-3">
-                  <input name="titleEng" required placeholder="Headline (English)" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-xs text-slate-900" />
-                  <input name="titleAm" required placeholder="ርዕስ (Amharic / አማርኛ)" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-xs text-slate-900" />
+                  <input name="promoTitle" required placeholder="${isAmPromo ? 'ርዕስ (አማርኛ)' : 'Headline (English)'}" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-xs text-slate-900" />
+                  <input name="promoBadge" required value="${isAmPromo ? 'ልዩ ማስተዋወቂያ' : 'Promotion'}" placeholder="${isAmPromo ? 'ባጅ (አማርኛ)' : 'Badge (English)'}" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-xs text-slate-900" />
                 </div>
-                <div class="grid sm:grid-cols-2 gap-3">
-                  <input name="badgeEng" required value="Promotion" placeholder="Badge (English)" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-xs text-slate-900" />
-                  <input name="badgeAm" required value="ልዩ ማስተዋወቂያ" placeholder="ባጅ (Amharic)" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-xs text-slate-900" />
-                </div>
-                <div class="grid sm:grid-cols-2 gap-3">
-                  <input name="subtitleEng" placeholder="Short description (English, optional)" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-xs text-slate-900" />
-                  <input name="subtitleAm" placeholder="አጭር መግለጫ (Amharic, optional)" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-xs text-slate-900" />
+                <div>
+                  <input name="promoSubtitle" placeholder="${isAmPromo ? 'አጭር መግለጫ (አማርኛ)' : 'Short description (English, optional)'}" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-xs text-slate-900" />
                 </div>
                 <div class="grid sm:grid-cols-3 gap-3">
                   <select name="mediaType" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-xs text-slate-900">
@@ -3069,9 +3152,8 @@ export async function mountCmsAdmin(root: HTMLElement, onAuth: () => void) {
                   <input name="image" value="/images/about_hero_fleet.jpg" placeholder="Poster / Image URL" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-xs text-slate-900" />
                   <input name="videoUrl" placeholder="Video URL (.mp4 / .webm, optional)" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-xs text-slate-900" />
                 </div>
-                <div class="grid sm:grid-cols-3 gap-3">
-                  <input name="ctaLabelEng" value="Learn More" placeholder="Button Label (English)" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-xs text-slate-900" />
-                  <input name="ctaLabelAm" value="ተጨማሪ ይመልከቱ" placeholder="የቁልፍ ጽሑፍ (Amharic)" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-xs text-slate-900" />
+                <div class="grid sm:grid-cols-2 gap-3">
+                  <input name="promoCtaLabel" value="${isAmPromo ? 'ተጨማሪ ይመልከቱ' : 'Learn More'}" placeholder="${isAmPromo ? 'የቁልፍ ጽሑፍ (አማርኛ)' : 'Button Label (English)'}" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-xs text-slate-900" />
                   <select name="ctaHref" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-xs text-slate-900">
                     <option value="/membership">Membership (/membership)</option>
                     <option value="/news">News (/news)</option>
@@ -3101,8 +3183,7 @@ export async function mountCmsAdmin(root: HTMLElement, onAuth: () => void) {
                       </span>
                       <span class="text-[10px] font-semibold text-slate-500">${escapeHtml(p.mediaType === 'video' ? 'Slow-Motion Video' : 'Slow-Motion Image')}</span>
                     </div>
-                    <p class="text-xs font-bold text-slate-900 truncate">${escapeHtml(p.titleEng)}</p>
-                    <p class="text-[11px] text-slate-500 truncate">${escapeHtml(p.titleAm)}</p>
+                    <p class="text-xs font-bold text-slate-900 truncate">${escapeHtml(isAmPromo ? p.titleAm || p.titleEng : p.titleEng)}</p>
                   </div>
                   <div class="flex items-center gap-2 shrink-0">
                     <button type="button" data-toggle-promo="${escapeHtml(p.id)}" class="px-2.5 py-1 rounded border border-slate-200 hover:bg-slate-50 text-[11px] font-semibold text-slate-700 cursor-pointer">
@@ -3133,9 +3214,9 @@ export async function mountCmsAdmin(root: HTMLElement, onAuth: () => void) {
           });
         });
 
-        const titleInput = workspace.querySelector<HTMLInputElement>('input[name="title"]');
-        const subInput = workspace.querySelector<HTMLTextAreaElement>('textarea[name="subtitle"]');
-        const badgeInput = workspace.querySelector<HTMLInputElement>('input[name="badge"]');
+        const titleInput = workspace.querySelector<HTMLInputElement>('input[name="heroTitle"]');
+        const subInput = workspace.querySelector<HTMLTextAreaElement>('textarea[name="heroSubtitle"]');
+        const badgeInput = workspace.querySelector<HTMLInputElement>('input[name="heroBadge"]');
 
         titleInput?.addEventListener('input', () => {
           const el = workspace.querySelector('#hero-preview-title');
@@ -3153,19 +3234,33 @@ export async function mountCmsAdmin(root: HTMLElement, onAuth: () => void) {
         workspace.querySelector('#hero-edit-form')?.addEventListener('submit', async (e) => {
           e.preventDefault();
           const heroForm = e.currentTarget as HTMLFormElement;
+          const activeLang = getCurrentLang();
+          const isAmMode = activeLang === 'አማ';
           const okHero = validateFormRules(heroForm, [
-            { name: 'title', label: 'Headline (English)', required: true, minLength: 3 },
-            { name: 'subtitle', label: 'Subtitle', required: true, minLength: 5 },
+            { name: 'heroTitle', label: isAmMode ? 'ዋና ርዕስ' : 'Headline', required: true, minLength: 3 },
+            { name: 'heroSubtitle', label: isAmMode ? 'ንዑስ ርዕስ' : 'Subtitle', required: true, minLength: 5 },
             { name: 'videoUrl', label: 'Slow-Motion Video URL', type: 'url', allowRelativeUrl: true },
           ]);
           if (!okHero) return;
           const fd = new FormData(heroForm);
+          const titleVal = String(fd.get('heroTitle') || '').trim();
+          const subVal = String(fd.get('heroSubtitle') || '').trim();
+          const badgeVal = String(fd.get('heroBadge') || '').trim();
+          const [tPair, sPair, bPair] = await translateMissingCounterparts(
+            [
+              { eng: isAmMode ? '' : titleVal, am: isAmMode ? titleVal : '' },
+              { eng: isAmMode ? '' : subVal, am: isAmMode ? subVal : '' },
+              { eng: isAmMode ? '' : badgeVal, am: isAmMode ? badgeVal : '' },
+            ],
+            activeLang
+          );
           const updates: Partial<HeroItem> = {
-            title: String(fd.get('title')).trim(),
-            titleAm: fd.get('titleAm') !== null ? String(fd.get('titleAm')).trim() : h.titleAm,
-            subtitle: String(fd.get('subtitle')).trim(),
-            badge: String(fd.get('badge')).trim(),
-            badgeAm: fd.get('badgeAm') !== null ? String(fd.get('badgeAm')).trim() : h.badgeAm,
+            title: tPair.eng,
+            titleAm: tPair.am,
+            subtitle: sPair.eng,
+            subtitleAm: sPair.am,
+            badge: bPair.eng,
+            badgeAm: bPair.am,
             mediaType: fd.get('mediaType') === 'video' ? 'video' : 'image',
             videoUrl: fd.get('videoUrl') !== null ? String(fd.get('videoUrl')).trim() : h.videoUrl,
             image: String(fd.get('image')).trim() || h.image,
@@ -3186,37 +3281,52 @@ export async function mountCmsAdmin(root: HTMLElement, onAuth: () => void) {
             }
           }
 
-          showToast('Hero banner saved');
+          showToast(isAmMode ? 'የገጹ ሽፋን ተቀምጧል' : 'Hero banner saved');
           draw();
         });
 
-        workspace.querySelector('#hero-promo-add-form')?.addEventListener('submit', (e) => {
+        workspace.querySelector('#hero-promo-add-form')?.addEventListener('submit', async (e) => {
           e.preventDefault();
           const promoForm = e.currentTarget as HTMLFormElement;
+          const activeLang = getCurrentLang();
+          const isAmMode = activeLang === 'አማ';
           const okPromo = validateFormRules(promoForm, [
-            { name: 'titleEng', label: 'Promotion Headline (English)', required: true, minLength: 3 },
+            { name: 'promoTitle', label: isAmMode ? 'ርዕስ' : 'Promotion Headline', required: true, minLength: 3 },
             { name: 'image', label: 'Poster Image URL', type: 'url', allowRelativeUrl: true },
             { name: 'videoUrl', label: 'Video URL', type: 'url', allowRelativeUrl: true },
           ]);
           if (!okPromo) return;
           const fd = new FormData(promoForm);
+          const pTitle = String(fd.get('promoTitle') || '').trim();
+          const pBadge = String(fd.get('promoBadge') || (isAmMode ? 'ልዩ ማስተዋወቂያ' : 'Promotion')).trim();
+          const pSub = String(fd.get('promoSubtitle') || '').trim();
+          const pCta = String(fd.get('promoCtaLabel') || (isAmMode ? 'ተጨማሪ ይመልከቱ' : 'Learn More')).trim();
+          const [tPair, bPair, sPair, cPair] = await translateMissingCounterparts(
+            [
+              { eng: isAmMode ? '' : pTitle, am: isAmMode ? pTitle : '' },
+              { eng: isAmMode ? '' : pBadge, am: isAmMode ? pBadge : '' },
+              { eng: isAmMode ? '' : pSub, am: isAmMode ? pSub : '' },
+              { eng: isAmMode ? '' : pCta, am: isAmMode ? pCta : '' },
+            ],
+            activeLang
+          );
           adminStore.addHeroPromotion({
             id: `promo-${Date.now()}`,
-            titleEng: String(fd.get('titleEng') || '').trim(),
-            titleAm: String(fd.get('titleAm') || '').trim(),
-            badgeEng: String(fd.get('badgeEng') || 'Promotion').trim(),
-            badgeAm: String(fd.get('badgeAm') || 'ልዩ ማስተዋወቂያ').trim(),
-            subtitleEng: String(fd.get('subtitleEng') || '').trim(),
-            subtitleAm: String(fd.get('subtitleAm') || '').trim(),
+            titleEng: tPair.eng,
+            titleAm: tPair.am,
+            badgeEng: bPair.eng,
+            badgeAm: bPair.am,
+            subtitleEng: sPair.eng,
+            subtitleAm: sPair.am,
             mediaType: fd.get('mediaType') === 'video' ? 'video' : 'image',
             image: String(fd.get('image') || '/images/about_hero_fleet.jpg').trim(),
             videoUrl: String(fd.get('videoUrl') || '').trim(),
-            ctaLabelEng: String(fd.get('ctaLabelEng') || 'Learn More').trim(),
-            ctaLabelAm: String(fd.get('ctaLabelAm') || 'ተጨማሪ ይመልከቱ').trim(),
+            ctaLabelEng: cPair.eng,
+            ctaLabelAm: cPair.am,
             ctaHref: String(fd.get('ctaHref') || '/membership').trim(),
             active: true,
           });
-          showToast('Home hero promotion posted');
+          showToast(isAmMode ? 'ማስተዋወቂያው ተለጥፏል' : 'Home hero promotion posted');
           draw();
         });
 
@@ -3346,70 +3456,64 @@ export async function mountCmsAdmin(root: HTMLElement, onAuth: () => void) {
 
         // Add Member Button
         workspace.querySelector('#btn-add-board-member')?.addEventListener('click', () => {
+          const activeLang = getCurrentLang();
+          const isAmMode = activeLang === 'አማ';
           openModal(
-            'Add Board Member',
+            isAmMode ? 'አዲስ የቦርድ አባል ጨምር' : 'Add Board Member',
             `
-              ${renderImageUploadInput('image', 'Executive Photo', '', [
+              ${renderImageUploadInput('image', isAmMode ? 'የመሪው ፎቶ' : 'Executive Photo', '', [
                 { label: 'Placeholder Silhouette', value: '/images/board/board_placeholder.jpg' },
                 { label: 'Board 1 (President)', value: '/images/board/board_1.jpg' },
                 { label: 'Board 2 (VP)', value: '/images/board/board_2.jpg' },
               ])}
-              <div class="grid grid-cols-2 gap-3">
-                <div>
-                  <label class="block text-xs font-bold text-slate-700 mb-1">Full Name (ENG) *</label>
-                  <input name="nameEng" required placeholder="e.g. Ato Abebe Bikila" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-xs" />
-                </div>
-                <div>
-                  <label class="block text-xs font-bold text-slate-700 mb-1">ሙሉ ስም (አማርኛ) *</label>
-                  <input name="nameAm" required placeholder="e.g. አቶ አበበ ቢቂላ" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-xs" />
-                </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">${isAmMode ? 'ሙሉ ስም (አማርኛ) *' : 'Full Name (ENG) *'}</label>
+                <input name="boardName" required placeholder="${isAmMode ? 'ለምሳሌ፡ አቶ አበበ ቢቂላ' : 'e.g. Ato Abebe Bikila'}" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-xs" />
               </div>
               <div class="grid grid-cols-2 gap-3">
                 <div>
-                  <label class="block text-xs font-bold text-slate-700 mb-1">Role Title (ENG) *</label>
-                  <input name="roleEng" required placeholder="e.g. Executive Board Member" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-xs" />
+                  <label class="block text-xs font-bold text-slate-700 mb-1">${isAmMode ? 'የሥራ ድርሻ (አማርኛ) *' : 'Role Title (ENG) *'}</label>
+                  <input name="boardRole" required placeholder="${isAmMode ? 'ለምሳሌ፡ የሥራ አመራር ቦርድ አባል' : 'e.g. Executive Board Member'}" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-xs" />
                 </div>
                 <div>
-                  <label class="block text-xs font-bold text-slate-700 mb-1">የሥራ ድርሻ (አማርኛ) *</label>
-                  <input name="roleAm" required placeholder="e.g. የሥራ አመራር ቦርድ አባል" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-xs" />
-                </div>
-              </div>
-              <div class="grid grid-cols-2 gap-3">
-                <div>
-                  <label class="block text-xs font-bold text-slate-700 mb-1">Badge (ENG)</label>
-                  <input name="roleBadgeEng" placeholder="e.g. Board Member" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-xs" />
-                </div>
-                <div>
-                  <label class="block text-xs font-bold text-slate-700 mb-1">ባጅ (አማርኛ)</label>
-                  <input name="roleBadgeAm" placeholder="e.g. የቦርድ አባል" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-xs" />
+                  <label class="block text-xs font-bold text-slate-700 mb-1">${isAmMode ? 'ባጅ (አማርኛ)' : 'Badge (ENG)'}</label>
+                  <input name="boardBadge" value="${isAmMode ? 'የቦርድ አባል' : 'Board Member'}" placeholder="${isAmMode ? 'የቦርድ አባል' : 'e.g. Board Member'}" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-xs" />
                 </div>
               </div>
               <div>
-                <label class="block text-xs font-bold text-slate-700 mb-1">Biography / Summary (ENG)</label>
-                <textarea name="descEng" rows="3" placeholder="Executive responsibilities, carrier background..." class="w-full px-3 py-2 border border-slate-300 rounded-lg text-xs"></textarea>
-              </div>
-              <div>
-                <label class="block text-xs font-bold text-slate-700 mb-1">የግለሰቡ መግለጫ (አማርኛ)</label>
-                <textarea name="descAm" rows="3" placeholder="የትራንስፖርት ዘርፍ የሥራ ልምድ..." class="w-full px-3 py-2 border border-slate-300 rounded-lg text-xs"></textarea>
+                <label class="block text-xs font-bold text-slate-700 mb-1">${isAmMode ? 'የግለሰቡ መግለጫ (አማርኛ)' : 'Biography / Summary (ENG)'}</label>
+                <textarea name="boardDesc" rows="3" placeholder="${isAmMode ? 'የትራንስፖርት ዘርፍ የሥራ ልምድ...' : 'Executive responsibilities, carrier background...'}" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-xs"></textarea>
               </div>
             `,
             async (fd) => {
-              const nameEng = String(fd.get('nameEng') || '').trim();
+              const nameVal = String(fd.get('boardName') || '').trim();
+              const roleVal = String(fd.get('boardRole') || '').trim();
+              const badgeVal = String(fd.get('boardBadge') || (isAmMode ? 'የቦርድ አባል' : 'Board Member')).trim();
+              const descVal = String(fd.get('boardDesc') || '').trim();
+              const [nPair, rPair, bPair, dPair] = await translateMissingCounterparts(
+                [
+                  { eng: isAmMode ? '' : nameVal, am: isAmMode ? nameVal : '' },
+                  { eng: isAmMode ? '' : roleVal, am: isAmMode ? roleVal : '' },
+                  { eng: isAmMode ? '' : badgeVal, am: isAmMode ? badgeVal : '' },
+                  { eng: isAmMode ? '' : descVal, am: isAmMode ? descVal : '' },
+                ],
+                activeLang
+              );
               const bioKey = 'board_' + Date.now();
               adminStore.addBoardMember({
                 bioKey,
-                nameEng,
-                nameAm: String(fd.get('nameAm') || '').trim(),
-                roleEng: String(fd.get('roleEng') || '').trim(),
-                roleAm: String(fd.get('roleAm') || '').trim(),
-                roleBadgeEng: String(fd.get('roleBadgeEng') || 'Board Member').trim(),
-                roleBadgeAm: String(fd.get('roleBadgeAm') || 'የቦርድ አባል').trim(),
-                descEng: String(fd.get('descEng') || '').trim(),
-                descAm: String(fd.get('descAm') || '').trim(),
+                nameEng: nPair.eng,
+                nameAm: nPair.am,
+                roleEng: rPair.eng,
+                roleAm: rPair.am,
+                roleBadgeEng: bPair.eng,
+                roleBadgeAm: bPair.am,
+                descEng: dPair.eng,
+                descAm: dPair.am,
                 image: String(fd.get('image') || '/images/board/board_placeholder.jpg'),
                 isPlaceholder: false,
               });
-              showToast('Board Member added successfully');
+              showToast(isAmMode ? 'የቦርድ አባሉ ተጨምሯል' : 'Board Member added successfully');
               draw();
             }
           );
@@ -3421,65 +3525,60 @@ export async function mountCmsAdmin(root: HTMLElement, onAuth: () => void) {
             const key = (btn as HTMLElement).dataset.key;
             const m = board.find((b) => b.bioKey === key);
             if (!m) return;
+            const activeLang = getCurrentLang();
+            const isAmMode = activeLang === 'አማ';
             openModal(
-              'Edit Board Member: ' + m.nameEng,
+              `${isAmMode ? 'የቦርድ አባል አስተካክል፡' : 'Edit Board Member:'} ${isAmMode ? m.nameAm || m.nameEng : m.nameEng}`,
               `
-                ${renderImageUploadInput('image', 'Executive Photo', m.image, [
+                ${renderImageUploadInput('image', isAmMode ? 'የመሪው ፎቶ' : 'Executive Photo', m.image, [
                   { label: 'Placeholder Silhouette', value: '/images/board/board_placeholder.jpg' },
                   { label: 'Current Photo', value: m.image },
                 ])}
-                <div class="grid grid-cols-2 gap-3">
-                  <div>
-                    <label class="block text-xs font-bold text-slate-700 mb-1">Full Name (ENG) *</label>
-                    <input name="nameEng" required value="${escapeHtml(m.nameEng)}" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-xs" />
-                  </div>
-                  <div>
-                    <label class="block text-xs font-bold text-slate-700 mb-1">ሙሉ ስም (አማርኛ) *</label>
-                    <input name="nameAm" required value="${escapeHtml(m.nameAm)}" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-xs" />
-                  </div>
+                <div>
+                  <label class="block text-xs font-bold text-slate-700 mb-1">${isAmMode ? 'ሙሉ ስም (አማርኛ) *' : 'Full Name (ENG) *'}</label>
+                  <input name="boardName" required value="${escapeHtml(isAmMode ? m.nameAm || m.nameEng : m.nameEng || m.nameAm)}" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-xs" />
                 </div>
                 <div class="grid grid-cols-2 gap-3">
                   <div>
-                    <label class="block text-xs font-bold text-slate-700 mb-1">Role Title (ENG) *</label>
-                    <input name="roleEng" required value="${escapeHtml(m.roleEng)}" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-xs" />
+                    <label class="block text-xs font-bold text-slate-700 mb-1">${isAmMode ? 'የሥራ ድርሻ (አማርኛ) *' : 'Role Title (ENG) *'}</label>
+                    <input name="boardRole" required value="${escapeHtml(isAmMode ? m.roleAm || m.roleEng : m.roleEng || m.roleAm)}" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-xs" />
                   </div>
                   <div>
-                    <label class="block text-xs font-bold text-slate-700 mb-1">የሥራ ድርሻ (አማርኛ) *</label>
-                    <input name="roleAm" required value="${escapeHtml(m.roleAm)}" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-xs" />
-                  </div>
-                </div>
-                <div class="grid grid-cols-2 gap-3">
-                  <div>
-                    <label class="block text-xs font-bold text-slate-700 mb-1">Badge (ENG)</label>
-                    <input name="roleBadgeEng" value="${escapeHtml(m.roleBadgeEng)}" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-xs" />
-                  </div>
-                  <div>
-                    <label class="block text-xs font-bold text-slate-700 mb-1">ባጅ (አማርኛ)</label>
-                    <input name="roleBadgeAm" value="${escapeHtml(m.roleBadgeAm)}" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-xs" />
+                    <label class="block text-xs font-bold text-slate-700 mb-1">${isAmMode ? 'ባጅ (አማርኛ)' : 'Badge (ENG)'}</label>
+                    <input name="boardBadge" value="${escapeHtml(isAmMode ? m.roleBadgeAm || m.roleBadgeEng : m.roleBadgeEng || m.roleBadgeAm)}" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-xs" />
                   </div>
                 </div>
                 <div>
-                  <label class="block text-xs font-bold text-slate-700 mb-1">Biography (ENG)</label>
-                  <textarea name="descEng" rows="3" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-xs">${escapeHtml(m.descEng)}</textarea>
-                </div>
-                <div>
-                  <label class="block text-xs font-bold text-slate-700 mb-1">የግለሰቡ መግለጫ (አማርኛ)</label>
-                  <textarea name="descAm" rows="3" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-xs">${escapeHtml(m.descAm)}</textarea>
+                  <label class="block text-xs font-bold text-slate-700 mb-1">${isAmMode ? 'የግለሰቡ መግለጫ (አማርኛ)' : 'Biography (ENG)'}</label>
+                  <textarea name="boardDesc" rows="3" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-xs">${escapeHtml(isAmMode ? m.descAm || m.descEng : m.descEng || m.descAm)}</textarea>
                 </div>
               `,
               async (fd) => {
+                const nameVal = String(fd.get('boardName') || '').trim();
+                const roleVal = String(fd.get('boardRole') || '').trim();
+                const badgeVal = String(fd.get('boardBadge') || '').trim();
+                const descVal = String(fd.get('boardDesc') || '').trim();
+                const [nPair, rPair, bPair, dPair] = await translateMissingCounterparts(
+                  [
+                    { eng: isAmMode ? '' : nameVal, am: isAmMode ? nameVal : '' },
+                    { eng: isAmMode ? '' : roleVal, am: isAmMode ? roleVal : '' },
+                    { eng: isAmMode ? '' : badgeVal, am: isAmMode ? badgeVal : '' },
+                    { eng: isAmMode ? '' : descVal, am: isAmMode ? descVal : '' },
+                  ],
+                  activeLang
+                );
                 adminStore.updateBoardMember(m.bioKey, {
-                  nameEng: String(fd.get('nameEng') || '').trim(),
-                  nameAm: String(fd.get('nameAm') || '').trim(),
-                  roleEng: String(fd.get('roleEng') || '').trim(),
-                  roleAm: String(fd.get('roleAm') || '').trim(),
-                  roleBadgeEng: String(fd.get('roleBadgeEng') || '').trim(),
-                  roleBadgeAm: String(fd.get('roleBadgeAm') || '').trim(),
-                  descEng: String(fd.get('descEng') || '').trim(),
-                  descAm: String(fd.get('descAm') || '').trim(),
+                  nameEng: nPair.eng,
+                  nameAm: nPair.am,
+                  roleEng: rPair.eng,
+                  roleAm: rPair.am,
+                  roleBadgeEng: bPair.eng,
+                  roleBadgeAm: bPair.am,
+                  descEng: dPair.eng,
+                  descAm: dPair.am,
                   image: String(fd.get('image') || m.image),
                 });
-                showToast('Board Member updated successfully');
+                showToast(isAmMode ? 'የቦርድ አባሉ ተሻሽሏል' : 'Board Member updated successfully');
                 draw();
               }
             );
@@ -3492,20 +3591,30 @@ export async function mountCmsAdmin(root: HTMLElement, onAuth: () => void) {
             const secId = btn.dataset.secId as any;
             const sec = aboutSections.find((s) => s.id === secId);
             if (!sec) return;
-            const fields = renderBilingualModalTabs(
-              `<div><label class="block text-xs font-semibold mb-1">Section Title (English)</label><input name="labelEng" required value="${escapeHtml(sec.labelEng)}" class="w-full px-3 py-2 border border-slate-300 rounded-[3px] text-xs" /></div>
-               <div><label class="block text-xs font-semibold mb-1">Content (English)</label>${renderRichTextToolbar('bodyEng')}<textarea name="bodyEng" rows="5" required class="w-full px-3 py-2 border border-slate-300 rounded-[3px] text-xs">${escapeHtml(sec.bodyEng)}</textarea></div>`,
-              `<div><label class="block text-xs font-semibold mb-1">ርዕስ (አማርኛ)</label><input name="labelAm" required value="${escapeHtml(sec.labelAm)}" class="w-full px-3 py-2 border border-slate-300 rounded-[3px] text-xs" /></div>
-               <div><label class="block text-xs font-semibold mb-1">ይዘት (አማርኛ)</label>${renderRichTextToolbar('bodyAm')}<textarea name="bodyAm" rows="5" required class="w-full px-3 py-2 border border-slate-300 rounded-[3px] text-xs">${escapeHtml(sec.bodyAm)}</textarea></div>`
-            );
-            openModal(`Edit About Section: ${sec.labelEng}`, fields, async (fd) => {
+            const activeLang = getCurrentLang();
+            const isAmMode = activeLang === 'አማ';
+            const fields = isAmMode
+              ? `<div><label class="block text-xs font-semibold mb-1">ርዕስ (አማርኛ)</label><input name="secLabel" required value="${escapeHtml(sec.labelAm || sec.labelEng)}" class="w-full px-3 py-2 border border-slate-300 rounded-[3px] text-xs" /></div>
+                 <div><label class="block text-xs font-semibold mb-1">ይዘት (አማርኛ)</label>${renderRichTextToolbar('secBody')}<textarea name="secBody" rows="5" required class="w-full px-3 py-2 border border-slate-300 rounded-[3px] text-xs">${escapeHtml(sec.bodyAm || sec.bodyEng)}</textarea></div>`
+              : `<div><label class="block text-xs font-semibold mb-1">Section Title (English)</label><input name="secLabel" required value="${escapeHtml(sec.labelEng || sec.labelAm)}" class="w-full px-3 py-2 border border-slate-300 rounded-[3px] text-xs" /></div>
+                 <div><label class="block text-xs font-semibold mb-1">Content (English)</label>${renderRichTextToolbar('secBody')}<textarea name="secBody" rows="5" required class="w-full px-3 py-2 border border-slate-300 rounded-[3px] text-xs">${escapeHtml(sec.bodyEng || sec.bodyAm)}</textarea></div>`;
+            openModal(`${isAmMode ? 'ስለ እኛ ክፍል አስተካክል፡' : 'Edit About Section:'} ${isAmMode ? sec.labelAm || sec.labelEng : sec.labelEng}`, fields, async (fd) => {
+              const labelVal = String(fd.get('secLabel') || '').trim();
+              const bodyVal = String(fd.get('secBody') || '').trim();
+              const [lPair, bPair] = await translateMissingCounterparts(
+                [
+                  { eng: isAmMode ? '' : labelVal, am: isAmMode ? labelVal : '' },
+                  { eng: isAmMode ? '' : bodyVal, am: isAmMode ? bodyVal : '' },
+                ],
+                activeLang
+              );
               adminStore.updateAboutSection(sec.id, {
-                labelEng: String(fd.get('labelEng') || '').trim(),
-                labelAm: String(fd.get('labelAm') || '').trim(),
-                bodyEng: String(fd.get('bodyEng') || '').trim(),
-                bodyAm: String(fd.get('bodyAm') || '').trim(),
+                labelEng: lPair.eng,
+                labelAm: lPair.am,
+                bodyEng: bPair.eng,
+                bodyAm: bPair.am,
               });
-              showToast('About page section updated');
+              showToast(isAmMode ? 'የስለ እኛ ክፍል ተሻሽሏል' : 'About page section updated');
               draw();
             });
           });
@@ -3569,35 +3678,25 @@ export async function mountCmsAdmin(root: HTMLElement, onAuth: () => void) {
           <div class="bg-white border border-slate-200 rounded-xl p-5 space-y-4">
             <h3 class="font-bold text-slate-900 text-sm">Organization Details</h3>
 
-            <div class="grid sm:grid-cols-2 gap-3">
+            ${(() => {
+              const isAmContact = getCurrentLang() === 'አማ';
+              return `
+            <div class="space-y-3">
               <div>
-                <label class="block text-xs font-semibold text-slate-800 mb-1">Name (English)</label>
-                <input name="federationNameEng" value="${escapeHtml(
-                  content.federationNameEng
+                <label class="block text-xs font-semibold text-slate-800 mb-1">${isAmContact ? 'የድርጅቱ ስም (አማርኛ)' : 'Name (English)'}</label>
+                <input name="federationName" required value="${escapeHtml(
+                  isAmContact ? content.federationNameAm || content.federationNameEng : content.federationNameEng || content.federationNameAm
                 )}" class="w-full px-3.5 py-2 bg-white border border-slate-300 rounded-xl text-xs text-slate-900 focus:outline-none focus:border-primary-600" />
               </div>
 
               <div>
-                <label class="block text-xs font-semibold text-slate-800 mb-1">Name (Amharic)</label>
-                <input name="federationNameAm" value="${escapeHtml(
-                  content.federationNameAm
+                <label class="block text-xs font-semibold text-slate-800 mb-1">${isAmContact ? 'የሕግ አዋጅ ማጣቀሻ (አማርኛ)' : 'Proclamation Reference (English)'}</label>
+                <input name="proclamationText" value="${escapeHtml(
+                  isAmContact ? content.proclamationTextAm || content.proclamationTextEng : content.proclamationTextEng || content.proclamationTextAm
                 )}" class="w-full px-3.5 py-2 bg-white border border-slate-300 rounded-xl text-xs text-slate-900 focus:outline-none focus:border-primary-600" />
               </div>
-
-              <div class="sm:col-span-2">
-                <label class="block text-xs font-semibold text-slate-800 mb-1">Proclamation Reference (English)</label>
-                <input name="proclamationTextEng" value="${escapeHtml(
-                  content.proclamationTextEng
-                )}" class="w-full px-3.5 py-2 bg-white border border-slate-300 rounded-xl text-xs text-slate-900 focus:outline-none focus:border-primary-600" />
-              </div>
-
-              <div class="sm:col-span-2">
-                <label class="block text-xs font-semibold text-slate-800 mb-1">Proclamation Reference (Amharic)</label>
-                <input name="proclamationTextAm" value="${escapeHtml(
-                  content.proclamationTextAm
-                )}" class="w-full px-3.5 py-2 bg-white border border-slate-300 rounded-xl text-xs text-slate-900 focus:outline-none focus:border-primary-600" />
-              </div>
-            </div>
+            </div>`;
+            })()}
           </div>
 
           <!-- Contact Information -->
@@ -3680,12 +3779,13 @@ export async function mountCmsAdmin(root: HTMLElement, onAuth: () => void) {
 
       initImageUploaders(workspace, showToast);
 
-      workspace.querySelector('#contact-edit-form')?.addEventListener('submit', (e) => {
+      workspace.querySelector('#contact-edit-form')?.addEventListener('submit', async (e) => {
         e.preventDefault();
         const cForm = e.currentTarget as HTMLFormElement;
+        const activeLang = getCurrentLang();
+        const isAmMode = activeLang === 'አማ';
         const okContact = validateFormRules(cForm, [
-          { name: 'federationNameEng', label: 'Federation Name (English)', required: true, minLength: 3 },
-          { name: 'federationNameAm', label: 'Federation Name (Amharic)', required: true, minLength: 3 },
+          { name: 'federationName', label: isAmMode ? 'የድርጅቱ ስም' : 'Federation Name', required: true, minLength: 3 },
           { name: 'contactEmail', label: 'Official Email', required: true, type: 'email' },
           { name: 'contactPhone', label: 'Official Phone', required: true, type: 'phone' },
           { name: 'contactAddress', label: 'Headquarters Address', required: true, minLength: 5 },
@@ -3700,11 +3800,20 @@ export async function mountCmsAdmin(root: HTMLElement, onAuth: () => void) {
           showToast('Please verify email, phone, and URL fields.');
           return;
         }
+        const nameVal = String(fd.get('federationName') || '').trim();
+        const procVal = String(fd.get('proclamationText') || '').trim();
+        const [nPair, pPair] = await translateMissingCounterparts(
+          [
+            { eng: isAmMode ? '' : nameVal, am: isAmMode ? nameVal : '' },
+            { eng: isAmMode ? '' : procVal, am: isAmMode ? procVal : '' },
+          ],
+          activeLang
+        );
         const settings: ContentSettings = {
-          federationNameEng: String(fd.get('federationNameEng')).trim(),
-          federationNameAm: String(fd.get('federationNameAm')).trim(),
-          proclamationTextEng: String(fd.get('proclamationTextEng')).trim(),
-          proclamationTextAm: String(fd.get('proclamationTextAm')).trim(),
+          federationNameEng: nPair.eng,
+          federationNameAm: nPair.am,
+          proclamationTextEng: pPair.eng,
+          proclamationTextAm: pPair.am,
           statMembers: content.statMembers,
           statAssociations: content.statAssociations,
           statUnions: content.statUnions,
@@ -4751,6 +4860,7 @@ export async function mountCmsAdmin(root: HTMLElement, onAuth: () => void) {
         const key = el.getAttribute('data-i18n');
         if (key && dict[key]) el.textContent = dict[key];
       });
+      void translateElementTree(root, lang);
     };
 
     const langSelect = root.querySelector<HTMLSelectElement>('#admin-lang-select');

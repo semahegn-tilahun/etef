@@ -8,6 +8,8 @@
 // - Page Contents & Proclamations
 // - System & Activity Logs
 
+import { resolvePartnerWebsite } from "./partnersData";
+
 export interface HeroItem {
   id: string; // 'home' | 'about' | 'news' | 'vacancies' | 'partners' | 'faq' | 'contact'
   pageName: string;
@@ -110,12 +112,16 @@ export interface NewsItem {
 export interface PartnerItem {
   id: string;
   name: string;
+  nameAm?: string;
   sector: string;
+  sectorAm?: string;
   tier: string;
+  tierAm?: string;
   logo: string;
   websiteUrl?: string;
   sortOrder?: number;
   description: string;
+  descriptionAm?: string;
   since: string;
   accordType: string;
   status?: "Published" | "Draft";
@@ -644,10 +650,15 @@ export const defaultPartners: PartnerItem[] = [
   {
     id: "motl",
     name: "Ministry of Transport and Logistics",
+    nameAm: "የትራንስፖርትና ሎጂስቲክስ ሚኒስቴር",
     sector: "Federal Regulatory Authority",
+    sectorAm: "የፌዴራል ተቆጣጣሪ ባለሥልጣን",
     tier: "Strategic Partner",
+    tierAm: "ስትራቴጂካዊ አጋር",
     logo: "/images/partner_mot.png",
+    websiteUrl: "https://motl.gov.et",
     description: "The federal executive ministry responsible for formulating national transport policy, regulatory governance, and transport infrastructure standards.",
+    descriptionAm: "ብሔራዊ የትራንስፖርት ፖሊሲን፣ የቁጥጥር አስተዳደርንና የመሠረተ ልማት ደረጃዎችን የሚመራ የፌዴራል አስፈፃሚ አካል።",
     since: "2018",
     accordType: "Statutory Accord",
     status: "Published"
@@ -655,10 +666,15 @@ export const defaultPartners: PartnerItem[] = [
   {
     id: "era",
     name: "Ethiopian Roads Administration (ERA)",
+    nameAm: "የኢትዮጵያ መንገዶች አስተዳደር (ኢመአ)",
     sector: "Expressway & Highway Authority",
+    sectorAm: "የፈጣን መንገዶች አስተዳደር",
     tier: "Strategic Partner",
+    tierAm: "ስትራቴጂካዊ አጋር",
     logo: "/images/partner_era.png",
+    websiteUrl: "https://www.era.gov.et",
     description: "Collaborating on expressway network maintenance, freight weighbridge compliance standards, and road safety enforcement nationwide.",
+    descriptionAm: "በሀገር አቀፍ የሀይዌይ አውታር ጥገና፣ የክብደት መቆጣጠሪያ ጣቢያዎች አሰራርና የመንገድ ደህንነት ላይ በቅርበት ይሰራል::",
     since: "2018",
     accordType: "Infrastructure Accord",
     status: "Published"
@@ -666,10 +682,15 @@ export const defaultPartners: PartnerItem[] = [
   {
     id: "cbe",
     name: "Commercial Bank of Ethiopia",
+    nameAm: "የኢትዮጵያ ንግድ ባንክ",
     sector: "Financial & Fleet Credit",
+    sectorAm: "የፋይናንስ እና የተሽከርካሪ ብድር",
     tier: "Commercial Partner",
+    tierAm: "የንግድ አጋር",
     logo: "/images/sponsors/partner_cbe.png",
+    websiteUrl: "https://combanketh.et",
     description: "Priority letters of credit, fuel voucher systems, and commercial vehicle leasing facilities.",
+    descriptionAm: "ቅድሚያ የሚሰጣቸው የብድር ደብዳቤዎች፣ የነዳጅ ቫውቸር ሥርዓቶች እና የንግድ ተሽከርካሪ ሊዝ አገልግሎቶች።",
     since: "2018",
     accordType: "Financial Accord",
     status: "Published"
@@ -677,10 +698,15 @@ export const defaultPartners: PartnerItem[] = [
   {
     id: "esl",
     name: "Ethiopian Shipping and Logistics",
+    nameAm: "የኢትዮጵያ የባህር ትራንስፖርትና ሎጂስቲክስ",
     sector: "Multimodal & Maritime Corridor",
+    sectorAm: "መልቲሞዳል እና የባህር ትራንስፖርት ኮሪደር",
     tier: "Commercial Partner",
+    tierAm: "የንግድ አጋር",
     logo: "/images/sponsors/partner_esl.png",
+    websiteUrl: "https://www.eslse.et",
     description: "Dry port container turnaround coordination and multimodal transport integration.",
+    descriptionAm: "የደረቅ ወደብ ኮንቴይነር እንቅስቃሴ ቅንጅት እና የመልቲሞዳል ትራንስፖርት ውህደት።",
     since: "2018",
     accordType: "Logistics Accord",
     status: "Published"
@@ -1929,8 +1955,13 @@ export const adminStore = {
         }
         const heroH1 = document.querySelector<HTMLElement>("main > section:first-child h1");
         if (heroH1) {
-          const customTitle = isAm ? (hero.titleAm || "") : hero.title;
+          const customTitle = isAm ? (hero.titleAm || hero.title || "") : hero.title;
           if (customTitle) heroH1.textContent = customTitle;
+        }
+        const heroSubtitle = document.querySelector<HTMLElement>("main > section:first-child p, #hero-subtitle");
+        if (heroSubtitle) {
+          const customSub = isAm ? (hero.subtitleAm || hero.subtitle || "") : hero.subtitle;
+          if (customSub) heroSubtitle.textContent = customSub;
         }
       }
     }
@@ -2143,19 +2174,41 @@ export const adminStore = {
       const partnerGrid = document.querySelector<HTMLElement>("#strategic-partners .grid");
       const activePartners = this.getPartners().filter(p => p.status !== "Draft");
       if (partnerGrid && activePartners.length > 0) {
-        partnerGrid.innerHTML = activePartners.map(p => `
+        partnerGrid.innerHTML = activePartners.map(p => {
+          const pName = isAm ? (p.nameAm || p.name) : p.name;
+          const pDesc = isAm ? (p.descriptionAm || p.description) : p.description;
+          const pTier = isAm ? (p.tierAm || p.tier) : p.tier;
+          const pSector = isAm ? (p.sectorAm || p.sector) : p.sector;
+          const extUrl = resolvePartnerWebsite(p.name, p.logo, p.websiteUrl);
+          return `
           <div class="bg-white rounded-[3px] border border-slate-200/90 p-6 flex flex-col sm:flex-row items-center sm:items-start gap-5 hover:shadow-md transition">
-            <div class="w-20 h-20 shrink-0 bg-white shadow-xs rounded-[3px] border border-slate-100 flex items-center justify-center p-2.5">
-              <img src="${p.logo || "/images/etef_logo.png"}" alt="${p.name}" class="max-w-full max-h-full object-contain" />
-            </div>
+            ${
+              extUrl
+                ? `<a href="${extUrl}" target="_blank" rel="noopener noreferrer" data-external-partner="true" data-partner-name="${pName}" class="w-20 h-20 shrink-0 bg-white shadow-xs rounded-[3px] border border-slate-100 hover:border-[#00158a] flex items-center justify-center p-2.5 transition" title="${pName}">
+                     <img src="${p.logo || "/images/etef_logo.png"}" alt="${pName}" class="max-w-full max-h-full object-contain pointer-events-none" />
+                   </a>`
+                : `<div class="w-20 h-20 shrink-0 bg-white shadow-xs rounded-[3px] border border-slate-100 flex items-center justify-center p-2.5">
+                     <img src="${p.logo || "/images/etef_logo.png"}" alt="${pName}" class="max-w-full max-h-full object-contain" />
+                   </div>`
+            }
             <div class="text-center sm:text-left">
-              <span class="inline-block text-[10px] font-bold uppercase text-[#00158a] mb-0.5">${p.tier} • ${p.since}</span>
-              <h3 class="text-base font-bold text-slate-900 mb-1">${p.name}</h3>
-              <p class="text-xs text-slate-600 mb-2 leading-relaxed font-normal">${p.description}</p>
-              <span class="inline-block px-2 py-0.5 bg-blue-50 text-[#00158a] text-[10px] font-bold rounded-[3px]">${p.sector}</span>
+              <span class="inline-block text-[10px] font-bold uppercase text-[#00158a] mb-0.5">${pTier} • ${p.since}</span>
+              <h3 class="text-base font-bold text-slate-900 mb-1">${pName}</h3>
+              <p class="text-xs text-slate-600 mb-2 leading-relaxed font-normal">${pDesc}</p>
+              <div class="flex flex-wrap items-center justify-center sm:justify-start gap-2.5">
+                <span class="inline-block px-2 py-0.5 bg-blue-50 text-[#00158a] text-[10px] font-bold rounded-[3px]">${pSector}</span>
+                ${
+                  extUrl
+                    ? `<a href="${extUrl}" target="_blank" rel="noopener noreferrer" data-external-partner="true" data-partner-name="${pName}" class="text-[#00158a] text-xs font-bold inline-flex items-center gap-1 hover:underline">
+                         <span>${isAm ? "ይፋዊ ድረ-ገጽን ይጎብኙ" : "Visit Website"}</span>
+                         <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i>
+                       </a>`
+                    : ""
+                }
+              </div>
             </div>
-          </div>
-        `).join("");
+          </div>`;
+        }).join("");
       }
     }
 
@@ -2283,6 +2336,9 @@ export const adminStore = {
           </a>
         `).join("");
       }
+    }
+    if (typeof window !== "undefined") {
+      window.dispatchEvent(new CustomEvent("etef:public-hydrated"));
     }
   }
 };

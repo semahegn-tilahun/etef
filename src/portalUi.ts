@@ -564,3 +564,94 @@ export function installAuthPageLeaveGuard(opts: {
     window.removeEventListener("beforeunload", onBeforeUnload);
   };
 }
+
+export function openExternalRedirectModal(opts: {
+  url: string;
+  partnerName?: string;
+  isAm?: boolean;
+}): void {
+  const { url, partnerName, isAm = false } = opts;
+  if (!/^https?:\/\//i.test(url)) return;
+  document.getElementById("etef-external-redirect-modal")?.remove();
+
+  const overlay = document.createElement("div");
+  overlay.id = "etef-external-redirect-modal";
+  overlay.className =
+    "fixed inset-0 z-[100040] bg-slate-900/65 backdrop-blur-xs flex items-center justify-center p-4";
+  overlay.setAttribute("role", "dialog");
+  overlay.setAttribute("aria-modal", "true");
+
+  const card = document.createElement("div");
+  card.className =
+    "bg-white border border-slate-200 rounded-[3px] shadow-2xl w-full max-w-md overflow-hidden";
+
+  const header = document.createElement("div");
+  header.className = "px-5 py-3.5 bg-[#00158a] text-white flex items-center justify-between gap-3";
+  header.innerHTML = `
+    <div class="flex items-center gap-2.5 min-w-0">
+      <span class="w-7 h-7 rounded-[3px] bg-white/15 text-blue-200 flex items-center justify-center shrink-0">
+        <i class="fa-solid fa-arrow-up-right-from-square text-xs"></i>
+      </span>
+      <h3 class="text-sm font-bold truncate"></h3>
+    </div>
+    <button type="button" data-ext-close class="w-7 h-7 rounded-[3px] bg-white/10 hover:bg-white/20 text-white flex items-center justify-center border-0 cursor-pointer shrink-0" aria-label="${isAm ? "ዝጋ" : "Close"}">
+      <i class="fa-solid fa-xmark text-xs"></i>
+    </button>
+  `;
+  header.querySelector("h3")!.textContent = isAm ? "ከኢትራአፌ ድረ-ገጽ እየወጡ ነው" : "Leaving ETEF Website";
+
+  const body = document.createElement("div");
+  body.className = "p-5 space-y-3 text-xs text-slate-700 leading-relaxed";
+  const msgP = document.createElement("p");
+  const targetLabel = partnerName || url;
+  msgP.textContent = isAm
+    ? `የኢትዮጵያ ትራንስፖርት አሠሪዎች ፌዴሬሽን (ኢትራአፌ) ድረ-ገጽን ለቀው ወደ "${targetLabel}" የውጭ ድረ-ገጽ ሊሄዱ ነው። በአዲስ መስኮት ለመቀጠል እርግጠኛ ነዎት?`
+    : `You are about to leave the Ethiopian Transport Employers' Federation (ETEF) website and navigate to the official external website of ${targetLabel}.`;
+
+  const urlBox = document.createElement("div");
+  urlBox.className =
+    "px-3 py-2 rounded-[3px] bg-slate-50 border border-slate-200 font-mono text-[11px] text-[#00158a] break-all";
+  urlBox.textContent = url;
+
+  body.appendChild(msgP);
+  body.appendChild(urlBox);
+
+  const footer = document.createElement("div");
+  footer.className = "px-5 py-3.5 bg-slate-50 border-t border-slate-200 flex items-center justify-end gap-2";
+  footer.innerHTML = `
+    <button type="button" data-ext-close class="px-3.5 py-2 rounded-[3px] border border-slate-300 bg-white hover:bg-slate-100 text-slate-700 text-xs font-bold cursor-pointer"></button>
+    <button type="button" data-ext-continue class="px-4 py-2 rounded-[3px] bg-[#00158a] hover:bg-[#00116e] text-white text-xs font-bold cursor-pointer inline-flex items-center gap-1.5"></button>
+  `;
+  footer.querySelector("[data-ext-close]")!.textContent = isAm ? "እዚህ ይቆዩ" : "Stay on ETEF";
+  footer.querySelector("[data-ext-continue]")!.innerHTML = `<span>${
+    isAm ? "ወደ ውጭ ድረ-ገጽ ቀጥል" : "Continue to Website"
+  }</span> <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i>`;
+
+  card.appendChild(header);
+  card.appendChild(body);
+  card.appendChild(footer);
+  overlay.appendChild(card);
+  document.body.appendChild(overlay);
+
+  const releaseLock = acquireModalLock(overlay);
+  const close = () => {
+    releaseLock();
+    overlay.remove();
+  };
+
+  overlay.querySelectorAll("[data-ext-close]").forEach((el) => {
+    el.addEventListener("click", close);
+  });
+  overlay.addEventListener("click", (e) => {
+    if (e.target === overlay) {
+      showFlashToast(
+        isAm ? "እባክዎ ለመቀጠል ወይም ለመቆየት አዝራሮቹን ይጠቀሙ።" : "Choose Continue to Website or Stay on ETEF to close.",
+        "info"
+      );
+    }
+  });
+  overlay.querySelector("[data-ext-continue]")?.addEventListener("click", () => {
+    close();
+    window.open(url, "_blank", "noopener,noreferrer");
+  });
+}

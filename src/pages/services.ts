@@ -1,5 +1,6 @@
 import { renderNavbar, renderFooter, renderMobileToc } from "../layout";
 import type { Lang } from "../i18n";
+import { resolvePartnerWebsite } from "../partnersData";
 
 export interface ServiceDetailItem {
   id: string;
@@ -557,12 +558,13 @@ export function renderServiceDetail(lang: Lang, service: ServiceDetailItem): str
                     .map(
                       (pass) => `
                     <div class="flex items-center gap-6 sm:gap-8 shrink-0" ${pass === 1 ? 'aria-hidden="true"' : ""}>
-                      ${PARTNERS_LIST.map(
-                        (p) => `
-                        <a href="/partners" class="etef-hover-card shrink-0 bg-white border border-slate-200/80 rounded-[3px] px-3 sm:px-4 py-2 flex items-center justify-center" title="${p.name}">
+                      ${PARTNERS_LIST.map((p) => {
+                        const extUrl = resolvePartnerWebsite(p.name, p.logo);
+                        return `
+                        <a href="${extUrl || "/partners"}" ${extUrl ? `target="_blank" rel="noopener noreferrer" data-external-partner="true" data-partner-name="${p.name}"` : ""} class="etef-hover-card shrink-0 bg-white border border-slate-200/80 rounded-[3px] px-3 sm:px-4 py-2 flex items-center justify-center" title="${p.name}">
                           <img src="${p.logo}" alt="${p.name}" class="h-10 sm:h-12 object-contain shrink-0 pointer-events-none select-none" />
-                        </a>`
-                      ).join("")}
+                        </a>`;
+                      }).join("")}
                     </div>`
                     )
                     .join("")}

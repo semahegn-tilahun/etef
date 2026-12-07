@@ -6,15 +6,19 @@ const LANG_KEY = "etef_lang";
 let listeners: ((lang: Lang) => void)[] = [];
 
 export function getCurrentLang(): Lang {
+  let resolved: Lang = "አማ";
   try {
     const saved = localStorage.getItem(LANG_KEY);
     if (saved === "አማ" || saved === "ENG") {
-      return saved;
+      resolved = saved;
     }
   } catch {
-    // fallback
+    // fallback to Amharic default
   }
-  return "ENG";
+  if (typeof document !== "undefined") {
+    document.documentElement.lang = resolved === "አማ" ? "am" : "en";
+  }
+  return resolved;
 }
 
 export function setCurrentLang(lang: Lang): void {
@@ -22,6 +26,9 @@ export function setCurrentLang(lang: Lang): void {
     localStorage.setItem(LANG_KEY, lang);
   } catch {
     // ignore
+  }
+  if (typeof document !== "undefined") {
+    document.documentElement.lang = lang === "አማ" ? "am" : "en";
   }
   listeners.forEach((fn) => fn(lang));
 }
