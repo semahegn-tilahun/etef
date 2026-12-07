@@ -364,14 +364,14 @@ function renderEligibilityStep(container: HTMLElement, isAm: boolean) {
                 : "If you prefer not to create an online account, you can download the physical form, print it, and submit it manually to our Addis Ababa headquarters."}
             </p>
             <div class="pt-1.5 flex flex-wrap items-center gap-3">
-              <a href="/download-status?file=%2Fdownloads%2F%E1%89%85%E1%8C%BD.docx&title=ETEF%20Membership%20Registration%20Form%20(%E1%8B%A8%E1%8A%A0%E1%89%A3%E1%88%8D%E1%8A%80%E1%89%85%20%E1%88%98%E1%88%99%E1%8B%8B%20%E1%89%85%E1%89%BD)&format=DOCX&size=614%20KB&category=Membership%20Forms" class="text-xs font-bold text-[#00158a] hover:underline inline-flex items-center gap-1.5 no-underline">
+              <a href="/download-status?file=%2Fdownloads%2FETEF_Membership_Registration_Form.docx&filename=ETEF-Membership-Registration-Form.docx&title=ETEF%20Membership%20Registration%20Form&format=DOCX&size=600%20KB&category=Membership%20Forms" class="text-xs font-bold text-[#00158a] hover:underline inline-flex items-center gap-1.5 no-underline">
                 <i class="fa-solid fa-file-word text-blue-700"></i>
-                <span>${isAm ? "የማመልከቻ ቅጹን አውርድ (ቅጽ.docx)" : "Download Form (ቅጽ.docx)"}</span>
+                <span>${isAm ? "የማመልከቻ ቅጹን አውርድ (form.docx)" : "Download Form (form.docx)"}</span>
               </a>
               <span class="text-slate-300">|</span>
-              <a href="/download-status?file=%2FETEF-Membership-Form.pdf&title=ETEF%20Membership%20Application%20Form&format=PDF&size=2.6%20KB&category=Membership%20Forms" class="text-xs font-bold text-slate-700 hover:underline inline-flex items-center gap-1.5 no-underline">
+              <a href="/download-status?file=%2FETEF-Membership-Form.pdf&filename=ETEF-Membership-Form.pdf&title=ETEF%20Membership%20Application%20Form&format=PDF&size=1.1%20MB&category=Membership%20Forms" class="text-xs font-bold text-slate-700 hover:underline inline-flex items-center gap-1.5 no-underline">
                 <i class="fa-solid fa-file-pdf text-red-600"></i>
-                <span>${isAm ? "የማመልከቻ ቅጹን በፒዲኤፍ አውርድ" : "Download PDF Form"}</span>
+                <span>${isAm ? "የማመልከቻ ቅጹን በፒዲኤፍ አውርድ (form.pdf)" : "Download Form (form.pdf)"}</span>
               </a>
             </div>
           </div>

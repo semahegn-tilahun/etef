@@ -118,7 +118,7 @@ export async function renderFormalMemberDashboard(opts: {
       category: isAm ? "ቅጽ" : "Registration",
       format: "DOCX",
       size: "480 KB",
-      href: "/download-status?file=%2Fdocuments%2FETEF_Membership_Form.docx&title=ETEF%20Membership%20Registration%20Form&category=Registration&size=480%20KB&format=DOCX",
+      href: "/download-status?file=%2Fdownloads%2FETEF_Membership_Registration_Form.docx&filename=ETEF-Membership-Registration-Form.docx&title=ETEF%20Membership%20Registration%20Form&category=Registration&size=600%20KB&format=DOCX",
     },
     {
       id: "doc-safety",

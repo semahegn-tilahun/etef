@@ -379,11 +379,11 @@ export function renderDocuments(lang: Lang): string {
                     </p>
                   </div>
                   <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 w-full sm:w-auto shrink-0">
-                    <a href="/download-status?file=%2Fdownloads%2F%E1%89%85%E1%8C%BD.docx&title=ETEF%20Membership%20Registration%20Form%20(%E1%8B%A8%E1%8A%A0%E1%89%A3%E1%88%8D%E1%8A%80%E1%89%85%20%E1%88%98%E1%88%99%E1%8B%8B%20%E1%89%85%E1%89%BD)&format=DOCX&size=613%20KB&category=Membership%20Forms" class="inline-flex items-center justify-center gap-2 bg-[#00158a] hover:bg-[#00116e] text-white text-xs font-bold px-4 py-2.5 rounded-lg shadow-xs transition no-underline">
+                    <a href="/download-status?file=%2Fdownloads%2FETEF_Membership_Registration_Form.docx&filename=ETEF-Membership-Registration-Form.docx&title=ETEF%20Membership%20Registration%20Form&format=DOCX&size=600%20KB&category=Membership%20Forms" class="inline-flex items-center justify-center gap-2 bg-[#00158a] hover:bg-[#00116e] text-white text-xs font-bold px-4 py-2.5 rounded-lg shadow-xs transition no-underline">
                       <i class="fa-solid fa-file-word"></i>
                       <span>${isAm ? "ቅጹን ያውርዱ (.docx)" : "Download Form (.docx)"}</span>
                     </a>
-                    <a href="/download-status?file=%2FETEF-Membership-Form.pdf&title=ETEF%20Membership%20Application%20Form&format=PDF&size=1.0%20MB&category=Membership%20Forms" class="inline-flex items-center justify-center gap-2 bg-red-600 hover:bg-red-700 text-white text-xs font-bold px-4 py-2.5 rounded-lg shadow-xs transition no-underline">
+                    <a href="/download-status?file=%2FETEF-Membership-Form.pdf&filename=ETEF-Membership-Form.pdf&title=ETEF%20Membership%20Application%20Form&format=PDF&size=1.1%20MB&category=Membership%20Forms" class="inline-flex items-center justify-center gap-2 bg-red-600 hover:bg-red-700 text-white text-xs font-bold px-4 py-2.5 rounded-lg shadow-xs transition no-underline">
                       <i class="fa-solid fa-file-pdf"></i>
                       <span>${isAm ? "ቅጹን በፒዲኤፍ ያውርዱ" : "Download Form (PDF)"}</span>
                     </a>

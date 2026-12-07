@@ -376,6 +376,7 @@ function initDownloadStatus(root: HTMLElement, lang: Lang) {
   const isAm = lang === "አማ";
   const params = new URLSearchParams(window.location.search);
   const fileUrl = params.get("file") || "/documents/Labor_Proclamation_1156_2019.pdf";
+  const downloadFilename = params.get("filename") || fileUrl.split("/").pop() || "ETEF_Document.pdf";
   const docTitle = params.get("title") || (isAm ? "የኢትዮጵያ የሥራ አዋጅ ቁጥር 1156/2011" : "Labor Proclamation No. 1156/2019");
   const category = params.get("category") || (isAm ? "ይፋዊ የሕግ ማዕቀፍ" : "Statutory Framework");
   const size = params.get("size") || "3.2 MB";
@@ -415,8 +416,48 @@ function initDownloadStatus(root: HTMLElement, lang: Lang) {
   const manualBtn = root.querySelector<HTMLAnchorElement>("#dl-manual-btn");
   if (manualBtn) {
     manualBtn.href = fileUrl;
-    manualBtn.download = fileUrl.split("/").pop() || "ETEF_Document.pdf";
+    manualBtn.download = downloadFilename;
   }
+
+  const triggerVerifiedDownload = async () => {
+    const fallbackUrl =
+      format === "DOCX" || format === "DOC"
+        ? "/downloads/ETEF_Membership_Registration_Form.docx"
+        : "/ETEF-Membership-Form.pdf";
+    const candidates = [fileUrl, ...(fileUrl !== fallbackUrl ? [fallbackUrl] : [])];
+
+    for (const candidateUrl of candidates) {
+      try {
+        const res = await fetch(candidateUrl, { cache: "no-store" });
+        const contentType = (res.headers.get("content-type") || "").toLowerCase();
+        if (res.ok && !contentType.includes("text/html")) {
+          const blob = await res.blob();
+          const objectUrl = URL.createObjectURL(blob);
+          if (manualBtn) {
+            manualBtn.href = candidateUrl;
+            manualBtn.download = downloadFilename;
+          }
+          const triggerLink = document.createElement("a");
+          triggerLink.href = objectUrl;
+          triggerLink.download = downloadFilename;
+          document.body.appendChild(triggerLink);
+          triggerLink.click();
+          document.body.removeChild(triggerLink);
+          window.setTimeout(() => URL.revokeObjectURL(objectUrl), 15000);
+          return;
+        }
+      } catch {
+        // try next candidate
+      }
+    }
+
+    const triggerLink = document.createElement("a");
+    triggerLink.href = fileUrl;
+    triggerLink.download = downloadFilename;
+    document.body.appendChild(triggerLink);
+    triggerLink.click();
+    document.body.removeChild(triggerLink);
+  };
 
   // Animation Elements
   const progressBar = root.querySelector<HTMLElement>("#dl-progress-bar");
@@ -449,13 +490,8 @@ function initDownloadStatus(root: HTMLElement, lang: Lang) {
     if (step3Icon) step3Icon.className = "fa-solid fa-circle-check text-emerald-600";
     if (successBanner) successBanner.classList.remove("hidden");
 
-    // Trigger genuine browser download
-    const triggerLink = document.createElement("a");
-    triggerLink.href = fileUrl;
-    triggerLink.download = fileUrl.split("/").pop() || "ETEF_Document.pdf";
-    document.body.appendChild(triggerLink);
-    triggerLink.click();
-    document.body.removeChild(triggerLink);
+    // Trigger genuine browser download (verifying non-HTML response so SPA rewrites never produce index.html)
+    void triggerVerifiedDownload();
   }, 1100);
 }
 

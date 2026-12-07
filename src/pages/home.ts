@@ -31,43 +31,47 @@ export function renderHome(lang: Lang): string {
             .join("")}
         </div>
 
-        <!-- Left Translucent Blue Cover (Compact small bold card on mobile, Figma full size on desktop) -->
+        <!-- Left Translucent Blue Cover + Fixed Right CTA Buttons -->
         <div class="relative z-10 w-full pb-2.5 sm:pb-5">
-          <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 w-full">
-            <div class="relative max-w-[295px] sm:max-w-[600px] lg:max-w-[640px] py-2.5 sm:py-6">
+          <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 w-full flex items-end justify-between gap-3 sm:gap-6">
+            <div class="relative flex-1 min-w-0 max-w-[220px] sm:max-w-[540px] lg:max-w-[640px] py-2.5 sm:py-6">
               <!-- Translucent Sloped Blue Polygon Background (Figma exact node 1331:356) -->
               <div class="absolute inset-y-0 pointer-events-none transition-opacity duration-500"
                    style="left: -100vw; right: 0; clip-path: polygon(0 0, calc(100% - 65px) 0, 100% 48.3%, 100% 100%, 0 100%); background: linear-gradient(90deg, rgba(0, 21, 138, 0.56) 0%, rgba(0, 21, 138, 0.52) 100%);"></div>
 
-              <!-- Rotating Foreground Text & CTA Buttons inside Cover Card -->
+              <!-- Rotating Foreground Text ONLY inside Cover Card (Click text -> redirect to exact page, underline on hover) -->
               <div id="home-hero-card-stack" class="relative z-10 pr-8 sm:pr-20">
                 ${slides
                   .map(
                     (slide, idx) => `
                 <div class="home-hero-card-slide transition-all duration-700 ease-out ${idx === 0 ? "opacity-100 translate-y-0 relative" : "opacity-0 translate-y-2 pointer-events-none absolute inset-0"}" data-slide-index="${idx}">
-                  <span class="inline-block text-[10px] sm:text-[13px] font-medium text-white/95 mb-0.5 sm:mb-1.5">
-                    ${escapeAttr(slide.badge)}
-                  </span>
-                  <h1 class="text-sm sm:text-[27px] lg:text-[31px] font-bold text-white tracking-[-0.015em] leading-[1.15] sm:leading-[1.2] mb-2 sm:mb-4 max-w-[240px] sm:max-w-[460px] line-clamp-3">
-                    ${escapeAttr(slide.title)}
-                  </h1>
-                  ${
-                    slide.subtitle
-                      ? `<p class="hidden sm:block text-xs sm:text-[13px] text-white/90 leading-relaxed mb-4 max-w-[440px] line-clamp-2">${escapeAttr(slide.subtitle)}</p>`
-                      : ""
-                  }
-                  <div class="flex flex-wrap items-center gap-2 sm:gap-6 pt-0.5 sm:pt-1">
-                    <a href="${escapeAttr(slide.primaryCtaHref)}" class="bg-[#00158a] hover:bg-[#0020b8] text-white font-bold text-[10.5px] sm:text-sm min-w-[88px] sm:min-w-[145px] h-[30px] sm:h-[40px] px-3 sm:px-6 rounded-[3px] shadow-sm transition no-underline inline-flex items-center justify-center">
-                      ${escapeAttr(slide.primaryCtaLabel)}
-                    </a>
-                    <a href="${escapeAttr(slide.secondaryCtaHref)}" class="border-[1.5px] border-white bg-transparent hover:bg-white hover:text-[#00158a] text-white font-bold text-[10.5px] sm:text-sm min-w-[108px] sm:min-w-[168px] h-[30px] sm:h-[40px] px-3 sm:px-6 rounded-[3px] transition no-underline inline-flex items-center justify-center">
-                      ${escapeAttr(slide.secondaryCtaLabel)}
-                    </a>
-                  </div>
+                  <a href="${escapeAttr(slide.targetHref || slide.primaryCtaHref)}" class="group/hero-text inline-flex flex-col items-start text-white no-underline cursor-pointer">
+                    <span class="inline-block text-[10px] sm:text-[13px] font-medium text-white/95 mb-0.5 sm:mb-1.5 group-hover/hero-text:underline decoration-white/90 decoration-1 underline-offset-2">
+                      ${escapeAttr(slide.badge)}
+                    </span>
+                    <h1 class="text-sm sm:text-[27px] lg:text-[31px] font-bold text-white tracking-[-0.015em] leading-[1.15] sm:leading-[1.2] mb-1 sm:mb-2 max-w-[205px] sm:max-w-[460px] line-clamp-3 group-hover/hero-text:underline decoration-white decoration-2 underline-offset-4">
+                      ${escapeAttr(slide.title)}
+                    </h1>
+                    ${
+                      slide.subtitle
+                        ? `<p class="hidden sm:block text-xs sm:text-[13px] text-white/90 leading-relaxed max-w-[440px] line-clamp-2 group-hover/hero-text:underline decoration-white/85 decoration-1 underline-offset-4">${escapeAttr(slide.subtitle)}</p>`
+                        : ""
+                    }
+                  </a>
                 </div>`
                   )
                   .join("")}
               </div>
+            </div>
+
+            <!-- Fixed Right-Side Hero CTA Buttons ("Join Now" & "Explorer About Us") -->
+            <div id="home-hero-fixed-actions" class="relative z-20 shrink-0 flex flex-col items-stretch gap-2 sm:gap-3.5 mb-5 sm:mb-16 lg:mb-20 mr-0 sm:mr-6 lg:mr-14">
+              <a href="/signup" class="bg-[#00158a] hover:bg-[#0020b8] text-white font-bold text-[10.5px] sm:text-sm min-w-[106px] sm:min-w-[180px] h-[30px] sm:h-[42px] px-3 sm:px-6 rounded-[3px] shadow-md transition no-underline inline-flex items-center justify-center whitespace-nowrap">
+                ${isAm ? "አሁን ይቀላቀሉ" : "Join Now"}
+              </a>
+              <a href="/about" class="border-[1.5px] border-white bg-slate-900/25 backdrop-blur-[2px] hover:bg-white hover:text-[#00158a] text-white font-bold text-[10.5px] sm:text-sm min-w-[106px] sm:min-w-[180px] h-[30px] sm:h-[42px] px-3 sm:px-6 rounded-[3px] shadow-sm transition no-underline inline-flex items-center justify-center whitespace-nowrap">
+                ${isAm ? "ስለ እኛ ይወቁ" : "Explorer About Us"}
+              </a>
             </div>
           </div>
         </div>

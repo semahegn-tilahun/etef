@@ -52,6 +52,7 @@ export interface HomeHeroSlide {
   badge: string;
   title: string;
   subtitle?: string;
+  targetHref: string;
   mediaType: "image" | "video";
   image: string;
   videoUrl?: string;
@@ -1075,8 +1076,8 @@ export const defaultDocuments: DocumentItem[] = [
     titleEng: "Official ETEF Membership Registration Form",
     titleAm: "ይፋዊ የኢትራአፌ የአባልነት መመዝገቢያ ቅጽ",
     category: "Membership Rules",
-    fileUrl: "/public/ETEF-Membership-Form.pdf",
-    size: "1.4 MB",
+    fileUrl: "/ETEF-Membership-Form.pdf",
+    size: "1.1 MB",
     format: "PDF",
     publishDate: "2026-01-15",
     sortOrder: 2,
@@ -1307,6 +1308,7 @@ export const adminStore = {
       badge: mainBadge,
       title: mainTitle,
       subtitle: mainSubtitle,
+      targetHref: "/about",
       mediaType: homeHero.mediaType === "video" && homeHero.videoUrl ? "video" : "image",
       image: mainImage,
       videoUrl: homeHero.videoUrl || "",
@@ -1325,6 +1327,7 @@ export const adminStore = {
         badge: isAm ? `አዲስ ዜና • ${latestNews.publishDate}` : `Latest News • ${latestNews.publishDate}`,
         title: latestNews.title,
         subtitle: latestNews.content,
+        targetHref: "/news",
         mediaType: "image",
         image: latestNews.image || "/images/news_conference.jpg",
         primaryCtaLabel: isAm ? "ዜናውን ያንብቡ" : "Read Latest News",
@@ -1343,6 +1346,7 @@ export const adminStore = {
         badge: isAm ? `የሥራ ማስታወቂያ • ${latestVacancy.type}` : `Job Vacancy • ${latestVacancy.type}`,
         title: latestVacancy.title,
         subtitle: `${latestVacancy.station} — ${isAm ? "የማመልከቻ ቀነ-ገደብ፦ " : "Deadline: "}${latestVacancy.deadline}`,
+        targetHref: "/vacancies",
         mediaType: "image",
         image: "/images/vacancy_hero_career.jpg",
         primaryCtaLabel: isAm ? "አሁን ያመልክቱ" : "Apply Now",
@@ -1364,6 +1368,7 @@ export const adminStore = {
         badge: isAm ? promo.badgeAm : promo.badgeEng,
         title: isAm ? promo.titleAm : promo.titleEng,
         subtitle: isAm ? promo.subtitleAm : promo.subtitleEng,
+        targetHref: promo.ctaHref || "/membership",
         mediaType: promo.mediaType === "video" && promo.videoUrl ? "video" : "image",
         image: promo.image || "/images/about_hero_fleet.jpg",
         videoUrl: promo.videoUrl || "",
