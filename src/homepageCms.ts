@@ -15,7 +15,14 @@ import {
 } from './adminStore';
 import { getCurrentLang, setCurrentLang, type Lang } from './i18n';
 import { isValidEmail, isValidPhone, isValidUrlOrPath, validateFormRules } from './formValidation';
-import { showFlashToast, openLeaveAuthConfirmModal, installAuthPageLeaveGuard, type FlashToastType } from './portalUi';
+import {
+  showFlashToast,
+  openLeaveAuthConfirmModal,
+  installAuthPageLeaveGuard,
+  acquireModalLock,
+  requestModalCloseWithGuard,
+  type FlashToastType,
+} from './portalUi';
 import {
   renderForgotPasswordScreen,
   renderResetPasswordScreen,
@@ -853,12 +860,12 @@ export const adminCmsMarkup = `
   </div>
 
   <!-- Universal Modal Container -->
-  <div id="admin-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/40 backdrop-blur-xs p-4 overflow-y-auto">
-    <div class="bg-white rounded-[3px] shadow-xl border border-slate-200 w-full max-w-2xl overflow-hidden my-6">
+  <div id="admin-modal" class="fixed inset-0 z-[100000] hidden items-center justify-center bg-slate-900/55 backdrop-blur-xs p-4 overflow-y-auto" role="dialog" aria-modal="true">
+    <div class="bg-white rounded-[3px] shadow-2xl border border-slate-200 w-full max-w-2xl overflow-hidden my-6">
       
-      <div class="px-5 py-3.5 border-b border-slate-200 flex items-center justify-between bg-slate-50">
-        <h3 id="admin-modal-title" class="font-bold text-slate-900 text-sm sm:text-base">Edit Item</h3>
-        <button id="admin-modal-close" class="text-slate-400 hover:text-slate-700 w-8 h-8 rounded-[3px] flex items-center justify-center cursor-pointer transition-colors">
+      <div class="px-5 py-3.5 bg-[#00158a] text-white flex items-center justify-between gap-3">
+        <h3 id="admin-modal-title" class="font-bold text-white text-sm sm:text-base truncate">Edit Item</h3>
+        <button type="button" id="admin-modal-close" class="w-8 h-8 rounded-[3px] bg-white/10 hover:bg-white/20 text-white flex items-center justify-center cursor-pointer border-0 transition-colors shrink-0" aria-label="Close modal">
           <i class="fa-solid fa-xmark text-sm"></i>
         </button>
       </div>
@@ -869,7 +876,7 @@ export const adminCmsMarkup = `
         <div id="admin-modal-error" class="text-rose-700 text-xs font-semibold min-h-[1rem]"></div>
 
         <div class="pt-4 border-t border-slate-200 flex items-center justify-end gap-2.5">
-          <button type="button" id="admin-modal-cancel" class="px-4 py-2 rounded-[3px] border border-slate-300 text-slate-700 hover:bg-slate-50 font-semibold text-xs cursor-pointer transition-colors">
+          <button type="button" id="admin-modal-cancel" class="px-4 py-2 rounded-[3px] border border-slate-300 text-slate-700 hover:bg-slate-50 font-semibold text-xs cursor-pointer transition-colors bg-white">
             Cancel
           </button>
           <button type="submit" id="admin-modal-submit" class="px-5 py-2 rounded-[3px] bg-[#00158a] hover:bg-[#00116e] text-white font-bold text-xs cursor-pointer shadow-xs transition-colors flex items-center gap-1.5">
@@ -882,27 +889,27 @@ export const adminCmsMarkup = `
   </div>
 
   <!-- Dedicated Full Document Viewer Modal (ቅጽ.doc) -->
-  <div id="admin-doc-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-xs p-4 overflow-y-auto">
-    <div class="bg-white rounded-3xl shadow-2xl border border-slate-200 w-full max-w-4xl overflow-hidden my-6">
-      <div class="px-6 py-4 bg-[#0b63c5] text-white flex items-center justify-between">
-        <div class="flex items-center gap-2.5">
-          <i class="fa-solid fa-file-shield text-lg text-blue-200"></i>
-          <div>
-            <h3 id="admin-doc-modal-title" class="font-extrabold text-sm sm:text-base text-white">Membership Registration Document (ቅጽ.doc)</h3>
+  <div id="admin-doc-modal" class="fixed inset-0 z-[100000] hidden items-center justify-center bg-slate-900/60 backdrop-blur-xs p-4 overflow-y-auto" role="dialog" aria-modal="true">
+    <div class="bg-white rounded-[3px] shadow-2xl border border-slate-200 w-full max-w-4xl overflow-hidden my-6">
+      <div class="px-6 py-4 bg-[#00158a] text-white flex items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <i class="fa-solid fa-file-shield text-lg text-blue-200 shrink-0"></i>
+          <div class="min-w-0">
+            <h3 id="admin-doc-modal-title" class="font-extrabold text-sm sm:text-base text-white truncate">Membership Registration Document (ቅጽ.doc)</h3>
             <span id="admin-doc-modal-sub" class="text-[11px] text-blue-100 font-mono">Reference: ETEF-2026</span>
           </div>
         </div>
-        <button id="admin-doc-modal-close" class="text-white/80 hover:text-white w-8 h-8 rounded-lg flex items-center justify-center cursor-pointer transition-colors">
+        <button type="button" id="admin-doc-modal-close" class="w-8 h-8 rounded-[3px] bg-white/10 hover:bg-white/20 text-white flex items-center justify-center cursor-pointer border-0 transition-colors shrink-0" aria-label="Close document modal">
           <i class="fa-solid fa-xmark text-base"></i>
         </button>
       </div>
-      <div id="admin-doc-modal-body" class="p-6 sm:p-8 space-y-6 max-h-[75vh] overflow-y-auto text-slate-800 text-xs"></div>
+      <div id="admin-doc-modal-body" class="p-6 sm:p-8 space-y-5 max-h-[75vh] overflow-y-auto text-slate-800 text-xs"></div>
       <div id="admin-doc-modal-actions" class="px-6 py-4 bg-slate-50 border-t border-slate-200 flex flex-wrap items-center justify-between gap-3"></div>
     </div>
   </div>
 
   <!-- Toast Floating Notification -->
-  <div id="admin-toast" class="fixed bottom-5 right-5 z-50 hidden items-center gap-2 px-4 py-3 rounded-xl bg-slate-900 text-white text-xs font-medium shadow-lg border border-slate-800 transition-all">
+  <div id="admin-toast" class="fixed bottom-5 right-5 z-50 hidden items-center gap-2 px-4 py-3 rounded-[3px] bg-slate-900 text-white text-xs font-medium shadow-lg border border-slate-800 transition-all">
     <span id="admin-toast-icon" class="text-primary-400 text-sm"><i class="fa-solid fa-check"></i></span>
     <span id="admin-toast-msg">Saved successfully</span>
   </div>
@@ -1008,9 +1015,45 @@ export async function mountCmsAdmin(root: HTMLElement, onAuth: () => void) {
     root.innerHTML = adminCmsMarkup;
 
     const p = window.location.pathname.toLowerCase();
+    const initialSearch = new URLSearchParams(window.location.search);
+    const initialTabParam = initialSearch.get('tab');
     let activeCategory =
       initialCat ||
+      initialTabParam ||
       (p.startsWith('/admin/profile') || p.startsWith('/admin/settings/profile') ? 'profile' : 'dashboard');
+    let selectedApplicationId: string | null = initialSearch.get('app');
+    let navSeq = 0;
+
+    let cachedApplications: any[] | null = null;
+    let cachedDirectoryMembers: Array<{ id: string; name: string; sector: string; region: string; fleetCount: string; status: 'Active' | 'Suspended'; joinedDate: string; reference: string }> | null = null;
+    let cachedAuditLogs: Array<{ timestamp: string; action: string; category: string; target: string; operator: string }> | null = null;
+    let cachedDashboardMetrics = {
+      approvedMembers: 0,
+      pendingApps: 0,
+      unreadInquiries: adminStore.getInquiries().filter((i) => i.status === 'New').length,
+    };
+
+    const syncCachedApplicationMetrics = (apps: any[]) => {
+      cachedApplications = apps;
+      cachedDashboardMetrics.approvedMembers = apps.filter((a: any) =>
+        ['approved', 'active'].includes(String(a.status || '').toLowerCase())
+      ).length;
+      cachedDashboardMetrics.pendingApps = apps.filter((a: any) =>
+        ['pending', 'submitted', ''].includes(String(a.status || '').toLowerCase())
+      ).length;
+    };
+
+    const mapDirectoryMember = (m: any) => ({
+      id: String(m.id),
+      name: String(m.organization_name || 'Unnamed organization'),
+      sector: String(m.transport_sector || m.organization_type || 'Transport'),
+      region: [m.city, m.region].filter(Boolean).map(String).join(', ') || 'Ethiopia',
+      fleetCount: `${Number(m.vehicle_count || 0)} vehicles • ${Number(m.member_count || 0)} members`,
+      status: (String(m.directory_status || 'ACTIVE').toUpperCase() === 'SUSPENDED' ? 'Suspended' : 'Active') as 'Active' | 'Suspended',
+      joinedDate: m.submitted_at ? new Date(m.submitted_at).toLocaleDateString() : '',
+      reference: String(m.reference || ''),
+    });
+
     const workspace = root.querySelector<HTMLElement>('#admin-workspace-content')!;
     const topBarTitle = root.querySelector<HTMLElement>('#top-bar-title')!;
     const modal = root.querySelector<HTMLElement>('#admin-modal')!;
@@ -1037,25 +1080,49 @@ export async function mountCmsAdmin(root: HTMLElement, onAuth: () => void) {
     const docModalBody = root.querySelector<HTMLElement>('#admin-doc-modal-body')!;
     const docModalActions = root.querySelector<HTMLElement>('#admin-doc-modal-actions')!;
 
+    let releaseDocLock: (() => void) | null = null;
     const closeDocModal = () => {
       if (docModal) {
         docModal.classList.add('hidden');
         docModal.classList.remove('flex');
       }
+      releaseDocLock?.();
+      releaseDocLock = null;
     };
 
     root.querySelector('#admin-doc-modal-close')?.addEventListener('click', closeDocModal);
     docModal?.addEventListener('click', (e) => {
-      if (e.target === docModal) closeDocModal();
+      if (e.target === docModal) {
+        showToast('Use the Close button (×) to close this document view.', 'info');
+      }
     });
 
     let onModalSubmit: ((fd: FormData) => Promise<void>) | null = null;
+    let isModalCompleted = false;
+    let releaseAdminModalLock: (() => void) | null = null;
 
-    const closeModal = () => {
+    const forceCloseModal = () => {
       modal.classList.add('hidden');
       modal.classList.remove('flex');
       if (modalError) modalError.textContent = '';
       onModalSubmit = null;
+      isModalCompleted = false;
+      releaseAdminModalLock?.();
+      releaseAdminModalLock = null;
+    };
+
+    const closeModal = () => {
+      if (isModalCompleted || !onModalSubmit) {
+        forceCloseModal();
+        return;
+      }
+      requestModalCloseWithGuard({
+        isAm: getCurrentLang() === 'አማ',
+        title: 'Action Not Completed',
+        message:
+          'You have not saved your changes inside this editor yet. Closing now will discard unsaved work. Tick the agreement box below to discard and close, or continue editing.',
+        onConfirmClose: forceCloseModal,
+      });
     };
 
     const openModal = (title: string, fieldsHtml: string, onSubmit: (fd: FormData) => Promise<void>) => {
@@ -1066,14 +1133,18 @@ export async function mountCmsAdmin(root: HTMLElement, onAuth: () => void) {
       wireBilingualAndRichText(modalFields);
       if (modalError) modalError.textContent = '';
       onModalSubmit = onSubmit;
+      isModalCompleted = false;
       modal.classList.remove('hidden');
       modal.classList.add('flex');
+      releaseAdminModalLock = acquireModalLock(modal);
     };
 
     root.querySelector('#admin-modal-close')?.addEventListener('click', closeModal);
     root.querySelector('#admin-modal-cancel')?.addEventListener('click', closeModal);
     modal.addEventListener('click', (e) => {
-      if (e.target === modal) closeModal();
+      if (e.target === modal) {
+        showToast('Use the Close button (×) or Cancel inside the modal to exit.', 'info');
+      }
     });
 
     modalForm.addEventListener('submit', async (e) => {
@@ -1115,7 +1186,8 @@ export async function mountCmsAdmin(root: HTMLElement, onAuth: () => void) {
       submitBtn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin text-xs"></i> Saving...';
       try {
         await onModalSubmit(new FormData(modalForm));
-        closeModal();
+        isModalCompleted = true;
+        forceCloseModal();
       } catch (err) {
         const msg = (err as Error).message || 'Save failed. Please review your inputs.';
         if (modalError) modalError.textContent = msg;
@@ -1220,221 +1292,249 @@ export async function mountCmsAdmin(root: HTMLElement, onAuth: () => void) {
     };
 
     // ------------------------------------------------------------------------
-    // TAB: DASHBOARD (Unified, Human-Centered, Matching Screenshot 1)
+    // TAB: DASHBOARD (Instant Render + Stale-While-Revalidate)
     // ------------------------------------------------------------------------
-    const renderDashboard = async () => {
+    const renderDashboard = (reqSeq = navSeq) => {
       topBarTitle.textContent = getCurrentLang() === 'አማ' ? 'ዳሽቦርድ' : 'Admin Overview';
-      const services = adminStore.getServices();
-      const news = adminStore.getNews();
-      const vacancies = adminStore.getVacancies();
-      const inquiries = adminStore.getInquiries();
-      const logs = adminStore.getLogs();
 
-      let approvedMembers = 0;
-      let pendingApps = 0;
-      let unreadInquiries = 0;
-      try {
-        const [appRes, inquiryRes] = await Promise.all([
-          api('/admin/applications'),
-          api('/admin/contact-inquiries'),
-        ]);
-        const applications = Array.isArray(appRes.items) ? appRes.items : [];
-        approvedMembers = applications.filter((a: any) => ['approved', 'active'].includes(String(a.status || '').toLowerCase())).length;
-        pendingApps = applications.filter((a: any) => ['pending', 'submitted', ''].includes(String(a.status || '').toLowerCase())).length;
-        const inquiryItems = Array.isArray(inquiryRes.items) ? inquiryRes.items : [];
-        unreadInquiries = inquiryItems.filter((i: any) => String(i.status || '').toUpperCase() === 'NEW').length;
-        adminStore.saveInquiries(inquiryItems.map((i: any) => ({
-          id: String(i.id), fullName: i.full_name, email: i.email, phone: i.phone, subject: i.subject,
-          message: i.message, status: ({ NEW: 'New', READ: 'Read', REPLIED: 'Replied' } as Record<string, 'New' | 'Read' | 'Replied'>)[String(i.status || 'NEW').toUpperCase()] || 'New',
-          submittedAt: i.submitted_at ? new Date(i.submitted_at).toLocaleString() : '', adminNote: i.admin_note || '',
-        })));
-      } catch {
-        // Keep the last known count when the API is temporarily unavailable.
-        unreadInquiries = inquiries.filter((i) => i.status === 'New').length;
-      }
+      const drawDashboard = () => {
+        if (reqSeq !== navSeq || activeCategory !== 'dashboard') return;
+        const services = adminStore.getServices();
+        const news = adminStore.getNews();
+        const vacancies = adminStore.getVacancies();
+        const logs = adminStore.getLogs();
 
-      const publishedNews = news.filter((n) => n.status === 'Published').length;
-      const activeVacancies = vacancies.filter((v) => v.status === 'Active').length;
-      const totalMembers = approvedMembers;
+        const approvedMembers = cachedApplications
+          ? cachedApplications.filter((a: any) => ['approved', 'active'].includes(String(a.status || '').toLowerCase())).length
+          : cachedDashboardMetrics.approvedMembers;
+        const pendingApps = cachedApplications
+          ? cachedApplications.filter((a: any) => ['pending', 'submitted', ''].includes(String(a.status || '').toLowerCase())).length
+          : cachedDashboardMetrics.pendingApps;
+        const unreadInquiries = cachedDashboardMetrics.unreadInquiries;
 
-      const publicPageShortcuts = [
-        { cat: 'home-manager', icon: 'fa-house', title: 'Home Page Manager', sub: 'Hero slides, video, promos & counters', href: '/' },
-        { cat: 'heroes', icon: 'fa-image', title: 'Page Hero Covers', sub: 'Banner images, titles & subtitles (10 pages)', href: '/' },
-        { cat: 'news', icon: 'fa-newspaper', title: 'News & Bulletins', sub: `${news.length} articles • Bilingual rich editor`, href: '/news' },
-        { cat: 'vacancies', icon: 'fa-briefcase', title: 'Job Vacancies', sub: `${activeVacancies} open positions • Deadline control`, href: '/vacancies' },
-        { cat: 'board', icon: 'fa-users', title: 'About & Board Members', sub: `History, vision & ${adminStore.getBoard().length} directors`, href: '/about' },
-        { cat: 'services', icon: 'fa-layer-group', title: 'Services', sub: `${services.length} institutional services & pillars`, href: '/services' },
-        { cat: 'media', icon: 'fa-folder-open', title: 'Documents & Gallery', sub: `${adminStore.getDocuments().length} PDFs • ${adminStore.getGallery().length} media items`, href: '/documents' },
-        { cat: 'partners', icon: 'fa-handshake', title: 'Partners & Sponsors', sub: `${adminStore.getPartners().length} institutional alliances`, href: '/partners' },
-        { cat: 'faqs', icon: 'fa-circle-question', title: 'FAQs', sub: `${adminStore.getFaqs().length} categorized Q&As`, href: '/faq' },
-        { cat: 'memberships', icon: 'fa-id-card', title: 'Memberships', sub: `${pendingApps} pending applications & directory`, href: '/membership' },
-        { cat: 'inquiries', icon: 'fa-inbox', title: 'Contact Inquiries', sub: `${unreadInquiries} unread messages from /contact`, href: '/contact' },
-        { cat: 'contact', icon: 'fa-sliders', title: 'Branding & Site Contacts', sub: 'Logo, phone, email, address & footer', href: '/contact' },
-      ];
+        const publishedNews = news.filter((n) => n.status === 'Published').length;
+        const activeVacancies = vacancies.filter((v) => v.status === 'Active').length;
+        const totalMembers = approvedMembers;
 
-      workspace.innerHTML = `
-        <div class="space-y-5">
-          <!-- Compact Institutional Action Header -->
-          <div class="bg-white border border-slate-200 rounded-[3px] p-4 sm:p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
-            <div>
-              <div class="flex items-center gap-2 mb-0.5">
-                <span class="w-2 h-2 rounded-full bg-[#00158a]"></span>
-                <span class="text-[10px] font-extrabold uppercase tracking-wider text-[#00158a]">Ethiopian Transport Employers' Federation • Secretariat CMS</span>
+        const publicPageShortcuts = [
+          { cat: 'home-manager', icon: 'fa-house', title: 'Home Page Manager', sub: 'Hero slides, video, promos & counters', href: '/' },
+          { cat: 'heroes', icon: 'fa-image', title: 'Page Hero Covers', sub: 'Banner images, titles & subtitles (10 pages)', href: '/' },
+          { cat: 'news', icon: 'fa-newspaper', title: 'News & Bulletins', sub: `${news.length} articles • Bilingual rich editor`, href: '/news' },
+          { cat: 'vacancies', icon: 'fa-briefcase', title: 'Job Vacancies', sub: `${activeVacancies} open positions • Deadline control`, href: '/vacancies' },
+          { cat: 'board', icon: 'fa-users', title: 'About & Board Members', sub: `History, vision & ${adminStore.getBoard().length} directors`, href: '/about' },
+          { cat: 'services', icon: 'fa-layer-group', title: 'Services', sub: `${services.length} institutional services & pillars`, href: '/services' },
+          { cat: 'media', icon: 'fa-folder-open', title: 'Documents & Gallery', sub: `${adminStore.getDocuments().length} PDFs • ${adminStore.getGallery().length} media items`, href: '/documents' },
+          { cat: 'partners', icon: 'fa-handshake', title: 'Partners & Sponsors', sub: `${adminStore.getPartners().length} institutional alliances`, href: '/partners' },
+          { cat: 'faqs', icon: 'fa-circle-question', title: 'FAQs', sub: `${adminStore.getFaqs().length} categorized Q&As`, href: '/faq' },
+          { cat: 'memberships', icon: 'fa-id-card', title: 'Memberships', sub: `${pendingApps} pending applications & directory`, href: '/membership' },
+          { cat: 'inquiries', icon: 'fa-inbox', title: 'Contact Inquiries', sub: `${unreadInquiries} unread messages from /contact`, href: '/contact' },
+          { cat: 'contact', icon: 'fa-sliders', title: 'Branding & Site Contacts', sub: 'Logo, phone, email, address & footer', href: '/contact' },
+        ];
+
+        workspace.innerHTML = `
+          <div class="space-y-5">
+            <!-- Compact Institutional Action Header -->
+            <div class="bg-white border border-slate-200 rounded-[3px] p-4 sm:p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
+              <div>
+                <div class="flex items-center gap-2 mb-0.5">
+                  <span class="w-2 h-2 rounded-full bg-[#00158a]"></span>
+                  <span class="text-[10px] font-extrabold uppercase tracking-wider text-[#00158a]">Ethiopian Transport Employers' Federation • Secretariat CMS</span>
+                </div>
+                <h1 class="text-base sm:text-lg font-extrabold text-slate-900 tracking-tight">
+                  Administration Console
+                </h1>
+                <p class="text-xs text-slate-500 mt-0.5">
+                  1-to-1 institutional management of every public page, bilingual newsroom, job vacancies, memberships, and security settings.
+                </p>
               </div>
-              <h1 class="text-base sm:text-lg font-extrabold text-slate-900 tracking-tight">
-                Administration Console
-              </h1>
-              <p class="text-xs text-slate-500 mt-0.5">
-                1-to-1 institutional management of every public page, bilingual newsroom, job vacancies, memberships, and security settings.
-              </p>
-            </div>
-            <div class="flex flex-wrap items-center gap-2 shrink-0">
-              <button type="button" id="quick-add-news-btn" class="px-3.5 py-2 rounded-[3px] bg-[#00158a] hover:bg-[#00116e] text-white font-bold text-xs cursor-pointer flex items-center gap-1.5">
-                <i class="fa-solid fa-plus text-[10px]"></i>
-                <span>+ New Post</span>
-              </button>
-              <button type="button" id="quick-add-vacancy-btn" class="px-3.5 py-2 rounded-[3px] border border-[#00158a] text-[#00158a] hover:bg-[#eef5fd] bg-white font-bold text-xs cursor-pointer flex items-center gap-1.5">
-                <i class="fa-solid fa-briefcase text-[10px]"></i>
-                <span>+ New Vacancy</span>
-              </button>
-              <button type="button" id="quick-review-apps-btn" class="px-3.5 py-2 rounded-[3px] border border-slate-300 hover:border-[#00158a] text-slate-700 hover:text-[#00158a] bg-white font-bold text-xs cursor-pointer flex items-center gap-1.5">
-                <i class="fa-solid fa-clipboard-check text-[10px]"></i>
-                <span>Review Applications</span>
-              </button>
-            </div>
-          </div>
-
-          <!-- High-Density KPI Strip (2 columns mobile, 5 columns desktop) -->
-          <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5 sm:gap-3">
-            <div class="bg-white border border-slate-200 rounded-[3px] p-3.5 hover:border-[#00158a] transition-colors cursor-pointer group" data-goto="memberships">
-              <div class="text-[11px] font-bold text-slate-500 truncate">Total Members</div>
-              <div class="text-2xl font-extrabold text-slate-900 mt-1">${totalMembers}</div>
-              <div class="mt-1.5 flex items-center justify-between text-[10px] font-bold text-[#00158a]">
-                <span>Approved</span>
-                <i class="fa-solid fa-arrow-right text-[9px] group-hover:translate-x-0.5 transition-transform"></i>
+              <div class="flex flex-wrap items-center gap-2 shrink-0">
+                <button type="button" id="quick-add-news-btn" class="px-3.5 py-2 rounded-[3px] bg-[#00158a] hover:bg-[#00116e] text-white font-bold text-xs cursor-pointer flex items-center gap-1.5">
+                  <i class="fa-solid fa-plus text-[10px]"></i>
+                  <span>+ New Post</span>
+                </button>
+                <button type="button" id="quick-add-vacancy-btn" class="px-3.5 py-2 rounded-[3px] border border-[#00158a] text-[#00158a] hover:bg-[#eef5fd] bg-white font-bold text-xs cursor-pointer flex items-center gap-1.5">
+                  <i class="fa-solid fa-briefcase text-[10px]"></i>
+                  <span>+ New Vacancy</span>
+                </button>
+                <button type="button" id="quick-review-apps-btn" class="px-3.5 py-2 rounded-[3px] border border-slate-300 hover:border-[#00158a] text-slate-700 hover:text-[#00158a] bg-white font-bold text-xs cursor-pointer flex items-center gap-1.5">
+                  <i class="fa-solid fa-clipboard-check text-[10px]"></i>
+                  <span>Review Applications</span>
+                </button>
               </div>
             </div>
 
-            <div class="bg-white border border-slate-200 rounded-[3px] p-3.5 hover:border-[#00158a] transition-colors cursor-pointer group" data-goto="memberships">
-              <div class="text-[11px] font-bold text-slate-500 truncate">Pending Applications</div>
-              <div class="text-2xl font-extrabold text-slate-900 mt-1">${pendingApps}</div>
-              <div class="mt-1.5 flex items-center justify-between text-[10px] font-bold text-amber-700">
-                <span>Needs Review</span>
-                <i class="fa-solid fa-arrow-right text-[9px] group-hover:translate-x-0.5 transition-transform"></i>
+            <!-- High-Density KPI Strip (2 columns mobile, 5 columns desktop) -->
+            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5 sm:gap-3">
+              <div class="bg-white border border-slate-200 rounded-[3px] p-3.5 hover:border-[#00158a] transition-colors cursor-pointer group" data-goto="memberships">
+                <div class="text-[11px] font-bold text-slate-500 truncate">Total Members</div>
+                <div class="text-2xl font-extrabold text-slate-900 mt-1">${totalMembers}</div>
+                <div class="mt-1.5 flex items-center justify-between text-[10px] font-bold text-[#00158a]">
+                  <span>Approved</span>
+                  <i class="fa-solid fa-arrow-right text-[9px] group-hover:translate-x-0.5 transition-transform"></i>
+                </div>
+              </div>
+
+              <div class="bg-white border border-slate-200 rounded-[3px] p-3.5 hover:border-[#00158a] transition-colors cursor-pointer group" data-goto="memberships">
+                <div class="text-[11px] font-bold text-slate-500 truncate">Pending Applications</div>
+                <div class="text-2xl font-extrabold text-slate-900 mt-1">${pendingApps}</div>
+                <div class="mt-1.5 flex items-center justify-between text-[10px] font-bold text-amber-700">
+                  <span>Needs Review</span>
+                  <i class="fa-solid fa-arrow-right text-[9px] group-hover:translate-x-0.5 transition-transform"></i>
+                </div>
+              </div>
+
+              <div class="bg-white border border-slate-200 rounded-[3px] p-3.5 hover:border-[#00158a] transition-colors cursor-pointer group" data-goto="news">
+                <div class="text-[11px] font-bold text-slate-500 truncate">Published News</div>
+                <div class="text-2xl font-extrabold text-slate-900 mt-1">${publishedNews}</div>
+                <div class="mt-1.5 flex items-center justify-between text-[10px] font-bold text-[#00158a]">
+                  <span>Bulletins</span>
+                  <i class="fa-solid fa-arrow-right text-[9px] group-hover:translate-x-0.5 transition-transform"></i>
+                </div>
+              </div>
+
+              <div class="bg-white border border-slate-200 rounded-[3px] p-3.5 hover:border-[#00158a] transition-colors cursor-pointer group" data-goto="vacancies">
+                <div class="text-[11px] font-bold text-slate-500 truncate">Active Vacancies</div>
+                <div class="text-2xl font-extrabold text-slate-900 mt-1">${activeVacancies}</div>
+                <div class="mt-1.5 flex items-center justify-between text-[10px] font-bold text-[#00158a]">
+                  <span>Open Roles</span>
+                  <i class="fa-solid fa-arrow-right text-[9px] group-hover:translate-x-0.5 transition-transform"></i>
+                </div>
+              </div>
+
+              <div class="bg-white border border-slate-200 rounded-[3px] p-3.5 hover:border-[#00158a] transition-colors cursor-pointer group col-span-2 sm:col-span-1" data-goto="inquiries">
+                <div class="text-[11px] font-bold text-slate-500 truncate">Unread Inquiries</div>
+                <div class="text-2xl font-extrabold text-slate-900 mt-1">${unreadInquiries}</div>
+                <div class="mt-1.5 flex items-center justify-between text-[10px] font-bold text-[#00158a]">
+                  <span>Contact Inbox</span>
+                  <i class="fa-solid fa-arrow-right text-[9px] group-hover:translate-x-0.5 transition-transform"></i>
+                </div>
               </div>
             </div>
 
-            <div class="bg-white border border-slate-200 rounded-[3px] p-3.5 hover:border-[#00158a] transition-colors cursor-pointer group" data-goto="news">
-              <div class="text-[11px] font-bold text-slate-500 truncate">Published News</div>
-              <div class="text-2xl font-extrabold text-slate-900 mt-1">${publishedNews}</div>
-              <div class="mt-1.5 flex items-center justify-between text-[10px] font-bold text-[#00158a]">
-                <span>Bulletins</span>
-                <i class="fa-solid fa-arrow-right text-[9px] group-hover:translate-x-0.5 transition-transform"></i>
+            <!-- Public Page Shortcuts (1-to-1 CMS Map) -->
+            <div class="bg-white border border-slate-200 rounded-[3px] p-4 sm:p-5">
+              <div class="flex items-center justify-between mb-3 pb-2 border-b border-slate-100">
+                <div class="text-xs font-extrabold uppercase tracking-wider text-slate-700">Public Page Shortcuts</div>
+                <span class="hidden sm:inline text-[11px] text-slate-500">Edit page content directly or preview the live route</span>
+              </div>
+              <div class="grid grid-cols-2 lg:grid-cols-3 gap-2.5">
+                ${publicPageShortcuts
+                  .map(
+                    (card) => `
+                  <div class="p-3 rounded-[3px] border border-slate-200 hover:border-[#00158a] bg-slate-50/40 hover:bg-white flex items-center justify-between gap-2 transition-colors">
+                    <button type="button" data-goto="${card.cat}" class="flex items-center gap-2.5 text-left cursor-pointer bg-transparent border-none p-0 min-w-0 flex-1">
+                      <div class="w-8 h-8 rounded-[3px] bg-[#eef5fd] text-[#00158a] flex items-center justify-center shrink-0">
+                        <i class="fa-solid ${card.icon} text-xs"></i>
+                      </div>
+                      <span class="min-w-0">
+                        <strong class="block text-xs font-bold text-slate-900 truncate">${escapeHtml(card.title)}</strong>
+                        <span class="block text-[10px] text-slate-500 truncate">${escapeHtml(card.sub)}</span>
+                      </span>
+                    </button>
+                    <a href="${card.href}" target="_blank" rel="noopener noreferrer" title="Preview live page" class="text-[10px] font-bold text-[#00158a] hover:underline shrink-0 px-1.5 py-1 rounded-[3px] hover:bg-[#eef5fd] no-underline">
+                      Preview ↗
+                    </a>
+                  </div>`
+                  )
+                  .join('')}
               </div>
             </div>
 
-            <div class="bg-white border border-slate-200 rounded-[3px] p-3.5 hover:border-[#00158a] transition-colors cursor-pointer group" data-goto="vacancies">
-              <div class="text-[11px] font-bold text-slate-500 truncate">Active Vacancies</div>
-              <div class="text-2xl font-extrabold text-slate-900 mt-1">${activeVacancies}</div>
-              <div class="mt-1.5 flex items-center justify-between text-[10px] font-bold text-[#00158a]">
-                <span>Open Roles</span>
-                <i class="fa-solid fa-arrow-right text-[9px] group-hover:translate-x-0.5 transition-transform"></i>
+            <!-- Compact Recent Activity Log -->
+            <div class="bg-white border border-slate-200 rounded-[3px] overflow-hidden">
+              <div class="px-4 sm:px-5 py-3 border-b border-slate-200 flex items-center justify-between bg-slate-50">
+                <div class="flex items-center gap-2">
+                  <i class="fa-solid fa-clock-rotate-left text-slate-400 text-xs"></i>
+                  <h3 class="font-bold text-slate-900 text-xs uppercase tracking-wider">Recent Activity</h3>
+                </div>
+                <button type="button" data-goto="audit" class="text-xs font-bold text-[#00158a] hover:underline cursor-pointer bg-transparent border-0 p-0">
+                  View All Logs
+                </button>
               </div>
-            </div>
-
-            <div class="bg-white border border-slate-200 rounded-[3px] p-3.5 hover:border-[#00158a] transition-colors cursor-pointer group col-span-2 sm:col-span-1" data-goto="inquiries">
-              <div class="text-[11px] font-bold text-slate-500 truncate">Unread Inquiries</div>
-              <div class="text-2xl font-extrabold text-slate-900 mt-1">${unreadInquiries}</div>
-              <div class="mt-1.5 flex items-center justify-between text-[10px] font-bold text-[#00158a]">
-                <span>Contact Inbox</span>
-                <i class="fa-solid fa-arrow-right text-[9px] group-hover:translate-x-0.5 transition-transform"></i>
-              </div>
-            </div>
-          </div>
-
-          <!-- Public Page Shortcuts (1-to-1 CMS Map) -->
-          <div class="bg-white border border-slate-200 rounded-[3px] p-4 sm:p-5">
-            <div class="flex items-center justify-between mb-3 pb-2 border-b border-slate-100">
-              <div class="text-xs font-extrabold uppercase tracking-wider text-slate-700">Public Page Shortcuts</div>
-              <span class="hidden sm:inline text-[11px] text-slate-500">Edit page content directly or preview the live route</span>
-            </div>
-            <div class="grid grid-cols-2 lg:grid-cols-3 gap-2.5">
-              ${publicPageShortcuts
-                .map(
-                  (card) => `
-                <div class="p-3 rounded-[3px] border border-slate-200 hover:border-[#00158a] bg-slate-50/40 hover:bg-white flex items-center justify-between gap-2 transition-colors">
-                  <button type="button" data-goto="${card.cat}" class="flex items-center gap-2.5 text-left cursor-pointer bg-transparent border-none p-0 min-w-0 flex-1">
-                    <div class="w-8 h-8 rounded-[3px] bg-[#eef5fd] text-[#00158a] flex items-center justify-center shrink-0">
-                      <i class="fa-solid ${card.icon} text-xs"></i>
+              <div class="divide-y divide-slate-100">
+                ${
+                  logs.length
+                    ? logs
+                        .slice(0, 6)
+                        .map(
+                          (l) => `
+                  <div class="px-4 sm:px-5 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-1 text-xs hover:bg-slate-50/70">
+                    <div class="flex items-center gap-2 min-w-0">
+                      <span class="px-1.5 py-0.5 rounded-[3px] text-[10px] font-bold uppercase bg-slate-100 text-slate-700 border border-slate-200 font-mono shrink-0">${escapeHtml(l.action)}</span>
+                      <span class="font-bold text-slate-900 shrink-0">${escapeHtml(l.category)}:</span>
+                      <span class="text-slate-600 truncate">${escapeHtml(l.target)}</span>
                     </div>
-                    <span class="min-w-0">
-                      <strong class="block text-xs font-bold text-slate-900 truncate">${escapeHtml(card.title)}</strong>
-                      <span class="block text-[10px] text-slate-500 truncate">${escapeHtml(card.sub)}</span>
-                    </span>
-                  </button>
-                  <a href="${card.href}" target="_blank" rel="noopener noreferrer" title="Preview live page" class="text-[10px] font-bold text-[#00158a] hover:underline shrink-0 px-1.5 py-1 rounded-[3px] hover:bg-[#eef5fd] no-underline">
-                    Preview ↗
-                  </a>
-                </div>`
-                )
-                .join('')}
-            </div>
-          </div>
-
-          <!-- Compact Recent Activity Log -->
-          <div class="bg-white border border-slate-200 rounded-[3px] overflow-hidden">
-            <div class="px-4 sm:px-5 py-3 border-b border-slate-200 flex items-center justify-between bg-slate-50">
-              <div class="flex items-center gap-2">
-                <i class="fa-solid fa-clock-rotate-left text-slate-400 text-xs"></i>
-                <h3 class="font-bold text-slate-900 text-xs uppercase tracking-wider">Recent Activity</h3>
+                    <span class="text-slate-400 font-mono text-[11px] shrink-0">${escapeHtml(l.timestamp)}</span>
+                  </div>`
+                        )
+                        .join('')
+                    : '<div class="px-5 py-6 text-center text-xs text-slate-400">No activity recorded yet.</div>'
+                }
               </div>
-              <button type="button" data-goto="audit" class="text-xs font-bold text-[#00158a] hover:underline cursor-pointer bg-transparent border-0 p-0">
-                View All Logs
-              </button>
-            </div>
-            <div class="divide-y divide-slate-100">
-              ${
-                logs.length
-                  ? logs
-                      .slice(0, 6)
-                      .map(
-                        (l) => `
-                <div class="px-4 sm:px-5 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-1 text-xs hover:bg-slate-50/70">
-                  <div class="flex items-center gap-2 min-w-0">
-                    <span class="px-1.5 py-0.5 rounded-[3px] text-[10px] font-bold uppercase bg-slate-100 text-slate-700 border border-slate-200 font-mono shrink-0">${escapeHtml(l.action)}</span>
-                    <span class="font-bold text-slate-900 shrink-0">${escapeHtml(l.category)}:</span>
-                    <span class="text-slate-600 truncate">${escapeHtml(l.target)}</span>
-                  </div>
-                  <span class="text-slate-400 font-mono text-[11px] shrink-0">${escapeHtml(l.timestamp)}</span>
-                </div>`
-                      )
-                      .join('')
-                  : '<div class="px-5 py-6 text-center text-xs text-slate-400">No activity recorded yet.</div>'
-              }
             </div>
           </div>
-        </div>
-      `;
+        `;
 
-      workspace.querySelectorAll('[data-goto]').forEach((el) => {
-        el.addEventListener('click', () => {
-          const target = (el as HTMLElement).dataset.goto;
-          if (target) switchCategory(target);
+        workspace.querySelectorAll('[data-goto]').forEach((el) => {
+          el.addEventListener('click', () => {
+            const target = (el as HTMLElement).dataset.goto;
+            if (target) switchCategory(target);
+          });
         });
-      });
 
-      workspace.querySelector('#quick-add-news-btn')?.addEventListener('click', () => {
-        switchCategory('news');
-        setTimeout(() => (workspace.querySelector('#btn-add-news') as HTMLElement)?.click(), 80);
-      });
-      workspace.querySelector('#quick-add-vacancy-btn')?.addEventListener('click', () => {
-        switchCategory('vacancies');
-        setTimeout(() => (workspace.querySelector('#btn-add-vacancy') as HTMLElement)?.click(), 80);
-      });
-      workspace.querySelector('#quick-review-apps-btn')?.addEventListener('click', () => {
-        state.membershipTab = 'applications';
-        switchCategory('memberships');
-      });
+        workspace.querySelector('#quick-add-news-btn')?.addEventListener('click', () => {
+          switchCategory('news');
+          setTimeout(() => (workspace.querySelector('#btn-add-news') as HTMLElement)?.click(), 80);
+        });
+        workspace.querySelector('#quick-add-vacancy-btn')?.addEventListener('click', () => {
+          switchCategory('vacancies');
+          setTimeout(() => (workspace.querySelector('#btn-add-vacancy') as HTMLElement)?.click(), 80);
+        });
+        workspace.querySelector('#quick-review-apps-btn')?.addEventListener('click', () => {
+          state.membershipTab = 'applications';
+          switchCategory('memberships');
+        });
+      };
+
+      // Instant 0ms render from cache
+      drawDashboard();
+
+      // Background refresh without blocking navigation
+      void Promise.allSettled([api('/admin/applications'), api('/admin/contact-inquiries')]).then(
+        ([appSettled, inqSettled]) => {
+          let changed = false;
+          if (appSettled.status === 'fulfilled' && Array.isArray(appSettled.value?.items)) {
+            syncCachedApplicationMetrics(appSettled.value.items);
+            changed = true;
+          }
+          if (inqSettled.status === 'fulfilled' && Array.isArray(inqSettled.value?.items)) {
+            const inquiryItems = inqSettled.value.items;
+            cachedDashboardMetrics.unreadInquiries = inquiryItems.filter(
+              (i: any) => String(i.status || '').toUpperCase() === 'NEW'
+            ).length;
+            adminStore.saveInquiries(
+              inquiryItems.map((i: any) => ({
+                id: String(i.id),
+                fullName: i.full_name,
+                email: i.email,
+                phone: i.phone,
+                subject: i.subject,
+                message: i.message,
+                status:
+                  ({ NEW: 'New', READ: 'Read', REPLIED: 'Replied' } as Record<string, 'New' | 'Read' | 'Replied'>)[
+                    String(i.status || 'NEW').toUpperCase()
+                  ] || 'New',
+                submittedAt: i.submitted_at ? new Date(i.submitted_at).toLocaleString() : '',
+                adminNote: i.admin_note || '',
+              }))
+            );
+            changed = true;
+          }
+          if (changed && reqSeq === navSeq && activeCategory === 'dashboard') {
+            drawDashboard();
+          }
+        }
+      );
     };
 
     // ------------------------------------------------------------------------
@@ -2711,7 +2811,16 @@ export async function mountCmsAdmin(root: HTMLElement, onAuth: () => void) {
           <div class="grid sm:grid-cols-3 gap-3 pt-2 border-t border-slate-100">
             <div>
               <label class="block text-xs font-semibold text-slate-800 mb-1">Category</label>
-              <input name="category" required value="${escapeHtml(existing?.category || 'Institutional')}" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-[3px] text-xs text-slate-900 focus:outline-none focus:border-[#00158a]" />
+              <select name="category" required class="w-full px-3 py-2 bg-white border border-slate-300 rounded-[3px] text-xs text-slate-900 focus:outline-none focus:border-[#00158a]">
+                ${(() => {
+                  const canonical = ['Membership & Dues', 'Advocacy & Policy', 'Partnership & Policy', 'Training and Network', 'Others'];
+                  const current = existing?.category?.trim();
+                  const opts = current && !canonical.includes(current) ? [current, ...canonical] : canonical;
+                  return opts
+                    .map((cat) => `<option value="${escapeHtml(cat)}" ${(current || 'Membership & Dues') === cat ? 'selected' : ''}>${escapeHtml(cat)}</option>`)
+                    .join('');
+                })()}
+              </select>
             </div>
             <div>
               <label class="block text-xs font-semibold text-slate-800 mb-1">Order</label>
@@ -3615,742 +3724,877 @@ export async function mountCmsAdmin(root: HTMLElement, onAuth: () => void) {
     };
 
     // ------------------------------------------------------------------------
-    // TAB: MEMBERSHIPS & SUBMITTED APPLICATIONS (ቅጽ.doc)
+    // TAB: MEMBERSHIPS, DEDICATED APPLICANT DOCUMENT PAGE & DIRECTORY
     // ------------------------------------------------------------------------
-    const openApplicationDocModal = (app: any) => {
-      if (!docModal || !docModalBody || !docModalActions) return;
-
-      const fd = app.form_data || {};
-      const gm = fd.generalManager || { name: app.general_manager_name, phone: app.general_manager_phone, altPhone: '', email: app.general_manager_email };
-      const rep = fd.representative || { name: app.federation_representative_name, phone: app.federation_representative_phone, altPhone: '', email: '' };
-      const board: Array<{ index: string; name: string; role: string; phone: string }> = fd.boardMembers || [];
-      const sectors = fd.sectors || [app.transport_sector || 'Commercial Transport'];
-
-      docModalTitle.textContent = `Official Registration Document • ${app.organization_name}`;
-      docModalSub.textContent = `Reference: ${app.reference || 'ETEF-2026'} | Submitted: ${new Date(app.submitted_at).toLocaleDateString()}`;
-
-      // Status indicator badge
-      const statusBadge = app.status === 'APPROVED'
-        ? '<span class="px-3 py-1 rounded-full text-xs font-extrabold uppercase bg-emerald-600 text-white">APPROVED • Official Member</span>'
-        : app.status === 'REVIEW'
-        ? '<span class="px-3 py-1 rounded-full text-xs font-extrabold uppercase bg-blue-600 text-white">UNDER REVIEW</span>'
-        : app.status === 'REVISION'
-        ? '<span class="px-3 py-1 rounded-full text-xs font-extrabold uppercase bg-orange-600 text-white">REVISION REQUESTED</span>'
-        : app.status === 'REJECTED'
-        ? '<span class="px-3 py-1 rounded-full text-xs font-extrabold uppercase bg-rose-600 text-white">REJECTED</span>'
-        : '<span class="px-3 py-1 rounded-full text-xs font-extrabold uppercase bg-amber-500 text-white">PENDING SECRETARIAT REVIEW</span>';
-
-      docModalBody.innerHTML = `
-        <!-- Document Header Branding -->
-        <div class="p-6 rounded-2xl bg-blue-50/70 border border-blue-200 text-center relative">
-          <div class="flex items-center justify-between mb-2">
-            <span class="text-[10px] font-mono font-bold text-slate-500">FDRE LABOUR PROC. NO. 1156/2012</span>
-            <div>${statusBadge}</div>
-          </div>
-          <h2 class="text-xl font-extrabold text-slate-900 tracking-tight">የኢትዮጵያ ትራንስፖርት አሠሪዎች ፌዴሬሽን</h2>
-          <h3 class="text-sm font-bold text-[#0b63c5] uppercase tracking-wide">Ethiopian Transport Employers Federation</h3>
-          <p class="text-xs font-semibold text-slate-600 mt-1">የትራንስፖርት ድርጅቶች የአባልነት መሙያ ቅጽ (ቅጽ.doc Record)</p>
-          <div class="mt-2 text-[11px] font-mono text-slate-500">Official Tracking Reference: <strong>${app.reference || 'ETEF-2026'}</strong></div>
-          ${app.status === 'REVISION' && app.review_note ? `<div class="mt-3 text-left p-3 bg-orange-50 border border-orange-200 rounded-xl"><div class="text-[10px] font-extrabold uppercase tracking-wide text-orange-800 mb-1">Revision required from applicant</div><p class="text-xs text-orange-950 whitespace-pre-wrap">${escapeHtml(app.review_note)}</p></div>` : ''}
-        </div>
-
-        <!-- Section 1: Sector Identification -->
-        <div class="p-5 rounded-2xl bg-white border border-slate-200 shadow-2xs space-y-2">
-          <h4 class="font-extrabold text-slate-900 text-xs uppercase tracking-wider text-[#0b63c5] border-b border-slate-100 pb-1.5 flex items-center justify-between">
-            <span>1. የአክሲዮን ማኅበሩ / ትራንስፖርት ድርጅቱ ስም (Sector Name)</span>
-            <span class="text-[10px] font-normal text-slate-500">Section 1</span>
-          </h4>
-          <div class="grid sm:grid-cols-2 gap-4 pt-1">
-            <div>
-              <span class="text-slate-500 block text-[11px]">Organization Legal Name:</span>
-              <span class="text-slate-900 font-bold text-sm">${escapeHtml(app.organization_name)}</span>
-            </div>
-            <div>
-              <span class="text-slate-500 block text-[11px]">Sector Legal Form:</span>
-              <span class="text-slate-800 font-medium">${escapeHtml(app.organization_type || 'Share Company')}</span>
-            </div>
-          </div>
-        </div>
-
-        <!-- Section 2: Registered Headquarters & Physical Location -->
-        <div class="p-5 rounded-2xl bg-white border border-slate-200 shadow-2xs space-y-3">
-          <h4 class="font-extrabold text-slate-900 text-xs uppercase tracking-wider text-[#0b63c5] border-b border-slate-100 pb-1.5 flex items-center justify-between">
-            <span>2. አድራሻና የመገኛ ቦታ ዝርዝር (Headquarters &amp; Physical Address)</span>
-            <span class="text-[10px] font-normal text-slate-500">Section 2</span>
-          </h4>
-          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
-            <div>
-              <span class="text-slate-500 block text-[11px]">ክልል (Region):</span>
-              <span class="text-slate-900 font-semibold">${escapeHtml(app.region || '-')}</span>
-            </div>
-            <div>
-              <span class="text-slate-500 block text-[11px]">ከተማ (City):</span>
-              <span class="text-slate-900 font-semibold">${escapeHtml(app.city || '-')}</span>
-            </div>
-            <div>
-              <span class="text-slate-500 block text-[11px]">ክ/ከተማ (Sub-City):</span>
-              <span class="text-slate-900 font-semibold">${escapeHtml(app.sub_city || fd.subCity || '-')}</span>
-            </div>
-            <div>
-              <span class="text-slate-500 block text-[11px]">ወረዳ (Woreda):</span>
-              <span class="text-slate-900 font-semibold">${escapeHtml(app.woreda || '-')}</span>
-            </div>
-          </div>
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs pt-2 border-t border-slate-100">
-            <div>
-              <span class="text-slate-500 block text-[11px]">ስልክ ቁጥር (Official Phone):</span>
-              <span class="text-slate-900 font-bold font-mono">${escapeHtml(app.phone || '-')}</span>
-            </div>
-            <div>
-              <span class="text-slate-500 block text-[11px]">ኢ-ሜይል (Corporate Email):</span>
-              <span class="text-slate-900 font-medium">${escapeHtml(app.email || '-')}</span>
-            </div>
-            <div>
-              <span class="text-slate-500 block text-[11px]">ልዩ ቦታ (Landmark):</span>
-              <span class="text-slate-900 font-medium">${escapeHtml(fd.landmark || app.office_address || '-')}</span>
-            </div>
-          </div>
-        </div>
-
-        <!-- Section 3 & 4: Transport Sector & Scale -->
-        <div class="grid sm:grid-cols-2 gap-4">
-          <!-- Section 3 -->
-          <div class="p-5 rounded-2xl bg-white border border-slate-200 shadow-2xs space-y-2">
-            <h4 class="font-extrabold text-slate-900 text-xs uppercase tracking-wider text-[#0b63c5] border-b border-slate-100 pb-1.5 flex items-center justify-between">
-              <span>3. የተሰማራበት ዘርፍ (Sectors)</span>
-              <span class="text-[10px] font-normal text-slate-500">Section 3</span>
-            </h4>
-            <div class="flex flex-wrap gap-1.5 pt-1">
-              ${sectors.map((s: string) => `<span class="px-2.5 py-1 rounded-lg bg-blue-50 text-[#0b63c5] font-bold text-xs border border-blue-200">${escapeHtml(s)}</span>`).join('')}
-            </div>
-          </div>
-
-          <!-- Section 4 -->
-          <div class="p-5 rounded-2xl bg-white border border-slate-200 shadow-2xs space-y-2">
-            <h4 class="font-extrabold text-slate-900 text-xs uppercase tracking-wider text-[#0b63c5] border-b border-slate-100 pb-1.5 flex items-center justify-between">
-              <span>4. የአባላትና ተሽከርካሪ ብዛት (Scale)</span>
-              <span class="text-[10px] font-normal text-slate-500">Section 4</span>
-            </h4>
-            <div class="grid grid-cols-2 gap-3 pt-1">
-              <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 text-center">
-                <span class="text-[11px] text-slate-500 block">የአባላት ብዛት</span>
-                <span class="text-base font-extrabold text-slate-900 font-mono">${app.member_count || 1} አባላት</span>
-              </div>
-              <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 text-center">
-                <span class="text-[11px] text-slate-500 block">የተሸከርካሪ ብዛት</span>
-                <span class="text-base font-extrabold text-[#0b63c5] font-mono">${app.vehicle_count || 1} ተሽከርካሪዎች</span>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Section 5: Official 7-Row Board of Directors Table (No 4.1 to 4.7 from ቅጽ.doc) -->
-        <div class="p-5 rounded-2xl bg-white border border-slate-200 shadow-2xs space-y-3">
-          <div class="flex items-center justify-between border-b border-slate-100 pb-1.5">
-            <h4 class="font-extrabold text-slate-900 text-xs uppercase tracking-wider text-[#0b63c5]">
-              5. የዳይሬክተሮች ቦርድ አባላት ስም፣ የሥራ ድርሻና ስልክ (Board of Directors)
-            </h4>
-            <span class="text-[10px] font-mono text-slate-400">4.1 - 4.7 in ቅጽ.doc</span>
-          </div>
-          <div class="overflow-x-auto">
-            <table class="w-full text-left text-xs border border-slate-200 rounded-xl overflow-hidden">
-              <thead class="bg-blue-50/80 text-[#0b63c5] uppercase tracking-wider font-extrabold text-[11px] border-b border-slate-200">
-                <tr>
-                  <th class="py-2.5 px-3 w-12 text-center">ተ.ቁ</th>
-                  <th class="py-2.5 px-3">የቦርድ አባሉ ሙሉ ስም (Full Name)</th>
-                  <th class="py-2.5 px-3">የሥራ ድርሻ (Role)</th>
-                  <th class="py-2.5 px-3">ስልክ ቁጥር (Phone Number)</th>
-                </tr>
-              </thead>
-              <tbody class="divide-y divide-slate-100">
-                ${
-                  board.length === 0
-                    ? `<tr><td colspan="4" class="py-4 text-center text-slate-400">Board directory details recorded in offline document archives.</td></tr>`
-                    : board.map((b) => `
-                      <tr class="hover:bg-slate-50/60">
-                        <td class="py-2 px-3 text-center font-mono font-bold text-slate-400">${escapeHtml(b.index || '-')}</td>
-                        <td class="py-2 px-3 font-bold text-slate-900">${escapeHtml(b.name || '-')}</td>
-                        <td class="py-2 px-3 text-slate-700">${escapeHtml(b.role || '-')}</td>
-                        <td class="py-2 px-3 font-mono text-slate-600">${escapeHtml(b.phone || '-')}</td>
-                      </tr>
-                    `).join('')
-                }
-              </tbody>
-            </table>
-          </div>
-        </div>
-
-        <!-- Section 6 & 7: General Manager & Federation Representative -->
-        <div class="grid sm:grid-cols-2 gap-4">
-          <!-- GM -->
-          <div class="p-5 rounded-2xl bg-white border border-slate-200 shadow-2xs space-y-2">
-            <h4 class="font-extrabold text-slate-900 text-xs uppercase tracking-wider text-[#0b63c5] border-b border-slate-100 pb-1.5 flex items-center justify-between">
-              <span>6. የዋና ሥራ አስኪያጅ ስም (General Manager)</span>
-              <span class="text-[10px] font-normal text-slate-500">Section 6</span>
-            </h4>
-            <div class="space-y-1 pt-1">
-              <div class="font-bold text-slate-900 text-sm">${escapeHtml(gm.name || app.general_manager_name || '-')}</div>
-              <div class="text-xs text-slate-600 flex items-center gap-2">
-                <i class="fa-solid fa-phone text-slate-400"></i>
-                <span class="font-mono">${escapeHtml(gm.phone || app.general_manager_phone || '-')}</span>
-              </div>
-              ${gm.email ? `<div class="text-xs text-slate-600 flex items-center gap-2"><i class="fa-solid fa-envelope text-slate-400"></i><span>${escapeHtml(gm.email)}</span></div>` : ''}
-            </div>
-          </div>
-
-          <!-- Representative -->
-          <div class="p-5 rounded-2xl bg-white border border-slate-200 shadow-2xs space-y-2">
-            <h4 class="font-extrabold text-slate-900 text-xs uppercase tracking-wider text-[#0b63c5] border-b border-slate-100 pb-1.5 flex items-center justify-between">
-              <span>7. በፌዴሬሽኑ የሚወክል ኃላፊ (Designated Representative)</span>
-              <span class="text-[10px] font-normal text-slate-500">Section 7</span>
-            </h4>
-            <div class="space-y-1 pt-1">
-              <div class="font-bold text-slate-900 text-sm">${escapeHtml(rep.name || app.federation_representative_name || '-')}</div>
-              <div class="text-xs text-slate-600 flex items-center gap-2">
-                <i class="fa-solid fa-phone text-slate-400"></i>
-                <span class="font-mono">${escapeHtml(rep.phone || app.federation_representative_phone || '-')}</span>
-              </div>
-              ${rep.email ? `<div class="text-xs text-slate-600 flex items-center gap-2"><i class="fa-solid fa-envelope text-slate-400"></i><span>${escapeHtml(rep.email)}</span></div>` : ''}
-            </div>
-          </div>
-        </div>
-
-        <!-- Section 8: Authorized Signatory & Legal Declaration -->
-        <div class="p-5 rounded-2xl bg-white border border-slate-200 shadow-2xs space-y-2">
-          <h4 class="font-extrabold text-slate-900 text-xs uppercase tracking-wider text-[#0b63c5] border-b border-slate-100 pb-1.5 flex items-center justify-between">
-            <span>8. ማረጋገጫና ይፋዊ ፊርማ (Signatory &amp; Verification)</span>
-            <span class="text-[10px] font-normal text-slate-500">Section 8</span>
-          </h4>
-          <div class="grid sm:grid-cols-2 gap-4 pt-1">
-            <div>
-              <span class="text-slate-500 block text-[11px]">Authorized Signatory:</span>
-              <span class="text-slate-900 font-bold">${escapeHtml(fd.signatoryName || gm.name || 'Executive Signatory')}</span>
-            </div>
-            <div>
-              <span class="text-slate-500 block text-[11px]">Date of Application:</span>
-              <span class="text-slate-900 font-bold font-mono">${escapeHtml(fd.applicationDate || new Date(app.submitted_at).toLocaleDateString())}</span>
-            </div>
-          </div>
-          <div class="p-3 rounded-xl bg-slate-50 text-[11px] text-slate-600 italic border border-slate-200 mt-2">
-            "እኛ ከላይ ስማችን የተጠቀሰው ትራንስፖርት ድርጅት የኢትዮጵያ ትራንስፖርት አሠሪዎች ፌዴሬሽን መተዳደሪያ ደንብ እና የሀገሪቱን ሕጎች አክብረን በአባልነት ለመመዝገብ የቀረበውን መረጃ በሙሉ እውነተኛ መሆኑን እናረጋግጣለን።"
-          </div>
-        </div>
-      `;
-
-      // Modal Actions Toolbar
-      docModalActions.innerHTML = `
-        <div class="flex items-center gap-2">
-          <button type="button" id="doc-action-approve" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs shadow-md transition-all cursor-pointer flex items-center gap-1.5">
-            <i class="fa-solid fa-circle-check text-xs"></i>
-            <span>APPROVE APPLICATION</span>
-          </button>
-          <button type="button" id="doc-action-review" class="px-4 py-2.5 rounded-xl bg-[#0b63c5] hover:bg-[#0952a5] text-white font-bold text-xs shadow-md transition-all cursor-pointer flex items-center gap-1.5">
-            <i class="fa-solid fa-magnifying-glass text-xs"></i>
-            <span>Set Under Review</span>
-          </button>
-          <button type="button" id="doc-action-revision" class="px-4 py-2.5 rounded-xl bg-orange-600 hover:bg-orange-700 text-white font-bold text-xs shadow-md transition-all cursor-pointer flex items-center gap-1.5">
-            <i class="fa-solid fa-rotate text-xs"></i>
-            <span>Request Revision</span>
-          </button>
-          <button type="button" id="doc-action-reject" class="px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs shadow-md transition-all cursor-pointer flex items-center gap-1.5">
-            <i class="fa-solid fa-ban text-xs"></i>
-            <span>Reject</span>
-          </button>
-        </div>
-        <div class="flex items-center gap-2">
-          <a href="${API}/admin/applications/${encodeURIComponent(app.id)}/document" target="_blank" rel="noopener noreferrer" class="px-4 py-2 rounded-xl bg-white border border-blue-200 hover:bg-blue-50 text-[#0b63c5] font-semibold text-xs cursor-pointer inline-flex items-center gap-1.5">
-            <i class="fa-solid fa-file-pdf"></i>
-            <span>Open A4 Document</span>
-          </a>
-          <button type="button" onclick="window.print()" class="px-4 py-2 rounded-xl bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 font-semibold text-xs cursor-pointer inline-flex items-center gap-1.5">
-            <i class="fa-solid fa-print"></i>
-            <span>Print / PDF</span>
-          </button>
-          <button type="button" id="doc-action-close" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs cursor-pointer">
-            Close
-          </button>
-        </div>
-      `;
-
-      const setStatus = async (newStatus: string, reviewNote = '') => {
-        try {
-          await api('/admin/applications/' + app.id, {
-            method: 'PATCH',
-            headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': csrf },
-            body: JSON.stringify({ status: newStatus, reviewNote }),
-          });
-          showToast(newStatus === 'REVISION' ? 'Revision request sent to applicant' : `Application marked as ${newStatus}`);
-          closeDocModal();
-          renderMemberships();
-        } catch (e: any) {
-          showToast('Failed to update status: ' + e.message);
-        }
-      };
-
-      docModalActions.querySelector('#doc-action-approve')?.addEventListener('click', () => setStatus('APPROVED'));
-      docModalActions.querySelector('#doc-action-review')?.addEventListener('click', () => setStatus('REVIEW'));
-      docModalActions.querySelector('#doc-action-revision')?.addEventListener('click', () => {
-        const note = window.prompt('Describe what the applicant must correct or provide:');
-        if (note === null) return;
-        if (!note.trim()) { alert('A revision note is required.'); return; }
-        void setStatus('REVISION', note.trim());
-      });
-      docModalActions.querySelector('#doc-action-reject')?.addEventListener('click', () => setStatus('REJECTED'));
-      docModalActions.querySelector('#doc-action-close')?.addEventListener('click', closeDocModal);
-
-      docModal.classList.remove('hidden');
-      docModal.classList.add('flex');
+    const statusBadgeHtml = (status: string) => {
+      const normalized = String(status || 'PENDING').toUpperCase();
+      if (normalized === 'APPROVED') {
+        return '<span class="px-2.5 py-0.5 rounded-[3px] text-[10px] font-extrabold uppercase bg-emerald-600 text-white">APPROVED</span>';
+      }
+      if (normalized === 'REVIEW') {
+        return '<span class="px-2.5 py-0.5 rounded-[3px] text-[10px] font-extrabold uppercase bg-[#00158a] text-white">UNDER REVIEW</span>';
+      }
+      if (normalized === 'REVISION') {
+        return '<span class="px-2.5 py-0.5 rounded-[3px] text-[10px] font-extrabold uppercase bg-orange-600 text-white">REVISION REQUESTED</span>';
+      }
+      if (normalized === 'REJECTED') {
+        return '<span class="px-2.5 py-0.5 rounded-[3px] text-[10px] font-extrabold uppercase bg-rose-600 text-white">REJECTED</span>';
+      }
+      return '<span class="px-2.5 py-0.5 rounded-[3px] text-[10px] font-extrabold uppercase bg-amber-500 text-white">PENDING REVIEW</span>';
     };
 
-    const renderMemberships = async () => {
-      topBarTitle.textContent = 'Memberships & Applications';
-      let allMembers: Array<{ id: string; name: string; sector: string; region: string; fleetCount: string; status: 'Active' | 'Suspended'; joinedDate: string; reference: string }> = [];
-      let directoryLoadError = '';
-      const currentTab = state.membershipTab || 'applications';
+    const renderApplicationDetailPage = (appId: string, reqSeq = navSeq) => {
+      topBarTitle.textContent = 'Applicant Document';
+      let revisionComposerOpen = false;
+      let isSavingDecision = false;
 
-      // The directory is sourced from approved PostgreSQL applications, never browser-local demo data.
-      try {
-        const directoryResponse = await api('/admin/members');
-        allMembers = (Array.isArray(directoryResponse.items) ? directoryResponse.items : []).map((m: any) => ({
-          id: String(m.id),
-          name: String(m.organization_name || 'Unnamed organization'),
-          sector: String(m.transport_sector || m.organization_type || 'Transport'),
-          region: [m.city, m.region].filter(Boolean).map(String).join(', ') || 'Ethiopia',
-          fleetCount: `${Number(m.vehicle_count || 0)} vehicles • ${Number(m.member_count || 0)} members`,
-          status: String(m.directory_status || 'ACTIVE').toUpperCase() === 'SUSPENDED' ? 'Suspended' : 'Active',
-          joinedDate: m.submitted_at ? new Date(m.submitted_at).toLocaleDateString() : '',
-          reference: String(m.reference || ''),
-        }));
-      } catch (err) {
-        directoryLoadError = (err as Error).message || 'Unable to load the member directory.';
-        console.warn('Could not fetch approved member directory:', err);
-      }
+      const findApp = () => (cachedApplications || []).find((a: any) => String(a.id) === String(appId));
 
-      // Load applications from backend API
-      let applications: any[] = [];
-      try {
-        const res = await api('/admin/applications');
-        applications = res.items || [];
-      } catch (err) {
-        console.warn('Could not fetch server applications:', err);
-      }
+      const drawDetail = (loadError = '') => {
+        const app = findApp();
+        if (!app) {
+          workspace.innerHTML = `
+            <div class="space-y-4">
+              <div class="flex items-center justify-between bg-white border border-slate-200 rounded-[3px] px-4 py-3">
+                <button type="button" id="app-detail-back" class="px-3 py-1.5 rounded-[3px] border border-slate-300 bg-white hover:border-[#00158a] hover:text-[#00158a] text-slate-700 font-bold text-xs cursor-pointer inline-flex items-center gap-1.5">
+                  <i class="fa-solid fa-arrow-left text-[10px]"></i>
+                  <span>Back to Applications</span>
+                </button>
+              </div>
+              <div class="bg-white border border-slate-200 rounded-[3px] p-8 text-center">
+                ${
+                  loadError
+                    ? `<div class="text-sm font-bold text-rose-700">Unable to load application record</div><p class="text-xs text-slate-600 mt-1">${escapeHtml(loadError)}</p>`
+                    : cachedApplications === null
+                    ? `<div class="inline-flex items-center gap-2 text-xs font-semibold text-slate-600"><i class="fa-solid fa-circle-notch fa-spin text-[#00158a]"></i><span>Loading application record...</span></div>`
+                    : `<div class="text-sm font-bold text-slate-800">Application record not found</div><p class="text-xs text-slate-500 mt-1">This application may have been removed or the reference ID is invalid.</p>`
+                }
+              </div>
+            </div>
+          `;
+          workspace.querySelector('#app-detail-back')?.addEventListener('click', () => {
+            switchCategory('memberships');
+          });
+          return;
+        }
 
-      const pendingCount = applications.filter((a) => ['PENDING', 'REVIEW', 'REVISION'].includes(a.status)).length;
+        const fd = app.form_data || {};
+        const gm = fd.generalManager || {
+          name: app.general_manager_name,
+          phone: app.general_manager_phone,
+          email: app.general_manager_email,
+        };
+        const rep = fd.representative || {
+          name: app.federation_representative_name,
+          phone: app.federation_representative_phone,
+          email: '',
+        };
+        const board: Array<{ index: string; name: string; role: string; phone: string }> = Array.isArray(fd.boardMembers)
+          ? fd.boardMembers
+          : [];
+        const sectors: string[] = Array.isArray(fd.sectors) && fd.sectors.length > 0
+          ? fd.sectors
+          : [app.transport_sector || 'Commercial Transport'];
+        const submittedLabel = app.submitted_at ? new Date(app.submitted_at).toLocaleDateString() : '-';
 
-      workspace.innerHTML = `
-        <div class="space-y-5">
-          <!-- Sub-Tab Navigation Strip (Commercial Nominees Style: White and Blue) -->
-          <div class="flex items-center gap-3 p-1.5 bg-slate-100 rounded-2xl max-w-md">
-            <button type="button" id="subtab-applications" class="flex-1 py-2 px-4 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center justify-center gap-2 ${
-              currentTab === 'applications' ? 'bg-[#0b63c5] text-white shadow-xs' : 'text-slate-700 hover:text-[#0b63c5]'
-            }">
-              <i class="fa-solid fa-file-shield text-xs"></i>
-              <span>Submitted Applications</span>
-              ${pendingCount > 0 ? `<span class="px-1.5 py-0.2 rounded-full text-[10px] font-extrabold ${currentTab === 'applications' ? 'bg-white text-[#0b63c5]' : 'bg-[#0b63c5] text-white'}">${pendingCount}</span>` : ''}
-            </button>
-            <button type="button" id="subtab-directory" class="flex-1 py-2 px-4 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center justify-center gap-2 ${
-              currentTab === 'directory' ? 'bg-[#0b63c5] text-white shadow-xs' : 'text-slate-700 hover:text-[#0b63c5]'
-            }">
-              <i class="fa-solid fa-building text-xs"></i>
-              <span>Enrolled Directory</span>
-              <span class="px-1.5 py-0.2 rounded-full text-[10px] font-extrabold ${currentTab === 'directory' ? 'bg-white text-[#0b63c5]' : 'bg-slate-300 text-slate-800'}">${allMembers.length}</span>
-            </button>
-          </div>
-
-          <div id="memberships-subtab-mount"></div>
-        </div>
-      `;
-
-      // Attach sub-tab switches
-      workspace.querySelector('#subtab-applications')?.addEventListener('click', () => {
-        state.membershipTab = 'applications';
-        renderMemberships();
-      });
-      workspace.querySelector('#subtab-directory')?.addEventListener('click', () => {
-        state.membershipTab = 'directory';
-        renderMemberships();
-      });
-
-      const subMount = workspace.querySelector<HTMLElement>('#memberships-subtab-mount')!;
-
-      // TAB 1: APPLICATIONS (ቅጽ.doc Submissions)
-      if (currentTab === 'applications') {
-        const appState = state.applications;
-        let filteredApps = applications.filter((a) => {
-          const matchQ = !appState.search ||
-            (a.organization_name || '').toLowerCase().includes(appState.search.toLowerCase()) ||
-            (a.reference || '').toLowerCase().includes(appState.search.toLowerCase()) ||
-            (a.city || '').toLowerCase().includes(appState.search.toLowerCase());
-          const matchStatus = appState.status === 'all' || a.status === appState.status;
-          return matchQ && matchStatus;
-        });
-
-        const totalPages = Math.max(1, Math.ceil(filteredApps.length / appState.pageSize));
-        if (appState.page > totalPages) appState.page = totalPages;
-        const start = (appState.page - 1) * appState.pageSize;
-        const pageItems = filteredApps.slice(start, start + appState.pageSize);
-
-        subMount.innerHTML = `
+        workspace.innerHTML = `
           <div class="space-y-4">
-            <!-- Filter Bar -->
-            <div class="flex flex-wrap items-center justify-between gap-3">
-              <div class="flex items-center gap-2">
-                <input id="app-search" type="text" placeholder="Search by organization or reference..." value="${escapeHtml(
-                  appState.search
-                )}" class="px-3 py-2 bg-white border border-slate-300 rounded-xl text-xs text-slate-900 focus:outline-none focus:border-[#0b63c5] focus:ring-1 focus:ring-[#0b63c5] w-64 sm:w-80" />
-
-                <select id="app-status-filter" class="px-3 py-2 bg-white border border-slate-300 rounded-xl text-xs text-slate-700 focus:outline-none focus:border-[#0b63c5]">
-                  <option value="all" ${appState.status === 'all' ? 'selected' : ''}>All Statuses</option>
-                  <option value="PENDING" ${appState.status === 'PENDING' ? 'selected' : ''}>Pending Review</option>
-                  <option value="REVIEW" ${appState.status === 'REVIEW' ? 'selected' : ''}>Under Review</option>
-                  <option value="REVISION" ${appState.status === 'REVISION' ? 'selected' : ''}>Revision Requested</option>
-                  <option value="APPROVED" ${appState.status === 'APPROVED' ? 'selected' : ''}>Approved</option>
-                  <option value="REJECTED" ${appState.status === 'REJECTED' ? 'selected' : ''}>Rejected</option>
-                </select>
+            <!-- Top Navigation & Document Header -->
+            <div class="bg-white border border-slate-200 rounded-[3px] p-4 sm:p-5">
+              <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-200">
+                <button type="button" id="app-detail-back" class="px-3 py-1.5 rounded-[3px] border border-slate-300 bg-white hover:border-[#00158a] hover:text-[#00158a] text-slate-700 font-bold text-xs cursor-pointer inline-flex items-center gap-1.5">
+                  <i class="fa-solid fa-arrow-left text-[10px]"></i>
+                  <span>Back to Applications</span>
+                </button>
+                <div class="flex flex-wrap items-center gap-2">
+                  <a href="${API}/admin/applications/${encodeURIComponent(app.id)}/document" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-[3px] bg-white border border-slate-300 hover:border-[#00158a] text-[#00158a] font-semibold text-xs inline-flex items-center gap-1.5 no-underline">
+                    <i class="fa-solid fa-file-pdf text-[11px]"></i>
+                    <span>A4 Print View</span>
+                  </a>
+                  <button type="button" id="app-detail-print" class="px-3 py-1.5 rounded-[3px] bg-white border border-slate-300 hover:border-[#00158a] text-slate-700 font-semibold text-xs cursor-pointer inline-flex items-center gap-1.5">
+                    <i class="fa-solid fa-print text-[11px]"></i>
+                    <span>Print</span>
+                  </button>
+                </div>
               </div>
 
-              <div class="text-xs text-slate-500 font-semibold">
-                ${filteredApps.length} Application${filteredApps.length === 1 ? '' : 's'} on record
+              <div class="pt-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                  <div class="flex flex-wrap items-center gap-2">
+                    <span class="font-mono text-xs font-extrabold text-[#00158a] bg-[#eef5fd] border border-blue-200 px-2 py-0.5 rounded-[3px]">${escapeHtml(app.reference || 'ETEF-2026')}</span>
+                    ${statusBadgeHtml(app.status)}
+                    <span class="text-[11px] text-slate-500 font-medium">Submitted ${escapeHtml(submittedLabel)}</span>
+                  </div>
+                  <h2 class="text-lg sm:text-xl font-extrabold text-slate-900 mt-2">${escapeHtml(app.organization_name)}</h2>
+                  <p class="text-xs text-slate-500 mt-0.5">${escapeHtml(app.organization_type || 'Share Company')} • ${escapeHtml([app.city, app.region].filter(Boolean).join(', ') || 'Ethiopia')}</p>
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                  <button type="button" id="doc-action-approve" ${isSavingDecision ? 'disabled' : ''} class="px-3.5 py-2 rounded-[3px] bg-emerald-600 hover:bg-emerald-700 disabled:opacity-60 text-white font-bold text-xs cursor-pointer inline-flex items-center gap-1.5">
+                    <i class="fa-solid fa-circle-check text-xs"></i>
+                    <span>Approve</span>
+                  </button>
+                  <button type="button" id="doc-action-review" ${isSavingDecision ? 'disabled' : ''} class="px-3.5 py-2 rounded-[3px] bg-[#00158a] hover:bg-[#00116e] disabled:opacity-60 text-white font-bold text-xs cursor-pointer inline-flex items-center gap-1.5">
+                    <i class="fa-solid fa-magnifying-glass text-xs"></i>
+                    <span>Under Review</span>
+                  </button>
+                  <button type="button" id="doc-action-revision" ${isSavingDecision ? 'disabled' : ''} class="px-3.5 py-2 rounded-[3px] bg-orange-600 hover:bg-orange-700 disabled:opacity-60 text-white font-bold text-xs cursor-pointer inline-flex items-center gap-1.5">
+                    <i class="fa-solid fa-rotate text-xs"></i>
+                    <span>Request Revision</span>
+                  </button>
+                  <button type="button" id="doc-action-reject" ${isSavingDecision ? 'disabled' : ''} class="px-3.5 py-2 rounded-[3px] bg-rose-600 hover:bg-rose-700 disabled:opacity-60 text-white font-bold text-xs cursor-pointer inline-flex items-center gap-1.5">
+                    <i class="fa-solid fa-ban text-xs"></i>
+                    <span>Reject</span>
+                  </button>
+                </div>
+              </div>
+
+              ${
+                app.status === 'REVISION' && app.review_note
+                  ? `<div class="mt-4 p-3 rounded-[3px] bg-orange-50 border border-orange-200 text-xs text-orange-950">
+                      <span class="font-extrabold uppercase tracking-wider text-[10px] text-orange-800 block mb-1">Revision Note Sent to Applicant</span>
+                      <p class="whitespace-pre-wrap">${escapeHtml(app.review_note)}</p>
+                    </div>`
+                  : ''
+              }
+
+              ${
+                revisionComposerOpen
+                  ? `<div class="mt-4 p-4 rounded-[3px] bg-slate-50 border border-orange-300 space-y-2.5">
+                      <label for="app-revision-note-input" class="block text-xs font-extrabold text-slate-800">Revision Instructions for Applicant</label>
+                      <textarea id="app-revision-note-input" rows="3" placeholder="Specify missing documents, corrections, or board details required..." class="w-full px-3 py-2 bg-white border border-slate-300 rounded-[3px] text-xs text-slate-900 focus:outline-none focus:border-[#00158a]">${escapeHtml(app.review_note || '')}</textarea>
+                      <div class="flex items-center gap-2">
+                        <button type="button" id="app-revision-submit" ${isSavingDecision ? 'disabled' : ''} class="px-3.5 py-1.5 rounded-[3px] bg-orange-600 hover:bg-orange-700 disabled:opacity-60 text-white font-bold text-xs cursor-pointer">Send Revision Request</button>
+                        <button type="button" id="app-revision-cancel" class="px-3.5 py-1.5 rounded-[3px] bg-white border border-slate-300 hover:bg-slate-100 text-slate-700 font-semibold text-xs cursor-pointer">Cancel</button>
+                      </div>
+                    </div>`
+                  : ''
+              }
+            </div>
+
+            <!-- Concise 2-Column Overview -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+              <div class="bg-white border border-slate-200 rounded-[3px] p-4 space-y-3">
+                <h3 class="text-xs font-extrabold uppercase tracking-wider text-[#00158a] border-b border-slate-100 pb-2">Organization &amp; Address</h3>
+                <dl class="grid grid-cols-2 gap-x-4 gap-y-2.5 text-xs">
+                  <div>
+                    <dt class="text-[11px] text-slate-500">Region</dt>
+                    <dd class="font-semibold text-slate-900">${escapeHtml(app.region || '-')}</dd>
+                  </div>
+                  <div>
+                    <dt class="text-[11px] text-slate-500">City / Sub-City</dt>
+                    <dd class="font-semibold text-slate-900">${escapeHtml([app.city, app.sub_city || fd.subCity].filter(Boolean).join(' • ') || '-')}</dd>
+                  </div>
+                  <div>
+                    <dt class="text-[11px] text-slate-500">Woreda / Landmark</dt>
+                    <dd class="font-semibold text-slate-900">${escapeHtml([app.woreda, fd.landmark || app.office_address].filter(Boolean).join(' • ') || '-')}</dd>
+                  </div>
+                  <div>
+                    <dt class="text-[11px] text-slate-500">Official Phone</dt>
+                    <dd class="font-mono font-bold text-slate-900">${escapeHtml(app.phone || '-')}</dd>
+                  </div>
+                  <div class="col-span-2">
+                    <dt class="text-[11px] text-slate-500">Corporate Email</dt>
+                    <dd class="font-medium text-slate-900">${escapeHtml(app.email || '-')}</dd>
+                  </div>
+                </dl>
+              </div>
+
+              <div class="bg-white border border-slate-200 rounded-[3px] p-4 space-y-3">
+                <h3 class="text-xs font-extrabold uppercase tracking-wider text-[#00158a] border-b border-slate-100 pb-2">Scale &amp; Key Leadership</h3>
+                <div class="flex flex-wrap gap-1.5">
+                  ${sectors.map((s) => `<span class="px-2 py-0.5 rounded-[3px] bg-[#eef5fd] text-[#00158a] font-bold text-[11px] border border-blue-200">${escapeHtml(s)}</span>`).join('')}
+                </div>
+                <div class="grid grid-cols-2 gap-2.5 text-xs">
+                  <div class="p-2.5 rounded-[3px] bg-slate-50 border border-slate-200">
+                    <span class="text-[11px] text-slate-500 block">Registered Members</span>
+                    <span class="text-sm font-extrabold text-slate-900 font-mono">${app.member_count || 1}</span>
+                  </div>
+                  <div class="p-2.5 rounded-[3px] bg-slate-50 border border-slate-200">
+                    <span class="text-[11px] text-slate-500 block">Fleet Vehicles</span>
+                    <span class="text-sm font-extrabold text-[#00158a] font-mono">${app.vehicle_count || 1}</span>
+                  </div>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1 text-xs border-t border-slate-100">
+                  <div>
+                    <span class="text-[11px] text-slate-500 block">General Manager</span>
+                    <span class="font-bold text-slate-900 block">${escapeHtml(gm.name || '-')}</span>
+                    <span class="font-mono text-slate-600">${escapeHtml(gm.phone || '-')}</span>
+                  </div>
+                  <div>
+                    <span class="text-[11px] text-slate-500 block">Federation Representative</span>
+                    <span class="font-bold text-slate-900 block">${escapeHtml(rep.name || '-')}</span>
+                    <span class="font-mono text-slate-600">${escapeHtml(rep.phone || '-')}</span>
+                  </div>
+                </div>
               </div>
             </div>
 
-            <!-- Applications Table -->
-            <div class="bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-2xs">
+            <!-- Board of Directors -->
+            <div class="bg-white border border-slate-200 rounded-[3px] overflow-hidden">
+              <div class="px-4 py-3 border-b border-slate-200 flex items-center justify-between">
+                <h3 class="text-xs font-extrabold uppercase tracking-wider text-[#00158a]">Board of Directors</h3>
+                <span class="text-[11px] text-slate-500">${board.length} listed</span>
+              </div>
               <div class="overflow-x-auto">
-                <table class="w-full text-left border-collapse text-xs">
-                  <thead>
-                    <tr class="bg-slate-50 border-b border-slate-200 text-slate-500 uppercase tracking-wider font-extrabold text-[11px]">
-                      <th class="py-3 px-4 w-12">#</th>
-                      <th class="py-3 px-4">Tracking Reference</th>
-                      <th class="py-3 px-4">Organization &amp; Location</th>
-                      <th class="py-3 px-4">Sector</th>
-                      <th class="py-3 px-4">Fleet / Members</th>
-                      <th class="py-3 px-4 text-center">Status</th>
-                      <th class="py-3 px-4 text-right">Actions</th>
+                <table class="w-full text-left text-xs">
+                  <thead class="bg-slate-50 text-slate-500 uppercase tracking-wider font-extrabold text-[11px] border-b border-slate-200">
+                    <tr>
+                      <th class="py-2.5 px-4 w-12">#</th>
+                      <th class="py-2.5 px-4">Full Name</th>
+                      <th class="py-2.5 px-4">Role</th>
+                      <th class="py-2.5 px-4">Phone Number</th>
                     </tr>
                   </thead>
                   <tbody class="divide-y divide-slate-100">
                     ${
-                      pageItems.length === 0
-                        ? `<tr><td colspan="7" class="py-12 text-center text-slate-400">No membership applications found matching criteria.</td></tr>`
-                        : pageItems.map((app, idx) => {
-                            const badge = app.status === 'APPROVED'
-                              ? '<span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-50 text-emerald-700 border border-emerald-200">APPROVED</span>'
-                              : app.status === 'REVIEW'
-                              ? '<span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-blue-50 text-blue-700 border border-blue-200">REVIEW</span>'
-                              : app.status === 'REVISION'
-                              ? '<span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-orange-50 text-orange-700 border border-orange-200">REVISION</span>'
-                              : app.status === 'REJECTED'
-                              ? '<span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-rose-50 text-rose-700 border border-rose-200">REJECTED</span>'
-                              : '<span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-50 text-amber-700 border border-amber-200">PENDING</span>';
-
-                            return `
-                              <tr class="hover:bg-blue-50/40 transition-colors">
-                                <td class="py-3.5 px-4 font-mono text-slate-400">${start + idx + 1}</td>
-                                <td class="py-3.5 px-4 font-mono font-bold text-[#0b63c5]">${escapeHtml(app.reference || 'ETEF-2026')}</td>
-                                <td class="py-3.5 px-4">
-                                  <div class="font-bold text-slate-900">${escapeHtml(app.organization_name)}</div>
-                                  <div class="text-slate-500 text-[11px]">${escapeHtml(app.city || app.region || 'Ethiopia')}</div>
-                                </td>
-                                <td class="py-3.5 px-4 text-slate-700 font-medium">${escapeHtml(app.transport_sector || 'Transport')}</td>
-                                <td class="py-3.5 px-4 font-mono text-slate-700">
-                                  <span class="font-bold text-[#0b63c5]">${app.vehicle_count || 1}</span> trucks / ${app.member_count || 1} members
-                                </td>
-                                <td class="py-3.5 px-4 text-center">${badge}</td>
-                                <td class="py-3.5 px-4 text-right">
-                                  <div class="flex items-center justify-end gap-1.5">
-                                    <button data-action="view-app-doc" data-id="${app.id}" class="px-3 py-1.5 bg-[#0b63c5] hover:bg-[#0952a5] text-white font-extrabold text-xs rounded-xl shadow-2xs transition-all cursor-pointer flex items-center gap-1">
-                                      <i class="fa-solid fa-file-lines text-[10px]"></i>
-                                      <span>View Document</span>
-                                    </button>
-                                  </div>
-                                </td>
-                              </tr>
-                            `;
-                          }).join('')
+                      board.length === 0
+                        ? `<tr><td colspan="4" class="py-6 text-center text-slate-400">No board members entered in the digital submission.</td></tr>`
+                        : board
+                            .map(
+                              (b, idx) => `
+                          <tr class="hover:bg-slate-50/60">
+                            <td class="py-2.5 px-4 font-mono text-slate-400">${escapeHtml(b.index || String(idx + 1))}</td>
+                            <td class="py-2.5 px-4 font-bold text-slate-900">${escapeHtml(b.name || '-')}</td>
+                            <td class="py-2.5 px-4 text-slate-700">${escapeHtml(b.role || '-')}</td>
+                            <td class="py-2.5 px-4 font-mono text-slate-600">${escapeHtml(b.phone || '-')}</td>
+                          </tr>`
+                            )
+                            .join('')
                     }
                   </tbody>
                 </table>
               </div>
+            </div>
 
-              <div id="app-pagination-mount"></div>
+            <!-- Signatory Declaration -->
+            <div class="bg-white border border-slate-200 rounded-[3px] p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
+              <div>
+                <span class="text-[11px] text-slate-500 block">Authorized Signatory</span>
+                <span class="font-bold text-slate-900">${escapeHtml(fd.signatoryName || gm.name || 'Executive Signatory')}</span>
+                <span class="text-slate-400 mx-2">•</span>
+                <span class="font-mono text-slate-600">${escapeHtml(fd.applicationDate || submittedLabel)}</span>
+              </div>
+              <p class="text-[11px] text-slate-600 italic max-w-2xl">
+                "እኛ ከላይ ስማችን የተጠቀሰው ትራንስፖርት ድርጅት የኢትዮጵያ ትራንስፖርት አሠሪዎች ፌዴሬሽን መተዳደሪያ ደንብ እና የሀገሪቱን ሕጎች አክብረን በአባልነት ለመመዝገብ የቀረበውን መረጃ በሙሉ እውነተኛ መሆኑን እናረጋግጣለን።"
+              </p>
             </div>
           </div>
         `;
 
-        // Pagination for applications
-        const pMount = subMount.querySelector('#app-pagination-mount');
-        if (pMount) {
-          pMount.appendChild(
-            renderPaginationControls(filteredApps.length, appState.page, appState.pageSize, (newPage) => {
-              appState.page = newPage;
-              renderMemberships();
-            })
-          );
-        }
+        const setStatus = async (newStatus: string, reviewNote = '') => {
+          if (isSavingDecision) return;
+          isSavingDecision = true;
+          drawDetail();
+          try {
+            const res = await api('/admin/applications/' + encodeURIComponent(app.id), {
+              method: 'PATCH',
+              headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': csrf },
+              body: JSON.stringify({ status: newStatus, reviewNote }),
+            });
+            const updatedRow = res?.item;
+            if (cachedApplications) {
+              const idx = cachedApplications.findIndex((a: any) => String(a.id) === String(app.id));
+              if (idx >= 0) {
+                cachedApplications[idx] = updatedRow ? { ...cachedApplications[idx], ...updatedRow } : { ...cachedApplications[idx], status: newStatus, review_note: newStatus === 'REVISION' ? reviewNote : null };
+              }
+              cachedDashboardMetrics.approvedMembers = cachedApplications.filter((a: any) =>
+                ['approved', 'active'].includes(String(a.status || '').toLowerCase())
+              ).length;
+              cachedDashboardMetrics.pendingApps = cachedApplications.filter((a: any) =>
+                ['pending', 'submitted', ''].includes(String(a.status || '').toLowerCase())
+              ).length;
+            }
+            cachedDirectoryMembers = null;
+            revisionComposerOpen = false;
+            showToast(newStatus === 'REVISION' ? 'Revision request sent to applicant' : `Application marked as ${newStatus}`, 'success');
+            updateNavBadges();
+          } catch (e: any) {
+            showToast(`Failed to update status: ${e?.message || 'Server error'}`, 'error');
+          } finally {
+            isSavingDecision = false;
+            if (reqSeq === navSeq && activeCategory === 'memberships' && selectedApplicationId === appId) {
+              drawDetail();
+            }
+          }
+        };
 
-        subMount.querySelector('#app-search')?.addEventListener('input', (e) => {
-          appState.search = (e.target as HTMLInputElement).value;
-          appState.page = 1;
-          renderMemberships();
+        workspace.querySelector('#app-detail-back')?.addEventListener('click', () => {
+          switchCategory('memberships');
         });
-
-        subMount.querySelector('#app-status-filter')?.addEventListener('change', (e) => {
-          appState.status = (e.target as HTMLSelectElement).value;
-          appState.page = 1;
-          renderMemberships();
+        workspace.querySelector('#app-detail-print')?.addEventListener('click', () => window.print());
+        workspace.querySelector('#doc-action-approve')?.addEventListener('click', () => void setStatus('APPROVED'));
+        workspace.querySelector('#doc-action-review')?.addEventListener('click', () => void setStatus('REVIEW'));
+        workspace.querySelector('#doc-action-revision')?.addEventListener('click', () => {
+          revisionComposerOpen = !revisionComposerOpen;
+          drawDetail();
+          workspace.querySelector<HTMLTextAreaElement>('#app-revision-note-input')?.focus();
         });
+        workspace.querySelector('#doc-action-reject')?.addEventListener('click', () => void setStatus('REJECTED'));
+        workspace.querySelector('#app-revision-cancel')?.addEventListener('click', () => {
+          revisionComposerOpen = false;
+          drawDetail();
+        });
+        workspace.querySelector('#app-revision-submit')?.addEventListener('click', () => {
+          const noteInput = workspace.querySelector<HTMLTextAreaElement>('#app-revision-note-input');
+          const note = (noteInput?.value || '').trim();
+          if (!note) {
+            showToast('Please enter a revision note before sending.', 'error');
+            noteInput?.focus();
+            return;
+          }
+          void setStatus('REVISION', note);
+        });
+      };
 
-        // View full document handler
-        subMount.querySelectorAll('[data-action="view-app-doc"]').forEach((btn) => {
-          btn.addEventListener('click', () => {
-            const id = (btn as HTMLElement).dataset.id!;
-            const targetApp = applications.find((a) => a.id === id);
-            if (targetApp) {
-              openApplicationDocModal(targetApp);
+      drawDetail();
+
+      if (cachedApplications === null) {
+        void api('/admin/applications')
+          .then((res) => {
+            cachedApplications = Array.isArray(res?.items) ? res.items : [];
+            if (reqSeq === navSeq && activeCategory === 'memberships' && selectedApplicationId === appId) {
+              drawDetail();
+            }
+          })
+          .catch((err) => {
+            if (reqSeq === navSeq && activeCategory === 'memberships' && selectedApplicationId === appId) {
+              drawDetail((err as Error)?.message || 'Unable to fetch application details.');
             }
           });
-        });
+      }
+    };
 
+    const renderMemberships = async (reqSeq = navSeq, skipFetch = false) => {
+      if (selectedApplicationId) {
+        renderApplicationDetailPage(selectedApplicationId, reqSeq);
         return;
       }
 
-      // TAB 2: ENROLLED MEMBER DIRECTORY — approved applications are the source of truth.
-      const st = state.members;
-      const filtered = allMembers.filter((m) => {
-        const query = st.search.toLowerCase();
-        const matchesQuery = !query ||
-          m.name.toLowerCase().includes(query) ||
-          m.sector.toLowerCase().includes(query) ||
-          m.region.toLowerCase().includes(query) ||
-          m.reference.toLowerCase().includes(query);
-        const matchesStatus = st.status === 'all' || m.status === st.status;
-        return matchesQuery && matchesStatus;
-      });
+      topBarTitle.textContent = 'Memberships & Applications';
+      let directoryLoadError = '';
 
-      const totalPages = Math.max(1, Math.ceil(filtered.length / st.pageSize));
-      if (st.page > totalPages) st.page = totalPages;
-      const start = (st.page - 1) * st.pageSize;
-      const pageItems = filtered.slice(start, start + st.pageSize);
+      const drawMemberships = () => {
+        if (selectedApplicationId) return;
+        const activeEl = document.activeElement as HTMLInputElement | null;
+        const focusedId = activeEl?.id || '';
+        const selStart = typeof activeEl?.selectionStart === 'number' ? activeEl.selectionStart : null;
+        const selEnd = typeof activeEl?.selectionEnd === 'number' ? activeEl.selectionEnd : null;
 
-      subMount.innerHTML = `
-        <div class="space-y-4">
-          <div class="flex flex-wrap items-center justify-between gap-3">
-            <div class="flex flex-wrap items-center gap-2">
-              <input id="mb-search" type="text" placeholder="Search organization, sector, region or reference..." value="${escapeHtml(st.search)}" class="px-3 py-2 bg-white border border-slate-300 rounded-xl text-xs text-slate-900 focus:outline-none focus:border-[#0b63c5] focus:ring-1 focus:ring-[#0b63c5] w-56 sm:w-80" />
-              <select id="mb-status-filter" class="px-3 py-2 bg-white border border-slate-300 rounded-xl text-xs text-slate-700 focus:outline-none focus:border-[#0b63c5]">
-                <option value="all" ${st.status === 'all' ? 'selected' : ''}>All Statuses</option>
-                <option value="Active" ${st.status === 'Active' ? 'selected' : ''}>Active</option>
-                <option value="Suspended" ${st.status === 'Suspended' ? 'selected' : ''}>Suspended</option>
-              </select>
+        const currentTab = state.membershipTab || 'applications';
+        const allMembers = cachedDirectoryMembers || [];
+        const applications = cachedApplications || [];
+        const pendingCount = applications.filter((a) => ['PENDING', 'REVIEW', 'REVISION'].includes(a.status)).length;
+        const isSyncing = cachedApplications === null || cachedDirectoryMembers === null;
+
+        workspace.innerHTML = `
+          <div class="space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <!-- Sub-Tab Navigation Strip -->
+              <div class="flex items-center gap-2 p-1 bg-slate-100 border border-slate-200 rounded-[3px] max-w-md w-full sm:w-auto">
+                <button type="button" id="subtab-applications" class="flex-1 sm:flex-initial py-1.5 px-3.5 rounded-[3px] text-xs font-bold transition-colors cursor-pointer flex items-center justify-center gap-2 ${
+                  currentTab === 'applications' ? 'bg-[#00158a] text-white' : 'text-slate-700 hover:text-[#00158a]'
+                }">
+                  <i class="fa-solid fa-file-shield text-xs"></i>
+                  <span>Submitted Applications</span>
+                  ${pendingCount > 0 ? `<span class="px-1.5 py-0.2 rounded-[3px] text-[10px] font-extrabold ${currentTab === 'applications' ? 'bg-white text-[#00158a]' : 'bg-[#00158a] text-white'}">${pendingCount}</span>` : ''}
+                </button>
+                <button type="button" id="subtab-directory" class="flex-1 sm:flex-initial py-1.5 px-3.5 rounded-[3px] text-xs font-bold transition-colors cursor-pointer flex items-center justify-center gap-2 ${
+                  currentTab === 'directory' ? 'bg-[#00158a] text-white' : 'text-slate-700 hover:text-[#00158a]'
+                }">
+                  <i class="fa-solid fa-building text-xs"></i>
+                  <span>Enrolled Directory</span>
+                  <span class="px-1.5 py-0.2 rounded-[3px] text-[10px] font-extrabold ${currentTab === 'directory' ? 'bg-white text-[#00158a]' : 'bg-slate-300 text-slate-800'}">${allMembers.length}</span>
+                </button>
+              </div>
+              ${isSyncing ? `<span class="text-[11px] font-medium text-slate-500 inline-flex items-center gap-1.5"><i class="fa-solid fa-circle-notch fa-spin text-[#00158a]"></i>Syncing records...</span>` : ''}
             </div>
-            <div class="flex items-center gap-3">
-              <span class="text-xs text-slate-500">${filtered.length} of ${allMembers.length} approved members</span>
-              <button id="btn-export-members" class="px-3.5 py-2 rounded-xl bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 font-semibold text-xs transition-colors flex items-center gap-1.5 cursor-pointer">
-                <i class="fa-solid fa-file-csv text-[#0b63c5]"></i><span>Export CSV</span>
-              </button>
+
+            <div id="memberships-subtab-mount"></div>
+          </div>
+        `;
+
+        workspace.querySelector('#subtab-applications')?.addEventListener('click', () => {
+          state.membershipTab = 'applications';
+          drawMemberships();
+        });
+        workspace.querySelector('#subtab-directory')?.addEventListener('click', () => {
+          state.membershipTab = 'directory';
+          drawMemberships();
+        });
+
+        const subMount = workspace.querySelector<HTMLElement>('#memberships-subtab-mount')!;
+
+        if (currentTab === 'applications') {
+          const appState = state.applications;
+          const filteredApps = applications.filter((a) => {
+            const q = appState.search.toLowerCase();
+            const matchQ =
+              !q ||
+              (a.organization_name || '').toLowerCase().includes(q) ||
+              (a.reference || '').toLowerCase().includes(q) ||
+              (a.city || '').toLowerCase().includes(q);
+            const matchStatus = appState.status === 'all' || a.status === appState.status;
+            return matchQ && matchStatus;
+          });
+
+          const totalPages = Math.max(1, Math.ceil(filteredApps.length / appState.pageSize));
+          if (appState.page > totalPages) appState.page = totalPages;
+          const start = (appState.page - 1) * appState.pageSize;
+          const pageItems = filteredApps.slice(start, start + appState.pageSize);
+
+          subMount.innerHTML = `
+            <div class="space-y-4">
+              <div class="flex flex-wrap items-center justify-between gap-3">
+                <div class="flex flex-wrap items-center gap-2">
+                  <input id="app-search" type="text" placeholder="Search by organization or reference..." value="${escapeHtml(
+                    appState.search
+                  )}" class="px-3 py-2 bg-white border border-slate-300 rounded-[3px] text-xs text-slate-900 focus:outline-none focus:border-[#00158a] w-64 sm:w-80" />
+
+                  <select id="app-status-filter" class="px-3 py-2 bg-white border border-slate-300 rounded-[3px] text-xs text-slate-700 focus:outline-none focus:border-[#00158a]">
+                    <option value="all" ${appState.status === 'all' ? 'selected' : ''}>All Statuses</option>
+                    <option value="PENDING" ${appState.status === 'PENDING' ? 'selected' : ''}>Pending Review</option>
+                    <option value="REVIEW" ${appState.status === 'REVIEW' ? 'selected' : ''}>Under Review</option>
+                    <option value="REVISION" ${appState.status === 'REVISION' ? 'selected' : ''}>Revision Requested</option>
+                    <option value="APPROVED" ${appState.status === 'APPROVED' ? 'selected' : ''}>Approved</option>
+                    <option value="REJECTED" ${appState.status === 'REJECTED' ? 'selected' : ''}>Rejected</option>
+                  </select>
+                </div>
+
+                <div class="text-xs text-slate-500 font-semibold">
+                  ${filteredApps.length} Application${filteredApps.length === 1 ? '' : 's'} on record
+                </div>
+              </div>
+
+              <div class="bg-white border border-slate-200 rounded-[3px] overflow-hidden">
+                <div class="overflow-x-auto">
+                  <table class="w-full text-left border-collapse text-xs">
+                    <thead>
+                      <tr class="bg-slate-50 border-b border-slate-200 text-slate-500 uppercase tracking-wider font-extrabold text-[11px]">
+                        <th class="py-3 px-4 w-12">#</th>
+                        <th class="py-3 px-4">Tracking Reference</th>
+                        <th class="py-3 px-4">Organization &amp; Location</th>
+                        <th class="py-3 px-4">Sector</th>
+                        <th class="py-3 px-4">Fleet / Members</th>
+                        <th class="py-3 px-4 text-center">Status</th>
+                        <th class="py-3 px-4 text-right">Actions</th>
+                      </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100">
+                      ${
+                        cachedApplications === null
+                          ? `<tr><td colspan="7" class="py-10 text-center text-slate-400">Loading applications...</td></tr>`
+                          : pageItems.length === 0
+                          ? `<tr><td colspan="7" class="py-10 text-center text-slate-400">No membership applications found matching criteria.</td></tr>`
+                          : pageItems
+                              .map((app, idx) => {
+                                const badge =
+                                  app.status === 'APPROVED'
+                                    ? '<span class="px-2 py-0.5 rounded-[3px] text-[10px] font-extrabold bg-emerald-50 text-emerald-700 border border-emerald-200">APPROVED</span>'
+                                    : app.status === 'REVIEW'
+                                    ? '<span class="px-2 py-0.5 rounded-[3px] text-[10px] font-extrabold bg-blue-50 text-[#00158a] border border-blue-200">REVIEW</span>'
+                                    : app.status === 'REVISION'
+                                    ? '<span class="px-2 py-0.5 rounded-[3px] text-[10px] font-extrabold bg-orange-50 text-orange-700 border border-orange-200">REVISION</span>'
+                                    : app.status === 'REJECTED'
+                                    ? '<span class="px-2 py-0.5 rounded-[3px] text-[10px] font-extrabold bg-rose-50 text-rose-700 border border-rose-200">REJECTED</span>'
+                                    : '<span class="px-2 py-0.5 rounded-[3px] text-[10px] font-extrabold bg-amber-50 text-amber-700 border border-amber-200">PENDING</span>';
+
+                                return `
+                                  <tr class="hover:bg-slate-50/70 transition-colors">
+                                    <td class="py-3 px-4 font-mono text-slate-400">${start + idx + 1}</td>
+                                    <td class="py-3 px-4 font-mono font-bold text-[#00158a]">${escapeHtml(app.reference || 'ETEF-2026')}</td>
+                                    <td class="py-3 px-4">
+                                      <div class="font-bold text-slate-900">${escapeHtml(app.organization_name)}</div>
+                                      <div class="text-slate-500 text-[11px]">${escapeHtml(app.city || app.region || 'Ethiopia')}</div>
+                                    </td>
+                                    <td class="py-3 px-4 text-slate-700 font-medium">${escapeHtml(app.transport_sector || 'Transport')}</td>
+                                    <td class="py-3 px-4 font-mono text-slate-700">
+                                      <span class="font-bold text-[#00158a]">${app.vehicle_count || 1}</span> trucks / ${app.member_count || 1} members
+                                    </td>
+                                    <td class="py-3 px-4 text-center">${badge}</td>
+                                    <td class="py-3 px-4 text-right">
+                                      <button type="button" data-action="view-app-doc" data-id="${escapeHtml(String(app.id))}" class="px-3 py-1.5 bg-[#00158a] hover:bg-[#00116e] text-white font-bold text-xs rounded-[3px] cursor-pointer inline-flex items-center gap-1.5">
+                                        <i class="fa-solid fa-file-lines text-[10px]"></i>
+                                        <span>View Document</span>
+                                      </button>
+                                    </td>
+                                  </tr>
+                                `;
+                              })
+                              .join('')
+                      }
+                    </tbody>
+                  </table>
+                </div>
+
+                <div id="app-pagination-mount"></div>
+              </div>
             </div>
-          </div>
+          `;
 
-          <div class="rounded-xl border border-blue-100 bg-blue-50/60 px-4 py-3 text-xs text-blue-900">
-            The directory is generated from approved membership applications. New organizations appear here automatically after an application is approved; use the status badge to suspend or reactivate a listing.
-          </div>
-          ${directoryLoadError ? `<div role="alert" class="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs text-rose-800">Could not load the official member directory: ${escapeHtml(directoryLoadError)}. Confirm that database migrations have been applied and the API is available.</div>` : ''}
-
-          <div class="bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-2xs">
-            <div class="overflow-x-auto">
-              <table class="w-full text-left border-collapse text-xs">
-                <thead>
-                  <tr class="bg-slate-50 border-b border-slate-200 text-slate-500 uppercase tracking-wider font-semibold text-[11px]">
-                    <th class="py-3 px-4 w-12">#</th>
-                    <th class="py-3 px-4">Member Organization</th>
-                    <th class="py-3 px-4">Sector</th>
-                    <th class="py-3 px-4">Fleet / Members</th>
-                    <th class="py-3 px-4">Joined</th>
-                    <th class="py-3 px-4 text-center">Directory Status</th>
-                    <th class="py-3 px-4 text-right">Application</th>
-                  </tr>
-                </thead>
-                <tbody class="divide-y divide-slate-100">
-                  ${pageItems.length === 0
-                    ? `<tr><td colspan="7" class="py-12 text-center text-slate-500"><div class="font-semibold text-slate-700">No approved members found</div><div class="mt-1 text-[11px]">Approve a submitted membership application to add an organization to this directory.</div></td></tr>`
-                    : pageItems.map((m, idx) => `
-                      <tr class="hover:bg-slate-50/60 transition-colors">
-                        <td class="py-3 px-4 font-mono text-slate-400">${start + idx + 1}</td>
-                        <td class="py-3 px-4">
-                          <div class="font-semibold text-slate-900">${escapeHtml(m.name)}</div>
-                          <div class="text-slate-500 text-[11px]">${escapeHtml(m.region)}${m.reference ? ` · ${escapeHtml(m.reference)}` : ''}</div>
-                        </td>
-                        <td class="py-3 px-4 text-slate-600">${escapeHtml(m.sector)}</td>
-                        <td class="py-3 px-4 font-mono text-slate-600">${escapeHtml(m.fleetCount)}</td>
-                        <td class="py-3 px-4 text-slate-600">${escapeHtml(m.joinedDate)}</td>
-                        <td class="py-3 px-4 text-center">
-                          <button data-action="toggle-member" data-id="${escapeHtml(m.id)}" data-status="${m.status}" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold cursor-pointer transition-colors ${m.status === 'Active' ? 'bg-blue-50 text-[#0b63c5] border border-blue-200' : 'bg-slate-100 text-slate-600 border border-slate-200'}" aria-label="${m.status === 'Active' ? 'Suspend' : 'Reactivate'} ${escapeHtml(m.name)}">
-                            <i class="fa-solid ${m.status === 'Active' ? 'fa-check text-[10px]' : 'fa-minus text-[10px]'}"></i><span>${m.status}</span>
-                          </button>
-                        </td>
-                        <td class="py-3 px-4 text-right">
-                          <button data-action="view-member-application" data-id="${escapeHtml(m.id)}" class="px-2.5 py-1 text-[#0b63c5] hover:text-[#0952a5] font-semibold cursor-pointer">View application</button>
-                        </td>
-                      </tr>`).join('')}
-                </tbody>
-              </table>
-            </div>
-            <div id="mb-pagination-mount"></div>
-          </div>
-        </div>
-      `;
-
-      const mount = subMount.querySelector('#mb-pagination-mount');
-      if (mount) mount.appendChild(renderPaginationControls(filtered.length, st.page, st.pageSize, (newPage) => {
-        st.page = newPage;
-        renderMemberships();
-      }));
-
-      subMount.querySelector('#mb-search')?.addEventListener('input', (e) => {
-        st.search = (e.target as HTMLInputElement).value;
-        st.page = 1;
-        renderMemberships();
-      });
-      subMount.querySelector('#mb-status-filter')?.addEventListener('change', (e) => {
-        st.status = (e.target as HTMLSelectElement).value;
-        st.page = 1;
-        renderMemberships();
-      });
-
-      subMount.querySelector('#btn-export-members')?.addEventListener('click', () => {
-        const headers = ['Organization', 'Sector', 'Region', 'Fleet and Members', 'Status', 'Joined', 'Reference'];
-        const csvRows = [headers, ...filtered.map((m) => [m.name, m.sector, m.region, m.fleetCount, m.status, m.joinedDate, m.reference])];
-        const csv = csvRows.map((row) => row.map((value) => `"${String(value ?? '').replace(/"/g, '""')}"`).join(',')).join('\r\n');
-        const blob = new Blob(['\uFEFF', csv], { type: 'text/csv;charset=utf-8' });
-        const url = URL.createObjectURL(blob);
-        const link = document.createElement('a');
-        link.href = url;
-        link.download = `etef-member-directory-${new Date().toISOString().slice(0, 10)}.csv`;
-        document.body.appendChild(link);
-        link.click();
-        link.remove();
-        URL.revokeObjectURL(url);
-        showToast('Member directory exported');
-      });
-
-      subMount.querySelectorAll<HTMLButtonElement>('[data-action="toggle-member"]').forEach((button) => {
-        button.addEventListener('click', async () => {
-          const id = button.dataset.id;
-          const currentlyActive = button.dataset.status === 'Active';
-          if (!id) return;
-          button.disabled = true;
-          try {
-            await api(`/admin/members/${encodeURIComponent(id)}/status`, {
-              method: 'PATCH',
-              headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': csrf },
-              body: JSON.stringify({ status: currentlyActive ? 'SUSPENDED' : 'ACTIVE' }),
-            });
-            showToast(currentlyActive ? 'Member suspended' : 'Member reactivated');
-            renderMemberships();
-            updateNavBadges();
-          } catch (error) {
-            showToast(`Could not update member: ${(error as Error).message}`);
-            button.disabled = false;
+          const pMount = subMount.querySelector('#app-pagination-mount');
+          if (pMount) {
+            pMount.appendChild(
+              renderPaginationControls(filteredApps.length, appState.page, appState.pageSize, (newPage) => {
+                appState.page = newPage;
+                drawMemberships();
+              })
+            );
           }
-        });
-      });
 
-      subMount.querySelectorAll<HTMLButtonElement>('[data-action="view-member-application"]').forEach((button) => {
-        button.addEventListener('click', () => {
-          const id = button.dataset.id;
-          const targetApp = applications.find((app) => String(app.id) === String(id));
-          if (targetApp) openApplicationDocModal(targetApp);
-          else showToast('The original application record could not be loaded.');
-        });
+          subMount.querySelector('#app-search')?.addEventListener('input', (e) => {
+            appState.search = (e.target as HTMLInputElement).value;
+            appState.page = 1;
+            drawMemberships();
+          });
+
+          subMount.querySelector('#app-status-filter')?.addEventListener('change', (e) => {
+            appState.status = (e.target as HTMLSelectElement).value;
+            appState.page = 1;
+            drawMemberships();
+          });
+
+          subMount.querySelectorAll('[data-action="view-app-doc"]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+              const id = (btn as HTMLElement).dataset.id;
+              if (id) switchCategory('memberships', { appId: id });
+            });
+          });
+        } else {
+          // TAB 2: ENROLLED MEMBER DIRECTORY — approved applications are the source of truth.
+          const st = state.members;
+          const filtered = allMembers.filter((m) => {
+            const query = st.search.toLowerCase();
+            const matchesQuery =
+              !query ||
+              m.name.toLowerCase().includes(query) ||
+              m.sector.toLowerCase().includes(query) ||
+              m.region.toLowerCase().includes(query) ||
+              m.reference.toLowerCase().includes(query);
+            const matchesStatus = st.status === 'all' || m.status === st.status;
+            return matchesQuery && matchesStatus;
+          });
+
+          const totalPages = Math.max(1, Math.ceil(filtered.length / st.pageSize));
+          if (st.page > totalPages) st.page = totalPages;
+          const start = (st.page - 1) * st.pageSize;
+          const pageItems = filtered.slice(start, start + st.pageSize);
+
+          subMount.innerHTML = `
+            <div class="space-y-4">
+              <div class="flex flex-wrap items-center justify-between gap-3">
+                <div class="flex flex-wrap items-center gap-2">
+                  <input id="mb-search" type="text" placeholder="Search organization, sector, region or reference..." value="${escapeHtml(st.search)}" class="px-3 py-2 bg-white border border-slate-300 rounded-[3px] text-xs text-slate-900 focus:outline-none focus:border-[#00158a] w-56 sm:w-80" />
+                  <select id="mb-status-filter" class="px-3 py-2 bg-white border border-slate-300 rounded-[3px] text-xs text-slate-700 focus:outline-none focus:border-[#00158a]">
+                    <option value="all" ${st.status === 'all' ? 'selected' : ''}>All Statuses</option>
+                    <option value="Active" ${st.status === 'Active' ? 'selected' : ''}>Active</option>
+                    <option value="Suspended" ${st.status === 'Suspended' ? 'selected' : ''}>Suspended</option>
+                  </select>
+                </div>
+                <div class="flex items-center gap-3">
+                  <span class="text-xs text-slate-500">${filtered.length} of ${allMembers.length} approved members</span>
+                  <button type="button" id="btn-export-members" class="px-3.5 py-2 rounded-[3px] bg-white border border-slate-300 hover:border-[#00158a] text-slate-700 font-semibold text-xs transition-colors flex items-center gap-1.5 cursor-pointer">
+                    <i class="fa-solid fa-file-csv text-[#00158a]"></i><span>Export CSV</span>
+                  </button>
+                </div>
+              </div>
+
+              <div class="rounded-[3px] border border-blue-200 bg-[#eef5fd] px-4 py-2.5 text-xs text-slate-800">
+                The directory is generated from approved membership applications. New organizations appear here automatically after an application is approved.
+              </div>
+              ${directoryLoadError ? `<div role="alert" class="rounded-[3px] border border-rose-200 bg-rose-50 px-4 py-3 text-xs text-rose-800">Could not load the official member directory: ${escapeHtml(directoryLoadError)}.</div>` : ''}
+
+              <div class="bg-white border border-slate-200 rounded-[3px] overflow-hidden">
+                <div class="overflow-x-auto">
+                  <table class="w-full text-left border-collapse text-xs">
+                    <thead>
+                      <tr class="bg-slate-50 border-b border-slate-200 text-slate-500 uppercase tracking-wider font-semibold text-[11px]">
+                        <th class="py-3 px-4 w-12">#</th>
+                        <th class="py-3 px-4">Member Organization</th>
+                        <th class="py-3 px-4">Sector</th>
+                        <th class="py-3 px-4">Fleet / Members</th>
+                        <th class="py-3 px-4">Joined</th>
+                        <th class="py-3 px-4 text-center">Directory Status</th>
+                        <th class="py-3 px-4 text-right">Application</th>
+                      </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100">
+                      ${
+                        cachedDirectoryMembers === null
+                          ? `<tr><td colspan="7" class="py-10 text-center text-slate-400">Loading member directory...</td></tr>`
+                          : pageItems.length === 0
+                          ? `<tr><td colspan="7" class="py-10 text-center text-slate-500"><div class="font-semibold text-slate-700">No approved members found</div><div class="mt-1 text-[11px]">Approve a submitted membership application to add an organization to this directory.</div></td></tr>`
+                          : pageItems
+                              .map(
+                                (m, idx) => `
+                          <tr class="hover:bg-slate-50/60 transition-colors">
+                            <td class="py-3 px-4 font-mono text-slate-400">${start + idx + 1}</td>
+                            <td class="py-3 px-4">
+                              <div class="font-semibold text-slate-900">${escapeHtml(m.name)}</div>
+                              <div class="text-slate-500 text-[11px]">${escapeHtml(m.region)}${m.reference ? ` · ${escapeHtml(m.reference)}` : ''}</div>
+                            </td>
+                            <td class="py-3 px-4 text-slate-600">${escapeHtml(m.sector)}</td>
+                            <td class="py-3 px-4 font-mono text-slate-600">${escapeHtml(m.fleetCount)}</td>
+                            <td class="py-3 px-4 text-slate-600">${escapeHtml(m.joinedDate)}</td>
+                            <td class="py-3 px-4 text-center">
+                              <button type="button" data-action="toggle-member" data-id="${escapeHtml(m.id)}" data-status="${m.status}" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-[3px] text-[11px] font-semibold cursor-pointer transition-colors ${m.status === 'Active' ? 'bg-blue-50 text-[#00158a] border border-blue-200' : 'bg-slate-100 text-slate-600 border border-slate-200'}" aria-label="${m.status === 'Active' ? 'Suspend' : 'Reactivate'} ${escapeHtml(m.name)}">
+                                <i class="fa-solid ${m.status === 'Active' ? 'fa-check text-[10px]' : 'fa-minus text-[10px]'}"></i><span>${m.status}</span>
+                              </button>
+                            </td>
+                            <td class="py-3 px-4 text-right">
+                              <button type="button" data-action="view-member-application" data-id="${escapeHtml(m.id)}" class="px-2.5 py-1 text-[#00158a] hover:underline font-bold cursor-pointer">View document</button>
+                            </td>
+                          </tr>`
+                              )
+                              .join('')
+                      }
+                    </tbody>
+                  </table>
+                </div>
+                <div id="mb-pagination-mount"></div>
+              </div>
+            </div>
+          `;
+
+          const mount = subMount.querySelector('#mb-pagination-mount');
+          if (mount) {
+            mount.appendChild(
+              renderPaginationControls(filtered.length, st.page, st.pageSize, (newPage) => {
+                st.page = newPage;
+                drawMemberships();
+              })
+            );
+          }
+
+          subMount.querySelector('#mb-search')?.addEventListener('input', (e) => {
+            st.search = (e.target as HTMLInputElement).value;
+            st.page = 1;
+            drawMemberships();
+          });
+          subMount.querySelector('#mb-status-filter')?.addEventListener('change', (e) => {
+            st.status = (e.target as HTMLSelectElement).value;
+            st.page = 1;
+            drawMemberships();
+          });
+
+          subMount.querySelector('#btn-export-members')?.addEventListener('click', () => {
+            const headers = ['Organization', 'Sector', 'Region', 'Fleet and Members', 'Status', 'Joined', 'Reference'];
+            const csvRows = [headers, ...filtered.map((m) => [m.name, m.sector, m.region, m.fleetCount, m.status, m.joinedDate, m.reference])];
+            const csv = csvRows.map((row) => row.map((value) => `"${String(value ?? '').replace(/"/g, '""')}"`).join(',')).join('\r\n');
+            const blob = new Blob(['\uFEFF', csv], { type: 'text/csv;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = `etef-member-directory-${new Date().toISOString().slice(0, 10)}.csv`;
+            document.body.appendChild(link);
+            link.click();
+            link.remove();
+            URL.revokeObjectURL(url);
+            showToast('Member directory exported');
+          });
+
+          subMount.querySelectorAll<HTMLButtonElement>('[data-action="toggle-member"]').forEach((button) => {
+            button.addEventListener('click', async () => {
+              const id = button.dataset.id;
+              const currentlyActive = button.dataset.status === 'Active';
+              if (!id) return;
+              button.disabled = true;
+              try {
+                await api(`/admin/members/${encodeURIComponent(id)}/status`, {
+                  method: 'PATCH',
+                  headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': csrf },
+                  body: JSON.stringify({ status: currentlyActive ? 'SUSPENDED' : 'ACTIVE' }),
+                });
+                if (cachedDirectoryMembers) {
+                  cachedDirectoryMembers = cachedDirectoryMembers.map((member) =>
+                    member.id === id ? { ...member, status: currentlyActive ? 'Suspended' : 'Active' } : member
+                  );
+                }
+                showToast(currentlyActive ? 'Member suspended' : 'Member reactivated', 'success');
+                drawMemberships();
+                updateNavBadges();
+              } catch (error) {
+                showToast(`Could not update member: ${(error as Error).message}`, 'error');
+                button.disabled = false;
+              }
+            });
+          });
+
+          subMount.querySelectorAll<HTMLButtonElement>('[data-action="view-member-application"]').forEach((button) => {
+            button.addEventListener('click', () => {
+              const id = button.dataset.id;
+              if (id) switchCategory('memberships', { appId: id });
+            });
+          });
+        }
+
+        if (focusedId === 'app-search' || focusedId === 'mb-search') {
+          const nextInput = subMount.querySelector<HTMLInputElement>(`#${focusedId}`);
+          if (nextInput) {
+            nextInput.focus();
+            if (selStart !== null && selEnd !== null) {
+              nextInput.setSelectionRange(selStart, selEnd);
+            }
+          }
+        }
+      };
+
+      // Instant render from memory cache first
+      drawMemberships();
+
+      if (skipFetch) return;
+
+      // Parallel background refresh with request-sequence guard
+      void Promise.allSettled([api('/admin/members'), api('/admin/applications')]).then(([memSettled, appSettled]) => {
+        if (memSettled.status === 'fulfilled' && Array.isArray(memSettled.value?.items)) {
+          cachedDirectoryMembers = memSettled.value.items.map(mapDirectoryMember);
+        } else if (memSettled.status === 'rejected') {
+          directoryLoadError = memSettled.reason?.message || 'Unable to load the member directory.';
+        }
+
+        if (appSettled.status === 'fulfilled' && Array.isArray(appSettled.value?.items)) {
+          syncCachedApplicationMetrics(appSettled.value.items);
+        }
+
+        if (reqSeq === navSeq && activeCategory === 'memberships' && !selectedApplicationId) {
+          drawMemberships();
+          updateNavBadges();
+        }
       });
     };
 
     // ------------------------------------------------------------------------
     // TAB: ACTIVITY AUDIT LOG
     // ------------------------------------------------------------------------
-    const renderAudit = async () => {
+    const renderAudit = async (reqSeq = navSeq, skipFetch = false) => {
       topBarTitle.textContent = 'Activity Log';
       const st = state.audit;
-      let allLogs: Array<{ timestamp: string; action: string; category: string; target: string; operator: string }> = [];
-      let loadError = '';
-      try {
-        const response = await api('/admin/audit-logs?limit=1000');
-        allLogs = (Array.isArray(response.items) ? response.items : []).map((row: any) => {
-          const actionText = String(row.action || '');
-          const method = actionText.split(' ')[0].toUpperCase();
-          const action = method === 'POST' ? 'CREATE' : method === 'DELETE' ? 'DELETE' : 'UPDATE';
-          const metadata = row.metadata && typeof row.metadata === 'object' ? row.metadata : {};
-          const target = `${actionText}${metadata.statusCode ? ` • HTTP ${metadata.statusCode}` : ''}`;
-          return {
-            timestamp: row.created_at ? new Date(row.created_at).toLocaleString() : '',
-            action,
-            category: String(row.entity_type || 'System').replace(/[-_]/g, ' '),
-            target,
-            operator: String(row.operator || 'Administrator'),
-          };
+
+      const drawAudit = (loadError = '') => {
+        const activeEl = document.activeElement as HTMLInputElement | null;
+        const focusedId = activeEl?.id || '';
+        const selStart = typeof activeEl?.selectionStart === 'number' ? activeEl.selectionStart : null;
+        const selEnd = typeof activeEl?.selectionEnd === 'number' ? activeEl.selectionEnd : null;
+
+        const allLogs = cachedAuditLogs || [];
+        const filtered = allLogs.filter((log) => {
+          const q = st.search.toLowerCase();
+          const matchesQuery =
+            !q ||
+            log.target.toLowerCase().includes(q) ||
+            log.operator.toLowerCase().includes(q) ||
+            log.category.toLowerCase().includes(q);
+          const matchesCat = st.category === 'all' || log.category === st.category;
+          return matchesQuery && matchesCat;
         });
-      } catch (error) {
-        loadError = (error as Error).message || 'Unable to load audit history.';
-      }
+        const totalPages = Math.max(1, Math.ceil(filtered.length / st.pageSize));
+        if (st.page > totalPages) st.page = totalPages;
+        const start = (st.page - 1) * st.pageSize;
+        const pageItems = filtered.slice(start, start + st.pageSize);
+        const categories = Array.from(new Set(allLogs.map((log) => log.category))).sort();
 
-      const filtered = allLogs.filter((log) => {
-        const q = st.search.toLowerCase();
-        const matchesQuery = !q || log.target.toLowerCase().includes(q) || log.operator.toLowerCase().includes(q) || log.category.toLowerCase().includes(q);
-        const matchesCat = st.category === 'all' || log.category === st.category;
-        return matchesQuery && matchesCat;
-      });
-      const totalPages = Math.max(1, Math.ceil(filtered.length / st.pageSize));
-      if (st.page > totalPages) st.page = totalPages;
-      const start = (st.page - 1) * st.pageSize;
-      const pageItems = filtered.slice(start, start + st.pageSize);
-      const categories = Array.from(new Set(allLogs.map((log) => log.category))).sort();
-
-      workspace.innerHTML = `
-        <div class="space-y-4">
-          <div class="flex flex-wrap items-center justify-between gap-3">
-            <div class="flex items-center gap-2">
-              <input id="log-search" type="text" placeholder="Search activity..." value="${escapeHtml(st.search)}" class="px-3 py-2 bg-white border border-slate-300 rounded-[3px] text-xs text-slate-900 focus:outline-none focus:border-[#0b63c5] w-48 sm:w-64" />
-              <select id="log-cat-filter" class="px-3 py-2 bg-white border border-slate-300 rounded-[3px] text-xs text-slate-700 focus:outline-none focus:border-[#0b63c5]">
-                <option value="all">All Categories</option>
-                ${categories.map((category) => `<option value="${escapeHtml(category)}" ${st.category === category ? 'selected' : ''}>${escapeHtml(category)}</option>`).join('')}
-              </select>
+        workspace.innerHTML = `
+          <div class="space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div class="flex items-center gap-2">
+                <input id="log-search" type="text" placeholder="Search activity..." value="${escapeHtml(st.search)}" class="px-3 py-2 bg-white border border-slate-300 rounded-[3px] text-xs text-slate-900 focus:outline-none focus:border-[#00158a] w-48 sm:w-64" />
+                <select id="log-cat-filter" class="px-3 py-2 bg-white border border-slate-300 rounded-[3px] text-xs text-slate-700 focus:outline-none focus:border-[#00158a]">
+                  <option value="all">All Categories</option>
+                  ${categories.map((category) => `<option value="${escapeHtml(category)}" ${st.category === category ? 'selected' : ''}>${escapeHtml(category)}</option>`).join('')}
+                </select>
+              </div>
+              <div class="flex items-center gap-2">
+                ${cachedAuditLogs === null && !loadError ? `<span class="text-[11px] text-slate-500 inline-flex items-center gap-1.5"><i class="fa-solid fa-circle-notch fa-spin text-[#00158a]"></i>Loading...</span>` : ''}
+                <button type="button" id="btn-refresh-logs" class="px-3.5 py-2 rounded-[3px] border border-slate-300 hover:border-[#00158a] bg-white text-slate-700 text-xs font-semibold transition-colors cursor-pointer">Refresh</button>
+              </div>
             </div>
-            <button id="btn-refresh-logs" class="px-3.5 py-2 rounded-[3px] border border-slate-300 hover:border-[#0b63c5] bg-white text-slate-700 text-xs font-semibold transition-colors cursor-pointer">Refresh</button>
-          </div>
-          <div class="bg-white border border-slate-200 rounded-[3px] overflow-hidden">
-            <div class="overflow-x-auto">
-              <table class="w-full text-left border-collapse text-xs">
-                <thead><tr class="bg-slate-50 border-b border-slate-200 text-slate-500 uppercase tracking-wider font-semibold text-[11px]"><th class="py-3 px-4 w-12">#</th><th class="py-3 px-4">Timestamp</th><th class="py-3 px-4">Action</th><th class="py-3 px-4">Category</th><th class="py-3 px-4">Details</th><th class="py-3 px-4">Operator</th></tr></thead>
-                <tbody class="divide-y divide-slate-100">
-                  ${loadError
-                    ? `<tr><td colspan="6" class="py-10 text-center text-rose-700">${escapeHtml(loadError)}</td></tr>`
-                    : pageItems.length === 0
-                      ? `<tr><td colspan="6" class="py-10 text-center text-slate-400">No audit records found.</td></tr>`
-                      : pageItems.map((log, idx) => `
-                        <tr class="hover:bg-slate-50/60"><td class="py-3 px-4 font-mono text-slate-400">${start + idx + 1}</td><td class="py-3 px-4 font-mono text-slate-500 whitespace-nowrap">${escapeHtml(log.timestamp)}</td><td class="py-3 px-4"><span class="px-2 py-0.5 rounded-[3px] text-[10px] font-semibold bg-slate-100 text-slate-700">${escapeHtml(log.action)}</span></td><td class="py-3 px-4 font-medium text-slate-700">${escapeHtml(log.category)}</td><td class="py-3 px-4 font-medium text-slate-900">${escapeHtml(log.target)}</td><td class="py-3 px-4 text-slate-500 whitespace-nowrap">${escapeHtml(log.operator)}</td></tr>`).join('')}
-                </tbody>
-              </table>
+            <div class="bg-white border border-slate-200 rounded-[3px] overflow-hidden">
+              <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse text-xs">
+                  <thead><tr class="bg-slate-50 border-b border-slate-200 text-slate-500 uppercase tracking-wider font-semibold text-[11px]"><th class="py-3 px-4 w-12">#</th><th class="py-3 px-4">Timestamp</th><th class="py-3 px-4">Action</th><th class="py-3 px-4">Category</th><th class="py-3 px-4">Details</th><th class="py-3 px-4">Operator</th></tr></thead>
+                  <tbody class="divide-y divide-slate-100">
+                    ${
+                      loadError
+                        ? `<tr><td colspan="6" class="py-10 text-center text-rose-700">${escapeHtml(loadError)}</td></tr>`
+                        : cachedAuditLogs === null
+                        ? `<tr><td colspan="6" class="py-10 text-center text-slate-400">Loading audit records...</td></tr>`
+                        : pageItems.length === 0
+                        ? `<tr><td colspan="6" class="py-10 text-center text-slate-400">No audit records found.</td></tr>`
+                        : pageItems
+                            .map(
+                              (log, idx) => `
+                        <tr class="hover:bg-slate-50/60"><td class="py-3 px-4 font-mono text-slate-400">${start + idx + 1}</td><td class="py-3 px-4 font-mono text-slate-500 whitespace-nowrap">${escapeHtml(log.timestamp)}</td><td class="py-3 px-4"><span class="px-2 py-0.5 rounded-[3px] text-[10px] font-semibold bg-slate-100 text-slate-700">${escapeHtml(log.action)}</span></td><td class="py-3 px-4 font-medium text-slate-700">${escapeHtml(log.category)}</td><td class="py-3 px-4 font-medium text-slate-900">${escapeHtml(log.target)}</td><td class="py-3 px-4 text-slate-500 whitespace-nowrap">${escapeHtml(log.operator)}</td></tr>`
+                            )
+                            .join('')
+                    }
+                  </tbody>
+                </table>
+              </div>
+              <div id="log-pagination-mount"></div>
             </div>
-            <div id="log-pagination-mount"></div>
+            <p class="text-[11px] text-slate-500">Audit events are retained in the server database and are read-only from this screen.</p>
           </div>
-          <p class="text-[11px] text-slate-500">Audit events are retained in the server database and are read-only from this screen.</p>
-        </div>
-      `;
+        `;
 
-      const mount = workspace.querySelector('#log-pagination-mount');
-      if (mount) mount.appendChild(renderPaginationControls(filtered.length, st.page, st.pageSize, (newPage) => { st.page = newPage; void renderAudit(); }));
-      workspace.querySelector('#log-search')?.addEventListener('input', (event) => {
-        st.search = (event.target as HTMLInputElement).value;
-        st.page = 1;
-        void renderAudit();
-      });
-      workspace.querySelector('#log-cat-filter')?.addEventListener('change', (event) => {
-        st.category = (event.target as HTMLSelectElement).value;
-        st.page = 1;
-        void renderAudit();
-      });
-      workspace.querySelector('#btn-refresh-logs')?.addEventListener('click', () => void renderAudit());
+        const mount = workspace.querySelector('#log-pagination-mount');
+        if (mount) {
+          mount.appendChild(
+            renderPaginationControls(filtered.length, st.page, st.pageSize, (newPage) => {
+              st.page = newPage;
+              drawAudit();
+            })
+          );
+        }
+        workspace.querySelector('#log-search')?.addEventListener('input', (event) => {
+          st.search = (event.target as HTMLInputElement).value;
+          st.page = 1;
+          drawAudit();
+        });
+        workspace.querySelector('#log-cat-filter')?.addEventListener('change', (event) => {
+          st.category = (event.target as HTMLSelectElement).value;
+          st.page = 1;
+          drawAudit();
+        });
+        workspace.querySelector('#btn-refresh-logs')?.addEventListener('click', () => void renderAudit(navSeq, false));
+
+        if (focusedId === 'log-search') {
+          const nextInput = workspace.querySelector<HTMLInputElement>('#log-search');
+          if (nextInput) {
+            nextInput.focus();
+            if (selStart !== null && selEnd !== null) {
+              nextInput.setSelectionRange(selStart, selEnd);
+            }
+          }
+        }
+      };
+
+      drawAudit();
+      if (skipFetch) return;
+
+      void api('/admin/audit-logs?limit=200')
+        .then((response) => {
+          cachedAuditLogs = (Array.isArray(response.items) ? response.items : []).map((row: any) => {
+            const actionText = String(row.action || '');
+            const method = actionText.split(' ')[0].toUpperCase();
+            const action = method === 'POST' ? 'CREATE' : method === 'DELETE' ? 'DELETE' : 'UPDATE';
+            const metadata = row.metadata && typeof row.metadata === 'object' ? row.metadata : {};
+            const target = `${actionText}${metadata.statusCode ? ` • HTTP ${metadata.statusCode}` : ''}`;
+            return {
+              timestamp: row.created_at ? new Date(row.created_at).toLocaleString() : '',
+              action,
+              category: String(row.entity_type || 'System').replace(/[-_]/g, ' '),
+              target,
+              operator: String(row.operator || 'Administrator'),
+            };
+          });
+          if (reqSeq === navSeq && activeCategory === 'audit') {
+            drawAudit();
+          }
+        })
+        .catch((error) => {
+          if (reqSeq === navSeq && activeCategory === 'audit') {
+            drawAudit((error as Error).message || 'Unable to load audit history.');
+          }
+        });
     };
 
     // TAB: PROFILE & SECURITY SETTINGS
@@ -4595,17 +4839,30 @@ export async function mountCmsAdmin(root: HTMLElement, onAuth: () => void) {
       }
     });
 
-    // Category Switching Router (Native Window Scrolling)
-    const switchCategory = (cat: string) => {
+    // Category Switching Router (Instant SWR + Browser Back/Forward Sync)
+    const switchCategory = (cat: string, opts?: { pushHistory?: boolean; appId?: string | null }) => {
+      const reqSeq = ++navSeq;
       activeCategory = cat;
+      selectedApplicationId = opts?.appId ?? null;
       closeMobileMenu();
       notifDropdown?.classList.add('hidden');
       profileDropdown?.classList.add('hidden');
 
+      if (opts?.pushHistory !== false) {
+        const params = new URLSearchParams(window.location.search);
+        params.set('tab', cat);
+        if (selectedApplicationId) {
+          params.set('app', selectedApplicationId);
+        } else {
+          params.delete('app');
+        }
+        const nextUrl = `/admin?${params.toString()}`;
+        if (`${window.location.pathname}${window.location.search}` !== nextUrl) {
+          window.history.pushState({ tab: cat, app: selectedApplicationId }, '', nextUrl);
+        }
+      }
+
       window.scrollTo({ top: 0, behavior: 'auto' });
-      workspace.classList.remove('admin-workspace-enter');
-      void workspace.offsetWidth;
-      workspace.classList.add('admin-workspace-enter');
 
       root.querySelectorAll<HTMLButtonElement>('.cat-nav-btn').forEach((btn) => {
         const isMatch = btn.dataset.cat === cat;
@@ -4618,7 +4875,7 @@ export async function mountCmsAdmin(root: HTMLElement, onAuth: () => void) {
         }
       });
 
-      if (cat === 'dashboard') void renderDashboard();
+      if (cat === 'dashboard') void renderDashboard(reqSeq);
       else if (cat === 'home-manager')
         renderHomeManagerView({
           workspace,
@@ -4643,7 +4900,7 @@ export async function mountCmsAdmin(root: HTMLElement, onAuth: () => void) {
         });
       else if (cat === 'partners') renderPartners();
       else if (cat === 'faqs') renderFaqs();
-      else if (cat === 'memberships') void renderMemberships();
+      else if (cat === 'memberships') void renderMemberships(reqSeq);
       else if (cat === 'inquiries')
         renderContactInquiriesView({
           workspace,
@@ -4654,37 +4911,24 @@ export async function mountCmsAdmin(root: HTMLElement, onAuth: () => void) {
           apiFn: api,
           getCsrf: () => csrf,
         });
-      else if (cat === 'audit') void renderAudit();
+      else if (cat === 'audit') void renderAudit(reqSeq);
       else if (cat === 'contact') renderContact();
       else if (cat === 'profile') renderProfile();
-      else void renderDashboard();
-
-      // Lightweight entrance transition using viewport intersection
-      window.requestAnimationFrame(() => {
-        if (typeof IntersectionObserver === 'undefined') return;
-        const adminCards = workspace.querySelectorAll<HTMLElement>('.bg-white, form, table');
-        const observer = new IntersectionObserver(
-          (entries, obs) => {
-            entries.forEach((entry) => {
-              if (entry.isIntersecting) {
-                entry.target.classList.add('is-visible');
-                obs.unobserve(entry.target);
-              }
-            });
-          },
-          { root: null, threshold: 0.04 }
-        );
-        adminCards.forEach((el) => {
-          const r = el.getBoundingClientRect();
-          el.classList.add('etef-reveal');
-          if (r.top < window.innerHeight) {
-            el.classList.add('is-visible');
-          } else {
-            observer.observe(el);
-          }
-        });
-      });
+      else void renderDashboard(reqSeq);
     };
+
+    const prevAdminPopCleanup = (window as any).__etefAdminPopStateCleanup as (() => void) | undefined;
+    prevAdminPopCleanup?.();
+    const onAdminPopState = () => {
+      if (window.location.pathname.toLowerCase() !== '/admin') return;
+      const sp = new URLSearchParams(window.location.search);
+      const nextTab = sp.get('tab') || 'dashboard';
+      const nextApp = sp.get('app');
+      switchCategory(nextTab, { pushHistory: false, appId: nextApp });
+    };
+    window.addEventListener('popstate', onAdminPopState);
+    const cleanupAdminPopState = () => window.removeEventListener('popstate', onAdminPopState);
+    (window as any).__etefAdminPopStateCleanup = cleanupAdminPopState;
 
     // Nav click handlers
     root.querySelectorAll<HTMLButtonElement>('.cat-nav-btn').forEach((btn) => {
@@ -4709,6 +4953,7 @@ export async function mountCmsAdmin(root: HTMLElement, onAuth: () => void) {
     prevAdminLeaveCleanup?.();
 
     const performAdminSessionClear = async () => {
+      cleanupAdminPopState();
       try {
         await api('/auth/logout', { method: 'POST', headers: { 'X-CSRF-Token': csrf } });
       } finally {
@@ -4769,7 +5014,7 @@ export async function mountCmsAdmin(root: HTMLElement, onAuth: () => void) {
     applyAdminProfileToChrome();
     renderNotifications();
     updateNavBadges();
-    switchCategory(activeCategory);
+    switchCategory(activeCategory, { pushHistory: false, appId: selectedApplicationId });
   };
 
   const pathNow = window.location.pathname.toLowerCase();

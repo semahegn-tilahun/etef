@@ -59,7 +59,7 @@ export function renderFaq(lang: Lang): string {
             { href: "#all-faq", label: isAm ? "ሁሉም ጥያቄዎች" : "All FAQ", extraClass: "faq-category-btn", attrs: 'data-cat="all"' },
             { href: "#membership-dues", label: isAm ? "አባልነትና ክፍያዎች" : "Membership & Dues", extraClass: "faq-category-btn", attrs: 'data-cat="membership"' },
             { href: "#advocacy-policy", label: isAm ? "ውትወታና ፖሊሲ" : "Advocacy & Policy", extraClass: "faq-category-btn", attrs: 'data-cat="advocacy"' },
-            { href: "#partnership-policy", label: isAm ? "አጋርነትና ትብብር" : "Partnership & Poicy", extraClass: "faq-category-btn", attrs: 'data-cat="partnership"' },
+            { href: "#partnership-policy", label: isAm ? "አጋርነትና ትብብር" : "Partnership & Policy", extraClass: "faq-category-btn", attrs: 'data-cat="partnership"' },
             { href: "#training-network", label: isAm ? "ስልጠናና ትስስር" : "Training and Network", extraClass: "faq-category-btn", attrs: 'data-cat="training"' },
             { href: "#others-faq", label: isAm ? "ሌሎች ጥያቄዎች" : "Others", extraClass: "faq-category-btn", attrs: 'data-cat="others"' },
           ])}
@@ -67,34 +67,34 @@ export function renderFaq(lang: Lang): string {
           <!-- LEFT STICKY SIDEBAR (Desktop only; Exact Figma: Category Lists + Quick Links) -->
           <aside class="hidden lg:block lg:col-span-3 space-y-2 sticky top-24 z-30" aria-label="FAQ Category Lists">
             <!-- Category Header Badge -->
-            <div class="p-3.5 bg-blue-50 border border-blue-200/80 rounded-xl text-xs font-bold text-[#2563eb] uppercase tracking-wider text-center shadow-2xs">
+            <div class="p-3.5 bg-blue-50 border border-blue-200/80 rounded-xl text-xs font-bold text-[#00158a] uppercase tracking-wider text-center shadow-2xs">
               ${isAm ? "የጥያቄዎች ምድብ ዝርዝር" : "Category Lists"}
             </div>
 
-            <!-- Jump Links -->
-            <a href="#all-faq" data-cat="all" class="faq-category-btn w-full flex items-center justify-between p-3.5 bg-[#f8fafc] hover:bg-blue-50 border border-slate-200/90 rounded-xl text-xs font-bold text-slate-800 hover:text-[#2563eb] shadow-2xs transition group no-underline">
+            <!-- Category Filter Links -->
+            <a href="#all-faq" data-cat="all" class="faq-category-btn w-full flex items-center justify-between p-3.5 bg-[#00158a] border border-[#00158a] rounded-xl text-xs font-bold text-white shadow-2xs transition group no-underline">
               <span class="group-hover:translate-x-0.5 transition-transform">${isAm ? "ሁሉም ጥያቄዎች" : "All FAQ"}</span>
-              <span class="text-slate-500 group-hover:text-[#2563eb] font-bold text-sm">↓</span>
+              <span class="font-bold text-sm">↓</span>
             </a>
-            <a href="#membership-dues" data-cat="membership" class="faq-category-btn w-full flex items-center justify-between p-3.5 bg-[#f8fafc] hover:bg-blue-50 border border-slate-200/90 rounded-xl text-xs font-bold text-slate-800 hover:text-[#2563eb] shadow-2xs transition group no-underline">
+            <a href="#membership-dues" data-cat="membership" class="faq-category-btn w-full flex items-center justify-between p-3.5 bg-[#f8fafc] hover:bg-blue-50 border border-slate-200/90 rounded-xl text-xs font-bold text-slate-800 hover:text-[#00158a] shadow-2xs transition group no-underline">
               <span class="group-hover:translate-x-0.5 transition-transform">${isAm ? "አባልነትና ክፍያዎች" : "Membership & Dues"}</span>
-              <span class="text-slate-500 group-hover:text-[#2563eb] font-bold text-sm">↓</span>
+              <span class="text-slate-500 group-hover:text-[#00158a] font-bold text-sm">↓</span>
             </a>
-            <a href="#advocacy-policy" data-cat="advocacy" class="faq-category-btn w-full flex items-center justify-between p-3.5 bg-[#f8fafc] hover:bg-blue-50 border border-slate-200/90 rounded-xl text-xs font-bold text-slate-800 hover:text-[#2563eb] shadow-2xs transition group no-underline">
+            <a href="#advocacy-policy" data-cat="advocacy" class="faq-category-btn w-full flex items-center justify-between p-3.5 bg-[#f8fafc] hover:bg-blue-50 border border-slate-200/90 rounded-xl text-xs font-bold text-slate-800 hover:text-[#00158a] shadow-2xs transition group no-underline">
               <span class="group-hover:translate-x-0.5 transition-transform">${isAm ? "ውትወታና ፖሊሲ" : "Advocacy & Policy"}</span>
-              <span class="text-slate-500 group-hover:text-[#2563eb] font-bold text-sm">↓</span>
+              <span class="text-slate-500 group-hover:text-[#00158a] font-bold text-sm">↓</span>
             </a>
-            <a href="#partnership-policy" data-cat="partnership" class="faq-category-btn w-full flex items-center justify-between p-3.5 bg-[#f8fafc] hover:bg-blue-50 border border-slate-200/90 rounded-xl text-xs font-bold text-slate-800 hover:text-[#2563eb] shadow-2xs transition group no-underline">
-              <span class="group-hover:translate-x-0.5 transition-transform">${isAm ? "አጋርነትና ትብብር" : "Partnership & Poicy"}</span>
-              <span class="text-slate-500 group-hover:text-[#2563eb] font-bold text-sm">↓</span>
+            <a href="#partnership-policy" data-cat="partnership" class="faq-category-btn w-full flex items-center justify-between p-3.5 bg-[#f8fafc] hover:bg-blue-50 border border-slate-200/90 rounded-xl text-xs font-bold text-slate-800 hover:text-[#00158a] shadow-2xs transition group no-underline">
+              <span class="group-hover:translate-x-0.5 transition-transform">${isAm ? "አጋርነትና ትብብር" : "Partnership & Policy"}</span>
+              <span class="text-slate-500 group-hover:text-[#00158a] font-bold text-sm">↓</span>
             </a>
-            <a href="#training-network" data-cat="training" class="faq-category-btn w-full flex items-center justify-between p-3.5 bg-[#f8fafc] hover:bg-blue-50 border border-slate-200/90 rounded-xl text-xs font-bold text-slate-800 hover:text-[#2563eb] shadow-2xs transition group no-underline">
+            <a href="#training-network" data-cat="training" class="faq-category-btn w-full flex items-center justify-between p-3.5 bg-[#f8fafc] hover:bg-blue-50 border border-slate-200/90 rounded-xl text-xs font-bold text-slate-800 hover:text-[#00158a] shadow-2xs transition group no-underline">
               <span class="group-hover:translate-x-0.5 transition-transform">${isAm ? "ስልጠናና ትስስር" : "Training and Network"}</span>
-              <span class="text-slate-500 group-hover:text-[#2563eb] font-bold text-sm">↓</span>
+              <span class="text-slate-500 group-hover:text-[#00158a] font-bold text-sm">↓</span>
             </a>
-            <a href="#others-faq" data-cat="others" class="faq-category-btn w-full flex items-center justify-between p-3.5 bg-[#f8fafc] hover:bg-blue-50 border border-slate-200/90 rounded-xl text-xs font-bold text-slate-800 hover:text-[#2563eb] shadow-2xs transition group no-underline">
+            <a href="#others-faq" data-cat="others" class="faq-category-btn w-full flex items-center justify-between p-3.5 bg-[#f8fafc] hover:bg-blue-50 border border-slate-200/90 rounded-xl text-xs font-bold text-slate-800 hover:text-[#00158a] shadow-2xs transition group no-underline">
               <span class="group-hover:translate-x-0.5 transition-transform">${isAm ? "ሌሎች ጥያቄዎች" : "Others"}</span>
-              <span class="text-slate-500 group-hover:text-[#2563eb] font-bold text-sm">↓</span>
+              <span class="text-slate-500 group-hover:text-[#00158a] font-bold text-sm">↓</span>
             </a>
           </aside>
 
@@ -154,7 +154,7 @@ export function renderFaq(lang: Lang): string {
               </div>
 
               <!-- 2. Eligibility (Figma exact) -->
-              <div id="membership-dues" data-category="membership" class="faq-item bg-white rounded-2xl border border-slate-200/90 shadow-2xs overflow-hidden transition-all duration-200">
+              <div data-category="membership" class="faq-item bg-white rounded-2xl border border-slate-200/90 shadow-2xs overflow-hidden transition-all duration-200">
                 <button type="button" class="faq-accordion-header w-full text-left p-4 sm:p-5 flex items-center justify-between gap-4 hover:bg-slate-50/70 transition cursor-pointer border-none bg-transparent">
                   <span class="text-xs sm:text-sm font-bold text-slate-900 leading-snug">
                     ${isAm ? "የኢትራአፌ አባል ለመሆን ማን ብቁ ነው?" : "Who is eligible to join ETEF?"}
@@ -171,7 +171,7 @@ export function renderFaq(lang: Lang): string {
               </div>
 
               <!-- 3. Legal Protection (Figma exact) -->
-              <div id="advocacy-policy" data-category="advocacy" class="faq-item bg-white rounded-2xl border border-slate-200/90 shadow-2xs overflow-hidden transition-all duration-200">
+              <div data-category="advocacy" class="faq-item bg-white rounded-2xl border border-slate-200/90 shadow-2xs overflow-hidden transition-all duration-200">
                 <button type="button" class="faq-accordion-header w-full text-left p-4 sm:p-5 flex items-center justify-between gap-4 hover:bg-slate-50/70 transition cursor-pointer border-none bg-transparent">
                   <span class="text-xs sm:text-sm font-bold text-slate-900 leading-snug">
                     ${isAm ? "ኢትራአፌ ለአባላቱ ምን ዓይነት ሕጋዊ ጥበቃ ያደርጋል?" : "What legal protection does eTEF provide to members?"}
@@ -205,7 +205,7 @@ export function renderFaq(lang: Lang): string {
               </div>
 
               <!-- 5. Training Attendance (Figma exact) -->
-              <div id="training-network" data-category="training" class="faq-item bg-white rounded-2xl border border-slate-200/90 shadow-2xs overflow-hidden transition-all duration-200">
+              <div data-category="training" class="faq-item bg-white rounded-2xl border border-slate-200/90 shadow-2xs overflow-hidden transition-all duration-200">
                 <button type="button" class="faq-accordion-header w-full text-left p-4 sm:p-5 flex items-center justify-between gap-4 hover:bg-slate-50/70 transition cursor-pointer border-none bg-transparent">
                   <span class="text-xs sm:text-sm font-bold text-slate-900 leading-snug">
                     ${isAm ? "በኢትራአፌ ስልጠናዎች ላይ እንዴት መሳተፍ ይቻላል?" : "How to attend the training?"}
@@ -222,7 +222,7 @@ export function renderFaq(lang: Lang): string {
               </div>
 
               <!-- 6. Partnership & Policy Collaboration (Figma exact) -->
-              <div id="partnership-policy" data-category="partnership" class="faq-item bg-white rounded-2xl border border-slate-200/90 shadow-2xs overflow-hidden transition-all duration-200">
+              <div data-category="partnership" class="faq-item bg-white rounded-2xl border border-slate-200/90 shadow-2xs overflow-hidden transition-all duration-200">
                 <button type="button" class="faq-accordion-header w-full text-left p-4 sm:p-5 flex items-center justify-between gap-4 hover:bg-slate-50/70 transition cursor-pointer border-none bg-transparent">
                   <span class="text-xs sm:text-sm font-bold text-slate-900 leading-snug">
                     ${isAm ? "የልማት አጋሮች፣ ባንኮች ወይም የቴክኖሎጂ አቅራቢዎች ከኢትራአፌ ጋር እንዴት ይተባበራሉ?" : "How can strategic partners and technology providers collaborate with ETEF?"}
@@ -239,7 +239,7 @@ export function renderFaq(lang: Lang): string {
               </div>
 
               <!-- 7. Online Membership Application Process (Others) -->
-              <div id="others-faq" data-category="others" class="faq-item bg-white rounded-2xl border border-slate-200/90 shadow-2xs overflow-hidden transition-all duration-200">
+              <div data-category="others" class="faq-item bg-white rounded-2xl border border-slate-200/90 shadow-2xs overflow-hidden transition-all duration-200">
                 <button type="button" class="faq-accordion-header w-full text-left p-4 sm:p-5 flex items-center justify-between gap-4 hover:bg-slate-50/70 transition cursor-pointer border-none bg-transparent">
                   <span class="text-xs sm:text-sm font-bold text-slate-900 leading-snug">
                     ${isAm ? "የአባልነት ማመልከቻን በበይነመረብ ሙሉ በሙሉ ማጠናቀቅ ይቻላል?" : "Can transport employers complete the membership application online?"}
@@ -257,32 +257,16 @@ export function renderFaq(lang: Lang): string {
 
             </div>
 
-            <!-- FIGMA EXACT PAGINATION CONTROL (Next Previous control) -->
-            <div class="flex items-center justify-center gap-1 sm:gap-2 pt-6 pb-2" aria-label="FAQ Pagination">
-              <button type="button" class="px-3.5 py-2 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 text-xs font-bold transition shadow-2xs cursor-pointer flex items-center gap-1">
-                <i class="fa-solid fa-chevron-left text-[10px]"></i>
-                <span>Prev</span>
-              </button>
-
-              <button type="button" class="w-9 h-9 rounded-lg bg-[#2563eb] text-white text-xs font-bold transition shadow-xs cursor-pointer border-none flex items-center justify-center">
-                1
-              </button>
-              <button type="button" class="w-9 h-9 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-bold transition shadow-2xs cursor-pointer flex items-center justify-center">
-                2
-              </button>
-              <button type="button" class="w-9 h-9 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-bold transition shadow-2xs cursor-pointer flex items-center justify-center">
-                3
-              </button>
-              <span class="w-8 h-9 text-slate-400 text-xs font-bold flex items-center justify-center">...</span>
-              <button type="button" class="w-9 h-9 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-bold transition shadow-2xs cursor-pointer flex items-center justify-center">
-                7
-              </button>
-
-              <button type="button" class="px-3.5 py-2 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 text-xs font-bold transition shadow-2xs cursor-pointer flex items-center gap-1">
-                <span>Next</span>
-                <i class="fa-solid fa-chevron-right text-[10px]"></i>
+            <!-- DYNAMIC FAQ EMPTY STATE & PAGINATION -->
+            <div id="faq-empty-state" class="hidden bg-white rounded-2xl border border-slate-200 p-8 text-center">
+              <p class="text-sm font-bold text-slate-800">${isAm ? "በዚህ ምድብ ውስጥ ምንም ጥያቄ አልተገኘም።" : "No questions found matching this filter."}</p>
+              <p class="text-xs text-slate-500 mt-1">${isAm ? "የፍለጋ ቃሉን ይቀይሩ ወይም ሁሉንም ጥያቄዎች ይመልከቱ።" : "Try adjusting your search or return to All FAQ."}</p>
+              <button type="button" id="faq-reset-filters-btn" class="mt-4 px-4 py-2 rounded-lg bg-[#00158a] hover:bg-[#00116e] text-white text-xs font-bold cursor-pointer border-none">
+                ${isAm ? "ሁሉንም ጥያቄዎች አሳይ" : "Show All FAQs"}
               </button>
             </div>
+
+            <div id="faq-pagination-controls" class="flex flex-wrap items-center justify-center gap-1.5 sm:gap-2 pt-6 pb-2" aria-label="FAQ Pagination"></div>
 
             <!-- INQUIRY SUBMISSION CARD -->
             <div id="inquiry-form" class="bg-gradient-to-br from-blue-50 to-indigo-50/50 rounded-2xl border border-blue-200 p-6 sm:p-8 mt-8">

@@ -1,5 +1,195 @@
 export type FlashToastType = "success" | "error" | "warning" | "info";
 
+const openModalStack: HTMLElement[] = [];
+
+function syncModalLocks(): void {
+  if (typeof document === "undefined") return;
+  const topModal = openModalStack.length ? openModalStack[openModalStack.length - 1] : null;
+  const backToTop = document.getElementById("globalBackToTop");
+
+  if (topModal) {
+    document.documentElement.classList.add("modal-open");
+    document.body.classList.add("modal-open");
+    document.documentElement.style.overflow = "hidden";
+    document.body.style.overflow = "hidden";
+    try {
+      (window as any).lenis?.stop();
+    } catch {
+      // ignore
+    }
+    Array.from(document.body.children).forEach((child) => {
+      const el = child as HTMLElement;
+      if (el === topModal || el.contains(topModal) || el.id === "etef-flash-toast-stack") {
+        if (el.hasAttribute("data-etef-modal-locked")) {
+          el.removeAttribute("inert");
+          el.removeAttribute("aria-hidden");
+          el.removeAttribute("data-etef-modal-locked");
+        }
+      } else {
+        el.setAttribute("inert", "");
+        el.setAttribute("aria-hidden", "true");
+        el.setAttribute("data-etef-modal-locked", "1");
+      }
+    });
+    if (backToTop) {
+      backToTop.style.pointerEvents = "none";
+      backToTop.style.visibility = "hidden";
+    }
+  } else {
+    document.documentElement.classList.remove("modal-open");
+    document.body.classList.remove("modal-open");
+    document.documentElement.style.overflow = "";
+    document.body.style.overflow = "";
+    Array.from(document.body.children).forEach((child) => {
+      const el = child as HTMLElement;
+      if (el.hasAttribute("data-etef-modal-locked")) {
+        el.removeAttribute("inert");
+        el.removeAttribute("aria-hidden");
+        el.removeAttribute("data-etef-modal-locked");
+      }
+    });
+    if (backToTop) {
+      backToTop.style.pointerEvents = "";
+      if (window.scrollY > 400) backToTop.style.visibility = "visible";
+    }
+    try {
+      const isAdmin = document.documentElement.classList.contains("etef-admin-route");
+      const isMember = document.documentElement.classList.contains("etef-member-portal");
+      if (!isAdmin && !isMember) (window as any).lenis?.start();
+    } catch {
+      // ignore
+    }
+  }
+}
+
+export function acquireModalLock(modalEl: HTMLElement): () => void {
+  if (!openModalStack.includes(modalEl)) {
+    openModalStack.push(modalEl);
+  }
+  syncModalLocks();
+  return () => {
+    const idx = openModalStack.indexOf(modalEl);
+    if (idx !== -1) openModalStack.splice(idx, 1);
+    syncModalLocks();
+  };
+}
+
+export function requestModalCloseWithGuard(opts: {
+  isAm?: boolean;
+  title?: string;
+  message?: string;
+  agreeLabel?: string;
+  onConfirmClose: () => void | Promise<void>;
+}): void {
+  const { isAm = false, onConfirmClose } = opts;
+  document.getElementById("etef-modal-incomplete-guard")?.remove();
+
+  const overlay = document.createElement("div");
+  overlay.id = "etef-modal-incomplete-guard";
+  overlay.className =
+    "fixed inset-0 z-[100050] bg-slate-900/65 backdrop-blur-xs flex items-center justify-center p-4";
+  overlay.setAttribute("role", "dialog");
+  overlay.setAttribute("aria-modal", "true");
+
+  const title =
+    opts.title ||
+    (isAm ? "ድርጊቱ ገና አልተጠናቀቀም" : "Action Not Completed");
+  const message =
+    opts.message ||
+    (isAm
+      ? "በዚህ መስኮት ውስጥ ያለው ተግባር ገና አልተጠናቀቀም ወይም አልተላከም። መስኮቱን አሁን መዝጋት ያልተቀመጠውን መረጃ ያጠፋል። ለመዝጋት ከታች ያለውን ስምምነት ያረጋግጡ ወይም ድርጊቱን ይጨርሱ።"
+      : "The required action inside this dialog has not been completed yet. Closing before completion will discard unsaved progress. You must agree below to discard and close, or continue completing the action.");
+  const agreeText =
+    opts.agreeLabel ||
+    (isAm
+      ? "ተግባሩ እንዳልተጠናቀቀ ተረድቻለሁ፤ ለውጦቹን ትቼ ለመዝጋት እስማማለሁ።"
+      : "I understand this action is not completed and agree to discard changes and close.");
+
+  overlay.innerHTML = `
+    <div class="bg-white border border-slate-200 rounded-[3px] shadow-2xl w-full max-w-md overflow-hidden">
+      <div class="px-5 py-3.5 bg-[#00158a] text-white flex items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <span class="w-7 h-7 rounded-[3px] bg-white/15 text-amber-300 flex items-center justify-center shrink-0">
+            <i class="fa-solid fa-triangle-exclamation text-xs"></i>
+          </span>
+          <h3 class="text-sm font-bold truncate">${title}</h3>
+        </div>
+        <button type="button" id="etef-inc-guard-x" class="w-7 h-7 rounded-[3px] bg-white/10 hover:bg-white/20 text-white flex items-center justify-center border-0 cursor-pointer shrink-0" aria-label="${isAm ? "ተመለስ" : "Return to dialog"}">
+          <i class="fa-solid fa-xmark text-xs"></i>
+        </button>
+      </div>
+      <div class="p-5 space-y-4 text-xs text-slate-700 leading-relaxed">
+        <p>${message}</p>
+        <label class="flex items-start gap-2.5 p-3 rounded-[3px] border border-slate-200 bg-slate-50 cursor-pointer select-none">
+          <input type="checkbox" id="etef-inc-guard-cb" class="mt-0.5 rounded-[3px] border-slate-300 text-[#00158a] focus:ring-[#00158a] cursor-pointer" />
+          <span class="font-semibold text-slate-900">${agreeText}</span>
+        </label>
+        <div id="etef-inc-guard-err" class="hidden p-2.5 rounded-[3px] border border-rose-200 bg-rose-50 text-rose-800 text-[11px] font-semibold" role="alert"></div>
+      </div>
+      <div class="px-5 py-3.5 bg-slate-50 border-t border-slate-200 flex items-center justify-end gap-2">
+        <button type="button" id="etef-inc-guard-continue" class="px-3.5 py-2 rounded-[3px] border border-slate-300 bg-white hover:bg-slate-100 text-slate-700 text-xs font-bold cursor-pointer">
+          ${isAm ? "ተመልሰህ ጨርስ" : "Continue Action"}
+        </button>
+        <button type="button" id="etef-inc-guard-confirm" class="px-4 py-2 rounded-[3px] bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold cursor-pointer">
+          ${isAm ? "ተስማምቻለሁ፣ ዝጋ" : "Agree & Close"}
+        </button>
+      </div>
+    </div>
+  `;
+
+  document.body.appendChild(overlay);
+  const releaseLock = acquireModalLock(overlay);
+
+  const dismissGuard = () => {
+    releaseLock();
+    overlay.remove();
+  };
+
+  const cb = overlay.querySelector<HTMLInputElement>("#etef-inc-guard-cb")!;
+  const errEl = overlay.querySelector<HTMLElement>("#etef-inc-guard-err")!;
+  cb.addEventListener("change", () => {
+    if (cb.checked) errEl.classList.add("hidden");
+  });
+
+  overlay.querySelector("#etef-inc-guard-x")?.addEventListener("click", dismissGuard);
+  overlay.querySelector("#etef-inc-guard-continue")?.addEventListener("click", dismissGuard);
+  overlay.addEventListener("click", (e) => {
+    if (e.target === overlay) {
+      showFlashToast(
+        isAm ? "እባክዎ መስኮቱን ለመዝጋት አዝራሮቹን ይጠቀሙ።" : "Use the buttons inside this dialog to continue or agree to close.",
+        "info"
+      );
+    }
+  });
+
+  overlay.querySelector<HTMLButtonElement>("#etef-inc-guard-confirm")?.addEventListener("click", async (e) => {
+    if (!cb.checked) {
+      const errMsg = isAm
+        ? "ድርጊቱ ሳይጠናቀቅ ለመዝጋት እባክዎ የስምምነት ሳጥኑን ይምረጡ።"
+        : "Action is not completed. Tick the confirmation box to agree before closing.";
+      errEl.textContent = errMsg;
+      errEl.classList.remove("hidden");
+      showFlashToast(errMsg, "error");
+      cb.focus();
+      return;
+    }
+    const btn = e.currentTarget as HTMLButtonElement;
+    btn.disabled = true;
+    dismissGuard();
+    await onConfirmClose();
+  });
+}
+
+export async function safeParseJson(res: Response): Promise<any> {
+  const text = await res.text().catch(() => "");
+  if (!text) return {};
+  try {
+    return JSON.parse(text);
+  } catch {
+    return { message: text.slice(0, 200) };
+  }
+}
+
 type AuthLeaveGuard = (
   targetLabel: string,
   onProceedWithoutSignOut: () => void,
@@ -168,15 +358,15 @@ export function openLeaveAuthConfirmModal(opts: LeaveConfirmOptions): void {
 
   overlay.innerHTML = `
     <div class="bg-white border border-slate-200 rounded-[3px] shadow-2xl w-full max-w-md overflow-hidden">
-      <div class="px-5 py-3.5 bg-slate-50 border-b border-slate-200 flex items-center justify-between gap-3">
+      <div class="px-5 py-3.5 bg-[#00158a] text-white flex items-center justify-between gap-3">
         <div class="flex items-center gap-2.5 min-w-0">
-          <span class="w-8 h-8 rounded-[3px] bg-amber-50 border border-amber-200 text-amber-700 flex items-center justify-center shrink-0">
-            <i class="fa-solid fa-shield-halved text-sm"></i>
+          <span class="w-7 h-7 rounded-[3px] bg-white/15 text-amber-300 flex items-center justify-center shrink-0">
+            <i class="fa-solid fa-shield-halved text-xs"></i>
           </span>
-          <h3 class="text-sm font-bold text-slate-900 truncate">${title}</h3>
+          <h3 class="text-sm font-bold truncate">${title}</h3>
         </div>
-        <button type="button" id="etef-leave-close" class="text-slate-400 hover:text-slate-700 p-1 rounded-[3px] bg-transparent border-0 cursor-pointer" aria-label="Close">
-          <i class="fa-solid fa-xmark text-sm"></i>
+        <button type="button" id="etef-leave-close" class="w-7 h-7 rounded-[3px] bg-white/10 hover:bg-white/20 text-white flex items-center justify-center border-0 cursor-pointer shrink-0" aria-label="Close">
+          <i class="fa-solid fa-xmark text-xs"></i>
         </button>
       </div>
       <div class="p-5 space-y-4 text-xs text-slate-600 leading-relaxed">
@@ -212,15 +402,24 @@ export function openLeaveAuthConfirmModal(opts: LeaveConfirmOptions): void {
   `;
 
   document.body.appendChild(overlay);
+  const releaseLock = acquireModalLock(overlay);
 
-  const close = () => overlay.remove();
+  const close = () => {
+    releaseLock();
+    overlay.remove();
+  };
   const checkbox = overlay.querySelector<HTMLInputElement>("#etef-leave-agree-cb")!;
   const valErr = overlay.querySelector<HTMLElement>("#etef-leave-val-err")!;
 
   overlay.querySelector("#etef-leave-close")?.addEventListener("click", close);
   overlay.querySelector("#etef-leave-cancel")?.addEventListener("click", close);
   overlay.addEventListener("click", (e) => {
-    if (e.target === overlay) close();
+    if (e.target === overlay) {
+      showFlashToast(
+        isAm ? "ለመዝጋት የመዝጊያ አዝራሩን (×) ይጠቀሙ።" : "Use the Close button (×) or Stay on Page button to dismiss.",
+        "info"
+      );
+    }
   });
 
   checkbox.addEventListener("change", () => {

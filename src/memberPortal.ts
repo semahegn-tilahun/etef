@@ -1,9 +1,10 @@
 import { Lang } from "./i18n";
 import { validateFormRules } from "./formValidation";
 import { renderFormalMemberDashboard } from "./memberDashboardView";
-import { showFlashToast } from "./portalUi";
+import { showFlashToast, safeParseJson } from "./portalUi";
 
-export const MEMBER_API_BASE = "/api/v1/members";
+const API_V1_BASE = (import.meta.env.VITE_API_BASE_URL || "/api/v1").replace(/\/$/, "");
+export const MEMBER_API_BASE = `${API_V1_BASE}/members`;
 
 export interface MemberUser {
   id: string;
@@ -268,14 +269,22 @@ function renderSignInStep(container: HTMLElement, isAm: boolean) {
     btn.innerHTML = `<i class="fa-solid fa-spinner animate-spin"></i> <span>${isAm ? "በመግባት ላይ..." : "Signing in..."}</span>`;
 
     try {
-      const res = await fetch("/api/v1/members/login", {
+      const res = await fetch(`${MEMBER_API_BASE}/login`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email: identity, password }),
       });
-      const data = await res.json();
+      const data = await safeParseJson(res);
       if (!res.ok || !data.success) {
-        throw new Error(data.message || (isAm ? "የመግባት ሂደት አልተሳካም።" : "Invalid email or password."));
+        const fallback =
+          res.status === 404 || res.status === 405
+            ? isAm
+              ? "የአባላት መግቢያ አገልግሎት በአሁኑ ጊዜ በሰርቨሩ ላይ አልተገኘም (HTTP " + res.status + ")።"
+              : `Member sign-in service unavailable on API host (HTTP ${res.status}).`
+            : isAm
+            ? "የመግባት ሂደት አልተሳካም።"
+            : "Invalid email or password.";
+        throw new Error(data.message && data.message !== "Route not found" ? data.message : fallback);
       }
 
       setMemberSession(data.token, data.user);
@@ -592,7 +601,7 @@ function renderCreateAccountStep(container: HTMLElement, isAm: boolean) {
     }
 
     try {
-      const res = await fetch("/api/v1/members/register", {
+      const res = await fetch(`${MEMBER_API_BASE}/register`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -602,7 +611,7 @@ function renderCreateAccountStep(container: HTMLElement, isAm: boolean) {
           password: pass,
         }),
       });
-      const data = await res.json();
+      const data = await safeParseJson(res);
       if (!res.ok || !data.success) {
         throw new Error(data.message || (isAm ? "መመዝገብ አልተቻለም።" : "Unable to create account."));
       }

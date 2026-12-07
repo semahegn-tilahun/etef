@@ -2,7 +2,7 @@ import { setCurrentLang, type Lang } from "./i18n";
 import { evaluatePasswordStrength } from "./adminProfileSecurity";
 import { validateFormRules } from "./formValidation";
 import { renderJoinApexModalHtml, openJoinApexModal, bindJoinApexWizardEvents } from "./joinApexWizard";
-import { showFlashToast, openLeaveAuthConfirmModal, installAuthPageLeaveGuard } from "./portalUi";
+import { showFlashToast, openLeaveAuthConfirmModal, installAuthPageLeaveGuard, safeParseJson } from "./portalUi";
 import type { MemberUser, MemberApplication } from "./memberPortal";
 
 const esc = (s: unknown) =>
@@ -1106,7 +1106,7 @@ export async function renderFormalMemberDashboard(opts: {
             },
             body: JSON.stringify(payload),
           });
-          const data = await res.json();
+          const data = await safeParseJson(res);
           if (!res.ok || !data.success) throw new Error(data.message || "Unable to update profile.");
           currentUser = { ...currentUser, ...data.user };
           onUpdateUserSession(activeToken, currentUser);
@@ -1290,7 +1290,7 @@ export async function renderFormalMemberDashboard(opts: {
               confirmPassword: String(fd.get("confirmPassword") || ""),
             }),
           });
-          const data = await res.json();
+          const data = await safeParseJson(res);
           if (!res.ok || !data.success) throw new Error(data.message || "Unable to update password.");
           if (data.token) {
             activeToken = data.token;
@@ -1496,7 +1496,7 @@ export async function renderFormalMemberDashboard(opts: {
       return;
     }
     if (meRes.ok) {
-      const meData = await meRes.json();
+      const meData = await safeParseJson(meRes);
       if (meData.user) {
         currentUser = { ...currentUser, ...meData.user };
         onUpdateUserSession(activeToken, currentUser);
@@ -1514,7 +1514,7 @@ export async function renderFormalMemberDashboard(opts: {
       }
     }
     if (excRes && excRes.ok) {
-      const excData = await excRes.json();
+      const excData = await safeParseJson(excRes);
       if (excData?.exclusiveData?.memberCertificateId) {
         certId = excData.exclusiveData.memberCertificateId;
       }

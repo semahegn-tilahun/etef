@@ -1,4 +1,5 @@
 import { getMemberToken, getMemberUser, MemberUser, MEMBER_API_BASE } from "./memberPortal";
+import { safeParseJson } from "./portalUi";
 import { Lang } from "./i18n";
 
 const escapeHtml = (value: unknown) => String(value ?? "")
@@ -244,7 +245,7 @@ export async function mountMembershipApplication(root: HTMLElement, lang: Lang) 
   try {
     const response = await fetch(`${MEMBER_API_BASE}/me`, { headers: { Authorization: `Bearer ${token}` } });
     if (response.status === 401) throw new Error("Session expired");
-    const result = await response.json();
+    const result = await safeParseJson(response);
     if (!response.ok || !result.success) throw new Error(result.message || text.loadError);
     const state = root.querySelector<HTMLElement>("#membership-application-state");
     if (!state) return;

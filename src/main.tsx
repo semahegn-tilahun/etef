@@ -308,7 +308,7 @@ import {
   unlockBodyScroll,
 } from "./modals";
 import { Lang, getCurrentLang, setCurrentLang, onLangChange, commonText } from "./i18n";
-import { adminStore } from "./adminStore";
+import { adminStore, normalizeFaqCategory } from "./adminStore";
 
 import "./style.css";
 
@@ -734,38 +734,208 @@ function Page({ page }: { page: PageData }) {
       cookieBanner.querySelector("#etef-cookie-close")?.addEventListener("click", () => dismissCookieBanner("dismissed"));
     }
 
-    // Set up FAQ search filtering if on FAQ page
+    // Set up FAQ search, sidebar category filtering, hash routing, and pagination if on FAQ page
     const faqSearchInput = root.querySelector<HTMLInputElement>("#faq-search-input");
-    const faqItems = root.querySelectorAll<HTMLElement>(".faq-item");
+    const faqCategoryBtns = root.querySelectorAll<HTMLElement>(".faq-category-btn");
     const faqFilterBtns = root.querySelectorAll<HTMLButtonElement>(".faq-filter-btn");
+    const faqPaginationEl = root.querySelector<HTMLElement>("#faq-pagination-controls");
+    const faqEmptyState = root.querySelector<HTMLElement>("#faq-empty-state");
+    const faqResetBtn = root.querySelector<HTMLButtonElement>("#faq-reset-filters-btn");
 
-    let currentCategory = "all";
+    const faqHashToCat: Record<string, string> = {
+      "#all-faq": "all",
+      "#membership-dues": "membership",
+      "#advocacy-policy": "advocacy",
+      "#partnership-policy": "partnership",
+      "#training-network": "training",
+      "#others-faq": "others",
+    };
 
-    const filterFaqs = () => {
-      const query = (faqSearchInput?.value || "").toLowerCase().trim();
+    const faqCatToHash: Record<string, string> = {
+      all: "#all-faq",
+      membership: "#membership-dues",
+      advocacy: "#advocacy-policy",
+      partnership: "#partnership-policy",
+      training: "#training-network",
+      others: "#others-faq",
+    };
 
-      faqItems.forEach((item) => {
-        const itemCat = item.getAttribute("data-category") || "";
-        const itemText = item.textContent?.toLowerCase() || "";
+    const resolveFaqCategoryFromHash = (hash: string) =>
+      faqHashToCat[String(hash || "").toLowerCase()] || "all";
 
-        const matchesCat = currentCategory === "all" || itemCat === currentCategory;
-        const matchesQuery = !query || itemText.includes(query);
+    let currentCategory =
+      location.pathname === "/faq" || location.pathname === "/faqs"
+        ? resolveFaqCategoryFromHash(location.hash)
+        : "all";
+    let currentFaqPage = 1;
+    const FAQ_PAGE_SIZE = 5;
 
-        if (matchesCat && matchesQuery) {
-          item.classList.remove("hidden");
+    const updateFaqSidebarState = () => {
+      faqCategoryBtns.forEach((btn) => {
+        const btnCat = btn.getAttribute("data-cat") || "all";
+        const isActive = btnCat === currentCategory;
+        const isMobileToc = btn.classList.contains("etef-toc-link");
+
+        if (isMobileToc) {
+          btn.classList.toggle("bg-[#00158a]", isActive);
+          btn.classList.toggle("text-white", isActive);
+          btn.classList.toggle("border-[#00158a]", isActive);
+          btn.classList.toggle("bg-[#f1f5f9]", !isActive);
+          btn.classList.toggle("text-slate-900", !isActive);
+          btn.classList.toggle("border-slate-200/70", !isActive);
         } else {
-          item.classList.add("hidden");
+          btn.classList.toggle("bg-[#00158a]", isActive);
+          btn.classList.toggle("text-white", isActive);
+          btn.classList.toggle("border-[#00158a]", isActive);
+          btn.classList.toggle("bg-[#f8fafc]", !isActive);
+          btn.classList.toggle("text-slate-800", !isActive);
+          btn.classList.toggle("border-slate-200/90", !isActive);
+          btn.classList.toggle("hover:bg-blue-50", !isActive);
+          btn.classList.toggle("hover:text-[#00158a]", !isActive);
+        }
+
+        const arrowSpan = btn.querySelector<HTMLElement>("span:last-child");
+        if (arrowSpan) {
+          arrowSpan.classList.toggle("text-white", isActive);
+          arrowSpan.classList.toggle("text-slate-500", !isActive && !isMobileToc);
+          arrowSpan.classList.toggle("text-[#00158a]", !isActive && isMobileToc);
         }
       });
     };
 
+    const scrollToFaqTop = () => {
+      const topTarget = root.querySelector<HTMLElement>("#all-faq");
+      if (!topTarget) return;
+      const rect = topTarget.getBoundingClientRect();
+      if (rect.top < 80 || rect.top > window.innerHeight * 0.75) {
+        if (globalLenis) {
+          globalLenis.scrollTo(topTarget, { offset: -108, duration: 0.55 });
+        } else {
+          topTarget.scrollIntoView({ behavior: "smooth", block: "start" });
+        }
+      }
+    };
+
+    const renderFaqPagination = (totalItems: number, totalPages: number) => {
+      if (!faqPaginationEl) return;
+      if (totalItems === 0) {
+        faqPaginationEl.innerHTML = "";
+        return;
+      }
+
+      const startIdx = (currentFaqPage - 1) * FAQ_PAGE_SIZE + 1;
+      const endIdx = Math.min(totalItems, currentFaqPage * FAQ_PAGE_SIZE);
+
+      const pageTokens: Array<number | "..."> = [];
+      if (totalPages <= 5) {
+        for (let p = 1; p <= totalPages; p++) pageTokens.push(p);
+      } else {
+        pageTokens.push(1);
+        if (currentFaqPage > 3) pageTokens.push("...");
+        for (let p = Math.max(2, currentFaqPage - 1); p <= Math.min(totalPages - 1, currentFaqPage + 1); p++) {
+          pageTokens.push(p);
+        }
+        if (currentFaqPage < totalPages - 2) pageTokens.push("...");
+        pageTokens.push(totalPages);
+      }
+
+      const isAmLang = getCurrentLang() === "አማ";
+      faqPaginationEl.innerHTML = `
+        <div class="w-full flex flex-col items-center gap-2.5">
+          <div class="flex flex-wrap items-center justify-center gap-1.5 sm:gap-2">
+            <button type="button" data-faq-page="prev" ${currentFaqPage <= 1 ? "disabled" : ""} class="px-3.5 py-2 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 disabled:opacity-45 disabled:cursor-not-allowed text-slate-600 text-xs font-bold transition shadow-2xs cursor-pointer flex items-center gap-1">
+              <i class="fa-solid fa-chevron-left text-[10px]"></i>
+              <span>${isAmLang ? "ቀዳሚ" : "Prev"}</span>
+            </button>
+            ${pageTokens
+              .map((token) =>
+                token === "..."
+                  ? `<span class="w-8 h-9 text-slate-400 text-xs font-bold flex items-center justify-center">...</span>`
+                  : `<button type="button" data-faq-page="${token}" class="w-9 h-9 rounded-lg text-xs font-bold transition cursor-pointer flex items-center justify-center ${
+                      token === currentFaqPage
+                        ? "bg-[#00158a] text-white shadow-xs border border-[#00158a]"
+                        : "border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 shadow-2xs"
+                    }">${token}</button>`
+              )
+              .join("")}
+            <button type="button" data-faq-page="next" ${currentFaqPage >= totalPages ? "disabled" : ""} class="px-3.5 py-2 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 disabled:opacity-45 disabled:cursor-not-allowed text-slate-600 text-xs font-bold transition shadow-2xs cursor-pointer flex items-center gap-1">
+              <span>${isAmLang ? "ቀጣይ" : "Next"}</span>
+              <i class="fa-solid fa-chevron-right text-[10px]"></i>
+            </button>
+          </div>
+          <p class="text-[11px] font-medium text-slate-500">
+            ${
+              isAmLang
+                ? `ከ ${totalItems} ጥያቄዎች ውስጥ ${startIdx}–${endIdx} እየታየ ነው (ገጽ ${currentFaqPage} ከ ${totalPages})`
+                : `Showing ${startIdx}–${endIdx} of ${totalItems} question${totalItems === 1 ? "" : "s"} (Page ${currentFaqPage} of ${totalPages})`
+            }
+          </p>
+        </div>
+      `;
+
+      faqPaginationEl.querySelectorAll<HTMLButtonElement>("[data-faq-page]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const val = btn.getAttribute("data-faq-page");
+          let nextPage = currentFaqPage;
+          if (val === "prev") nextPage = Math.max(1, currentFaqPage - 1);
+          else if (val === "next") nextPage = Math.min(totalPages, currentFaqPage + 1);
+          else nextPage = Number(val) || 1;
+          if (nextPage === currentFaqPage) return;
+          currentFaqPage = nextPage;
+          filterFaqs();
+          scrollToFaqTop();
+        });
+      });
+    };
+
+    const filterFaqs = () => {
+      const liveItems = Array.from(root.querySelectorAll<HTMLElement>("#faq-accordion-list .faq-item"));
+      const query = (faqSearchInput?.value || "").toLowerCase().trim();
+
+      const matchedItems = liveItems.filter((item) => {
+        const rawCat = item.getAttribute("data-raw-category") || item.getAttribute("data-category") || "";
+        const normalizedCat = normalizeFaqCategory(rawCat);
+        const directCat = (item.getAttribute("data-category") || "").toLowerCase();
+        const itemText = item.textContent?.toLowerCase() || "";
+
+        const matchesCat =
+          currentCategory === "all" ||
+          directCat === currentCategory ||
+          normalizedCat === currentCategory;
+        const matchesQuery = !query || itemText.includes(query);
+        return matchesCat && matchesQuery;
+      });
+
+      const totalPages = Math.max(1, Math.ceil(matchedItems.length / FAQ_PAGE_SIZE));
+      if (currentFaqPage > totalPages) currentFaqPage = totalPages;
+      if (currentFaqPage < 1) currentFaqPage = 1;
+
+      const pageStart = (currentFaqPage - 1) * FAQ_PAGE_SIZE;
+      const pageSet = new Set(matchedItems.slice(pageStart, pageStart + FAQ_PAGE_SIZE));
+
+      liveItems.forEach((item) => {
+        item.classList.toggle("hidden", !pageSet.has(item));
+      });
+
+      if (faqEmptyState) {
+        faqEmptyState.classList.toggle("hidden", matchedItems.length > 0);
+      }
+
+      updateFaqSidebarState();
+      renderFaqPagination(matchedItems.length, totalPages);
+    };
+
+    const handleFaqSearchInput = () => {
+      currentFaqPage = 1;
+      filterFaqs();
+    };
+
     if (faqSearchInput) {
-      faqSearchInput.addEventListener("input", filterFaqs);
+      faqSearchInput.addEventListener("input", handleFaqSearchInput);
       const urlParams = new URLSearchParams(location.search);
       const searchParam = urlParams.get("search");
       if (searchParam) {
         faqSearchInput.value = searchParam;
-        filterFaqs();
       }
     }
 
@@ -777,20 +947,54 @@ function Page({ page }: { page: PageData }) {
           });
           btn.className = "faq-filter-btn px-4 py-1.5 rounded-full text-xs font-semibold bg-primary-600 text-white shadow-sm";
           currentCategory = btn.getAttribute("data-category") || "all";
+          currentFaqPage = 1;
           filterFaqs();
         });
       });
     }
 
-    const faqCategoryBtns = root.querySelectorAll<HTMLElement>(".faq-category-btn");
     if (faqCategoryBtns.length > 0) {
       faqCategoryBtns.forEach((btn) => {
-        btn.addEventListener("click", () => {
+        btn.addEventListener("click", (event) => {
+          event.preventDefault();
           const cat = btn.getAttribute("data-cat") || "all";
           currentCategory = cat;
+          currentFaqPage = 1;
+          btn.closest("details")?.removeAttribute("open");
+          const targetHash = faqCatToHash[cat] || "#all-faq";
+          if (window.location.hash !== targetHash) {
+            window.history.replaceState(null, "", `${location.pathname}${location.search}${targetHash}`);
+          }
           filterFaqs();
+          scrollToFaqTop();
         });
       });
+    }
+
+    if (faqResetBtn) {
+      faqResetBtn.addEventListener("click", () => {
+        currentCategory = "all";
+        currentFaqPage = 1;
+        if (faqSearchInput) faqSearchInput.value = "";
+        window.history.replaceState(null, "", `${location.pathname}${location.search}#all-faq`);
+        filterFaqs();
+      });
+    }
+
+    const onFaqHydrated = () => {
+      filterFaqs();
+    };
+    const onFaqHashChange = () => {
+      if (location.pathname !== "/faq" && location.pathname !== "/faqs") return;
+      currentCategory = resolveFaqCategoryFromHash(location.hash);
+      currentFaqPage = 1;
+      filterFaqs();
+    };
+
+    if (location.pathname === "/faq" || location.pathname === "/faqs") {
+      window.addEventListener("etef:faq-hydrated", onFaqHydrated);
+      window.addEventListener("hashchange", onFaqHashChange);
+      filterFaqs();
     }
 
     // Set up FAQ Page Question/Inquiry submission form handler
@@ -2945,8 +3149,12 @@ function Page({ page }: { page: PageData }) {
       const href = anchor.getAttribute("href");
       if (!href) return;
 
-      // Smooth-scroll in-page anchor links via Lenis
+      // Smooth-scroll in-page anchor links via Lenis (skip FAQ category filter buttons handled above)
       if (href.startsWith("#") && href.length > 1 && location.pathname !== "/admin") {
+        if (anchor.classList.contains("faq-category-btn")) {
+          event.preventDefault();
+          return;
+        }
         const dest = document.getElementById(href.slice(1));
         if (dest) {
           event.preventDefault();
@@ -3037,11 +3245,13 @@ function Page({ page }: { page: PageData }) {
 
     return () => {
       root.removeEventListener("click", handleNavigation);
+      window.removeEventListener("etef:faq-hydrated", onFaqHydrated);
+      window.removeEventListener("hashchange", onFaqHashChange);
       if (heroSliderTimer) {
         clearInterval(heroSliderTimer);
       }
       if (faqSearchInput) {
-        faqSearchInput.removeEventListener("input", filterFaqs);
+        faqSearchInput.removeEventListener("input", handleFaqSearchInput);
       }
     };
   }, [page, lang, pageTitle, pageMarkup, location.pathname, navigate]);

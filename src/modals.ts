@@ -1,6 +1,11 @@
 // ETEF Modal System: Board Bios, Article Reader, Job Specifications, Talent Network & Corridor Watch
 import { getCurrentLang, Lang } from "./i18n";
 import { validateFormRules } from "./formValidation";
+import { acquireModalLock, requestModalCloseWithGuard, showFlashToast } from "./portalUi";
+
+let releasePublicModalLock: (() => void) | null = null;
+let modalRequiresActionCompletion = false;
+let modalActionCompleted = true;
 
 export interface BioDetail {
   name: string;
@@ -1155,78 +1160,16 @@ export const corridorAdvisories = corridorAdvisoriesEng;
 // 5. MODAL SYSTEM SETUP & SCROLL LOCK
 // ==========================================
 export function lockBodyScroll(): void {
-  const scrollbarWidth = window.innerWidth - document.documentElement.clientWidth;
-  if (scrollbarWidth > 0) {
-    document.body.style.paddingRight = `${scrollbarWidth}px`;
-    const header = document.querySelector("header");
-    if (header) {
-      (header as HTMLElement).style.paddingRight = `${scrollbarWidth}px`;
-    }
-  }
-
-  document.body.classList.add("modal-open");
-  document.documentElement.classList.add("modal-open");
-  document.body.style.overflow = "hidden";
-  document.documentElement.style.overflow = "hidden";
-
-  // Pause Lenis smooth scrolling so wheel cannot scroll window underneath
-  try {
-    (window as any).lenis?.stop();
-  } catch {}
-
-  // Lock interaction with the main page underneath
-  const root = document.getElementById("root");
-  if (root) {
-    root.setAttribute("inert", "");
-  }
-
-  // Deactivate floating back-to-top button
-  const backToTop = document.getElementById("globalBackToTop");
-  if (backToTop) {
-    backToTop.style.pointerEvents = "none";
-    backToTop.style.visibility = "hidden";
+  const container = document.getElementById("etef-modal-container");
+  if (container) {
+    releasePublicModalLock?.();
+    releasePublicModalLock = acquireModalLock(container);
   }
 }
 
 export function unlockBodyScroll(): void {
-  // If any public or admin modal is still open, do not release lock
-  const etefContainer = document.getElementById("etef-modal-container");
-  const isEtefOpen = etefContainer && !etefContainer.classList.contains("hidden");
-  const isAdminOpen = document.querySelectorAll('[id^="admin-modal-"]:not(.hidden)').length > 0;
-  if (isEtefOpen || isAdminOpen) {
-    return;
-  }
-
-  document.body.classList.remove("modal-open");
-  document.documentElement.classList.remove("modal-open");
-  document.body.style.overflow = "";
-  document.documentElement.style.overflow = "";
-  document.body.style.paddingRight = "";
-
-  const header = document.querySelector("header");
-  if (header) {
-    header.style.paddingRight = "";
-  }
-
-  // Resume Lenis smooth scrolling
-  try {
-    (window as any).lenis?.start();
-  } catch {}
-
-  // Restore main page interactions
-  const root = document.getElementById("root");
-  if (root) {
-    root.removeAttribute("inert");
-  }
-
-  // Restore back-to-top button if scrolled
-  const backToTop = document.getElementById("globalBackToTop");
-  if (backToTop) {
-    backToTop.style.pointerEvents = "";
-    if (window.scrollY > 400) {
-      backToTop.style.visibility = "visible";
-    }
-  }
+  releasePublicModalLock?.();
+  releasePublicModalLock = null;
 }
 
 export function setupModals(): void {
@@ -1236,10 +1179,11 @@ export function setupModals(): void {
     container.id = "etef-modal-container";
     container.setAttribute("data-lenis-prevent", "true");
     container.className =
-      "fixed inset-0 z-[100000] hidden items-center justify-center p-4 bg-slate-900/75 backdrop-blur-sm overflow-y-auto";
+      "fixed inset-0 z-[100000] hidden items-center justify-center p-4 bg-slate-900/75 backdrop-blur-xs overflow-y-auto";
     container.style.overscrollBehavior = "contain";
     document.body.appendChild(container);
 
+    // Opened modals may ONLY be closed via their Close button (not backdrop click)
     container.addEventListener("click", (e) => {
       const target = e.target as HTMLElement;
       if (
@@ -1247,7 +1191,12 @@ export function setupModals(): void {
         target.classList.contains("modal-backdrop") ||
         target.hasAttribute("data-modal-backdrop")
       ) {
-        closeModal();
+        showFlashToast(
+          getCurrentLang() === "አማ"
+            ? "መስኮቱን ለመዝጋት የመዝጊያ አዝራሩን (×) ይጠቀሙ።"
+            : "Please use the Close button (×) inside the dialog.",
+          "info"
+        );
       }
     });
 
@@ -1263,24 +1212,30 @@ export function setupModals(): void {
       { passive: false }
     );
   }
-
-  if (!(window as any)._etef_modal_esc_bound) {
-    (window as any)._etef_modal_esc_bound = true;
-    document.addEventListener("keydown", (e) => {
-      if (e.key === "Escape") {
-        closeModal();
-      }
-    });
-  }
 }
 
-export function closeModal(): void {
+export function closeModal(force = false): void {
+  if (!force && modalRequiresActionCompletion && !modalActionCompleted) {
+    const isAm = getCurrentLang() === "አማ";
+    requestModalCloseWithGuard({
+      isAm,
+      title: isAm ? "ድርጊቱ ገና አልተጠናቀቀም" : "Action Not Completed",
+      message: isAm
+        ? "ይህን ቅጽ ገና አላስገቡም። መስኮቱን አሁን መዝጋት ያስገቡትን መረጃ ያጠፋል። ለመዝጋት ከታች ያለውን ስምምነት ያረጋግጡ ወይም መሙላትዎን ይቀጥሉ።"
+        : "You have not completed and submitted this action yet. Closing before completion will discard your entries. Agree below to discard and close, or continue.",
+      onConfirmClose: () => closeModal(true),
+    });
+    return;
+  }
+
   const container = document.getElementById("etef-modal-container");
   if (container) {
     container.classList.add("hidden");
     container.classList.remove("flex");
     container.innerHTML = "";
   }
+  modalRequiresActionCompletion = false;
+  modalActionCompleted = true;
   unlockBodyScroll();
 }
 
@@ -1302,17 +1257,26 @@ export function openBioModal(bioId: string): void {
   const headingPortfolios = isAm ? "ዋና ዋና የፌዴሬሽኑ የሥራ ኃላፊነቶች፦" : "Key Federation Portfolios:";
   const closeBtnText = isAm ? "የሕይወት ታሪክ ዝጋ" : "Close Biography";
 
-  container.innerHTML = `
-    <div class="bg-white rounded-lg max-w-2xl w-full max-h-[90vh] overflow-y-auto shadow-2xl border border-slate-200 p-6 sm:p-8 relative animate-in fade-in zoom-in-95 duration-200">
-      <button type="button" class="modal-close-btn absolute top-6 right-6 w-10 h-10 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 hover:text-slate-900 flex items-center justify-center transition-colors cursor-pointer border-none" aria-label="${closeAria}">
-        <i class="fa-solid fa-xmark text-lg"></i>
-      </button>
+  modalRequiresActionCompletion = false;
+  modalActionCompleted = true;
 
+  container.innerHTML = `
+    <div class="bg-white rounded-[3px] max-w-2xl w-full max-h-[90vh] overflow-y-auto shadow-2xl border border-slate-200 relative animate-in fade-in zoom-in-95 duration-200">
+      <div class="px-6 py-4 bg-[#00158a] text-white flex items-center justify-between gap-3">
+        <div class="min-w-0">
+          <span class="text-[10px] font-bold uppercase tracking-wider text-blue-200 block">${detail.role}</span>
+          <h2 class="text-lg sm:text-xl font-bold leading-tight truncate">${detail.name}</h2>
+        </div>
+        <button type="button" class="modal-close-btn w-8 h-8 rounded-[3px] bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition-colors cursor-pointer border-0 shrink-0" aria-label="${closeAria}">
+          <i class="fa-solid fa-xmark text-sm"></i>
+        </button>
+      </div>
+      <div class="p-6 sm:p-8">
       <div class="flex flex-col sm:flex-row items-center sm:items-start gap-6 pb-6 border-b border-slate-100">
-        <img src="${detail.image}" alt="${detail.name}" class="w-28 h-28 sm:w-32 sm:h-32 rounded-lg object-cover object-top shadow-md border-2 border-white ring-2 ring-primary-100 shrink-0">
+        <img src="${detail.image}" alt="${detail.name}" class="w-28 h-28 sm:w-32 sm:h-32 rounded-[3px] object-cover object-top shadow-sm border border-slate-200 shrink-0">
         <div class="text-center sm:text-left">
-          <span class="inline-block px-3 py-1 bg-primary-50 text-primary-700 text-xs font-bold rounded-full mb-2 uppercase tracking-wider">${detail.role}</span>
-          <h2 class="text-2xl sm:text-3xl font-bold text-slate-900 leading-tight">${detail.name}</h2>
+          <span class="inline-block px-2.5 py-0.5 bg-[#eef5fd] text-[#00158a] border border-blue-200 text-xs font-bold rounded-[3px] mb-2 uppercase tracking-wider">${detail.role}</span>
+          <h3 class="text-xl sm:text-2xl font-bold text-slate-900 leading-tight">${detail.name}</h3>
           <p class="text-sm font-semibold text-slate-600 mt-1">${detail.org}</p>
           <div class="flex flex-wrap items-center justify-center sm:justify-start gap-3 mt-3 text-xs text-slate-500">
             <span class="flex items-center gap-1.5"><i class="fa-solid fa-briefcase text-primary-600"></i> ${detail.experience}</span>
@@ -1339,9 +1303,10 @@ export function openBioModal(bioId: string): void {
       </div>
 
       <div class="mt-8 pt-4 flex justify-end">
-        <button type="button" class="modal-close-btn px-6 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-sm rounded-lg transition-colors cursor-pointer border-none">
+        <button type="button" class="modal-close-btn px-5 py-2 bg-[#00158a] hover:bg-[#00116e] text-white font-bold text-xs rounded-[3px] transition-colors cursor-pointer border-none">
           ${closeBtnText}
         </button>
+      </div>
       </div>
     </div>
   `;
@@ -1371,27 +1336,33 @@ export function openArticleModal(articleId: string): void {
   const shareLabel = isAm ? "አጋራ፦" : "Share:";
   const closeBtnText = isAm ? "ንባቡን ጨርሻለሁ" : "Finished Reading";
 
+  modalRequiresActionCompletion = false;
+  modalActionCompleted = true;
+
   container.innerHTML = `
-    <div class="bg-white rounded-lg max-w-3xl w-full max-h-[90vh] overflow-y-auto shadow-2xl border border-slate-200 p-6 sm:p-10 relative animate-in fade-in zoom-in-95 duration-200">
-      <button type="button" class="modal-close-btn absolute top-6 right-6 w-10 h-10 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 hover:text-slate-900 flex items-center justify-center transition-colors cursor-pointer border-none" aria-label="${closeAria}">
-        <i class="fa-solid fa-xmark text-lg"></i>
-      </button>
+    <div class="bg-white rounded-[3px] max-w-3xl w-full max-h-[90vh] overflow-y-auto shadow-2xl border border-slate-200 relative animate-in fade-in zoom-in-95 duration-200">
+      <div class="px-6 py-4 bg-[#00158a] text-white flex items-center justify-between gap-3">
+        <div class="flex items-center gap-2 text-[11px] font-bold uppercase tracking-wider text-blue-100 truncate">
+          <span>${detail.category}</span>
+          <span>•</span>
+          <span>${detail.date}</span>
+          <span>•</span>
+          <span>${detail.readTime}</span>
+        </div>
+        <button type="button" class="modal-close-btn w-8 h-8 rounded-[3px] bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition-colors cursor-pointer border-0 shrink-0" aria-label="${closeAria}">
+          <i class="fa-solid fa-xmark text-sm"></i>
+        </button>
+      </div>
+      <div class="p-6 sm:p-8">
 
       <div class="mb-6">
-        <div class="flex items-center gap-2 text-xs font-semibold text-primary-600 uppercase tracking-wider mb-2">
-          <span>${detail.category}</span>
-          <span class="w-1 h-1 rounded-full bg-slate-300"></span>
-          <span class="text-slate-500">${detail.date}</span>
-          <span class="w-1 h-1 rounded-full bg-slate-300"></span>
-          <span class="text-slate-500">${detail.readTime}</span>
-        </div>
-        <h1 class="text-2xl sm:text-4xl font-extrabold text-slate-900 leading-tight">${detail.title}</h1>
+        <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 leading-tight">${detail.title}</h1>
         <p class="text-xs text-slate-500 mt-2 flex items-center gap-2">
-          <i class="fa-solid fa-feather-pointed text-primary-600"></i> ${authorPrefix} ${detail.author}
+          <i class="fa-solid fa-feather-pointed text-[#00158a]"></i> ${authorPrefix} ${detail.author}
         </p>
       </div>
 
-      <div class="rounded-lg overflow-hidden mb-6 h-64 sm:h-80 bg-slate-100">
+      <div class="rounded-[3px] overflow-hidden mb-6 h-64 sm:h-80 bg-slate-100 border border-slate-200">
         <img src="${detail.image}" alt="${detail.title}" class="w-full h-full object-cover">
       </div>
 
@@ -1399,14 +1370,14 @@ export function openArticleModal(articleId: string): void {
         ${detail.content.map(p => `<p>${p}</p>`).join("")}
       </div>
 
-      <div class="mt-8 p-6 bg-slate-50 rounded-lg border border-slate-200">
+      <div class="mt-8 p-5 bg-slate-50 rounded-[3px] border border-slate-200">
         <h3 class="font-bold text-slate-900 text-sm mb-3 flex items-center gap-2">
-          <i class="fa-solid fa-lightbulb text-primary-600"></i> ${takeawayHeading}
+          <i class="fa-solid fa-lightbulb text-[#00158a]"></i> ${takeawayHeading}
         </h3>
         <ul class="space-y-2">
           ${detail.keyTakeaways.map(t => `
             <li class="flex items-start gap-2.5 text-xs sm:text-sm text-slate-600">
-              <i class="fa-solid fa-check text-primary-600 text-sm mt-0.5 shrink-0"></i>
+              <i class="fa-solid fa-check text-[#00158a] text-sm mt-0.5 shrink-0"></i>
               <span>${t}</span>
             </li>
           `).join("")}
@@ -1416,13 +1387,14 @@ export function openArticleModal(articleId: string): void {
       <div class="mt-8 pt-6 border-t border-slate-100 flex flex-col sm:flex-row items-center justify-between gap-4">
         <div class="flex items-center gap-2 text-xs text-slate-500">
           <span>${shareLabel}</span>
-          <a href="https://x.com" target="_blank" rel="noopener noreferrer" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-primary-50 text-slate-600 hover:text-primary-600 flex items-center justify-center transition-colors"><i class="fa-brands fa-x-twitter text-xs"></i></a>
-          <a href="https://linkedin.com" target="_blank" rel="noopener noreferrer" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-primary-50 text-slate-600 hover:text-primary-600 flex items-center justify-center transition-colors"><i class="fa-brands fa-linkedin-in text-xs"></i></a>
-          <a href="https://t.me" target="_blank" rel="noopener noreferrer" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-primary-50 text-slate-600 hover:text-primary-600 flex items-center justify-center transition-colors"><i class="fa-brands fa-telegram text-xs"></i></a>
+          <a href="https://x.com" target="_blank" rel="noopener noreferrer" class="w-8 h-8 rounded-[3px] bg-slate-100 hover:bg-blue-50 text-slate-600 hover:text-[#00158a] flex items-center justify-center transition-colors"><i class="fa-brands fa-x-twitter text-xs"></i></a>
+          <a href="https://linkedin.com" target="_blank" rel="noopener noreferrer" class="w-8 h-8 rounded-[3px] bg-slate-100 hover:bg-blue-50 text-slate-600 hover:text-[#00158a] flex items-center justify-center transition-colors"><i class="fa-brands fa-linkedin-in text-xs"></i></a>
+          <a href="https://t.me" target="_blank" rel="noopener noreferrer" class="w-8 h-8 rounded-[3px] bg-slate-100 hover:bg-blue-50 text-slate-600 hover:text-[#00158a] flex items-center justify-center transition-colors"><i class="fa-brands fa-telegram text-xs"></i></a>
         </div>
-        <button type="button" class="modal-close-btn px-6 py-2.5 bg-primary-600 hover:bg-primary-700 text-white font-semibold text-sm rounded-lg transition-colors cursor-pointer border-none shadow-sm">
+        <button type="button" class="modal-close-btn px-5 py-2 bg-[#00158a] hover:bg-[#00116e] text-white font-bold text-xs rounded-[3px] transition-colors cursor-pointer border-none shadow-xs">
           ${closeBtnText}
         </button>
+      </div>
       </div>
     </div>
   `;
@@ -1460,18 +1432,28 @@ export function openJobModal(jobId: string): void {
     : `Please send your CV, cover letter, and credentials to <a href="mailto:${detail.applyEmail}" class="underline font-bold">${detail.applyEmail}</a> citing "${detail.title}" in the subject line.`;
   const applyBtnText = isAm ? "በኢሜይል ያመልክቱ" : "Apply via Email";
 
+  modalRequiresActionCompletion = false;
+  modalActionCompleted = true;
+
   container.innerHTML = `
-    <div class="bg-white rounded-lg max-w-3xl w-full max-h-[90vh] overflow-y-auto shadow-2xl border border-slate-200 p-6 sm:p-10 relative animate-in fade-in zoom-in-95 duration-200">
-      <button type="button" class="modal-close-btn absolute top-6 right-6 w-10 h-10 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 hover:text-slate-900 flex items-center justify-center transition-colors cursor-pointer border-none" aria-label="${closeAria}">
-        <i class="fa-solid fa-xmark text-lg"></i>
-      </button>
+    <div class="bg-white rounded-[3px] max-w-3xl w-full max-h-[90vh] overflow-y-auto shadow-2xl border border-slate-200 relative animate-in fade-in zoom-in-95 duration-200">
+      <div class="px-6 py-4 bg-[#00158a] text-white flex items-center justify-between gap-3">
+        <div class="min-w-0">
+          <span class="text-[10px] font-bold uppercase tracking-wider text-blue-200 block">${detail.employer} • ${detail.type}</span>
+          <h2 class="text-lg sm:text-xl font-bold leading-tight truncate">${detail.title}</h2>
+        </div>
+        <button type="button" class="modal-close-btn w-8 h-8 rounded-[3px] bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition-colors cursor-pointer border-0 shrink-0" aria-label="${closeAria}">
+          <i class="fa-solid fa-xmark text-sm"></i>
+        </button>
+      </div>
+      <div class="p-6 sm:p-8">
 
       <div class="mb-6 pb-6 border-b border-slate-100">
         <div class="flex items-center gap-2 mb-2">
-          <span class="px-3 py-1 bg-primary-50 text-primary-700 text-xs font-bold rounded-md">${detail.employer}</span>
-          <span class="px-3 py-1 bg-slate-100 text-slate-600 text-xs font-semibold rounded-md">${detail.type}</span>
+          <span class="px-2.5 py-0.5 bg-[#eef5fd] text-[#00158a] border border-blue-200 text-xs font-bold rounded-[3px]">${detail.employer}</span>
+          <span class="px-2.5 py-0.5 bg-slate-100 text-slate-600 text-xs font-semibold rounded-[3px]">${detail.type}</span>
         </div>
-        <h1 class="text-2xl sm:text-3xl font-bold text-slate-900">${detail.title}</h1>
+        <h1 class="text-2xl font-bold text-slate-900">${detail.title}</h1>
         <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 mt-4 text-xs text-slate-600">
           <div>
             <span class="block text-slate-400 font-medium">${labelLocation}</span>
@@ -1521,14 +1503,15 @@ export function openJobModal(jobId: string): void {
         </ul>
       </div>
 
-      <div class="p-6 bg-primary-50 rounded-lg border border-primary-200 flex flex-col sm:flex-row items-center justify-between gap-4">
+      <div class="p-5 bg-[#eef5fd] rounded-[3px] border border-blue-200 flex flex-col sm:flex-row items-center justify-between gap-4">
         <div>
-          <span class="font-bold text-primary-900 text-sm block">${labelApplyTitle}</span>
-          <p class="text-xs text-primary-700 mt-0.5">${labelApplyDesc}</p>
+          <span class="font-bold text-slate-900 text-sm block">${labelApplyTitle}</span>
+          <p class="text-xs text-slate-600 mt-0.5">${labelApplyDesc}</p>
         </div>
-        <a href="mailto:${detail.applyEmail}?subject=Application for ${encodeURIComponent(detail.title)}" class="px-6 py-3 bg-primary-600 hover:bg-primary-700 text-white font-bold text-sm rounded-lg transition-colors shadow-sm whitespace-nowrap">
+        <a href="mailto:${detail.applyEmail}?subject=Application for ${encodeURIComponent(detail.title)}" class="px-5 py-2.5 bg-[#00158a] hover:bg-[#00116e] text-white font-bold text-xs rounded-[3px] transition-colors shadow-xs whitespace-nowrap no-underline">
           ${applyBtnText}
         </a>
+      </div>
       </div>
     </div>
   `;
@@ -1597,47 +1580,53 @@ export function openTalentModal(): void {
       <option value="10+ Years">10+ Years</option>
     `;
 
-  container.innerHTML = `
-    <div class="bg-white rounded-lg max-w-xl w-full max-h-[90vh] overflow-y-auto shadow-2xl border border-slate-200 p-6 sm:p-8 relative animate-in fade-in zoom-in-95 duration-200">
-      <button type="button" class="modal-close-btn absolute top-6 right-6 w-10 h-10 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 hover:text-slate-900 flex items-center justify-center transition-colors cursor-pointer border-none" aria-label="${closeAria}">
-        <i class="fa-solid fa-xmark text-lg"></i>
-      </button>
+  modalRequiresActionCompletion = true;
+  modalActionCompleted = false;
 
-      <div class="mb-6">
-        <span class="inline-block px-3 py-1 bg-primary-50 text-primary-700 text-xs font-bold rounded-full mb-2 uppercase tracking-wider">${badgeTitle}</span>
-        <h2 class="text-2xl font-bold text-slate-900">${modalTitle}</h2>
-        <p class="text-xs sm:text-sm text-slate-600 mt-1">${modalDesc}</p>
+  container.innerHTML = `
+    <div class="bg-white rounded-[3px] max-w-xl w-full max-h-[90vh] overflow-y-auto shadow-2xl border border-slate-200 relative animate-in fade-in zoom-in-95 duration-200">
+      <div class="px-6 py-4 bg-[#00158a] text-white flex items-center justify-between gap-3">
+        <div class="min-w-0">
+          <span class="text-[10px] font-bold uppercase tracking-wider text-blue-200 block">${badgeTitle}</span>
+          <h2 class="text-lg font-bold leading-tight truncate">${modalTitle}</h2>
+        </div>
+        <button type="button" class="modal-close-btn w-8 h-8 rounded-[3px] bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition-colors cursor-pointer border-0 shrink-0" aria-label="${closeAria}">
+          <i class="fa-solid fa-xmark text-sm"></i>
+        </button>
       </div>
+      <div class="p-6 sm:p-8">
+
+      <p class="text-xs sm:text-sm text-slate-600 mb-5">${modalDesc}</p>
 
       <form id="talent-registry-form" novalidate class="space-y-4">
-        <div id="talent-form-feedback" class="hidden p-3 rounded-lg text-xs font-semibold"></div>
+        <div id="talent-form-feedback" class="hidden p-3 rounded-[3px] text-xs font-semibold"></div>
 
         <div>
           <label for="talent-name" class="block text-xs font-bold text-slate-700 mb-1">${labelName} <span class="text-red-500">*</span></label>
-          <input type="text" id="talent-name" required placeholder="${isAm ? "ለምሳሌ፦ አልማዝ ታደሰ" : "e.g. Almaz Tadesse"}" class="w-full px-4 py-2.5 rounded-lg border border-slate-300 text-sm focus:ring-2 focus:ring-primary-500 outline-none">
+          <input type="text" id="talent-name" required placeholder="${isAm ? "ለምሳሌ፦ አልማዝ ታደሰ" : "e.g. Almaz Tadesse"}" class="w-full px-3.5 py-2.5 rounded-[3px] border border-slate-300 text-xs sm:text-sm focus:border-[#00158a] focus:ring-1 focus:ring-[#00158a] outline-none">
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
             <label for="talent-email" class="block text-xs font-bold text-slate-700 mb-1">${labelEmail} <span class="text-red-500">*</span></label>
-            <input type="email" id="talent-email" required placeholder="name@domain.com" class="w-full px-4 py-2.5 rounded-lg border border-slate-300 text-sm focus:ring-2 focus:ring-primary-500 outline-none">
+            <input type="email" id="talent-email" required placeholder="name@domain.com" class="w-full px-3.5 py-2.5 rounded-[3px] border border-slate-300 text-xs sm:text-sm focus:border-[#00158a] focus:ring-1 focus:ring-[#00158a] outline-none">
           </div>
           <div>
             <label for="talent-phone" class="block text-xs font-bold text-slate-700 mb-1">${labelPhone} <span class="text-red-500">*</span></label>
-            <input type="tel" id="talent-phone" required placeholder="+251 911 00 0000" class="w-full px-4 py-2.5 rounded-lg border border-slate-300 text-sm focus:ring-2 focus:ring-primary-500 outline-none">
+            <input type="tel" id="talent-phone" required placeholder="+251 911 00 0000" class="w-full px-3.5 py-2.5 rounded-[3px] border border-slate-300 text-xs sm:text-sm focus:border-[#00158a] focus:ring-1 focus:ring-[#00158a] outline-none">
           </div>
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
             <label for="talent-field" class="block text-xs font-bold text-slate-700 mb-1">${labelField} <span class="text-red-500">*</span></label>
-            <select id="talent-field" required class="w-full px-4 py-2.5 rounded-lg border border-slate-300 text-sm focus:ring-2 focus:ring-primary-500 outline-none bg-white">
+            <select id="talent-field" required class="w-full px-3.5 py-2.5 rounded-[3px] border border-slate-300 text-xs sm:text-sm focus:border-[#00158a] focus:ring-1 focus:ring-[#00158a] outline-none bg-white">
               ${fieldOptions}
             </select>
           </div>
           <div>
             <label for="talent-exp" class="block text-xs font-bold text-slate-700 mb-1">${labelExp} <span class="text-red-500">*</span></label>
-            <select id="talent-exp" required class="w-full px-4 py-2.5 rounded-lg border border-slate-300 text-sm focus:ring-2 focus:ring-primary-500 outline-none bg-white">
+            <select id="talent-exp" required class="w-full px-3.5 py-2.5 rounded-[3px] border border-slate-300 text-xs sm:text-sm focus:border-[#00158a] focus:ring-1 focus:ring-[#00158a] outline-none bg-white">
               ${expOptions}
             </select>
           </div>
@@ -1645,16 +1634,20 @@ export function openTalentModal(): void {
 
         <div>
           <label for="talent-notes" class="block text-xs font-bold text-slate-700 mb-1">${labelNotes}</label>
-          <textarea id="talent-notes" rows="3" placeholder="${placeholderNotes}" class="w-full px-4 py-2.5 rounded-lg border border-slate-300 text-sm focus:ring-2 focus:ring-primary-500 outline-none resize-none"></textarea>
+          <textarea id="talent-notes" rows="3" placeholder="${placeholderNotes}" class="w-full px-3.5 py-2.5 rounded-[3px] border border-slate-300 text-xs sm:text-sm focus:border-[#00158a] focus:ring-1 focus:ring-[#00158a] outline-none resize-none"></textarea>
         </div>
 
-        <div class="pt-2">
-          <button type="submit" id="talent-submit-btn" class="w-full py-3 bg-primary-600 hover:bg-primary-700 text-white font-bold text-sm rounded-lg transition-colors shadow-md flex items-center justify-center gap-2 cursor-pointer border-none">
+        <div class="pt-2 flex items-center justify-end gap-2">
+          <button type="button" class="modal-close-btn px-4 py-2.5 rounded-[3px] border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 font-semibold text-xs cursor-pointer">
+            ${isAm ? "ዝጋ" : "Close"}
+          </button>
+          <button type="submit" id="talent-submit-btn" class="px-5 py-2.5 bg-[#00158a] hover:bg-[#00116e] text-white font-bold text-xs sm:text-sm rounded-[3px] transition-colors shadow-xs flex items-center justify-center gap-2 cursor-pointer border-none">
             <span>${submitText}</span>
             <i class="fa-solid fa-arrow-right text-xs"></i>
           </button>
         </div>
       </form>
+      </div>
     </div>
   `;
 
@@ -1678,18 +1671,23 @@ export function openTalentModal(): void {
         ],
         isAm
       );
-      if (!ok) return;
+      if (!ok) {
+        showFlashToast(isAm ? "እባክዎ የተመለከቱትን መስኮች ያስተካክሉ።" : "Please correct the highlighted fields.", "error");
+        return;
+      }
       submitBtn.disabled = true;
       submitBtn.innerHTML = isAm
         ? '<span>በመመዝገብ ላይ...</span> <i class="fa-solid fa-spinner fa-spin text-xs"></i>'
         : '<span>Registering...</span> <i class="fa-solid fa-spinner fa-spin text-xs"></i>';
 
       setTimeout(() => {
-        feedback.className = "p-3 rounded-lg text-xs font-semibold bg-primary-50 border border-primary-200 text-primary-800 flex items-center gap-2 mb-2";
+        modalActionCompleted = true;
+        feedback.className = "p-3 rounded-[3px] text-xs font-semibold bg-[#eef5fd] border border-blue-200 text-[#00158a] flex items-center gap-2 mb-2";
         feedback.innerHTML = isAm
-          ? '<i class="fa-solid fa-circle-check text-primary-600"></i> መረጃዎ በተሳካ ሁኔታ ተመዝግቧል! ክፍት የሥራ ቦታዎች ሲኖሩ የሰው ኃይል ቡድናችን ያነጋግርዎታል።'
-          : '<i class="fa-solid fa-circle-check text-primary-600"></i> Profile Successfully Registered! Our HR team will reach out as matched vacancies open.';
+          ? '<i class="fa-solid fa-circle-check text-[#00158a]"></i> መረጃዎ በተሳካ ሁኔታ ተመዝግቧል! ክፍት የሥራ ቦታዎች ሲኖሩ የሰው ኃይል ቡድናችን ያነጋግርዎታል።'
+          : '<i class="fa-solid fa-circle-check text-[#00158a]"></i> Profile Successfully Registered! Our HR team will reach out as matched vacancies open.';
         feedback.classList.remove("hidden");
+        showFlashToast(isAm ? "መረጃዎ በተሳካ ሁኔታ ተመዝግቧል።" : "Profile registered cleanly.", "success");
         form.reset();
         submitBtn.disabled = false;
         submitBtn.innerHTML = isAm
@@ -1725,17 +1723,19 @@ export function openCorridorModal(corridorId: string): void {
   const labelHelpline = isAm ? "የትራንስፖርት ድንገተኛ አደጋ እና ብልሽት የእርዳታ መስመር" : "Transport Incident & Breakdown Helpline";
   const callBtnText = isAm ? "ወደ ስምሪት ይደውሉ" : "Call Dispatch";
 
+  modalRequiresActionCompletion = false;
+  modalActionCompleted = true;
+
   container.innerHTML = `
-    <div class="modal-backdrop fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50"></div>
-    <div class="relative bg-white rounded-lg max-w-2xl w-full max-h-[90vh] overflow-y-auto z-50 shadow-2xl m-4 border border-slate-100 flex flex-col">
-      <div class="relative h-52 sm:h-60 overflow-hidden rounded-t-3xl shrink-0 bg-slate-900">
+    <div class="relative bg-white rounded-[3px] max-w-2xl w-full max-h-[90vh] overflow-y-auto z-50 shadow-2xl m-4 border border-slate-200 flex flex-col">
+      <div class="relative h-52 sm:h-60 overflow-hidden shrink-0 bg-slate-900">
         <img src="${detail.image}" alt="${detail.name}" class="w-full h-full object-cover">
         <div class="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-900/50 to-transparent"></div>
-        <button class="modal-close-btn absolute top-4 right-4 w-9 h-9 rounded-full bg-black/50 hover:bg-black/80 text-white flex items-center justify-center transition-colors cursor-pointer border border-white/20 backdrop-blur-sm z-10" aria-label="${closeAria}">
+        <button type="button" class="modal-close-btn absolute top-4 right-4 w-8 h-8 rounded-[3px] bg-black/50 hover:bg-black/80 text-white flex items-center justify-center transition-colors cursor-pointer border border-white/25 backdrop-blur-xs z-10" aria-label="${closeAria}">
           <i class="fa-solid fa-xmark text-sm"></i>
         </button>
         <div class="absolute bottom-4 left-6 right-6 text-white">
-          <span class="px-2.5 py-1 rounded-full text-xs font-bold ${detail.badgeClass} shadow-md inline-block mb-2">${detail.status}</span>
+          <span class="px-2.5 py-0.5 rounded-[3px] text-xs font-bold ${detail.badgeClass} shadow-md inline-block mb-2">${detail.status}</span>
           <h2 class="text-xl sm:text-2xl font-black text-white leading-tight drop-shadow-md">${detail.name}</h2>
           <span class="text-xs text-slate-300 block mt-1">${directorateTag}</span>
         </div>
@@ -1747,50 +1747,50 @@ export function openCorridorModal(corridorId: string): void {
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div class="p-3.5 bg-slate-50 rounded-lg border border-slate-200">
+          <div class="p-3.5 bg-slate-50 rounded-[3px] border border-slate-200">
             <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider block">${labelTransit}</span>
             <span class="text-sm font-bold text-slate-800 mt-0.5 block">${detail.transitHours}</span>
           </div>
-          <div class="p-3.5 bg-slate-50 rounded-lg border border-slate-200">
+          <div class="p-3.5 bg-slate-50 rounded-[3px] border border-slate-200">
             <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider block">${labelClearance}</span>
-            <span class="text-sm font-bold text-primary-700 mt-0.5 block">${detail.clearanceHours}</span>
+            <span class="text-sm font-bold text-[#00158a] mt-0.5 block">${detail.clearanceHours}</span>
           </div>
         </div>
 
         <div>
           <h3 class="text-xs font-bold text-slate-500 uppercase tracking-wider mb-2.5 flex items-center gap-2">
-            <i class="fa-solid fa-location-crosshairs text-primary-600"></i> ${headingCheckpoints}
+            <i class="fa-solid fa-location-crosshairs text-[#00158a]"></i> ${headingCheckpoints}
           </h3>
           <div class="space-y-2">
             ${detail.keyCheckpoints.map(cp => `
-              <div class="flex items-center gap-2.5 text-xs text-slate-700 bg-slate-50 px-3.5 py-2.5 rounded-lg border border-slate-200/80">
-                <i class="fa-solid fa-location-dot text-primary-600 shrink-0"></i>
+              <div class="flex items-center gap-2.5 text-xs text-slate-700 bg-slate-50 px-3.5 py-2.5 rounded-[3px] border border-slate-200/80">
+                <i class="fa-solid fa-location-dot text-[#00158a] shrink-0"></i>
                 <span class="font-medium">${cp}</span>
               </div>
             `).join("")}
           </div>
         </div>
 
-        <div class="p-4 rounded-lg bg-primary-50 border border-primary-200">
-          <h3 class="text-xs font-bold text-primary-900 uppercase tracking-wider mb-2 flex items-center gap-2">
-            <i class="fa-solid fa-triangle-exclamation text-primary-600"></i> ${headingAdvisories}
+        <div class="p-4 rounded-[3px] bg-[#eef5fd] border border-blue-200">
+          <h3 class="text-xs font-bold text-[#00158a] uppercase tracking-wider mb-2 flex items-center gap-2">
+            <i class="fa-solid fa-triangle-exclamation text-[#00158a]"></i> ${headingAdvisories}
           </h3>
-          <ul class="space-y-1.5 text-xs text-primary-800">
+          <ul class="space-y-1.5 text-xs text-slate-700">
             ${detail.advisories.map(adv => `
               <li class="flex items-start gap-2">
-                <i class="fa-solid fa-circle-check text-primary-600 text-xs mt-0.5 shrink-0"></i>
+                <i class="fa-solid fa-circle-check text-[#00158a] text-xs mt-0.5 shrink-0"></i>
                 <span>${adv}</span>
               </li>
             `).join("")}
           </ul>
         </div>
 
-        <div class="p-4 rounded-lg bg-slate-900 text-white flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+        <div class="p-4 rounded-[3px] bg-slate-900 text-white flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
           <div>
             <span class="text-[11px] text-slate-400 uppercase tracking-wider block">${labelHelpline}</span>
             <span class="text-sm font-bold text-white">${detail.helpline}</span>
           </div>
-          <a href="tel:+251980724573" class="w-full sm:w-auto text-center px-4 py-2 bg-primary-600 hover:bg-primary-500 text-white font-bold text-xs rounded-lg transition-colors shadow flex items-center justify-center gap-2">
+          <a href="tel:+251980724573" class="w-full sm:w-auto text-center px-4 py-2 bg-[#00158a] hover:bg-[#00116e] text-white font-bold text-xs rounded-[3px] transition-colors shadow flex items-center justify-center gap-2 no-underline">
             <i class="fa-solid fa-phone"></i>
             <span>${callBtnText}</span>
           </a>
@@ -1876,30 +1876,33 @@ export function openIncidentModal(): void {
       <option value="Log Report Only">Log Report Only / Tariff Dispute</option>
     `;
 
+  modalRequiresActionCompletion = true;
+  modalActionCompleted = false;
+
   container.innerHTML = `
-    <div class="modal-backdrop fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50"></div>
-    <div class="relative bg-white rounded-lg max-w-xl w-full max-h-[90vh] overflow-y-auto p-6 sm:p-8 z-50 shadow-2xl m-4 border border-slate-100">
-      <div class="flex items-center justify-between pb-4 border-b border-slate-100">
-        <div class="flex items-center gap-2.5">
-          <div class="w-10 h-10 rounded-lg bg-slate-900 text-white flex items-center justify-center text-lg">
+    <div class="relative bg-white rounded-[3px] max-w-xl w-full max-h-[90vh] overflow-y-auto z-50 shadow-2xl m-4 border border-slate-200">
+      <div class="px-6 py-4 bg-[#00158a] text-white flex items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-8 h-8 rounded-[3px] bg-white/15 text-white flex items-center justify-center text-sm shrink-0">
             <i class="fa-solid fa-truck-medical"></i>
           </div>
-          <div>
-            <h2 class="text-lg font-bold text-slate-900">${modalTitle}</h2>
-            <span class="text-xs text-slate-400 block mt-0.5">${modalSubtitle}</span>
+          <div class="min-w-0">
+            <h2 class="text-base font-bold leading-tight truncate">${modalTitle}</h2>
+            <span class="text-[11px] text-blue-100 block truncate">${modalSubtitle}</span>
           </div>
         </div>
-        <button class="modal-close-btn w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-500 hover:text-slate-800 flex items-center justify-center transition-colors cursor-pointer border-none" aria-label="${closeAria}">
+        <button type="button" class="modal-close-btn w-8 h-8 rounded-[3px] bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition-colors cursor-pointer border-0 shrink-0" aria-label="${closeAria}">
           <i class="fa-solid fa-xmark text-sm"></i>
         </button>
       </div>
+      <div class="p-6 sm:p-8">
 
-      <div id="incident-report-feedback" class="hidden mb-4 p-4 rounded-lg border"></div>
+      <div id="incident-report-feedback" class="hidden mb-4 p-4 rounded-[3px] border"></div>
 
-      <form id="incident-report-form" novalidate class="space-y-4 text-xs mt-4">
+      <form id="incident-report-form" novalidate class="space-y-4 text-xs">
         <div>
           <label class="block font-bold text-slate-700 mb-1">${labelCorridor}</label>
-          <select id="inc-corridor" required class="w-full px-3.5 py-2.5 border border-slate-300 rounded-lg bg-white outline-none focus:ring-2 focus:ring-primary-500">
+          <select id="inc-corridor" required class="w-full px-3.5 py-2.5 border border-slate-300 rounded-[3px] bg-white outline-none focus:border-[#00158a] focus:ring-1 focus:ring-[#00158a]">
             ${corridorOptions}
           </select>
         </div>
@@ -1907,13 +1910,13 @@ export function openIncidentModal(): void {
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
             <label class="block font-bold text-slate-700 mb-1">${labelCat}</label>
-            <select id="inc-category" required class="w-full px-3.5 py-2.5 border border-slate-300 rounded-lg bg-white outline-none focus:ring-2 focus:ring-primary-500">
+            <select id="inc-category" required class="w-full px-3.5 py-2.5 border border-slate-300 rounded-[3px] bg-white outline-none focus:border-[#00158a] focus:ring-1 focus:ring-[#00158a]">
               ${categoryOptions}
             </select>
           </div>
           <div>
             <label class="block font-bold text-slate-700 mb-1">${labelUrgency}</label>
-            <select id="inc-urgency" required class="w-full px-3.5 py-2.5 border border-slate-300 rounded-lg bg-white outline-none focus:ring-2 focus:ring-primary-500">
+            <select id="inc-urgency" required class="w-full px-3.5 py-2.5 border border-slate-300 rounded-[3px] bg-white outline-none focus:border-[#00158a] focus:ring-1 focus:ring-[#00158a]">
               ${urgencyOptions}
             </select>
           </div>
@@ -1922,34 +1925,35 @@ export function openIncidentModal(): void {
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
             <label class="block font-bold text-slate-700 mb-1">${labelPlate}</label>
-            <input type="text" id="inc-plate" required placeholder="${isAm ? "ለምሳሌ፦ 3-84920 ኢት" : "e.g. 3-84920 ET"}" class="w-full px-3.5 py-2.5 border border-slate-300 rounded-lg outline-none focus:ring-2 focus:ring-primary-500">
+            <input type="text" id="inc-plate" required placeholder="${isAm ? "ለምሳሌ፦ 3-84920 ኢት" : "e.g. 3-84920 ET"}" class="w-full px-3.5 py-2.5 border border-slate-300 rounded-[3px] outline-none focus:border-[#00158a] focus:ring-1 focus:ring-[#00158a]">
           </div>
           <div>
             <label class="block font-bold text-slate-700 mb-1">${labelPhone}</label>
-            <input type="tel" id="inc-phone" required placeholder="${isAm ? "ለምሳሌ፦ 0911 234567" : "e.g. 0911 234567"}" class="w-full px-3.5 py-2.5 border border-slate-300 rounded-lg outline-none focus:ring-2 focus:ring-primary-500">
+            <input type="tel" id="inc-phone" required placeholder="${isAm ? "ለምሳሌ፦ 0911 234567" : "e.g. 0911 234567"}" class="w-full px-3.5 py-2.5 border border-slate-300 rounded-[3px] outline-none focus:border-[#00158a] focus:ring-1 focus:ring-[#00158a]">
           </div>
         </div>
 
         <div>
           <label class="block font-bold text-slate-700 mb-1">${labelLocation}</label>
-          <input type="text" id="inc-location" required placeholder="${isAm ? "ለምሳሌ፦ አዋሽ 7 ኪሎ ሚዛን ጣቢያ፣ ኪሜ 142 ወደ ሰሜን" : "e.g. Awash 7 Kilo Weighbridge, KM 142 heading North"}" class="w-full px-3.5 py-2.5 border border-slate-300 rounded-lg outline-none focus:ring-2 focus:ring-primary-500">
+          <input type="text" id="inc-location" required placeholder="${isAm ? "ለምሳሌ፦ አዋሽ 7 ኪሎ ሚዛን ጣቢያ፣ ኪሜ 142 ወደ ሰሜን" : "e.g. Awash 7 Kilo Weighbridge, KM 142 heading North"}" class="w-full px-3.5 py-2.5 border border-slate-300 rounded-[3px] outline-none focus:border-[#00158a] focus:ring-1 focus:ring-[#00158a]">
         </div>
 
         <div>
           <label class="block font-bold text-slate-700 mb-1">${labelDetails}</label>
-          <textarea id="inc-details" rows="3" required placeholder="${placeholderDetails}" class="w-full px-3.5 py-2.5 border border-slate-300 rounded-lg outline-none focus:ring-2 focus:ring-primary-500 resize-none"></textarea>
+          <textarea id="inc-details" rows="3" required placeholder="${placeholderDetails}" class="w-full px-3.5 py-2.5 border border-slate-300 rounded-[3px] outline-none focus:border-[#00158a] focus:ring-1 focus:ring-[#00158a] resize-none"></textarea>
         </div>
 
         <div class="pt-2 flex items-center justify-end gap-3">
-          <button type="button" class="modal-close-btn px-4 py-2.5 rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50 font-semibold cursor-pointer">
+          <button type="button" class="modal-close-btn px-4 py-2.5 rounded-[3px] border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 font-semibold cursor-pointer">
             ${btnCancel}
           </button>
-          <button type="submit" id="inc-submit-btn" class="px-5 py-2.5 bg-primary-600 hover:bg-primary-700 text-white rounded-lg font-bold transition-all shadow-md flex items-center gap-2 cursor-pointer">
+          <button type="submit" id="inc-submit-btn" class="px-5 py-2.5 bg-[#00158a] hover:bg-[#00116e] text-white rounded-[3px] font-bold transition-all shadow-xs flex items-center gap-2 cursor-pointer">
             <i class="fa-solid fa-paper-plane"></i>
             <span>${btnSubmit}</span>
           </button>
         </div>
       </form>
+      </div>
     </div>
   `;
 
@@ -1976,7 +1980,10 @@ export function openIncidentModal(): void {
         ],
         isAm
       );
-      if (!ok) return;
+      if (!ok) {
+        showFlashToast(isAm ? "እባክዎ የተመለከቱትን መስኮች ያስተካክሉ።" : "Please complete all required incident report fields.", "error");
+        return;
+      }
       const btn = form.querySelector<HTMLButtonElement>("#inc-submit-btn");
       if (btn) {
         btn.disabled = true;
@@ -1986,23 +1993,25 @@ export function openIncidentModal(): void {
       }
 
       setTimeout(() => {
-        feedback.className = "mb-4 p-4 rounded-lg border bg-primary-50 border-primary-200 text-primary-800 text-xs flex items-start gap-3 shadow-sm";
+        modalActionCompleted = true;
+        feedback.className = "mb-4 p-4 rounded-[3px] border bg-[#eef5fd] border-blue-200 text-slate-800 text-xs flex items-start gap-3 shadow-xs";
         feedback.innerHTML = isAm
           ? `
-            <i class="fa-solid fa-circle-check text-primary-600 text-lg mt-0.5 shrink-0"></i>
+            <i class="fa-solid fa-circle-check text-[#00158a] text-lg mt-0.5 shrink-0"></i>
             <div>
-              <span class="font-bold block text-primary-950 text-sm">የድንገተኛ ስምሪት ጥሪ በተሳካ ሁኔታ ተላልፏል</span>
-              <p class="text-xs text-primary-800 mt-1">የኮሪደር አደጋ ሪፖርትዎ ተመዝግቦ ለኢትራአፌ ብሔራዊ የሎጂስቲክስ ፈጣን ምላሽ ዴስክ ተልኳል። ተረኛ አስተባባሪው ሪፖርትዎን እየተመለከተ ሲሆን በአጭር ጊዜ ውስጥ በስልክ ቁጥርዎ ያነጋግርዎታል።</p>
+              <span class="font-bold block text-slate-900 text-sm">የድንገተኛ ስምሪት ጥሪ በተሳካ ሁኔታ ተላልፏል</span>
+              <p class="text-xs text-slate-600 mt-1">የኮሪደር አደጋ ሪፖርትዎ ተመዝግቦ ለኢትራአፌ ብሔራዊ የሎጂስቲክስ ፈጣን ምላሽ ዴስክ ተልኳል። ተረኛ አስተባባሪው ሪፖርትዎን እየተመለከተ ሲሆን በአጭር ጊዜ ውስጥ በስልክ ቁጥርዎ ያነጋግርዎታል።</p>
             </div>
           `
           : `
-            <i class="fa-solid fa-circle-check text-primary-600 text-lg mt-0.5 shrink-0"></i>
+            <i class="fa-solid fa-circle-check text-[#00158a] text-lg mt-0.5 shrink-0"></i>
             <div>
-              <span class="font-bold block text-primary-950 text-sm">Emergency Dispatch Alert Transmitted</span>
-              <p class="text-xs text-primary-800 mt-1">Your transport incident report has been logged and dispatched to the ETEF National Logistics Rapid Response Desk. A duty coordinator is reviewing your report and will reach your contact number shortly.</p>
+              <span class="font-bold block text-slate-900 text-sm">Emergency Dispatch Alert Transmitted</span>
+              <p class="text-xs text-slate-600 mt-1">Your transport incident report has been logged and dispatched to the ETEF National Logistics Rapid Response Desk. A duty coordinator is reviewing your report and will reach your contact number shortly.</p>
             </div>
           `;
         feedback.classList.remove("hidden");
+        showFlashToast(isAm ? "የአደጋ ሪፖርት ተላልፏል።" : "Incident report logged.", "success");
         form.reset();
         if (btn) {
           btn.disabled = false;
@@ -2010,8 +2019,8 @@ export function openIncidentModal(): void {
             ? '<i class="fa-solid fa-check"></i> <span>ሪፖርቱ ተመዝግቧል</span>'
             : '<i class="fa-solid fa-check"></i> <span>Report Logged</span>';
           setTimeout(() => {
-            closeModal();
-          }, 3000);
+            closeModal(true);
+          }, 2500);
         }
       }, 700);
     });
@@ -2032,27 +2041,27 @@ export function openPromotionModal(): void {
   const container = document.getElementById("etef-modal-container");
   if (!container) return;
 
+  modalRequiresActionCompletion = false;
+  modalActionCompleted = true;
+
   lockBodyScroll();
   container.classList.remove("hidden");
   container.classList.add("flex");
 
   container.innerHTML = `
-    <div class="modal-backdrop fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50"></div>
-    <div class="relative bg-white rounded-2xl max-w-3xl w-full max-h-[90vh] overflow-y-auto z-50 shadow-2xl m-4 border border-slate-200/90 flex flex-col animate-in fade-in zoom-in-95 duration-200">
+    <div class="relative bg-white rounded-[3px] max-w-3xl w-full max-h-[90vh] overflow-y-auto z-50 shadow-2xl m-4 border border-slate-200 flex flex-col animate-in fade-in zoom-in-95 duration-200">
       
-      <!-- Header Band: Uniform ETEF Brand Blue Gradient Header -->
-      <div class="bg-gradient-to-r from-primary-800 via-primary-700 to-blue-700 text-white p-6 sm:p-8 relative overflow-hidden shrink-0">
-        <div class="absolute -right-12 -bottom-12 w-48 h-48 bg-white/10 rounded-full blur-2xl pointer-events-none"></div>
-        <button type="button" class="modal-close-btn absolute top-5 right-5 w-9 h-9 rounded-full bg-white/20 hover:bg-white/30 text-white flex items-center justify-center transition-colors cursor-pointer border border-white/30 shadow-sm" aria-label="${isAm ? "ዝጋ" : "Close dialog"}">
+      <!-- Header Band: Uniform ETEF Navy #00158a -->
+      <div class="bg-[#00158a] text-white p-6 sm:p-8 relative overflow-hidden shrink-0">
+        <button type="button" class="modal-close-btn absolute top-5 right-5 w-8 h-8 rounded-[3px] bg-white/15 hover:bg-white/25 text-white flex items-center justify-center transition-colors cursor-pointer border border-white/25" aria-label="${isAm ? "ዝጋ" : "Close dialog"}">
           <i class="fa-solid fa-xmark text-sm"></i>
         </button>
 
-        <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider bg-white/20 backdrop-blur-sm text-white mb-3">
-          <span class="w-2 h-2 rounded-full bg-amber-400 animate-ping"></span>
+        <span class="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-[3px] text-[11px] font-bold uppercase tracking-wider bg-white/15 text-white mb-3">
           <i class="fa-solid fa-bullhorn text-[10px] text-amber-300"></i>
           <span>${isAm ? "ይፋዊ ልዩ ማስተዋወቂያ 2026" : "OFFICIAL PROMOTION 2026"}</span>
         </span>
-        <h2 class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight leading-tight">
+        <h2 class="text-xl sm:text-2xl font-extrabold text-white tracking-tight leading-tight">
           ${isAm ? "ብሔራዊ የንግድ ትራንስፖርት ጉባኤና የፍሊት ኢኖቬሽን ኤክስፖ" : "National Commercial Transport Summit & Fleet Innovation Expo"}
         </h2>
         <p class="text-blue-100 text-xs sm:text-sm mt-2 leading-relaxed max-w-2xl">
@@ -2067,8 +2076,8 @@ export function openPromotionModal(): void {
       <div class="p-6 sm:p-8 space-y-6 text-slate-700 bg-white">
         <!-- Schedule, Venue & Quick Stats Grid -->
         <div class="grid sm:grid-cols-2 gap-4">
-          <div class="p-4 bg-slate-50 rounded-xl border border-slate-200 shadow-xs">
-            <div class="flex items-center gap-2 text-primary-700 font-bold text-xs uppercase tracking-wider mb-1">
+          <div class="p-4 bg-slate-50 rounded-[3px] border border-slate-200">
+            <div class="flex items-center gap-2 text-[#00158a] font-bold text-xs uppercase tracking-wider mb-1">
               <i class="fa-solid fa-location-dot"></i>
               <span>${isAm ? "የቦታ አድራሻ" : "Venue Location"}</span>
             </div>
@@ -2076,8 +2085,8 @@ export function openPromotionModal(): void {
             <div class="text-xs text-slate-500 mt-0.5">${isAm ? "ዋና ኤግዚቢሽንና ሲምፖዚየም ማዕከል" : "Main Exhibition & Plenary Pavilion"}</div>
           </div>
 
-          <div class="p-4 bg-slate-50 rounded-xl border border-slate-200 shadow-xs">
-            <div class="flex items-center gap-2 text-primary-700 font-bold text-xs uppercase tracking-wider mb-1">
+          <div class="p-4 bg-slate-50 rounded-[3px] border border-slate-200">
+            <div class="flex items-center gap-2 text-[#00158a] font-bold text-xs uppercase tracking-wider mb-1">
               <i class="fa-regular fa-clock"></i>
               <span>${isAm ? "የመርሐ-ግብር ቀናት" : "Dates & Hours"}</span>
             </div>
@@ -2089,12 +2098,12 @@ export function openPromotionModal(): void {
         <!-- Key Program Tracks -->
         <div class="space-y-3">
           <h3 class="text-xs font-bold text-slate-500 uppercase tracking-wider flex items-center gap-2">
-            <i class="fa-solid fa-layer-group text-primary-600"></i>
+            <i class="fa-solid fa-layer-group text-[#00158a]"></i>
             <span>${isAm ? "ዋና ዋና የኤክስፖው መርሐ-ግብሮች" : "Key Expo Highlights & Program Tracks"}</span>
           </h3>
           <div class="space-y-2.5">
-            <div class="flex items-start gap-3.5 bg-slate-50 p-4 rounded-xl border border-slate-200">
-              <div class="w-9 h-9 rounded-lg bg-primary-50 text-primary-600 flex items-center justify-center text-sm shrink-0 mt-0.5">
+            <div class="flex items-start gap-3.5 bg-slate-50 p-4 rounded-[3px] border border-slate-200">
+              <div class="w-9 h-9 rounded-[3px] bg-[#eef5fd] text-[#00158a] flex items-center justify-center text-sm shrink-0 mt-0.5">
                 <i class="fa-solid fa-truck-moving"></i>
               </div>
               <div>
@@ -2103,8 +2112,8 @@ export function openPromotionModal(): void {
               </div>
             </div>
 
-            <div class="flex items-start gap-3.5 bg-slate-50 p-4 rounded-xl border border-slate-200">
-              <div class="w-9 h-9 rounded-lg bg-primary-50 text-primary-600 flex items-center justify-center text-sm shrink-0 mt-0.5">
+            <div class="flex items-start gap-3.5 bg-slate-50 p-4 rounded-[3px] border border-slate-200">
+              <div class="w-9 h-9 rounded-[3px] bg-[#eef5fd] text-[#00158a] flex items-center justify-center text-sm shrink-0 mt-0.5">
                 <i class="fa-solid fa-scale-balanced"></i>
               </div>
               <div>
@@ -2113,8 +2122,8 @@ export function openPromotionModal(): void {
               </div>
             </div>
 
-            <div class="flex items-start gap-3.5 bg-slate-50 p-4 rounded-xl border border-slate-200">
-              <div class="w-9 h-9 rounded-lg bg-primary-50 text-primary-600 flex items-center justify-center text-sm shrink-0 mt-0.5">
+            <div class="flex items-start gap-3.5 bg-slate-50 p-4 rounded-[3px] border border-slate-200">
+              <div class="w-9 h-9 rounded-[3px] bg-[#eef5fd] text-[#00158a] flex items-center justify-center text-sm shrink-0 mt-0.5">
                 <i class="fa-solid fa-satellite-dish"></i>
               </div>
               <div>
@@ -2128,17 +2137,17 @@ export function openPromotionModal(): void {
         <!-- Action Buttons in Modal Footer -->
         <div class="flex flex-wrap items-center justify-between gap-4 pt-5 border-t border-slate-100">
           <div class="text-xs text-slate-500 font-medium">
-            <i class="fa-solid fa-id-badge text-primary-600 mr-1.5"></i>
+            <i class="fa-solid fa-id-badge text-[#00158a] mr-1.5"></i>
             ${isAm ? "ለተመዘገቡ አባላት ነፃ የክብር ባጅ ይሰጣል" : "Complimentary executive pass for verified ETEF members"}
           </div>
           <div class="flex flex-wrap items-center gap-3">
-            <a href="/membership" class="modal-cta-btn px-5 py-2.5 rounded-xl bg-primary-600 hover:bg-primary-700 text-white font-bold text-xs uppercase tracking-wider shadow-md transition-all cursor-pointer">
+            <a href="/membership" class="modal-cta-btn px-5 py-2 rounded-[3px] bg-[#00158a] hover:bg-[#00116e] text-white font-bold text-xs uppercase tracking-wider shadow-xs transition-all cursor-pointer no-underline">
               ${isAm ? "የአባልነት ምዝገባ" : "Apply as Member"}
             </a>
-            <a href="/contact" class="modal-cta-btn px-4 py-2.5 rounded-xl border border-slate-300 hover:bg-slate-50 text-slate-700 font-semibold text-xs transition-colors cursor-pointer">
+            <a href="/contact" class="modal-cta-btn px-4 py-2 rounded-[3px] border border-slate-300 hover:bg-slate-50 text-slate-700 font-semibold text-xs transition-colors cursor-pointer no-underline">
               ${isAm ? "የኤግዚቢሽን ጥያቄዎች" : "Exhibitor Inquiries"}
             </a>
-            <button type="button" class="modal-close-btn px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition-colors cursor-pointer">
+            <button type="button" class="modal-close-btn px-4 py-2 rounded-[3px] bg-slate-100 hover:bg-slate-200 border border-slate-300 text-slate-700 text-xs font-semibold transition-colors cursor-pointer">
               ${isAm ? "ዝጋ" : "Close"}
             </button>
           </div>
@@ -2149,7 +2158,7 @@ export function openPromotionModal(): void {
 
   attachModalCloseHandlers(container);
   container.querySelectorAll(".modal-cta-btn").forEach((btn) => {
-    btn.addEventListener("click", closeModal);
+    btn.addEventListener("click", () => closeModal(true));
   });
 }
 
@@ -2412,35 +2421,39 @@ export function openServiceModal(serviceId: string): void {
   const container = document.getElementById("etef-modal-container");
   if (!container) return;
 
-  container.innerHTML = `
-    <div class="bg-white rounded-2xl max-w-3xl w-full max-h-[92vh] overflow-y-auto shadow-2xl border border-slate-200 p-6 sm:p-10 relative animate-in fade-in zoom-in-95 duration-200">
-      <button type="button" class="modal-close-btn absolute top-5 right-5 w-10 h-10 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 hover:text-slate-900 flex items-center justify-center transition-colors cursor-pointer border-none z-10" aria-label="${isAm ? "ዝጋ" : "Close"}">
-        <i class="fa-solid fa-xmark text-lg"></i>
-      </button>
+  modalRequiresActionCompletion = false;
+  modalActionCompleted = true;
 
-      <div class="space-y-6">
+  container.innerHTML = `
+    <div class="bg-white rounded-[3px] max-w-3xl w-full max-h-[92vh] overflow-y-auto shadow-2xl border border-slate-200 relative animate-in fade-in zoom-in-95 duration-200">
+      <div class="px-6 py-4 bg-[#00158a] text-white flex items-center justify-between gap-3">
+        <div class="min-w-0">
+          <span class="text-[10px] font-bold uppercase tracking-wider text-blue-200 block">${isAm ? "የኢትራአፌ ይፋዊ አገልግሎት" : "Official ETEF Service"}</span>
+          <h2 class="text-lg sm:text-xl font-bold leading-tight truncate">${detail.title}</h2>
+        </div>
+        <button type="button" class="modal-close-btn w-8 h-8 rounded-[3px] bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition-colors cursor-pointer border-0 shrink-0" aria-label="${isAm ? "ዝጋ" : "Close"}">
+          <i class="fa-solid fa-xmark text-sm"></i>
+        </button>
+      </div>
+
+      <div class="p-6 sm:p-8 space-y-6">
         <!-- Service Hero Image -->
-        <div class="aspect-[16/8] rounded-xl overflow-hidden bg-slate-100 shadow-xs relative">
+        <div class="aspect-[16/8] rounded-[3px] overflow-hidden bg-slate-100 border border-slate-200 relative">
           <img src="${detail.image}" alt="${detail.title}" class="w-full h-full object-cover" />
-          <div class="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-transparent to-transparent flex items-end p-5">
-            <span class="px-3 py-1 rounded bg-[#2563eb] text-white font-bold text-xs uppercase tracking-wider">
-              ${isAm ? "የኢትራአፌ ይፋዊ አገልግሎት" : "Official ETEF Service"}
-            </span>
-          </div>
         </div>
 
         <!-- Service Titles -->
         <div>
-          <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight mb-2">
+          <h3 class="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight mb-1.5">
             ${detail.title}
-          </h2>
-          <p class="text-sm sm:text-base font-semibold text-[#2563eb]">
+          </h3>
+          <p class="text-sm font-semibold text-[#00158a]">
             ${detail.subtitle}
           </p>
         </div>
 
         <!-- Overview -->
-        <div class="bg-slate-50 border-l-4 border-[#2563eb] p-4 rounded-r-xl">
+        <div class="bg-slate-50 border-l-4 border-[#00158a] p-4 rounded-[3px]">
           <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">
             ${detail.overview}
           </p>
@@ -2449,12 +2462,12 @@ export function openServiceModal(serviceId: string): void {
         <!-- Key Institutional Deliverables -->
         <div>
           <h3 class="text-xs font-bold text-slate-900 uppercase tracking-wider mb-3 flex items-center gap-2">
-            <i class="fa-solid fa-circle-check text-[#2563eb]"></i>
+            <i class="fa-solid fa-circle-check text-[#00158a]"></i>
             <span>${isAm ? "ዋና ዋና ተቋማዊ አገልግሎቶችና ውጤቶች፦" : "Key Institutional Deliverables & Scope:"}</span>
           </h3>
           <div class="grid grid-cols-1 gap-2.5">
             ${detail.deliverables.map(d => `
-              <div class="flex items-start gap-2.5 bg-white p-3 rounded-xl border border-slate-200/80 text-xs text-slate-700">
+              <div class="flex items-start gap-2.5 bg-white p-3 rounded-[3px] border border-slate-200 text-xs text-slate-700">
                 <i class="fa-solid fa-check text-emerald-600 mt-0.5 shrink-0"></i>
                 <span class="leading-relaxed font-medium">${d}</span>
               </div>
@@ -2465,13 +2478,13 @@ export function openServiceModal(serviceId: string): void {
         <!-- Statutory Legal Basis -->
         <div>
           <h3 class="text-xs font-bold text-slate-900 uppercase tracking-wider mb-3 flex items-center gap-2">
-            <i class="fa-solid fa-scale-balanced text-[#2563eb]"></i>
+            <i class="fa-solid fa-scale-balanced text-[#00158a]"></i>
             <span>${isAm ? "ሕጋዊ ማዕቀፎችና አዋጆች፦" : "Statutory & Legal Basis:"}</span>
           </h3>
           <div class="space-y-1.5">
             ${detail.legalBasis.map(b => `
               <div class="text-xs text-slate-600 flex items-center gap-2">
-                <span class="w-1.5 h-1.5 rounded-full bg-blue-600 shrink-0"></span>
+                <span class="w-1.5 h-1.5 rounded-full bg-[#00158a] shrink-0"></span>
                 <span class="font-medium">${b}</span>
               </div>
             `).join("")}
@@ -2485,14 +2498,14 @@ export function openServiceModal(serviceId: string): void {
           </p>
           <div class="flex flex-wrap items-center justify-between gap-3">
             <div class="flex items-center gap-3">
-              <a href="/membership" class="modal-cta-btn bg-[#2563eb] hover:bg-[#1d4ed8] text-white font-bold text-xs px-5 py-2.5 rounded-lg shadow-sm transition no-underline">
+              <a href="/membership" class="modal-cta-btn bg-[#00158a] hover:bg-[#00116e] text-white font-bold text-xs px-5 py-2.5 rounded-[3px] shadow-xs transition no-underline">
                 ${isAm ? "አባል ለመሆን ያመልክቱ" : "Apply for Membership"}
               </a>
-              <a href="/contact" class="modal-cta-btn bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 font-semibold text-xs px-4 py-2.5 rounded-lg transition no-underline">
+              <a href="/contact" class="modal-cta-btn bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 font-semibold text-xs px-4 py-2.5 rounded-[3px] transition no-underline">
                 ${isAm ? "ጽሕፈት ቤቱን ያነጋግሩ" : "Contact Secretariat"}
               </a>
             </div>
-            <button type="button" class="modal-close-btn px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold rounded-lg transition cursor-pointer">
+            <button type="button" class="modal-close-btn px-4 py-2 bg-slate-100 hover:bg-slate-200 border border-slate-300 text-slate-700 text-xs font-semibold rounded-[3px] transition cursor-pointer">
               ${isAm ? "ዝጋ" : "Close"}
             </button>
           </div>
@@ -2503,7 +2516,7 @@ export function openServiceModal(serviceId: string): void {
 
   attachModalCloseHandlers(container);
   container.querySelectorAll(".modal-cta-btn").forEach((btn) => {
-    btn.addEventListener("click", closeModal);
+    btn.addEventListener("click", () => closeModal(true));
   });
   container.classList.remove("hidden");
   container.classList.add("flex");

@@ -3,17 +3,21 @@
 
 import { getCurrentLang } from "./i18n";
 import { validateFormRules } from "./formValidation";
+import { acquireModalLock, requestModalCloseWithGuard, showFlashToast } from "./portalUi";
+
+let releaseApexLock: (() => void) | null = null;
+let apexWizardCompleted = false;
 
 export function renderJoinApexModalHtml(): string {
   const isAm = getCurrentLang() === "አማ";
 
   return `
-    <div id="join-apex-modal" class="fixed inset-0 z-[100000] hidden items-center justify-center p-4 bg-slate-900/75 backdrop-blur-sm overflow-y-auto" role="dialog" aria-modal="true" aria-labelledby="apex-modal-title">
-      <div class="relative bg-white rounded-[10px] shadow-2xl border border-slate-200/90 max-w-2xl w-full my-8 overflow-hidden animate-in fade-in zoom-in-95 duration-200">
+    <div id="join-apex-modal" class="fixed inset-0 z-[100000] hidden items-center justify-center p-4 bg-slate-900/65 backdrop-blur-xs overflow-y-auto" role="dialog" aria-modal="true" aria-labelledby="apex-modal-title">
+      <div class="relative bg-white rounded-[3px] shadow-2xl border border-slate-200 max-w-2xl w-full my-8 overflow-hidden animate-in fade-in zoom-in-95 duration-200">
         
-        <!-- MODAL HEADER (Figma Screenshot 1, 6: Deep Blue #00158a with 10px rounded top) -->
-        <div class="bg-[#00158a] text-white p-6 relative rounded-t-[10px]">
-          <button type="button" id="close-apex-modal-btn" class="absolute top-4 right-4 w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center text-sm border-none cursor-pointer transition" aria-label="Close modal">
+        <!-- MODAL HEADER (ETEF Institutional Navy #00158a + 3px radius) -->
+        <div class="bg-[#00158a] text-white p-5 sm:p-6 relative">
+          <button type="button" id="close-apex-modal-btn" class="absolute top-4 right-4 w-8 h-8 rounded-[3px] bg-white/10 hover:bg-white/20 text-white flex items-center justify-center text-sm border-0 cursor-pointer transition" aria-label="Close modal">
             <i class="fa-solid fa-xmark"></i>
           </button>
           <h2 id="apex-modal-title" class="text-xl sm:text-2xl font-bold tracking-tight mb-1">
@@ -82,7 +86,7 @@ export function renderJoinApexModalHtml(): string {
                   <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400 text-sm">
                     <i class="fa-regular fa-building"></i>
                   </span>
-                  <input type="text" id="wiz-org-name-in" required placeholder="eg. Lion City Bus Service PLC" value="Lion City Bus Service PLC" class="w-full pl-10 pr-4 py-2.5 rounded-[7px] border border-slate-300 focus:border-[#00158a] focus:ring-1 focus:ring-[#00158a] outline-none text-xs text-slate-900 bg-white placeholder-slate-400 transition" />
+                  <input type="text" id="wiz-org-name-in" required placeholder="eg. Lion City Bus Service PLC" value="Lion City Bus Service PLC" class="w-full pl-10 pr-4 py-2.5 rounded-[3px] border border-slate-300 focus:border-[#00158a] focus:ring-1 focus:ring-[#00158a] outline-none text-xs text-slate-900 bg-white placeholder-slate-400 transition" />
                 </div>
               </div>
 
@@ -92,7 +96,7 @@ export function renderJoinApexModalHtml(): string {
                   <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400 text-sm">
                     <i class="fa-regular fa-file-lines"></i>
                   </span>
-                  <input type="text" id="wiz-reg-no-in" required placeholder="eg. MT/00234/2025" value="MT/00234/2025" class="w-full pl-10 pr-4 py-2.5 rounded-[7px] border border-slate-300 focus:border-[#00158a] focus:ring-1 focus:ring-[#00158a] outline-none text-xs text-slate-900 bg-white placeholder-slate-400 transition" />
+                  <input type="text" id="wiz-reg-no-in" required placeholder="eg. MT/00234/2025" value="MT/00234/2025" class="w-full pl-10 pr-4 py-2.5 rounded-[3px] border border-slate-300 focus:border-[#00158a] focus:ring-1 focus:ring-[#00158a] outline-none text-xs text-slate-900 bg-white placeholder-slate-400 transition" />
                 </div>
               </div>
 
@@ -103,7 +107,7 @@ export function renderJoinApexModalHtml(): string {
                     <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400 text-sm">
                       <i class="fa-solid fa-location-dot"></i>
                     </span>
-                    <select id="wiz-region-in" required class="w-full pl-10 pr-8 py-2.5 rounded-[7px] border border-slate-300 focus:border-[#00158a] focus:ring-1 focus:ring-[#00158a] outline-none text-xs text-slate-900 bg-white cursor-pointer appearance-none transition">
+                    <select id="wiz-region-in" required class="w-full pl-10 pr-8 py-2.5 rounded-[3px] border border-slate-300 focus:border-[#00158a] focus:ring-1 focus:ring-[#00158a] outline-none text-xs text-slate-900 bg-white cursor-pointer appearance-none transition">
                       <option value="Addis Ababa" selected>Addis Ababa</option>
                       <option value="Oromia">Oromia</option>
                       <option value="Amhara">Amhara</option>
@@ -127,7 +131,7 @@ export function renderJoinApexModalHtml(): string {
                     <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400 text-sm">
                       <i class="fa-solid fa-truck-moving"></i>
                     </span>
-                    <select id="wiz-sector-in" required class="w-full pl-10 pr-8 py-2.5 rounded-[7px] border border-slate-300 focus:border-[#00158a] focus:ring-1 focus:ring-[#00158a] outline-none text-xs text-slate-900 bg-white cursor-pointer appearance-none transition">
+                    <select id="wiz-sector-in" required class="w-full pl-10 pr-8 py-2.5 rounded-[3px] border border-slate-300 focus:border-[#00158a] focus:ring-1 focus:ring-[#00158a] outline-none text-xs text-slate-900 bg-white cursor-pointer appearance-none transition">
                       <option value="Passenger Transit & Bus Fleets" selected>Passenger Transit & Bus Fleets</option>
                       <option value="Commercial Dry Freight Cargo">Commercial Dry Freight Cargo</option>
                       <option value="Liquid Cargo / Fuel Tankers">Liquid Cargo / Fuel Tankers</option>
@@ -142,18 +146,18 @@ export function renderJoinApexModalHtml(): string {
 
               <!-- Footer Buttons -->
               <div class="flex items-center justify-between pt-4 border-t border-slate-100">
-                <button type="button" class="apex-cancel-btn text-xs font-bold text-slate-600 hover:text-slate-900 bg-transparent border-none cursor-pointer flex items-center gap-1">
-                  <i class="fa-solid fa-chevron-left text-[10px]"></i>
-                  <span>${isAm ? "ዝጋ" : "Back"}</span>
+                <button type="button" class="apex-cancel-btn px-3.5 py-2 rounded-[3px] border border-slate-300 bg-white hover:bg-slate-50 text-xs font-bold text-slate-600 hover:text-slate-900 cursor-pointer flex items-center gap-1">
+                  <i class="fa-solid fa-xmark text-[10px]"></i>
+                  <span>${isAm ? "ዝጋ" : "Close"}</span>
                 </button>
-                <button type="button" id="apex-btn-to-2" class="px-6 py-2.5 bg-[#00158a] hover:bg-[#00106e] text-white font-bold text-xs rounded-[7px] shadow-xs flex items-center gap-1.5 border-none cursor-pointer transition">
+                <button type="button" id="apex-btn-to-2" class="px-6 py-2.5 bg-[#00158a] hover:bg-[#00106e] text-white font-bold text-xs rounded-[3px] shadow-xs flex items-center gap-1.5 border-none cursor-pointer transition">
                   <span>${isAm ? "ቀጥል" : "Continue"}</span>
                   <i class="fa-solid fa-chevron-right text-[10px]"></i>
                 </button>
               </div>
             </div>
 
-            <!-- STEP 2: Contact Information (Figma Screenshot 8) -->
+            <!-- STEP 2: Contact Information -->
             <div id="apex-step-pane-2" class="space-y-4 hidden">
               <div>
                 <h3 class="text-sm font-bold text-slate-900">${isAm ? "የአድራሻ መረጃ" : "Contact Information"}</h3>
@@ -166,7 +170,7 @@ export function renderJoinApexModalHtml(): string {
                   <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400 text-sm">
                     <i class="fa-regular fa-user"></i>
                   </span>
-                  <input type="text" id="wiz-rep-name-in" required placeholder="Full Name" value="Ato Kebede Tadesse" class="w-full pl-10 pr-4 py-2.5 rounded-[7px] border border-slate-300 focus:border-[#00158a] focus:ring-1 focus:ring-[#00158a] outline-none text-xs text-slate-900 bg-white placeholder-slate-400 transition" />
+                  <input type="text" id="wiz-rep-name-in" required placeholder="Full Name" value="Ato Kebede Tadesse" class="w-full pl-10 pr-4 py-2.5 rounded-[3px] border border-slate-300 focus:border-[#00158a] focus:ring-1 focus:ring-[#00158a] outline-none text-xs text-slate-900 bg-white placeholder-slate-400 transition" />
                 </div>
               </div>
 
@@ -177,7 +181,7 @@ export function renderJoinApexModalHtml(): string {
                     <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400 text-sm">
                       <i class="fa-regular fa-envelope"></i>
                     </span>
-                    <input type="email" id="wiz-email-in" required placeholder="email@company.com" value="kebede.t@lionbus.et" class="w-full pl-10 pr-4 py-2.5 rounded-[7px] border border-slate-300 focus:border-[#00158a] focus:ring-1 focus:ring-[#00158a] outline-none text-xs text-slate-900 bg-white placeholder-slate-400 transition" />
+                    <input type="email" id="wiz-email-in" required placeholder="email@company.com" value="kebede.t@lionbus.et" class="w-full pl-10 pr-4 py-2.5 rounded-[3px] border border-slate-300 focus:border-[#00158a] focus:ring-1 focus:ring-[#00158a] outline-none text-xs text-slate-900 bg-white placeholder-slate-400 transition" />
                   </div>
                 </div>
 
@@ -187,14 +191,14 @@ export function renderJoinApexModalHtml(): string {
                     <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400 text-sm">
                       <i class="fa-solid fa-phone"></i>
                     </span>
-                    <input type="tel" id="wiz-phone-in" required placeholder="+251900000000" value="+251911456789" class="w-full pl-10 pr-4 py-2.5 rounded-[7px] border border-slate-300 focus:border-[#00158a] focus:ring-1 focus:ring-[#00158a] outline-none text-xs text-slate-900 bg-white placeholder-slate-400 transition" />
+                    <input type="tel" id="wiz-phone-in" required placeholder="+251900000000" value="+251911456789" class="w-full pl-10 pr-4 py-2.5 rounded-[3px] border border-slate-300 focus:border-[#00158a] focus:ring-1 focus:ring-[#00158a] outline-none text-xs text-slate-900 bg-white placeholder-slate-400 transition" />
                   </div>
                 </div>
               </div>
 
               <div>
                 <label for="wiz-address-in" class="block text-xs font-bold text-slate-700 mb-1.5">${isAm ? "ትክክለኛ የቢሮ አድራሻ *" : "Physical Office Address *"}</label>
-                <textarea id="wiz-address-in" rows="2" required placeholder="Sub-city, Woreda, House no..." class="w-full p-2.5 rounded-[7px] border border-slate-300 focus:border-[#00158a] focus:ring-1 focus:ring-[#00158a] outline-none text-xs text-slate-900 bg-white placeholder-slate-400 transition">Akaki Kality Sub-City, Shager City Building, 3rd Floor, B-No: 301, Addis Ababa</textarea>
+                <textarea id="wiz-address-in" rows="2" required placeholder="Sub-city, Woreda, House no..." class="w-full p-2.5 rounded-[3px] border border-slate-300 focus:border-[#00158a] focus:ring-1 focus:ring-[#00158a] outline-none text-xs text-slate-900 bg-white placeholder-slate-400 transition">Akaki Kality Sub-City, Shager City Building, 3rd Floor, B-No: 301, Addis Ababa</textarea>
               </div>
 
               <!-- Footer Buttons -->
@@ -203,14 +207,14 @@ export function renderJoinApexModalHtml(): string {
                   <i class="fa-solid fa-chevron-left text-[10px]"></i>
                   <span>${isAm ? "ተመለስ" : "Back"}</span>
                 </button>
-                <button type="button" id="apex-btn-to-3" class="px-6 py-2.5 bg-[#00158a] hover:bg-[#00106e] text-white font-bold text-xs rounded-[7px] shadow-xs flex items-center gap-1.5 border-none cursor-pointer transition">
+                <button type="button" id="apex-btn-to-3" class="px-6 py-2.5 bg-[#00158a] hover:bg-[#00106e] text-white font-bold text-xs rounded-[3px] shadow-xs flex items-center gap-1.5 border-none cursor-pointer transition">
                   <span>${isAm ? "ቀጥል" : "Continue"}</span>
                   <i class="fa-solid fa-chevron-right text-[10px]"></i>
                 </button>
               </div>
             </div>
 
-            <!-- STEP 3: Statutory Documents (Figma Statutory Uploads) -->
+            <!-- STEP 3: Statutory Documents -->
             <div id="apex-step-pane-3" class="space-y-4 hidden">
               <div>
                 <h3 class="text-sm font-bold text-slate-900">${isAm ? "ሕጋዊ ሰነዶች" : "Statutory Documents"}</h3>
@@ -219,26 +223,26 @@ export function renderJoinApexModalHtml(): string {
 
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <!-- Doc 1: Trade License -->
-                <div class="border border-slate-200/90 rounded-[10px] p-4 text-center space-y-2 bg-white flex flex-col items-center justify-between">
+                <div class="border border-slate-200 rounded-[3px] p-4 text-center space-y-2 bg-white flex flex-col items-center justify-between">
                   <i class="fa-regular fa-file-lines text-2xl text-[#00158a]"></i>
                   <div>
                     <span class="block text-xs font-bold text-slate-900">Trade License</span>
                     <span class="block text-[10px] text-slate-500">Valid commercial transport operation license(PDF/JPG)</span>
                   </div>
-                  <label class="px-4 py-1.5 bg-white hover:bg-slate-50 border border-slate-300 text-xs font-bold text-slate-700 rounded-[7px] cursor-pointer shadow-2xs">
+                  <label class="px-4 py-1.5 bg-white hover:bg-slate-50 border border-slate-300 text-xs font-bold text-slate-700 rounded-[3px] cursor-pointer shadow-2xs">
                     <span id="doc-name-1">Browse File</span>
                     <input type="file" class="hidden doc-file-input" data-doc-target="doc-name-1" />
                   </label>
                 </div>
 
                 <!-- Doc 2: Official Stamp -->
-                <div class="border border-slate-200/90 rounded-[10px] p-4 text-center space-y-2 bg-white flex flex-col items-center justify-between">
+                <div class="border border-slate-200 rounded-[3px] p-4 text-center space-y-2 bg-white flex flex-col items-center justify-between">
                   <i class="fa-solid fa-stamp text-2xl text-[#00158a]"></i>
                   <div>
                     <span class="block text-xs font-bold text-slate-900">Official Stamp</span>
                     <span class="block text-[10px] text-slate-500">Clear scan of the organization's official rubber stamp(PNG)</span>
                   </div>
-                  <label class="px-4 py-1.5 bg-white hover:bg-slate-50 border border-slate-300 text-xs font-bold text-slate-700 rounded-[7px] cursor-pointer shadow-2xs">
+                  <label class="px-4 py-1.5 bg-white hover:bg-slate-50 border border-slate-300 text-xs font-bold text-slate-700 rounded-[3px] cursor-pointer shadow-2xs">
                     <span id="doc-name-2">Browse File</span>
                     <input type="file" class="hidden doc-file-input" data-doc-target="doc-name-2" />
                   </label>
@@ -246,20 +250,20 @@ export function renderJoinApexModalHtml(): string {
               </div>
 
               <!-- Doc 3: Digital Signature -->
-              <div class="border border-slate-200/90 rounded-[10px] p-4 text-center space-y-2 bg-[#f8fafc] flex flex-col items-center justify-between">
+              <div class="border border-slate-200 rounded-[3px] p-4 text-center space-y-2 bg-[#f8fafc] flex flex-col items-center justify-between">
                 <i class="fa-solid fa-signature text-2xl text-[#00158a]"></i>
                 <div>
                   <span class="block text-xs font-bold text-slate-900">Digital Signature</span>
                   <span class="block text-[10px] text-slate-500">Signature of the authorized representative mentioned in step 2</span>
                 </div>
-                <label class="px-4 py-1.5 bg-white hover:bg-slate-50 border border-slate-300 text-xs font-bold text-slate-700 rounded-[7px] cursor-pointer shadow-2xs">
+                <label class="px-4 py-1.5 bg-white hover:bg-slate-50 border border-slate-300 text-xs font-bold text-slate-700 rounded-[3px] cursor-pointer shadow-2xs">
                   <span id="doc-name-3">Browse File</span>
                   <input type="file" class="hidden doc-file-input" data-doc-target="doc-name-3" />
                 </label>
               </div>
 
               <!-- Amber Note Box -->
-              <div class="bg-amber-50 border border-amber-300/80 text-amber-900 text-[11px] p-3 rounded-[7px] leading-relaxed">
+              <div class="bg-amber-50 border border-amber-300/80 text-amber-900 text-[11px] p-3 rounded-[3px] leading-relaxed">
                 <strong>Note:</strong> Uploaded documents will be reviewed by the ETEF Executive Board. Falsified documents will lead to immediate rejection and reporting to the Ethiopian Ministry of Transport and Logistics.
               </div>
 
@@ -269,21 +273,21 @@ export function renderJoinApexModalHtml(): string {
                   <i class="fa-solid fa-chevron-left text-[10px]"></i>
                   <span>${isAm ? "ተመለስ" : "Back"}</span>
                 </button>
-                <button type="button" id="apex-btn-to-4" class="px-6 py-2.5 bg-[#00158a] hover:bg-[#00106e] text-white font-bold text-xs rounded-[7px] shadow-xs flex items-center gap-1.5 border-none cursor-pointer transition">
+                <button type="button" id="apex-btn-to-4" class="px-6 py-2.5 bg-[#00158a] hover:bg-[#00106e] text-white font-bold text-xs rounded-[3px] shadow-xs flex items-center gap-1.5 border-none cursor-pointer transition">
                   <span>${isAm ? "ቀጥል" : "Continue"}</span>
                   <i class="fa-solid fa-chevron-right text-[10px]"></i>
                 </button>
               </div>
             </div>
 
-            <!-- STEP 4: Review & Submit (Figma Summary + Statutory Declaration) -->
+            <!-- STEP 4: Review & Submit -->
             <div id="apex-step-pane-4" class="space-y-4 hidden">
               <div>
                 <h3 class="text-sm font-bold text-slate-900">${isAm ? "ማመልከቻውን ይገምግሙ" : "Review & Submit"}</h3>
                 <p class="text-xs text-slate-500">${isAm ? "ለኢትራአፌ ቦርድ ከማስገባትዎ በፊት የተሞሉትን ዝርዝሮች ያረጋግጡ።" : "Confirm the statutory details before dispatching to the ETEF Executive Board."}</p>
               </div>
 
-              <div class="bg-slate-50 p-4 rounded-[7px] border border-slate-200 text-xs space-y-2.5">
+              <div class="bg-slate-50 p-4 rounded-[3px] border border-slate-200 text-xs space-y-2.5">
                 <div class="flex justify-between border-b border-slate-200 pb-1.5">
                   <span class="text-slate-500">Organization:</span>
                   <span id="rev-org-val" class="font-bold text-slate-900">Lion City Bus Service PLC</span>
@@ -306,11 +310,11 @@ export function renderJoinApexModalHtml(): string {
                 </div>
               </div>
 
-              <div class="flex items-start gap-2.5 p-3 rounded-[7px] bg-blue-50/70 border border-blue-100 text-[11px] text-slate-700">
-                <input type="checkbox" id="apex-legal-decl-check" checked class="mt-0.5 rounded text-[#00158a] cursor-pointer" />
+              <div class="flex items-start gap-2.5 p-3 rounded-[3px] bg-blue-50/70 border border-blue-200 text-[11px] text-slate-700">
+                <input type="checkbox" id="apex-legal-decl-check" checked class="mt-0.5 rounded-[3px] text-[#00158a] cursor-pointer" />
                 <label for="apex-legal-decl-check" class="cursor-pointer font-medium leading-relaxed">
                   ${isAm 
-                    ? "የቀረቡት ሁሉም ዝርዝሮች እና ሰነዶች ትክክለኛና በሕግ የተመዘገበውን የትራንስፖርት ድርጅት የሚወክሉ መሆናቸውን በይፋ አረጋግጣለሁ።" 
+                    ? "የቀረቡት ሁሉም ዝርዝሮች እና ሰነዶች ትክክክለኛና በሕግ የተመዘገበውን የትራንስፖርት ድርጅት የሚወክሉ መሆናቸውን በይፋ አረጋግጣለሁ።" 
                     : "I solemnly declare that all statutory details and documents provided are authentic and represent the registered commercial sector."}
                 </label>
               </div>
@@ -321,7 +325,7 @@ export function renderJoinApexModalHtml(): string {
                   <i class="fa-solid fa-chevron-left text-[10px]"></i>
                   <span>${isAm ? "ተመለስ" : "Back"}</span>
                 </button>
-                <button type="button" id="apex-btn-submit-final" class="px-6 py-2.5 bg-[#00158a] hover:bg-[#00106e] text-white font-bold text-xs rounded-[7px] shadow-xs flex items-center gap-1.5 border-none cursor-pointer transition">
+                <button type="button" id="apex-btn-submit-final" class="px-6 py-2.5 bg-[#00158a] hover:bg-[#00106e] text-white font-bold text-xs rounded-[3px] shadow-xs flex items-center gap-1.5 border-none cursor-pointer transition">
                   <i class="fa-solid fa-paper-plane text-[10px]"></i>
                   <span>${isAm ? "ማመልከቻ አስገባ" : "Submit Application"}</span>
                 </button>
@@ -344,15 +348,15 @@ export function renderJoinApexModalHtml(): string {
                 </p>
               </div>
 
-              <div class="inline-block bg-slate-100 px-4 py-2 rounded-[7px] text-xs font-mono font-bold text-slate-800 border border-slate-200">
+              <div class="inline-block bg-slate-100 px-4 py-2 rounded-[3px] text-xs font-mono font-bold text-slate-800 border border-slate-200">
                 REF: <span id="apex-ref-code">ETEF-APP-2026-8942</span>
               </div>
 
               <div class="flex items-center justify-center gap-3 pt-3">
-                <a href="/signin" class="px-6 py-2.5 bg-[#00158a] hover:bg-[#00106e] text-white font-bold text-xs rounded-[7px] shadow-xs no-underline transition inline-block">
+                <a href="/signin" class="px-6 py-2.5 bg-[#00158a] hover:bg-[#00106e] text-white font-bold text-xs rounded-[3px] shadow-xs no-underline transition inline-block">
                   ${isAm ? "ወደ አባልነት ዳሽቦርድ ሂድ" : "Go to Member Dashboard"}
                 </a>
-                <button type="button" class="apex-cancel-btn px-5 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs rounded-[7px] border-none cursor-pointer transition">
+                <button type="button" class="apex-cancel-btn px-5 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs rounded-[3px] border border-slate-300 cursor-pointer transition">
                   ${isAm ? "ዝጋ" : "Close"}
                 </button>
               </div>
@@ -374,22 +378,43 @@ export function openJoinApexModal(): void {
     document.body.appendChild(wrapper.firstElementChild!);
     modalEl = document.getElementById("join-apex-modal");
     bindJoinApexWizardEvents();
+  } else if (modalEl.parentElement !== document.body) {
+    document.body.appendChild(modalEl);
   }
 
   if (modalEl) {
+    apexWizardCompleted = false;
     modalEl.classList.remove("hidden");
     modalEl.classList.add("flex");
-    document.body.style.overflow = "hidden";
+    releaseApexLock?.();
+    releaseApexLock = acquireModalLock(modalEl);
   }
 }
 
-export function closeJoinApexModal(): void {
+function forceCloseJoinApexModal(): void {
   const modalEl = document.getElementById("join-apex-modal");
   if (modalEl) {
     modalEl.classList.add("hidden");
     modalEl.classList.remove("flex");
-    document.body.style.overflow = "";
   }
+  releaseApexLock?.();
+  releaseApexLock = null;
+}
+
+export function closeJoinApexModal(): void {
+  if (apexWizardCompleted) {
+    forceCloseJoinApexModal();
+    return;
+  }
+  const isAm = getCurrentLang() === "አማ";
+  requestModalCloseWithGuard({
+    isAm,
+    title: isAm ? "የአባልነት ማመልከቻ አልተጠናቀቀም" : "Application Not Completed",
+    message: isAm
+      ? "የአባልነት ማመልከቻዎ ገና አልተላከም። መስኮቱን አሁን መዝጋት ያስገቡትን መረጃ ያጠፋል። ለመዝጋት ከታች ይስማሙ ወይም መሙላትዎን ይቀጥሉ።"
+      : "Your membership application has not been submitted yet. Closing before submitting will discard your entries. Tick the confirmation box to agree before closing, or continue.",
+    onConfirmClose: forceCloseJoinApexModal,
+  });
 }
 
 export function bindJoinApexWizardEvents(): void {
@@ -397,13 +422,19 @@ export function bindJoinApexWizardEvents(): void {
   if (!modalEl || (modalEl as any)._eventsBound) return;
   (modalEl as any)._eventsBound = true;
 
-  // Close triggers
+  // Close triggers ONLY via explicit Close buttons (backdrop clicks do not close)
   modalEl.querySelectorAll(".apex-cancel-btn, #close-apex-modal-btn").forEach((btn) => {
     btn.addEventListener("click", () => closeJoinApexModal());
   });
 
   modalEl.addEventListener("click", (e) => {
-    if (e.target === modalEl) closeJoinApexModal();
+    if (e.target === modalEl) {
+      const isAm = getCurrentLang() === "አማ";
+      showFlashToast(
+        isAm ? "መስኮቱን ለመዝጋት የመዝጊያ አዝራሩን (×) ይጠቀሙ።" : "Please use the Close button (×) inside the modal.",
+        "info"
+      );
+    }
   });
 
   const pane1 = document.getElementById("apex-step-pane-1");
@@ -548,7 +579,13 @@ export function bindJoinApexWizardEvents(): void {
   document.getElementById("apex-btn-submit-final")?.addEventListener("click", () => {
     const chk = document.getElementById("apex-legal-decl-check") as HTMLInputElement;
     if (chk && !chk.checked) {
-      alert("Please confirm the legal declaration before submitting.");
+      showFlashToast(
+        getCurrentLang() === "አማ"
+          ? "ማመልከቻውን ከማስገባትዎ በፊት እባክዎ ሕጋዊ ማረጋገጫውን ይምረጡ።"
+          : "Please confirm the legal declaration before submitting.",
+        "error"
+      );
+      chk.focus();
       return;
     }
 
@@ -577,6 +614,11 @@ export function bindJoinApexWizardEvents(): void {
       }
 
       setStep(5);
+      apexWizardCompleted = true;
+      showFlashToast(
+        getCurrentLang() === "አማ" ? "ማመልከቻዎ በተሳካ ሁኔታ ተልኳል።" : "Membership application submitted cleanly.",
+        "success"
+      );
     }, 700);
   });
 }

@@ -1,5 +1,6 @@
 import { adminStore, type DocumentItem, type GalleryItem, type ContactInquiryItem } from "./adminStore";
 import { validateFormRules } from "./formValidation";
+import { acquireModalLock, showFlashToast } from "./portalUi";
 
 const esc = (s: unknown) =>
   String(s ?? "").replace(
@@ -19,16 +20,18 @@ export function openConfirmDialog(opts: {
 
   const modal = document.createElement("div");
   modal.id = "admin-confirm-modal";
-  modal.className = "fixed inset-0 z-[70] flex items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4";
+  modal.className = "fixed inset-0 z-[100020] flex items-center justify-center bg-slate-900/55 backdrop-blur-xs p-4";
+  modal.setAttribute("role", "dialog");
+  modal.setAttribute("aria-modal", "true");
   modal.innerHTML = `
     <div class="bg-white rounded-[3px] shadow-2xl border border-slate-200 w-full max-w-md overflow-hidden">
-      <div class="px-5 py-3.5 border-b border-slate-200 flex items-center justify-between bg-slate-50">
-        <div class="flex items-center gap-2 text-rose-700 font-bold text-sm">
-          <i class="fa-solid fa-triangle-exclamation text-xs"></i>
+      <div class="px-5 py-3.5 bg-[#00158a] text-white flex items-center justify-between">
+        <div class="flex items-center gap-2 text-white font-bold text-sm">
+          <i class="fa-solid fa-triangle-exclamation text-amber-300 text-xs"></i>
           <span>${esc(opts.title)}</span>
         </div>
-        <button type="button" id="confirm-close-x" class="text-slate-400 hover:text-slate-700 p-1 cursor-pointer bg-transparent border-0">
-          <i class="fa-solid fa-xmark text-sm"></i>
+        <button type="button" id="confirm-close-x" class="w-7 h-7 rounded-[3px] bg-white/10 hover:bg-white/20 text-white flex items-center justify-center cursor-pointer border-0" aria-label="Close">
+          <i class="fa-solid fa-xmark text-xs"></i>
         </button>
       </div>
       <div class="p-5 text-xs sm:text-sm text-slate-700 leading-relaxed">
@@ -46,11 +49,17 @@ export function openConfirmDialog(opts: {
   `;
 
   document.body.appendChild(modal);
-  const cleanup = () => modal.remove();
+  const releaseLock = acquireModalLock(modal);
+  const cleanup = () => {
+    releaseLock();
+    modal.remove();
+  };
   modal.querySelector("#confirm-close-x")?.addEventListener("click", cleanup);
   modal.querySelector("#confirm-cancel-btn")?.addEventListener("click", cleanup);
   modal.addEventListener("click", (e) => {
-    if (e.target === modal) cleanup();
+    if (e.target === modal) {
+      showFlashToast("Use the Close button (×) or Cancel to dismiss.", "info");
+    }
   });
   modal.querySelector("#confirm-ok-btn")?.addEventListener("click", async () => {
     await opts.onConfirm();

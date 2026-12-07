@@ -154,6 +154,18 @@ export interface ServiceItem {
   status: "Published" | "Draft";
 }
 
+export type FaqCategorySlug = "membership" | "advocacy" | "partnership" | "training" | "others";
+
+export function normalizeFaqCategory(rawCategory?: string): FaqCategorySlug {
+  const v = String(rawCategory || "").trim().toLowerCase();
+  if (!v) return "others";
+  if (v === "partnership" || /partner|poicy|collab|alliance|sponsor|stakeholder/.test(v)) return "partnership";
+  if (v === "membership" || /member|dues|eligib|appli|registrat/.test(v)) return "membership";
+  if (v === "training" || /train|network|capacity|workshop|seminar|skill/.test(v)) return "training";
+  if (v === "advocacy" || /advoc|policy|tariff|legal|protect|labor|labour|cba|law|bargain/.test(v)) return "advocacy";
+  return "others";
+}
+
 export interface FaqItem {
   id: string;
   question: string;
@@ -1783,7 +1795,7 @@ export const adminStore = {
           id: String(f.id),
           question: f.question_en || f.question_am || "",
           answer: f.answer_en || f.answer_am || "",
-          category: "General",
+          category: String(f.category || "Others"),
           status: "Published",
         }));
         this.saveFaqs(backendFaqs);
@@ -2135,8 +2147,10 @@ export const adminStore = {
         faqList.innerHTML = publishedFaqs.map((f, idx) => {
           const question = isAm ? (f.questionAm || f.question) : f.question;
           const answer = isAm ? (f.answerAm || f.answer) : f.answer;
+          const catSlug = normalizeFaqCategory(f.category);
+          const rawCatAttr = String(f.category || "").toLowerCase().replace(/"/g, "&quot;");
           return `
-          <div data-category="${f.category.toLowerCase()}" class="faq-item bg-white rounded-[3px] border border-slate-200/90 shadow-2xs overflow-hidden transition-all duration-200">
+          <div data-category="${catSlug}" data-raw-category="${rawCatAttr}" class="faq-item bg-white rounded-[3px] border border-slate-200/90 shadow-2xs overflow-hidden transition-all duration-200">
             <button type="button" class="faq-accordion-header w-full text-left p-4 sm:p-5 flex items-center justify-between gap-4 hover:bg-slate-50/70 transition cursor-pointer border-none bg-transparent">
               <span class="text-xs sm:text-sm font-bold text-slate-900 leading-snug">${question}</span>
               <div class="faq-icon w-7 h-7 rounded-full ${idx === 0 ? "bg-blue-50 text-[#2563eb]" : "bg-slate-100 text-slate-500"} flex items-center justify-center shrink-0 transition-transform duration-200">
@@ -2148,6 +2162,7 @@ export const adminStore = {
             </div>
           </div>`;
         }).join("");
+        window.dispatchEvent(new CustomEvent("etef:faq-hydrated"));
       }
     }
 
