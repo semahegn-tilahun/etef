@@ -939,15 +939,17 @@ export function setAdminStoreCsrfToken(token: string | null): void {
   adminCmsCsrfToken = token || "";
 }
 
-function dispatchCmsPersistenceError(key: string, message: string): void {
+function dispatchCmsPersistenceError(key: string, message: string, status?: number): void {
   if (typeof window !== "undefined") {
-    window.dispatchEvent(new CustomEvent("etef:cms-persistence-error", { detail: { key, message } }));
+    window.dispatchEvent(new CustomEvent("etef:cms-persistence-error", { detail: { key, message, status } }));
   }
 }
 
 async function persistCmsCollection(key: string, serialized: string): Promise<void> {
   if (!adminCmsCsrfToken || !CMS_COLLECTION_KEYS.has(key)) return;
+  if (typeof window !== "undefined" && !window.location.pathname.toLowerCase().startsWith("/admin")) return;
   const previous = collectionWriteQueues.get(key) || Promise.resolve();
+  let errorStatus: number | undefined;
   const next = previous.catch(() => undefined).then(async () => {
     const response = await fetch(`${CMS_API_BASE}/admin/content-store/${encodeURIComponent(key)}`, {
       method: "PUT",
@@ -956,15 +958,25 @@ async function persistCmsCollection(key: string, serialized: string): Promise<vo
       body: JSON.stringify({ content: JSON.parse(serialized) }),
     });
     const data = await response.json().catch(() => ({}));
-    if (!response.ok) throw new Error(data.message || `CMS save failed (${response.status})`);
+    if (!response.ok) {
+      errorStatus = response.status;
+      if (response.status === 401) {
+        setAdminStoreCsrfToken(null);
+      }
+      throw new Error(data.message || `CMS save failed (${response.status})`);
+    }
   });
   collectionWriteQueues.set(key, next);
   try {
     await next;
   } catch (error) {
     const message = error instanceof Error ? error.message : "Unable to save CMS changes.";
-    console.error(`CMS collection persistence failed (${key}):`, error);
-    dispatchCmsPersistenceError(key, message);
+    if (errorStatus === 401) {
+      console.warn(`CMS session expired while saving ${key}:`, message);
+    } else {
+      console.error(`CMS collection persistence failed (${key}):`, error);
+    }
+    dispatchCmsPersistenceError(key, message, errorStatus);
     throw error;
   }
 }
@@ -976,6 +988,14 @@ function load<T>(key: string, defaultVal: T): T {
     return JSON.parse(raw);
   } catch {
     return defaultVal;
+  }
+}
+
+function saveLocalOnly<T>(key: string, val: T): void {
+  try {
+    localStorage.setItem(key, JSON.stringify(val));
+  } catch (e) {
+    console.warn("Local cache update failed for key " + key, e);
   }
 }
 
@@ -1798,7 +1818,7 @@ export const adminStore = {
           category: String(f.category || "Others"),
           status: "Published",
         }));
-        this.saveFaqs(backendFaqs);
+        saveLocalOnly("etef_faqs", backendFaqs);
       }
 
       // 2. Vacancies from backend
@@ -1816,7 +1836,7 @@ export const adminStore = {
           salary: "Negotiable",
           overview: v.description_en || v.description_am || "",
         }));
-        this.saveVacancies(backendVacancies);
+        saveLocalOnly("etef_vacancies", backendVacancies);
       }
 
       // 3. News from backend
@@ -1834,7 +1854,7 @@ export const adminStore = {
           author: "ETEF Secretariat",
           content: n.body_en || n.body_am || n.excerpt_en || "",
         }));
-        this.saveNews(backendNews);
+        saveLocalOnly("etef_news", backendNews);
       }
 
       // 4. Partners from backend
@@ -1851,7 +1871,7 @@ export const adminStore = {
           accordType: "Memorandum of Understanding",
           status: "Published",
         }));
-        this.savePartners(backendPartners);
+        saveLocalOnly("etef_partners", backendPartners);
       }
 
       // 5. Site Settings from backend
@@ -1862,7 +1882,7 @@ export const adminStore = {
         if (settingsRes.settings.facebook_url) currentContent.facebookUrl = settingsRes.settings.facebook_url;
         if (settingsRes.settings.telegram_url) currentContent.telegramUrl = settingsRes.settings.telegram_url;
         if (settingsRes.settings.linkedin_url) currentContent.linkedinUrl = settingsRes.settings.linkedin_url;
-        this.saveContent(currentContent);
+        saveLocalOnly("etef_content", currentContent);
       }
     } catch (e) {
       // Graceful fallback to cached state

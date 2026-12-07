@@ -938,8 +938,15 @@ export async function mountCmsAdmin(root: HTMLElement, onAuth: () => void) {
   const previousCmsErrorHandler = (window as any).__etefCmsPersistenceErrorHandler as ((event: Event) => void) | undefined;
   if (previousCmsErrorHandler) window.removeEventListener('etef:cms-persistence-error', previousCmsErrorHandler);
   const cmsErrorHandler = (event: Event) => {
-    const detail = (event as CustomEvent<{ key?: string; message?: string }>).detail;
-    showToast(`Save failed${detail?.key ? ` (${detail.key.replace(/^etef_/, '')})` : ''}: ${detail?.message || 'Please retry.'}`);
+    const detail = (event as CustomEvent<{ key?: string; message?: string; status?: number }>).detail;
+    if (detail?.status === 401 || /authentication required/i.test(detail?.message || '')) {
+      csrf = '';
+      setAdminStoreCsrfToken(null);
+      showToast('Your admin session expired or was replaced by another sign-in. Please sign in again.', 'error');
+      showLogin();
+      return;
+    }
+    showToast(`Save failed${detail?.key ? ` (${detail.key.replace(/^etef_/, '')})` : ''}: ${detail?.message || 'Please retry.'}`, 'error');
   };
   (window as any).__etefCmsPersistenceErrorHandler = cmsErrorHandler;
   window.addEventListener('etef:cms-persistence-error', cmsErrorHandler);

@@ -308,7 +308,7 @@ import {
   unlockBodyScroll,
 } from "./modals";
 import { Lang, getCurrentLang, setCurrentLang, onLangChange, commonText } from "./i18n";
-import { adminStore, normalizeFaqCategory } from "./adminStore";
+import { adminStore, normalizeFaqCategory, setAdminStoreCsrfToken } from "./adminStore";
 
 import "./style.css";
 
@@ -520,6 +520,7 @@ function Page({ page }: { page: PageData }) {
     } else {
       (window as any).__etefMemberLeaveCleanup?.();
       (window as any).__etefAdminLeaveCleanup?.();
+      setAdminStoreCsrfToken(null);
       initLenis();
       if (!document.body.classList.contains("etef-menu-open")) globalLenis?.start();
       document.documentElement.style.removeProperty("scroll-behavior");
