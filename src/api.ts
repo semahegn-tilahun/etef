@@ -1,5 +1,9 @@
-const API_BASE = (import.meta.env.VITE_API_BASE_URL || "http://localhost:5000/api/v1").replace(/\/$/, "");
-export const API_ORIGIN = new URL(API_BASE).origin;
+const API_BASE = (import.meta.env.VITE_API_BASE_URL || "/api/v1").replace(/\/$/, "");
+export const API_ORIGIN = /^https?:\/\//i.test(API_BASE)
+  ? new URL(API_BASE).origin
+  : typeof window !== "undefined"
+    ? window.location.origin
+    : "";
 
 let csrfToken = sessionStorage.getItem("etef_csrf") || "";
 
