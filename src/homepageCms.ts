@@ -909,7 +909,7 @@ export const adminCmsMarkup = `
   </div>
 
   <!-- Toast Floating Notification -->
-  <div id="admin-toast" class="fixed bottom-5 right-5 z-50 hidden items-center gap-2 px-4 py-3 rounded-[3px] bg-slate-900 text-white text-xs font-medium shadow-lg border border-slate-800 transition-all">
+  <div id="admin-toast" class="fixed bottom-5 right-5 z-[2147483000] hidden items-center gap-2 px-4 py-3 rounded-[3px] bg-slate-900 text-white text-xs font-medium shadow-lg border border-slate-800 transition-all">
     <span id="admin-toast-icon" class="text-primary-400 text-sm"><i class="fa-solid fa-check"></i></span>
     <span id="admin-toast-msg">Saved successfully</span>
   </div>

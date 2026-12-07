@@ -203,9 +203,12 @@ function ensureToastStack(): HTMLElement {
   if (!stack) {
     stack = document.createElement("div");
     stack.id = "etef-flash-toast-stack";
-    stack.className =
-      "fixed top-4 right-4 z-[9999] flex flex-col gap-2 w-[calc(100vw-2rem)] max-w-sm pointer-events-none";
     stack.setAttribute("aria-live", "polite");
+  }
+  stack.className =
+    "fixed top-4 right-4 z-[2147483000] flex flex-col gap-2 w-[calc(100vw-2rem)] max-w-sm pointer-events-none";
+  stack.style.zIndex = "2147483000";
+  if (stack.parentElement !== document.body || document.body.lastElementChild !== stack) {
     document.body.appendChild(stack);
   }
   return stack;
