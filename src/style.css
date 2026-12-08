@@ -731,14 +731,14 @@ select.rounded-full {
 }
 
 /* Admin & Member Portal use native document scrolling so sticky sidebar (left) and sticky navbar (top) stay pinned reliably. */
-html.etef-admin-route,
-html.etef-admin-route.lenis,
-html.etef-admin-route.lenis.lenis-smooth,
-html.etef-admin-route.lenis.lenis-stopped,
-html.etef-member-portal,
-html.etef-member-portal.lenis,
-html.etef-member-portal.lenis.lenis-smooth,
-html.etef-member-portal.lenis.lenis-stopped {
+html.etef-admin-route:not(.modal-open),
+html.etef-admin-route.lenis:not(.modal-open),
+html.etef-admin-route.lenis.lenis-smooth:not(.modal-open),
+html.etef-admin-route.lenis.lenis-stopped:not(.modal-open),
+html.etef-member-portal:not(.modal-open),
+html.etef-member-portal.lenis:not(.modal-open),
+html.etef-member-portal.lenis.lenis-smooth:not(.modal-open),
+html.etef-member-portal.lenis.lenis-stopped:not(.modal-open) {
   height: auto !important;
   min-height: 100% !important;
   overflow-x: clip !important;
@@ -746,16 +746,27 @@ html.etef-member-portal.lenis.lenis-stopped {
   scroll-behavior: auto !important;
 }
 
-html.etef-admin-route body,
-body.etef-admin-route,
-html.etef-member-portal body,
-body.etef-member-portal {
+html.etef-admin-route:not(.modal-open) body,
+body.etef-admin-route:not(.modal-open),
+html.etef-member-portal:not(.modal-open) body,
+body.etef-member-portal:not(.modal-open) {
   height: auto !important;
   min-height: 100% !important;
   overflow-x: clip !important;
   overflow-y: visible !important;
   overscroll-behavior-y: auto !important;
   scroll-behavior: auto !important;
+}
+
+html.modal-open,
+body.modal-open,
+html.etef-admin-route.modal-open,
+html.etef-admin-route.modal-open body,
+html.etef-member-portal.modal-open,
+html.etef-member-portal.modal-open body {
+  overflow: hidden !important;
+  overflow-y: hidden !important;
+  touch-action: none;
 }
 
 html.etef-admin-route #page-content,

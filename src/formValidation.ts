@@ -48,7 +48,7 @@ export function clearFieldError(el: HTMLElement | null | undefined) {
   el.classList.remove("border-rose-500", "ring-1", "ring-rose-500", "etef-invalid-field");
   el.removeAttribute("aria-invalid");
 
-  const host = el.closest("div.relative")?.parentElement || el.parentElement;
+  const host = el.parentElement?.classList.contains("relative") ? el.parentElement.parentElement : el.parentElement;
   host?.querySelectorAll(".etef-field-error").forEach((node) => node.remove());
 }
 
@@ -62,8 +62,8 @@ export function showFieldError(el: HTMLElement, message: string) {
   err.setAttribute("role", "alert");
   err.textContent = message;
 
-  const rel = el.closest("div.relative");
-  if (rel && rel.parentElement) {
+  const rel = el.parentElement?.classList.contains("relative") ? el.parentElement : null;
+  if (rel) {
     rel.insertAdjacentElement("afterend", err);
   } else {
     el.insertAdjacentElement("afterend", err);
@@ -160,7 +160,8 @@ export function validateFormRules(form: HTMLElement, rules: FieldRule[], isAm = 
   }
 
   if (firstInvalid) {
-    firstInvalid.focus({ preventScroll: false });
+    firstInvalid.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    firstInvalid.focus({ preventScroll: true });
   }
   return allValid;
 }

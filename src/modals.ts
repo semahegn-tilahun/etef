@@ -1179,7 +1179,7 @@ export function setupModals(): void {
     container.id = "etef-modal-container";
     container.setAttribute("data-lenis-prevent", "true");
     container.className =
-      "fixed inset-0 z-[100000] hidden items-center justify-center p-4 bg-slate-900/75 backdrop-blur-xs overflow-y-auto";
+      "fixed inset-0 z-[100000] hidden items-center justify-center p-4 bg-slate-900/75 backdrop-blur-xs overflow-hidden";
     container.style.overscrollBehavior = "contain";
     document.body.appendChild(container);
 

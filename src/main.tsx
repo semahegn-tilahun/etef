@@ -1180,11 +1180,7 @@ function Page({ page }: { page: PageData }) {
     const toastMessage = root.querySelector<HTMLElement>("#toastMessage");
 
     const showAdminToast = (msg: string) => {
-      if (toast && toastMessage) {
-        toastMessage.textContent = msg;
-        toast.classList.remove("translate-y-20", "opacity-0");
-        setTimeout(() => toast.classList.add("translate-y-20", "opacity-0"), 3000);
-      }
+      showFlashToast(msg);
     };
 
     let activateAdminTab: ((tabId: string) => void) | null = null;
@@ -2998,12 +2994,12 @@ function Page({ page }: { page: PageData }) {
             m.classList.add("hidden");
           });
 
-          // Show confirmation toast
-          if (toast && toastMessage) {
-            toastMessage.textContent = selectedLang === "ENG" ? "Language switched to English" : "ቋንቋ ወደ አማርኛ ተቀይሯል";
-            toast.classList.remove("translate-y-20", "opacity-0");
-            setTimeout(() => toast.classList.add("translate-y-20", "opacity-0"), 2500);
-          }
+          // Show confirmation toast over all pages and modals
+          showFlashToast(
+            selectedLang === "ENG" ? "Language switched to English" : "ቋንቋ ወደ አማርኛ ተቀይሯል",
+            "info",
+            2800
+          );
         }
         return;
       }

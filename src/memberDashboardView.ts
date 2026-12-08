@@ -666,10 +666,22 @@ export async function renderFormalMemberDashboard(opts: {
             </p>
           </div>
           <div class="flex flex-wrap items-center gap-2 shrink-0">
-            <button type="button" id="dash-join-now-btn" class="px-4 py-2 bg-[#00158a] hover:bg-[#00116e] text-white font-bold rounded-[3px] text-xs cursor-pointer flex items-center gap-1.5">
-              <i class="fa-solid fa-file-circle-plus text-[11px]"></i>
-              <span>${liveApp ? (isAm ? "አዲስ ማመልከቻ" : "New Application") : isAm ? "የአባልነት ማመልከቻ ጀምር" : "Start Membership Application"}</span>
-            </button>
+            ${
+              liveApp && ["PENDING", "REVISION", "REJECTED"].includes(String(liveApp.status || "").toUpperCase())
+                ? `<button type="button" id="dash-edit-app-btn" class="px-4 py-2 bg-[#00158a] hover:bg-[#00116e] text-white font-bold rounded-[3px] text-xs cursor-pointer flex items-center gap-1.5">
+                    <i class="fa-solid fa-pencil text-[11px]"></i>
+                    <span>${isAm ? "ማመልከቻ አስተካክል" : "Edit Application"}</span>
+                  </button>`
+                : !liveApp
+                ? `<button type="button" id="dash-join-now-btn" class="px-4 py-2 bg-[#00158a] hover:bg-[#00116e] text-white font-bold rounded-[3px] text-xs cursor-pointer flex items-center gap-1.5">
+                    <i class="fa-solid fa-file-circle-plus text-[11px]"></i>
+                    <span>${isAm ? "የአባልነት ማመልከቻ ጀምር" : "Start Membership Application"}</span>
+                  </button>`
+                : `<button type="button" data-jump="applications" class="px-4 py-2 bg-[#00158a] hover:bg-[#00116e] text-white font-bold rounded-[3px] text-xs cursor-pointer flex items-center gap-1.5">
+                    <i class="fa-solid fa-file-lines text-[11px]"></i>
+                    <span>${isAm ? "ማመልከቻውን ይመልከቱ" : "View Application"}</span>
+                  </button>`
+            }
             <button type="button" data-jump="profile" class="px-3.5 py-2 border border-slate-300 hover:border-[#00158a] bg-white text-slate-700 hover:text-[#00158a] font-bold rounded-[3px] text-xs cursor-pointer">
               ${isAm ? "መገለጫ አስተካክል" : "Edit Profile"}
             </button>
@@ -763,12 +775,28 @@ export async function renderFormalMemberDashboard(opts: {
                   </div>
                   <div>
                     <div class="text-[10px] font-bold uppercase text-slate-500">${isAm ? "ሁኔታ" : "Review Status"}</div>
-                    <span class="inline-block mt-0.5 px-2 py-0.5 rounded-[3px] border text-[10px] font-bold ${meta.cls}">${esc(isAm ? meta.am : meta.en)}</span>
+                    <div class="mt-0.5 flex items-center gap-1.5 flex-wrap">
+                      <span class="inline-block px-2 py-0.5 rounded-[3px] border text-[10px] font-bold ${meta.cls}">${esc(isAm ? meta.am : meta.en)}</span>
+                      ${
+                        ["PENDING", "REVISION", "REJECTED"].includes(String(liveApp.status || "").toUpperCase())
+                          ? `<button type="button" id="dash-queue-edit-pencil" title="${isAm ? "ማመልከቻውን አስተካክል" : "Edit Application"}" aria-label="${isAm ? "ማመልከቻውን አስተካክል" : "Edit Application"}" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-[3px] border border-blue-200 bg-white hover:bg-blue-50 text-[#00158a] text-[10px] font-bold cursor-pointer transition">
+                              <i class="fa-solid fa-pencil"></i>
+                              <span>${isAm ? "አስተካክል" : "Edit"}</span>
+                            </button>`
+                          : ""
+                      }
+                    </div>
                   </div>
                 </div>
                 ${
                   liveApp.status === "REVISION" && liveApp.review_note
-                    ? `<div class="p-3 rounded-[3px] border border-orange-200 bg-orange-50 text-xs text-orange-950"><strong>${isAm ? "የማሻሻያ ማሳሰቢያ፦" : "Reviewer Note:"}</strong> ${esc(liveApp.review_note)}</div>`
+                    ? `<div class="p-3 rounded-[3px] border border-orange-200 bg-orange-50 text-xs text-orange-950 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                        <div><strong>${isAm ? "የማሻሻያ ማሳሰቢያ፦" : "Reviewer Note:"}</strong> ${esc(liveApp.review_note)}</div>
+                        <button type="button" id="dash-revision-edit-btn" class="px-3 py-1.5 rounded-[3px] bg-orange-600 hover:bg-orange-700 text-white text-[11px] font-bold cursor-pointer shrink-0 inline-flex items-center gap-1.5">
+                          <i class="fa-solid fa-pencil text-[10px]"></i>
+                          <span>${isAm ? "አስተካክለህ ላክ" : "Edit & Fix"}</span>
+                        </button>
+                      </div>`
                     : ""
                 }`
                   : `<div class="p-3 rounded-[3px] bg-slate-50 border border-slate-200 text-xs text-slate-600 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
@@ -897,11 +925,11 @@ export async function renderFormalMemberDashboard(opts: {
                   <dd class="font-bold text-slate-900">${esc(currentUser.fullName)}</dd>
                 </div>
                 <div>
-                  <dt class="text-[10px] font-bold uppercase text-slate-400">${isAm ? "ድርጅት" : "Organization"}</dt>
-                  <dd class="font-bold text-slate-900">${esc(currentUser.organizationName || "Not Specified")}</dd>
+                  <dt class="text-[10px] font-bold uppercase text-slate-400">${isAm ? "የተመዘገበው ድርጅት ስም" : "Registered Organization Name"}</dt>
+                  <dd class="font-bold text-slate-900">${esc(currentUser.organizationName || liveApp?.organization_name || "Not Specified")}</dd>
                 </div>
                 <div>
-                  <dt class="text-[10px] font-bold uppercase text-slate-400">${isAm ? "ኢሜይል" : "Official Email"}</dt>
+                  <dt class="text-[10px] font-bold uppercase text-slate-400">${isAm ? "የተመዘገበው የድርጅት ኢሜይል" : "Registered Organization Email"}</dt>
                   <dd class="font-semibold text-slate-700">${esc(currentUser.email)}</dd>
                 </div>
                 <div>
@@ -923,8 +951,11 @@ export async function renderFormalMemberDashboard(opts: {
         </div>
       `;
 
-      workspace.querySelector("#dash-join-now-btn")?.addEventListener("click", openJoinApexModal);
-      workspace.querySelector("#dash-queue-apply-btn")?.addEventListener("click", openJoinApexModal);
+      workspace.querySelector("#dash-join-now-btn")?.addEventListener("click", () => openJoinApexModal());
+      workspace.querySelector("#dash-queue-apply-btn")?.addEventListener("click", () => openJoinApexModal());
+      workspace.querySelector("#dash-edit-app-btn")?.addEventListener("click", () => openJoinApexModal(liveApp));
+      workspace.querySelector("#dash-queue-edit-pencil")?.addEventListener("click", () => openJoinApexModal(liveApp));
+      workspace.querySelector("#dash-revision-edit-btn")?.addEventListener("click", () => openJoinApexModal(liveApp));
       workspace.querySelectorAll<HTMLElement>("[data-jump]").forEach((el) => {
         el.addEventListener("click", () => switchTab((el.dataset.jump as MemberTab) || "overview"));
       });
@@ -933,19 +964,29 @@ export async function renderFormalMemberDashboard(opts: {
 
     if (activeTab === "applications") {
       topTitle.textContent = isAm ? "ማመልከቻዎቼ" : "Membership Applications & Filings";
+      const canEditApp = Boolean(liveApp && ["PENDING", "REVISION", "REJECTED"].includes(String(liveApp.status || "").toUpperCase()));
       workspace.innerHTML = `
         <div class="bg-white border border-slate-200 rounded-[3px] p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
             <h2 class="text-sm sm:text-base font-bold text-slate-900">${isAm ? "የአባልነት ማመልከቻ መዝገብ" : "Formal Membership Filings"}</h2>
-            <p class="text-xs text-slate-500">${isAm ? "የማመልከቻዎን ደረጃ ይከታተሉ ወይም አዲስ ማመልከቻ ያስገቡ።" : "Track statutory review milestones, secretariat notes, or submit a new application."}</p>
+            <p class="text-xs text-slate-500">${isAm ? "የማመልከቻዎን ደረጃ ይከታተሉ፣ ስህተት ካለ ያስተካክሉ ወይም አዲስ ማመልከቻ ያስገቡ።" : "Track statutory review milestones, correct details if needed, or submit a new application."}</p>
           </div>
-          <div class="flex items-center gap-2">
+          <div class="flex items-center gap-2 flex-wrap">
             <a href="/membership/register" class="px-3.5 py-2 rounded-[3px] border border-slate-300 text-xs font-bold text-slate-700 hover:border-[#00158a] no-underline">
               ${isAm ? "ሙሉ ቅጽ ክፈት" : "Open Full Application Form"}
             </a>
-            <button type="button" id="app-wizard-btn" class="px-4 py-2 rounded-[3px] bg-[#00158a] text-white text-xs font-bold cursor-pointer">
-              + ${isAm ? "ፈጣን ማመልከቻ" : "Quick Wizard"}
-            </button>
+            ${
+              canEditApp
+                ? `<button type="button" id="app-edit-header-btn" class="px-4 py-2 rounded-[3px] bg-[#00158a] hover:bg-[#00116e] text-white text-xs font-bold cursor-pointer inline-flex items-center gap-1.5">
+                    <i class="fa-solid fa-pencil text-[11px]"></i>
+                    <span>${isAm ? "ማመልከቻ አስተካክል" : "Edit Application"}</span>
+                  </button>`
+                : !liveApp
+                ? `<button type="button" id="app-wizard-btn" class="px-4 py-2 rounded-[3px] bg-[#00158a] text-white text-xs font-bold cursor-pointer">
+                    + ${isAm ? "ፈጣን ማመልከቻ" : "Quick Wizard"}
+                  </button>`
+                : ""
+            }
           </div>
         </div>
 
@@ -954,17 +995,44 @@ export async function renderFormalMemberDashboard(opts: {
             liveApp
               ? `
             <div class="space-y-4 text-xs">
+              ${
+                liveApp.status === "REVISION" && liveApp.review_note
+                  ? `<div class="p-3.5 rounded-[3px] border border-orange-300 bg-orange-50 text-xs text-orange-950 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                      <div>
+                        <span class="block text-[10px] font-extrabold uppercase tracking-wider text-orange-800 mb-0.5"><i class="fa-solid fa-triangle-exclamation mr-1"></i>${isAm ? "የማሻሻያ ጥያቄ ከአስተዳዳሪ" : "Admin Revision Requested"}</span>
+                        <p class="whitespace-pre-wrap">${esc(liveApp.review_note)}</p>
+                      </div>
+                      <button type="button" id="app-revision-edit-btn" class="px-3.5 py-2 rounded-[3px] bg-orange-600 hover:bg-orange-700 text-white text-xs font-bold cursor-pointer shrink-0 inline-flex items-center gap-1.5">
+                        <i class="fa-solid fa-pencil text-[11px]"></i>
+                        <span>${isAm ? "አሁን አስተካክል" : "Edit Now"}</span>
+                      </button>
+                    </div>`
+                  : ""
+              }
               <div class="grid grid-cols-1 sm:grid-cols-4 gap-4 pb-4 border-b border-slate-100">
-                <div><span class="text-[10px] font-bold uppercase text-slate-400 block">Reference</span><strong class="text-slate-900">${esc(liveApp.reference)}</strong></div>
-                <div><span class="text-[10px] font-bold uppercase text-slate-400 block">Organization</span><strong class="text-slate-900">${esc(liveApp.organization_name)}</strong></div>
-                <div><span class="text-[10px] font-bold uppercase text-slate-400 block">Sector &amp; Region</span><span class="text-slate-700">${esc(liveApp.transport_sector || "Transport")} • ${esc(liveApp.region || "Addis Ababa")}</span></div>
-                <div><span class="text-[10px] font-bold uppercase text-slate-400 block">Status</span><span class="inline-block px-2 py-0.5 rounded-[3px] border font-bold text-[10px] ${meta.cls}">${esc(isAm ? meta.am : meta.en)}</span></div>
+                <div><span class="text-[10px] font-bold uppercase text-slate-400 block">${isAm ? "ማጣቀሻ" : "Reference"}</span><strong class="text-slate-900">${esc(liveApp.reference)}</strong></div>
+                <div><span class="text-[10px] font-bold uppercase text-slate-400 block">${isAm ? "የተመዘገበው ድርጅት" : "Registered Organization"}</span><strong class="text-slate-900">${esc(currentUser.organizationName || liveApp.organization_name)}</strong><span class="block text-[10px] text-slate-500">${esc(currentUser.email || liveApp.email || "")}</span></div>
+                <div><span class="text-[10px] font-bold uppercase text-slate-400 block">${isAm ? "ዘርፍ እና ክልል" : "Sector &amp; Region"}</span><span class="text-slate-700">${esc(liveApp.transport_sector || "Transport")} • ${esc(liveApp.region || "Addis Ababa")}</span></div>
+                <div>
+                  <span class="text-[10px] font-bold uppercase text-slate-400 block">${isAm ? "ሁኔታ" : "Status"}</span>
+                  <div class="mt-0.5 flex items-center gap-1.5 flex-wrap">
+                    <span class="inline-block px-2 py-0.5 rounded-[3px] border font-bold text-[10px] ${meta.cls}">${esc(isAm ? meta.am : meta.en)}</span>
+                    ${
+                      canEditApp
+                        ? `<button type="button" id="app-card-edit-pencil" title="${isAm ? "ማመልከቻውን አስተካክል" : "Edit submitted application"}" aria-label="${isAm ? "ማመልከቻውን አስተካክል" : "Edit submitted application"}" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-[3px] border border-blue-200 bg-[#eef5fd] hover:bg-blue-100 text-[#00158a] text-[10px] font-bold cursor-pointer transition">
+                            <i class="fa-solid fa-pencil"></i>
+                            <span>${isAm ? "አስተካክል" : "Edit"}</span>
+                          </button>`
+                        : ""
+                    }
+                  </div>
+                </div>
               </div>
               <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
-                <div class="p-3 bg-slate-50 rounded-[3px] border border-slate-200"><span class="text-[10px] font-bold text-slate-400 uppercase block">Members Declared</span><strong class="text-sm text-slate-900">${esc(liveApp.member_count ?? "—")}</strong></div>
-                <div class="p-3 bg-slate-50 rounded-[3px] border border-slate-200"><span class="text-[10px] font-bold text-slate-400 uppercase block">Fleet Count</span><strong class="text-sm text-slate-900">${esc(liveApp.vehicle_count ?? "—")}</strong></div>
-                <div class="p-3 bg-slate-50 rounded-[3px] border border-slate-200"><span class="text-[10px] font-bold text-slate-400 uppercase block">City</span><strong class="text-sm text-slate-900">${esc(liveApp.city || "Addis Ababa")}</strong></div>
-                <div class="p-3 bg-slate-50 rounded-[3px] border border-slate-200"><span class="text-[10px] font-bold text-slate-400 uppercase block">Certificate Preview</span><strong class="text-xs text-[#00158a]">${esc(certId)}</strong></div>
+                <div class="p-3 bg-slate-50 rounded-[3px] border border-slate-200"><span class="text-[10px] font-bold text-slate-400 uppercase block">${isAm ? "አባላት ብዛት" : "Members Declared"}</span><strong class="text-sm text-slate-900">${esc(liveApp.member_count ?? "—")}</strong></div>
+                <div class="p-3 bg-slate-50 rounded-[3px] border border-slate-200"><span class="text-[10px] font-bold text-slate-400 uppercase block">${isAm ? "ተሽከርካሪዎች" : "Fleet Count"}</span><strong class="text-sm text-slate-900">${esc(liveApp.vehicle_count ?? "—")}</strong></div>
+                <div class="p-3 bg-slate-50 rounded-[3px] border border-slate-200"><span class="text-[10px] font-bold text-slate-400 uppercase block">${isAm ? "ክፍያ እና ማጣቀሻ" : "Payment &amp; Ref"}</span><strong class="text-xs text-slate-900 block">${esc((liveApp as any).payment_channel || (isAm ? "አልተመዘገበም" : "Not Recorded"))}</strong><span class="text-[10px] font-mono text-slate-500">${esc((liveApp as any).payment_reference || "")}</span></div>
+                <div class="p-3 bg-slate-50 rounded-[3px] border border-slate-200"><span class="text-[10px] font-bold text-slate-400 uppercase block">${isAm ? "ምሥክር ወረቀት መለያ" : "Certificate Preview"}</span><strong class="text-xs text-[#00158a]">${esc(certId)}</strong></div>
               </div>
             </div>`
               : `<div class="py-10 text-center space-y-3">
@@ -974,8 +1042,11 @@ export async function renderFormalMemberDashboard(opts: {
           }
         </div>
       `;
-      workspace.querySelector("#app-wizard-btn")?.addEventListener("click", openJoinApexModal);
-      workspace.querySelector("#app-empty-btn")?.addEventListener("click", openJoinApexModal);
+      workspace.querySelector("#app-wizard-btn")?.addEventListener("click", () => openJoinApexModal());
+      workspace.querySelector("#app-empty-btn")?.addEventListener("click", () => openJoinApexModal());
+      workspace.querySelector("#app-edit-header-btn")?.addEventListener("click", () => openJoinApexModal(liveApp));
+      workspace.querySelector("#app-card-edit-pencil")?.addEventListener("click", () => openJoinApexModal(liveApp));
+      workspace.querySelector("#app-revision-edit-btn")?.addEventListener("click", () => openJoinApexModal(liveApp));
       return;
     }
 

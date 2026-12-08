@@ -10,8 +10,10 @@ function syncModalLocks(): void {
   if (topModal) {
     document.documentElement.classList.add("modal-open");
     document.body.classList.add("modal-open");
-    document.documentElement.style.overflow = "hidden";
-    document.body.style.overflow = "hidden";
+    document.documentElement.style.setProperty("overflow", "hidden", "important");
+    document.documentElement.style.setProperty("overflow-y", "hidden", "important");
+    document.body.style.setProperty("overflow", "hidden", "important");
+    document.body.style.setProperty("overflow-y", "hidden", "important");
     try {
       (window as any).lenis?.stop();
     } catch {
@@ -38,8 +40,10 @@ function syncModalLocks(): void {
   } else {
     document.documentElement.classList.remove("modal-open");
     document.body.classList.remove("modal-open");
-    document.documentElement.style.overflow = "";
-    document.body.style.overflow = "";
+    document.documentElement.style.removeProperty("overflow");
+    document.documentElement.style.removeProperty("overflow-y");
+    document.body.style.removeProperty("overflow");
+    document.body.style.removeProperty("overflow-y");
     Array.from(document.body.children).forEach((child) => {
       const el = child as HTMLElement;
       if (el.hasAttribute("data-etef-modal-locked")) {
@@ -206,8 +210,12 @@ function ensureToastStack(): HTMLElement {
     stack.setAttribute("aria-live", "polite");
   }
   stack.className =
-    "fixed top-4 right-4 z-[2147483000] flex flex-col gap-2 w-[calc(100vw-2rem)] max-w-sm pointer-events-none";
-  stack.style.zIndex = "2147483000";
+    "fixed top-4 right-4 z-[2147483640] flex flex-col gap-2 w-[calc(100vw-2rem)] max-w-sm pointer-events-none";
+  stack.style.position = "fixed";
+  stack.style.top = "1rem";
+  stack.style.right = "1rem";
+  stack.style.zIndex = "2147483640";
+  stack.style.pointerEvents = "none";
   if (stack.parentElement !== document.body || document.body.lastElementChild !== stack) {
     document.body.appendChild(stack);
   }
@@ -235,7 +243,7 @@ export function inferToastType(message: string): FlashToastType {
 export function showFlashToast(
   message: string,
   type?: FlashToastType,
-  durationMs = 3800
+  durationMs = 4600
 ): void {
   if (typeof document === "undefined" || !message) return;
   const resolvedType = type || inferToastType(message);

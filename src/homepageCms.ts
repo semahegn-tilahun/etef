@@ -878,17 +878,17 @@ export const adminCmsMarkup = `
   </div>
 
   <!-- Universal Modal Container -->
-  <div id="admin-modal" class="fixed inset-0 z-[100000] hidden items-center justify-center bg-slate-900/55 backdrop-blur-xs p-4 overflow-y-auto" role="dialog" aria-modal="true">
-    <div class="bg-white rounded-[3px] shadow-2xl border border-slate-200 w-full max-w-2xl overflow-hidden my-6">
+  <div id="admin-modal" class="fixed inset-0 z-[100000] hidden items-center justify-center bg-slate-900/55 backdrop-blur-xs p-4 overflow-hidden" role="dialog" aria-modal="true">
+    <div class="bg-white rounded-[3px] shadow-2xl border border-slate-200 w-full max-w-2xl max-h-[92vh] flex flex-col overflow-hidden">
       
-      <div class="px-5 py-3.5 bg-[#00158a] text-white flex items-center justify-between gap-3">
+      <div class="px-5 py-3.5 bg-[#00158a] text-white flex items-center justify-between gap-3 shrink-0">
         <h3 id="admin-modal-title" class="font-bold text-white text-sm sm:text-base truncate">Edit Item</h3>
         <button type="button" id="admin-modal-close" class="w-8 h-8 rounded-[3px] bg-white/10 hover:bg-white/20 text-white flex items-center justify-center cursor-pointer border-0 transition-colors shrink-0" aria-label="Close modal">
           <i class="fa-solid fa-xmark text-sm"></i>
         </button>
       </div>
 
-      <form id="admin-modal-form" class="p-5 sm:p-6 space-y-4 max-h-[78vh] overflow-y-auto">
+      <form id="admin-modal-form" class="p-5 sm:p-6 space-y-4 flex-1 min-h-0 overflow-y-auto overscroll-contain">
         <div id="admin-modal-fields" class="space-y-4"></div>
 
         <div id="admin-modal-error" class="text-rose-700 text-xs font-semibold min-h-[1rem]"></div>
@@ -907,9 +907,9 @@ export const adminCmsMarkup = `
   </div>
 
   <!-- Dedicated Full Document Viewer Modal (ቅጽ.doc) -->
-  <div id="admin-doc-modal" class="fixed inset-0 z-[100000] hidden items-center justify-center bg-slate-900/60 backdrop-blur-xs p-4 overflow-y-auto" role="dialog" aria-modal="true">
-    <div class="bg-white rounded-[3px] shadow-2xl border border-slate-200 w-full max-w-4xl overflow-hidden my-6">
-      <div class="px-6 py-4 bg-[#00158a] text-white flex items-center justify-between gap-3">
+  <div id="admin-doc-modal" class="fixed inset-0 z-[100000] hidden items-center justify-center bg-slate-900/60 backdrop-blur-xs p-4 overflow-hidden" role="dialog" aria-modal="true">
+    <div class="bg-white rounded-[3px] shadow-2xl border border-slate-200 w-full max-w-4xl max-h-[92vh] flex flex-col overflow-hidden">
+      <div class="px-6 py-4 bg-[#00158a] text-white flex items-center justify-between gap-3 shrink-0">
         <div class="flex items-center gap-2.5 min-w-0">
           <i class="fa-solid fa-file-shield text-lg text-blue-200 shrink-0"></i>
           <div class="min-w-0">
@@ -921,8 +921,8 @@ export const adminCmsMarkup = `
           <i class="fa-solid fa-xmark text-base"></i>
         </button>
       </div>
-      <div id="admin-doc-modal-body" class="p-6 sm:p-8 space-y-5 max-h-[75vh] overflow-y-auto text-slate-800 text-xs"></div>
-      <div id="admin-doc-modal-actions" class="px-6 py-4 bg-slate-50 border-t border-slate-200 flex flex-wrap items-center justify-between gap-3"></div>
+      <div id="admin-doc-modal-body" class="p-6 sm:p-8 space-y-5 flex-1 min-h-0 overflow-y-auto overscroll-contain text-slate-800 text-xs"></div>
+      <div id="admin-doc-modal-actions" class="px-6 py-4 bg-slate-50 border-t border-slate-200 flex flex-wrap items-center justify-between gap-3 shrink-0"></div>
     </div>
   </div>
 
@@ -3791,6 +3791,22 @@ export async function mountCmsAdmin(root: HTMLElement, onAuth: () => void) {
             </button>
           </div>
         </form>
+
+        <!-- Membership Payment Channels Manager -->
+        <div id="admin-payment-methods-card" class="mt-6 bg-white border border-slate-200 rounded-xl p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+            <div>
+              <h3 class="font-bold text-slate-900 text-sm">Membership Payment Method Channels</h3>
+              <p class="text-xs text-slate-500">Configure the bank &amp; mobile money payment channels displayed to members before application submission.</p>
+            </div>
+            <button type="button" id="btn-save-payment-channels" class="px-4 py-2 rounded-xl bg-[#00158a] hover:bg-[#00116e] text-white font-semibold text-xs cursor-pointer">
+              Save Payment Channels
+            </button>
+          </div>
+          <div id="admin-payment-channels-list" class="space-y-3 text-xs">
+            <div class="text-slate-500 py-4 text-center"><i class="fa-solid fa-circle-notch fa-spin mr-1"></i> Loading payment channels...</div>
+          </div>
+        </div>
       `;
 
       initImageUploaders(workspace, showToast);
@@ -3852,6 +3868,94 @@ export async function mountCmsAdmin(root: HTMLElement, onAuth: () => void) {
         if (headerLogo && settings.logoUrl) headerLogo.src = settings.logoUrl;
 
         showToast('Settings saved');
+      });
+
+      // Load and manage configured payment channels
+      const payListEl = workspace.querySelector<HTMLElement>('#admin-payment-channels-list');
+      let adminPayChannels: any[] = [];
+      const drawPayChannels = () => {
+        if (!payListEl) return;
+        if (!adminPayChannels.length) {
+          payListEl.innerHTML = '<div class="text-slate-400 text-xs py-3">No payment channels configured yet.</div>';
+          return;
+        }
+        payListEl.innerHTML = adminPayChannels
+          .map(
+            (ch, idx) => `
+          <div class="p-3.5 rounded-lg border border-slate-200 bg-slate-50/70 grid grid-cols-1 sm:grid-cols-12 gap-3 items-end" data-pay-idx="${idx}">
+            <div class="sm:col-span-2">
+              <label class="block text-[10px] font-bold text-slate-600 mb-1">Code</label>
+              <input data-pf="code" value="${escapeHtml(ch.code)}" class="w-full px-2.5 py-1.5 bg-white border border-slate-300 rounded text-xs font-mono" />
+            </div>
+            <div class="sm:col-span-3">
+              <label class="block text-[10px] font-bold text-slate-600 mb-1">Channel Name (EN)</label>
+              <input data-pf="name_en" value="${escapeHtml(ch.name_en)}" class="w-full px-2.5 py-1.5 bg-white border border-slate-300 rounded text-xs" />
+            </div>
+            <div class="sm:col-span-3">
+              <label class="block text-[10px] font-bold text-slate-600 mb-1">Account Name</label>
+              <input data-pf="account_name" value="${escapeHtml(ch.account_name)}" class="w-full px-2.5 py-1.5 bg-white border border-slate-300 rounded text-xs" />
+            </div>
+            <div class="sm:col-span-2">
+              <label class="block text-[10px] font-bold text-slate-600 mb-1">Account / Phone</label>
+              <input data-pf="account_number" value="${escapeHtml(ch.account_number)}" class="w-full px-2.5 py-1.5 bg-white border border-slate-300 rounded text-xs font-mono" />
+            </div>
+            <div class="sm:col-span-2 flex items-center justify-between gap-2">
+              <div class="flex-1">
+                <label class="block text-[10px] font-bold text-slate-600 mb-1">Fee (ETB)</label>
+                <input data-pf="fee_amount_etb" type="number" min="0" value="${escapeHtml(ch.fee_amount_etb ?? 2500)}" class="w-full px-2 py-1.5 bg-white border border-slate-300 rounded text-xs font-mono" />
+              </div>
+              <label class="flex items-center gap-1 text-[11px] font-bold text-slate-700 pt-4 cursor-pointer">
+                <input type="checkbox" data-pf="is_active" ${ch.is_active !== false ? 'checked' : ''} />
+                <span>On</span>
+              </label>
+            </div>
+          </div>`
+          )
+          .join('');
+      };
+
+      void api('/admin/payment-methods')
+        .then((res) => {
+          if (Array.isArray(res?.items)) {
+            adminPayChannels = res.items;
+            drawPayChannels();
+          }
+        })
+        .catch(() => {
+          if (payListEl) payListEl.innerHTML = '<div class="text-rose-600 text-xs py-2">Unable to load payment channels from server.</div>';
+        });
+
+      workspace.querySelector('#btn-save-payment-channels')?.addEventListener('click', async () => {
+        if (!payListEl) return;
+        const rows = Array.from(payListEl.querySelectorAll<HTMLElement>('[data-pay-idx]'));
+        const payloadItems = rows.map((rowEl, idx) => {
+          const orig = adminPayChannels[idx] || {};
+          const getV = (field: string) => rowEl.querySelector<HTMLInputElement>(`[data-pf="${field}"]`)?.value.trim() || '';
+          const isAct = rowEl.querySelector<HTMLInputElement>('[data-pf="is_active"]')?.checked ?? true;
+          return {
+            ...orig,
+            code: getV('code'),
+            name_en: getV('name_en'),
+            account_name: getV('account_name'),
+            account_number: getV('account_number'),
+            fee_amount_etb: Number(getV('fee_amount_etb') || 2500),
+            is_active: isAct,
+          };
+        });
+        try {
+          const res = await api('/admin/payment-methods', {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': csrf },
+            body: JSON.stringify({ items: payloadItems }),
+          });
+          if (Array.isArray(res?.items)) {
+            adminPayChannels = res.items;
+            drawPayChannels();
+          }
+          showToast('Payment channels saved', 'success');
+        } catch (err: any) {
+          showToast(`Failed to save payment channels: ${err?.message || 'Error'}`, 'error');
+        }
       });
     };
 
@@ -4009,24 +4113,28 @@ export async function mountCmsAdmin(root: HTMLElement, onAuth: () => void) {
                 <h3 class="text-xs font-extrabold uppercase tracking-wider text-[#00158a] border-b border-slate-100 pb-2">Organization &amp; Address</h3>
                 <dl class="grid grid-cols-2 gap-x-4 gap-y-2.5 text-xs">
                   <div>
+                    <dt class="text-[11px] text-slate-500">Commercial Reg No</dt>
+                    <dd class="font-mono font-bold text-slate-900">${escapeHtml(fd.commercialRegNo || '-')}</dd>
+                  </div>
+                  <div>
                     <dt class="text-[11px] text-slate-500">Region</dt>
                     <dd class="font-semibold text-slate-900">${escapeHtml(app.region || '-')}</dd>
                   </div>
                   <div>
-                    <dt class="text-[11px] text-slate-500">City / Sub-City</dt>
-                    <dd class="font-semibold text-slate-900">${escapeHtml([app.city, app.sub_city || fd.subCity].filter(Boolean).join(' • ') || '-')}</dd>
-                  </div>
-                  <div>
-                    <dt class="text-[11px] text-slate-500">Woreda / Landmark</dt>
-                    <dd class="font-semibold text-slate-900">${escapeHtml([app.woreda, fd.landmark || app.office_address].filter(Boolean).join(' • ') || '-')}</dd>
+                    <dt class="text-[11px] text-slate-500">City / Sub-City / Woreda</dt>
+                    <dd class="font-semibold text-slate-900">${escapeHtml([app.city, app.sub_city || fd.subCity, app.woreda || fd.woreda ? `Woreda ${app.woreda || fd.woreda}` : ''].filter(Boolean).join(' • ') || '-')}</dd>
                   </div>
                   <div>
                     <dt class="text-[11px] text-slate-500">Official Phone</dt>
                     <dd class="font-mono font-bold text-slate-900">${escapeHtml(app.phone || '-')}</dd>
                   </div>
                   <div class="col-span-2">
-                    <dt class="text-[11px] text-slate-500">Corporate Email</dt>
-                    <dd class="font-medium text-slate-900">${escapeHtml(app.email || '-')}</dd>
+                    <dt class="text-[11px] text-slate-500">Specific Location / Office Address</dt>
+                    <dd class="font-semibold text-slate-900">${escapeHtml([app.office_address, fd.landmark && fd.landmark !== app.office_address ? fd.landmark : ''].filter(Boolean).join(' • ') || '-')}</dd>
+                  </div>
+                  <div class="col-span-2">
+                    <dt class="text-[11px] text-slate-500">Registered Organization Email</dt>
+                    <dd class="font-medium text-slate-900">${escapeHtml(fd.registeredOrganizationEmail || app.email || '-')}</dd>
                   </div>
                 </dl>
               </div>
@@ -4050,14 +4158,17 @@ export async function mountCmsAdmin(root: HTMLElement, onAuth: () => void) {
                   <div>
                     <span class="text-[11px] text-slate-500 block">General Manager</span>
                     <span class="font-bold text-slate-900 block">${escapeHtml(gm.name || '-')}</span>
-                    <span class="font-mono text-slate-600">${escapeHtml(gm.phone || '-')}</span>
+                    <span class="font-mono text-slate-600 block">${escapeHtml(gm.phone || '-')}${gm.altPhone ? ` · Alt: ${escapeHtml(gm.altPhone)}` : ''}</span>
+                    ${gm.email ? `<span class="text-[11px] text-slate-500 block">${escapeHtml(gm.email)}</span>` : ''}
                   </div>
                   <div>
                     <span class="text-[11px] text-slate-500 block">Federation Representative</span>
                     <span class="font-bold text-slate-900 block">${escapeHtml(rep.name || '-')}</span>
-                    <span class="font-mono text-slate-600">${escapeHtml(rep.phone || '-')}</span>
+                    <span class="font-mono text-slate-600 block">${escapeHtml(rep.phone || '-')}${rep.altPhone ? ` · Alt: ${escapeHtml(rep.altPhone)}` : ''}</span>
+                    ${rep.email ? `<span class="text-[11px] text-slate-500 block">${escapeHtml(rep.email)}</span>` : ''}
                   </div>
                 </div>
+                ${fd.signatoryName || fd.applicationDate ? `<div class="text-[11px] text-slate-600 pt-2 border-t border-slate-100 flex flex-wrap justify-between gap-2"><span><strong>Signatory:</strong> ${escapeHtml(fd.signatoryName || '-')}</span><span><strong>Date:</strong> ${escapeHtml(fd.applicationDate || '-')}</span></div>` : ''}
               </div>
             </div>
 
@@ -4095,6 +4206,49 @@ export async function mountCmsAdmin(root: HTMLElement, onAuth: () => void) {
                     }
                   </tbody>
                 </table>
+              </div>
+            </div>
+
+            <!-- Payment & Submitted Attachments (Proof, Trade License, Stamp, Digital Signature) -->
+            <div class="bg-white border border-slate-200 rounded-[3px] p-4 space-y-4">
+              <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2">
+                <h3 class="text-xs font-extrabold uppercase tracking-wider text-[#00158a]">Payment Verification &amp; Attached Documents</h3>
+                <span class="px-2 py-0.5 rounded-[3px] bg-blue-50 text-[#00158a] font-mono text-[11px] font-bold border border-blue-200">
+                  ${escapeHtml(app.payment_channel || fd.paymentChannel || 'No payment channel')} ${app.payment_reference || fd.paymentReference ? `• Ref: ${escapeHtml(app.payment_reference || fd.paymentReference)}` : ''} ${app.payment_amount || fd.paymentAmount ? `(${escapeHtml(app.payment_amount || fd.paymentAmount)})` : ''}
+                </span>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
+                ${[
+                  { kind: 'paymentProof', label: 'Payment Proof', path: app.payment_proof_path, icon: 'fa-receipt' },
+                  { kind: 'tradeLicense', label: 'Trade License', path: app.trade_license_path, icon: 'fa-file-lines' },
+                  { kind: 'seal', label: 'Official Stamp', path: app.seal_path, icon: 'fa-stamp' },
+                  { kind: 'signature', label: 'Digital Signature', path: app.signature_path, icon: 'fa-signature' },
+                ]
+                  .map((att) => {
+                    const url = `${API}/admin/applications/${encodeURIComponent(app.id)}/files/${att.kind}`;
+                    const isPdf = String(att.path || '').toLowerCase().endsWith('.pdf');
+                    return `
+                      <div class="rounded-[3px] border border-slate-200 bg-slate-50/70 p-3 flex flex-col justify-between gap-2">
+                        <div class="flex items-center justify-between gap-1">
+                          <span class="font-bold text-slate-900 text-[11px]"><i class="fa-solid ${att.icon} text-[#00158a] mr-1"></i>${att.label}</span>
+                          ${att.path ? '<span class="text-[10px] font-bold text-emerald-700">Attached</span>' : '<span class="text-[10px] text-slate-400">Missing</span>'}
+                        </div>
+                        ${
+                          att.path
+                            ? isPdf
+                              ? `<div class="h-24 rounded-[3px] bg-white border border-slate-200 flex flex-col items-center justify-center text-rose-600"><i class="fa-solid fa-file-pdf text-2xl"></i><span class="text-[10px] font-bold mt-1">PDF Document</span></div>`
+                              : `<a href="${url}" target="_blank" rel="noopener noreferrer" class="block h-24 rounded-[3px] bg-white border border-slate-200 overflow-hidden"><img src="${url}" alt="${att.label}" class="w-full h-full object-contain p-1" /></a>`
+                            : `<div class="h-24 rounded-[3px] bg-white border border-dashed border-slate-200 flex items-center justify-center text-[10px] text-slate-400">Not attached</div>`
+                        }
+                        ${
+                          att.path
+                            ? `<a href="${url}" target="_blank" rel="noopener noreferrer" class="text-center py-1 rounded-[3px] bg-white border border-slate-300 hover:border-[#00158a] text-[11px] font-bold text-[#00158a] no-underline">View Full File</a>`
+                            : ''
+                        }
+                      </div>`;
+                  })
+                  .join('')}
               </div>
             </div>
 
