@@ -715,6 +715,31 @@ function Page({ page }: { page: PageData }) {
       handleTopBarScroll();
     }
 
+    // Back-to-top arrow: hidden at the top of the screen, appears only once page scrolls
+    const scrollTopBtn = root.querySelector<HTMLButtonElement>("#scroll-to-top");
+    let handleBackToTopScroll: (() => void) | null = null;
+    if (scrollTopBtn) {
+      handleBackToTopScroll = () => {
+        const y = window.scrollY || window.pageYOffset || document.documentElement.scrollTop || 0;
+        const shouldShow = y > 80 && !document.documentElement.classList.contains("modal-open");
+        scrollTopBtn.classList.toggle("hidden", !shouldShow);
+        scrollTopBtn.classList.toggle("flex", shouldShow);
+        scrollTopBtn.classList.toggle("opacity-0", !shouldShow);
+        scrollTopBtn.classList.toggle("pointer-events-none", !shouldShow);
+        scrollTopBtn.style.visibility = shouldShow ? "visible" : "hidden";
+        scrollTopBtn.style.pointerEvents = shouldShow ? "" : "none";
+      };
+      window.addEventListener("scroll", handleBackToTopScroll, { passive: true });
+      handleBackToTopScroll();
+      scrollTopBtn.addEventListener("click", () => {
+        if (globalLenis?.scrollTo) {
+          globalLenis.scrollTo(0, { duration: 0.7 });
+        } else {
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        }
+      });
+    }
+
     // Set up Cookie Consent Popup Banner
     if (
       typeof window !== "undefined" &&
@@ -3295,6 +3320,9 @@ function Page({ page }: { page: PageData }) {
       root.removeEventListener("click", handleNavigation);
       window.removeEventListener("etef:faq-hydrated", onFaqHydrated);
       window.removeEventListener("hashchange", onFaqHashChange);
+      if (handleBackToTopScroll) {
+        window.removeEventListener("scroll", handleBackToTopScroll);
+      }
       if (heroSliderTimer) {
         clearInterval(heroSliderTimer);
       }

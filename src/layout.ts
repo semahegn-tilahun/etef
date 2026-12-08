@@ -433,8 +433,8 @@ export function renderFooter(lang: Lang): string {
         </div>
       </div>
 
-      <!-- Floating Scroll to Top Button (Figma exact node 2026:947) -->
-      <button type="button" id="scroll-to-top" class="fixed bottom-6 right-6 w-11 h-11 rounded-full bg-[#00158a] hover:bg-[#00106e] text-white flex items-center justify-center transition shadow-2xl z-40 border border-white/30 cursor-pointer" aria-label="Back to top">
+      <!-- Floating Scroll to Top Button (hidden until page scrolls) -->
+      <button type="button" id="scroll-to-top" class="hidden fixed bottom-6 right-6 w-11 h-11 rounded-full bg-[#00158a] hover:bg-[#00106e] text-white items-center justify-center transition-all duration-200 shadow-2xl z-40 border border-white/30 cursor-pointer opacity-0 pointer-events-none" aria-label="Back to top">
         <i class="fa-solid fa-arrow-up text-sm"></i>
       </button>
     </footer>

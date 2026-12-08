@@ -88,6 +88,13 @@ export async function mountMemberPortal(container: HTMLElement, lang: Lang) {
   const token = getMemberToken();
   const user = getMemberUser();
 
+  const urlParams = new URLSearchParams(window.location.search);
+  const resetToken = (urlParams.get("reset_token") || "").trim();
+  if (resetToken) {
+    renderMemberResetPasswordStep(container, resetToken, isAm);
+    return;
+  }
+
   // Check if URL explicitly requests signup flow
   const path = window.location.pathname;
   const isSignupPath = path === "/signup" || path === "/sign-up" || path === "/register" || path === "/membership" || path === "/memberships";
@@ -174,9 +181,9 @@ function renderSignInStep(container: HTMLElement, isAm: boolean) {
               <input type="checkbox" id="remember-me" checked class="rounded text-[#00158a] focus:ring-[#00158a] w-4 h-4 cursor-pointer" />
               <span>${isAm ? "አስታውሰኝ" : "Remember me"}</span>
             </label>
-            <a href="mailto:ethtransfed@gmail.com?subject=Password%20Reset%20Assistance" class="font-semibold text-[#00158a] hover:underline no-underline">
+            <button type="button" id="member-forgot-password-btn" class="font-semibold text-[#00158a] hover:underline bg-transparent border-0 p-0 cursor-pointer">
               ${isAm ? "የይለፍ ቃል ረሱ?" : "Forget Password?"}
-            </a>
+            </button>
           </div>
 
           <!-- Sign In Submit Button (Solid Deep Blue #00158a) -->
@@ -236,6 +243,12 @@ function renderSignInStep(container: HTMLElement, isAm: boolean) {
 
   goToSignupBtn?.addEventListener("click", navigateToSignup);
   createAccountLink?.addEventListener("click", navigateToSignup);
+
+  container.querySelector<HTMLButtonElement>("#member-forgot-password-btn")?.addEventListener("click", (e) => {
+    e.preventDefault();
+    const prefill = (container.querySelector<HTMLInputElement>("#login-identity")?.value || "").trim();
+    renderMemberForgotPasswordStep(container, isAm, prefill.includes("@") ? prefill : "");
+  });
 
   togglePassBtn?.addEventListener("click", () => {
     if (!passInput) return;
@@ -843,5 +856,325 @@ async function renderMemberDashboard(container: HTMLElement, token: string, user
       clearMemberSession();
       window.location.href = "/signin";
     },
+  });
+}
+
+/* ==========================================================================
+   VIEW 7: MEMBER FORGOT & RESET PASSWORD FLOW
+   ========================================================================== */
+function renderMemberForgotPasswordStep(container: HTMLElement, isAm: boolean, prefillEmail = "") {
+  const safePrefill = String(prefillEmail || "").replace(/["&<>']/g, "");
+  container.innerHTML = `
+    <div class="max-w-xl mx-auto">
+      <div class="bg-white rounded-[10px] shadow-xl p-8 sm:p-12 border border-slate-200/90 relative" style="clip-path: polygon(0 0, calc(100% - 40px) 0, 100% 40px, 100% 100%, 0 100%);">
+        <div class="mb-6">
+          <div class="w-11 h-11 rounded-[7px] bg-[#eef5fd] text-[#00158a] flex items-center justify-center text-lg mb-4 border border-blue-200">
+            <i class="fa-solid fa-key"></i>
+          </div>
+          <h1 class="text-2xl font-bold text-slate-900 tracking-tight mb-1.5">
+            ${isAm ? "የአባል የይለፍ ቃል ዳግም ማስጀመር" : "Reset Member Password"}
+          </h1>
+          <p class="text-xs sm:text-sm text-slate-500">
+            ${isAm
+              ? "በኢትራአፌ የተመዘገበውን የኢሜይል አድራሻዎን ያስገቡ፤ የይለፍ ቃል መቀየሪያ መመሪያ እንልክልዎታለን።"
+              : "Enter your registered member account email address and we will send you a secure password reset link."}
+          </p>
+        </div>
+
+        <form id="member-forgot-form" novalidate class="space-y-4">
+          <div>
+            <label for="member-forgot-email" class="block text-xs font-semibold text-slate-700 mb-2">
+              ${isAm ? "የተመዘገበ የኢሜይል አድራሻ *" : "Registered Email Address *"}
+            </label>
+            <div class="relative">
+              <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400 text-sm">
+                <i class="fa-regular fa-envelope"></i>
+              </span>
+              <input
+                type="email"
+                id="member-forgot-email"
+                required
+                value="${safePrefill}"
+                placeholder="office@company.com"
+                class="w-full pl-10 pr-4 py-3 rounded-[7px] border border-slate-300 focus:border-[#00158a] focus:ring-1 focus:ring-[#00158a] outline-none text-xs sm:text-sm text-slate-900 bg-white placeholder-slate-400 transition"
+              />
+            </div>
+          </div>
+
+          <div id="member-forgot-feedback" class="hidden p-3.5 rounded-[7px] border text-xs leading-relaxed"></div>
+
+          <button
+            type="submit"
+            id="member-forgot-submit"
+            class="w-full py-3.5 bg-[#00158a] hover:bg-[#00106e] text-white font-bold rounded-[7px] text-xs sm:text-sm transition shadow-md flex items-center justify-center gap-2 cursor-pointer border-none"
+          >
+            <span>${isAm ? "የማስጀመሪያ መልእክት ላክ" : "Send Password Reset Link"}</span>
+          </button>
+
+          <div class="pt-3 border-t border-slate-200 flex items-center justify-between text-xs">
+            <button type="button" id="member-forgot-back-btn" class="font-bold text-[#00158a] hover:underline bg-transparent border-0 p-0 cursor-pointer flex items-center gap-1.5">
+              <i class="fa-solid fa-arrow-left text-[11px]"></i>
+              <span>${isAm ? "ወደ መግቢያ ተመለስ" : "Back to Sign in"}</span>
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  `;
+
+  container.querySelector("#member-forgot-back-btn")?.addEventListener("click", () => {
+    renderSignInStep(container, isAm);
+  });
+
+  const form = container.querySelector<HTMLFormElement>("#member-forgot-form");
+  const feedback = container.querySelector<HTMLElement>("#member-forgot-feedback");
+  const submitBtn = container.querySelector<HTMLButtonElement>("#member-forgot-submit");
+
+  form?.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    if (!form || !feedback || !submitBtn) return;
+
+    const ok = validateFormRules(
+      form,
+      [{ selector: "#member-forgot-email", label: "Registered Email", labelAm: "የተመዘገበ ኢሜይል", required: true, type: "email" }],
+      isAm
+    );
+    if (!ok) {
+      showFlashToast(isAm ? "እባክዎ ትክክለኛ የኢሜይል አድራሻ ያስገቡ።" : "Please enter a valid registered email address.", "error");
+      return;
+    }
+
+    const email = (container.querySelector<HTMLInputElement>("#member-forgot-email")?.value || "").trim();
+    const origHtml = submitBtn.innerHTML;
+    submitBtn.disabled = true;
+    submitBtn.innerHTML = `<i class="fa-solid fa-spinner animate-spin"></i> <span>${isAm ? "በመላክ ላይ..." : "Sending..."}</span>`;
+    feedback.classList.add("hidden");
+    feedback.textContent = "";
+
+    try {
+      const res = await fetch(`${MEMBER_API_BASE}/forgot-password`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email }),
+      });
+      const data = await safeParseJson(res);
+      if (!res.ok || !data.success) {
+        throw new Error(data.message || (isAm ? "የማስጀመሪያ መልእክት መላክ አልተቻለም።" : "Could not send password reset instructions."));
+      }
+
+      feedback.className = "p-3.5 rounded-[7px] border border-emerald-200 bg-emerald-50 text-emerald-900 text-xs space-y-2 leading-relaxed";
+      const msgNode = document.createElement("p");
+      msgNode.className = "font-semibold m-0";
+      msgNode.textContent = data.message || (isAm ? "የይለፍ ቃል መቀየሪያ መመሪያ ወደ ኢሜይልዎ ተልኳል።" : "Password reset instructions sent.");
+      feedback.appendChild(msgNode);
+
+      if (data.devResetUrl) {
+        try {
+          const parsedUrl = new URL(String(data.devResetUrl), window.location.origin);
+          const tok = parsedUrl.searchParams.get("reset_token") || "";
+          if (tok) {
+            const openBtn = document.createElement("button");
+            openBtn.type = "button";
+            openBtn.className = "mt-2 px-3 py-1.5 rounded-[5px] bg-[#00158a] text-white font-bold text-[11px] cursor-pointer border-0 inline-flex items-center gap-1.5";
+            openBtn.innerHTML = `<i class="fa-solid fa-arrow-right"></i><span>${isAm ? "የይለፍ ቃል መቀየሪያ ክፈት" : "Open Password Reset Form"}</span>`;
+            openBtn.addEventListener("click", () => {
+              window.history.pushState({}, "", `/signin?reset_token=${encodeURIComponent(tok)}`);
+              renderMemberResetPasswordStep(container, tok, isAm);
+            });
+            feedback.appendChild(openBtn);
+          }
+        } catch {
+          // ignore malformed URL
+        }
+      }
+      feedback.classList.remove("hidden");
+      showFlashToast(msgNode.textContent, "success");
+    } catch (err: any) {
+      const msg = err?.message || (isAm ? "የማስጀመሪያ መልእክት መላክ አልተቻለም።" : "Unable to process password reset request.");
+      feedback.className = "p-3.5 rounded-[7px] border border-rose-200 bg-rose-50 text-rose-800 text-xs font-semibold";
+      feedback.textContent = msg;
+      feedback.classList.remove("hidden");
+      showFlashToast(msg, "error");
+    } finally {
+      submitBtn.disabled = false;
+      submitBtn.innerHTML = origHtml;
+    }
+  });
+}
+
+function renderMemberResetPasswordStep(container: HTMLElement, resetToken: string, isAm: boolean) {
+  container.innerHTML = `
+    <div class="max-w-xl mx-auto">
+      <div class="bg-white rounded-[10px] shadow-xl p-8 sm:p-12 border border-slate-200/90 relative" style="clip-path: polygon(0 0, calc(100% - 40px) 0, 100% 40px, 100% 100%, 0 100%);">
+        <div class="mb-6">
+          <div class="w-11 h-11 rounded-[7px] bg-[#eef5fd] text-[#00158a] flex items-center justify-center text-lg mb-4 border border-blue-200">
+            <i class="fa-solid fa-shield-halved"></i>
+          </div>
+          <h1 class="text-2xl font-bold text-slate-900 tracking-tight mb-1.5">
+            ${isAm ? "አዲስ የይለፍ ቃል ያስገቡ" : "Set New Member Password"}
+          </h1>
+          <p class="text-xs sm:text-sm text-slate-500">
+            ${isAm
+              ? "ቢያንስ 10 ቁምፊዎችን፣ አቢይ/ንዑስ ፊደል፣ ቁጥር እና ልዩ ምልክት የያዘ ጠንካራ የይለፍ ቃል ይምረጡ።"
+              : "Choose a strong new password (10+ characters with upper/lowercase letters, a number, and a symbol)."}
+          </p>
+        </div>
+
+        <form id="member-reset-form" novalidate class="space-y-4">
+          <div>
+            <label for="member-reset-password" class="block text-xs font-semibold text-slate-700 mb-2">
+              ${isAm ? "አዲስ የይለፍ ቃል *" : "New Password *"}
+            </label>
+            <div class="relative">
+              <input
+                type="password"
+                id="member-reset-password"
+                required
+                placeholder="••••••••••"
+                class="w-full px-3.5 pr-10 py-3 rounded-[7px] border border-slate-300 focus:border-[#00158a] focus:ring-1 focus:ring-[#00158a] outline-none text-xs sm:text-sm text-slate-900 bg-white transition"
+              />
+              <button type="button" data-toggle-reset-pass="member-reset-password" class="absolute inset-y-0 right-0 pr-3.5 flex items-center text-slate-400 hover:text-slate-600 bg-transparent border-0 cursor-pointer" aria-label="Toggle password">
+                <i class="fa-regular fa-eye text-sm"></i>
+              </button>
+            </div>
+          </div>
+
+          <div>
+            <label for="member-reset-confirm" class="block text-xs font-semibold text-slate-700 mb-2">
+              ${isAm ? "አዲሱን የይለፍ ቃል ያረጋግጡ *" : "Confirm New Password *"}
+            </label>
+            <div class="relative">
+              <input
+                type="password"
+                id="member-reset-confirm"
+                required
+                placeholder="••••••••••"
+                class="w-full px-3.5 pr-10 py-3 rounded-[7px] border border-slate-300 focus:border-[#00158a] focus:ring-1 focus:ring-[#00158a] outline-none text-xs sm:text-sm text-slate-900 bg-white transition"
+              />
+              <button type="button" data-toggle-reset-pass="member-reset-confirm" class="absolute inset-y-0 right-0 pr-3.5 flex items-center text-slate-400 hover:text-slate-600 bg-transparent border-0 cursor-pointer" aria-label="Toggle confirm password">
+                <i class="fa-regular fa-eye text-sm"></i>
+              </button>
+            </div>
+          </div>
+
+          <div id="member-reset-feedback" class="hidden p-3.5 rounded-[7px] border text-xs leading-relaxed"></div>
+
+          <button
+            type="submit"
+            id="member-reset-submit"
+            class="w-full py-3.5 bg-[#00158a] hover:bg-[#00106e] text-white font-bold rounded-[7px] text-xs sm:text-sm transition shadow-md flex items-center justify-center gap-2 cursor-pointer border-none"
+          >
+            <span>${isAm ? "የይለፍ ቃል አዘምን" : "Update Password"}</span>
+          </button>
+
+          <div class="pt-3 border-t border-slate-200 flex items-center justify-between text-xs">
+            <button type="button" id="member-reset-back-btn" class="font-bold text-[#00158a] hover:underline bg-transparent border-0 p-0 cursor-pointer flex items-center gap-1.5">
+              <i class="fa-solid fa-arrow-left text-[11px]"></i>
+              <span>${isAm ? "ወደ መግቢያ ተመለስ" : "Back to Sign in"}</span>
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  `;
+
+  container.querySelectorAll<HTMLButtonElement>("[data-toggle-reset-pass]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const targetId = btn.getAttribute("data-toggle-reset-pass") || "";
+      const inp = container.querySelector<HTMLInputElement>(`#${targetId}`);
+      if (!inp) return;
+      const show = inp.type === "password";
+      inp.type = show ? "text" : "password";
+      btn.innerHTML = show ? '<i class="fa-regular fa-eye-slash text-sm"></i>' : '<i class="fa-regular fa-eye text-sm"></i>';
+    });
+  });
+
+  container.querySelector("#member-reset-back-btn")?.addEventListener("click", () => {
+    window.history.replaceState({}, "", "/signin");
+    renderSignInStep(container, isAm);
+  });
+
+  const form = container.querySelector<HTMLFormElement>("#member-reset-form");
+  const feedback = container.querySelector<HTMLElement>("#member-reset-feedback");
+  const submitBtn = container.querySelector<HTMLButtonElement>("#member-reset-submit");
+
+  form?.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    if (!form || !feedback || !submitBtn) return;
+
+    const passIn = container.querySelector<HTMLInputElement>("#member-reset-password");
+    const confirmIn = container.querySelector<HTMLInputElement>("#member-reset-confirm");
+    const ok = validateFormRules(
+      form,
+      [
+        {
+          selector: "#member-reset-password",
+          label: "New Password",
+          labelAm: "አዲስ የይለፍ ቃል",
+          required: true,
+          minLength: 10,
+          custom: (val) => {
+            if (!/[A-Z]/.test(val) || !/[a-z]/.test(val) || !/\d/.test(val) || !/[^A-Za-z0-9]/.test(val)) {
+              return isAm
+                ? "አቢይ/ንዑስ ፊደል፣ ቁጥር እና ልዩ ምልክት ያካትቱ።"
+                : "Include uppercase, lowercase, number, and symbol characters.";
+            }
+            return null;
+          },
+        },
+        {
+          selector: "#member-reset-confirm",
+          label: "Confirm Password",
+          labelAm: "የይለፍ ቃል ማረጋገጫ",
+          required: true,
+          custom: (val) =>
+            val !== (passIn?.value || "")
+              ? isAm
+                ? "የይለፍ ቃሎቹ አልተመሳሰሉም።"
+                : "Passwords do not match."
+              : null,
+        },
+      ],
+      isAm
+    );
+    if (!ok) {
+      showFlashToast(isAm ? "እባክዎ የይለፍ ቃል መስፈርቶችን ያረጋግጡ።" : "Please fix the password fields.", "error");
+      return;
+    }
+
+    const origHtml = submitBtn.innerHTML;
+    submitBtn.disabled = true;
+    submitBtn.innerHTML = `<i class="fa-solid fa-spinner animate-spin"></i> <span>${isAm ? "በማዘመን ላይ..." : "Updating..."}</span>`;
+    feedback.classList.add("hidden");
+
+    try {
+      const res = await fetch(`${MEMBER_API_BASE}/reset-password`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ token: resetToken, password: passIn?.value || "", confirmPassword: confirmIn?.value || "" }),
+      });
+      const data = await safeParseJson(res);
+      if (!res.ok || !data.success) {
+        throw new Error(data.message || (isAm ? "የይለፍ ቃሉን ማዘመን አልተቻለም።" : "Unable to update password."));
+      }
+
+      clearMemberSession();
+      const successMsg = data.message || (isAm ? "የይለፍ ቃልዎ በተሳካ ሁኔታ ተዘምኗል። አሁን መግባት ይችላሉ።" : "Password updated successfully. Redirecting to Sign in...");
+      feedback.className = "p-3.5 rounded-[7px] border border-emerald-200 bg-emerald-50 text-emerald-900 text-xs font-semibold";
+      feedback.textContent = successMsg;
+      feedback.classList.remove("hidden");
+      showFlashToast(successMsg, "success");
+
+      window.history.replaceState({}, "", "/signin");
+      window.setTimeout(() => renderSignInStep(container, isAm), 2000);
+    } catch (err: any) {
+      const msg = err?.message || (isAm ? "የይለፍ ቃሉን ማዘመን አልተቻለም።" : "Unable to reset password.");
+      feedback.className = "p-3.5 rounded-[7px] border border-rose-200 bg-rose-50 text-rose-800 text-xs font-semibold";
+      feedback.textContent = msg;
+      feedback.classList.remove("hidden");
+      showFlashToast(msg, "error");
+      submitBtn.disabled = false;
+      submitBtn.innerHTML = origHtml;
+    }
   });
 }

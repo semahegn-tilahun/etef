@@ -5,7 +5,7 @@ const openModalStack: HTMLElement[] = [];
 function syncModalLocks(): void {
   if (typeof document === "undefined") return;
   const topModal = openModalStack.length ? openModalStack[openModalStack.length - 1] : null;
-  const backToTop = document.getElementById("globalBackToTop");
+  const backToTop = document.getElementById("scroll-to-top") || document.getElementById("globalBackToTop");
 
   if (topModal) {
     document.documentElement.classList.add("modal-open");
@@ -53,8 +53,13 @@ function syncModalLocks(): void {
       }
     });
     if (backToTop) {
-      backToTop.style.pointerEvents = "";
-      if (window.scrollY > 400) backToTop.style.visibility = "visible";
+      const shouldShow = (window.scrollY || window.pageYOffset || 0) > 80;
+      backToTop.style.pointerEvents = shouldShow ? "" : "none";
+      backToTop.style.visibility = shouldShow ? "visible" : "hidden";
+      backToTop.classList.toggle("hidden", !shouldShow);
+      backToTop.classList.toggle("flex", shouldShow);
+      backToTop.classList.toggle("opacity-0", !shouldShow);
+      backToTop.classList.toggle("pointer-events-none", !shouldShow);
     }
     try {
       const isAdmin = document.documentElement.classList.contains("etef-admin-route");

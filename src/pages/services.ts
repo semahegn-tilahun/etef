@@ -703,29 +703,29 @@ export function renderServicesMain(lang: Lang): string {
                 </p>
               </div>
 
-              <!-- 6 Core Service Cards in 2x3 Grid with soft blue container -->
-              <div class="bg-[#f0f6ff]/70 border border-blue-100 rounded-3xl p-5 sm:p-7 shadow-xs">
-                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6">
+              <!-- 6 Core Service Cards (2-col compact on mobile, 3-col on lg desktop) -->
+              <div class="bg-[#f0f6ff]/70 border border-blue-100 rounded-3xl p-2.5 sm:p-7 shadow-xs">
+                <div class="grid grid-cols-2 lg:grid-cols-3 gap-2.5 sm:gap-6">
                   ${CORE_SERVICES.map(
                     (service) => `
                     <!-- Service Card (Navigates to /services/${service.id} - NO MODAL) -->
-                    <a href="/services/${service.id}" class="bg-white rounded-2xl overflow-hidden border border-slate-200/80 shadow-xs flex flex-col group hover:-translate-y-1 hover:shadow-md transition duration-200 no-underline">
-                      <div class="h-36 sm:h-40 overflow-hidden bg-slate-100 relative">
+                    <a href="/services/${service.id}" class="bg-white rounded-2xl overflow-hidden border border-slate-200/80 shadow-xs flex flex-col group hover:-translate-y-1 hover:shadow-md transition duration-200 no-underline min-w-0">
+                      <div class="h-24 sm:h-40 overflow-hidden bg-slate-100 relative">
                         <img src="${service.image}" alt="${service.title[lang]}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />
-                        <div class="absolute top-3 right-3 bg-white/90 backdrop-blur-xs rounded-full px-2.5 py-1 text-[10px] font-bold text-[#00158a] shadow-xs">
-                          <i class="fa-solid ${service.icon} mr-1"></i> ${service.badge[lang]}
+                        <div class="absolute top-1.5 right-1.5 sm:top-3 sm:right-3 bg-white/90 backdrop-blur-xs rounded-full px-1.5 sm:px-2.5 py-0.5 sm:py-1 text-[8px] sm:text-[10px] font-bold text-[#00158a] shadow-xs">
+                          <i class="fa-solid ${service.icon} mr-0.5 sm:mr-1"></i> ${service.badge[lang]}
                         </div>
                       </div>
-                      <div class="p-5 flex-1 flex flex-col justify-between">
+                      <div class="p-2.5 sm:p-5 flex-1 flex flex-col justify-between">
                         <div>
-                          <h3 class="text-base font-bold text-[#00158a] mb-1 group-hover:text-[#091f8e] transition">
+                          <h3 class="text-[11px] sm:text-base font-bold text-[#00158a] mb-1 leading-snug group-hover:text-[#091f8e] transition">
                             ${service.title[lang]}
                           </h3>
-                          <p class="text-xs text-slate-500 font-medium leading-relaxed mb-3">
+                          <p class="text-[9.5px] sm:text-xs text-slate-500 font-medium leading-snug sm:leading-relaxed mb-2 sm:mb-3 line-clamp-2 sm:line-clamp-none">
                             ${service.subtitle[lang]}
                           </p>
                         </div>
-                        <div class="pt-2 border-t border-slate-100 flex items-center justify-between text-xs font-bold text-[#00158a]">
+                        <div class="pt-1.5 sm:pt-2 border-t border-slate-100 flex items-center justify-between text-[10px] sm:text-xs font-bold text-[#00158a]">
                           <span>${isAm ? "ዝርዝር ይመልከቱ" : "Learn More"}</span>
                           <i class="fa-solid fa-arrow-right group-hover:translate-x-1 transition-transform"></i>
                         </div>
@@ -737,7 +737,7 @@ export function renderServicesMain(lang: Lang): string {
               </div>
             </section>
 
-            <!-- SECTION 2: COMPREHENSIVE TRANSPORT SUB - SECTOR COVERAGE (Figma exact 5 cards: Screenshot 1) -->
+            <!-- SECTION 2: COMPREHENSIVE TRANSPORT SUB - SECTOR COVERAGE (Figma exact 5 cards) -->
             <section class="space-y-6">
               <div>
                 <div class="inline-flex items-center gap-2 mb-1">
@@ -756,28 +756,28 @@ export function renderServicesMain(lang: Lang): string {
                 </p>
               </div>
 
-              <!-- 5 Detailed Horizontal Sub-Sector Cards (Figma exact: Screenshot 1) -->
-              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+              <!-- 5 Detailed Sub-Sector Cards (2-col compact on mobile, 5-col on lg desktop) -->
+              <div class="grid grid-cols-2 lg:grid-cols-5 gap-2.5 sm:gap-4">
                 ${SUB_SECTORS.map(
                   (sector) => `
-                  <div class="bg-white rounded-2xl overflow-hidden border border-slate-200/80 shadow-xs flex flex-col hover:shadow-md transition">
-                    <img src="${sector.image}" alt="${sector.title[lang]}" class="h-32 w-full object-cover" />
-                    <div class="p-4 flex-1 flex flex-col justify-between space-y-3">
+                  <div class="bg-white rounded-2xl overflow-hidden border border-slate-200/80 shadow-xs flex flex-col hover:shadow-md transition min-w-0">
+                    <img src="${sector.image}" alt="${sector.title[lang]}" class="h-20 sm:h-32 w-full object-cover" />
+                    <div class="p-2.5 sm:p-4 flex-1 flex flex-col justify-between space-y-2 sm:space-y-3">
                       <div>
-                        <h3 class="text-xs font-bold text-slate-900 mb-1 leading-snug">
+                        <h3 class="text-[11px] sm:text-xs font-bold text-slate-900 mb-1 leading-snug">
                           ${sector.title[lang]}
                         </h3>
-                        <p class="text-[11px] text-slate-500 leading-relaxed font-normal">
+                        <p class="text-[9.5px] sm:text-[11px] text-slate-500 leading-snug sm:leading-relaxed font-normal line-clamp-3 sm:line-clamp-none">
                           ${sector.description[lang]}
                         </p>
                       </div>
-                      <ul class="text-[10.5px] text-slate-700 space-y-1.5 border-t border-slate-100 pt-2.5">
-                        <li class="flex items-start gap-1.5">
-                          <span class="text-[#00158a] font-bold text-[10px] mt-0.5">✓</span>
+                      <ul class="text-[9px] sm:text-[10.5px] text-slate-700 space-y-1 sm:space-y-1.5 border-t border-slate-100 pt-1.5 sm:pt-2.5">
+                        <li class="flex items-start gap-1 sm:gap-1.5">
+                          <span class="text-[#00158a] font-bold text-[9px] sm:text-[10px] mt-0.5">✓</span>
                           <span>${sector.bullet1[lang]}</span>
                         </li>
-                        <li class="flex items-start gap-1.5">
-                          <span class="text-[#00158a] font-bold text-[10px] mt-0.5">✓</span>
+                        <li class="flex items-start gap-1 sm:gap-1.5">
+                          <span class="text-[#00158a] font-bold text-[9px] sm:text-[10px] mt-0.5">✓</span>
                           <span>${sector.bullet2[lang]}</span>
                         </li>
                       </ul>
