@@ -115,14 +115,14 @@ const vacancyEng = `
 
                         <!-- Job Card 2 -->
                         <div data-category="logistics" data-employer="member" class="job-listing-card bg-white rounded-lg border border-slate-200 p-6 hover:border-blue-400 hover:shadow-md transition-all group flex flex-col sm:flex-row sm:items-center justify-between gap-6 cursor-pointer relative overflow-hidden">
-                            <div class="absolute left-0 top-0 bottom-0 w-1 bg-blue-600 opacity-0 group-hover:opacity-100 transition-opacity"></div>
+                            <div class="absolute left-0 top-0 bottom-0 w-1 bg-[#00158a] opacity-0 group-hover:opacity-100 transition-opacity"></div>
                             
                             <div class="flex-grow">
                                 <div class="flex items-center gap-3 mb-2">
-                                    <span class="bg-blue-50 text-blue-700 border border-blue-100 text-xs font-bold px-2.5 py-1 rounded-md">Member Organization</span>
+                                    <span class="bg-blue-50 text-[#00158a] border border-blue-200 text-xs font-bold px-2.5 py-1 rounded-md">Member Organization</span>
                                     <span class="text-slate-400 text-sm flex items-center gap-1"><i class="fa-regular fa-clock"></i> Full-time</span>
                                 </div>
-                                <h3 class="text-xl font-bold text-slate-900 mb-1 group-hover:text-blue-600 transition-colors">Heavy Fleet Safety & Operations Supervisor</h3>
+                                <h3 class="text-xl font-bold text-slate-900 mb-1 group-hover:text-[#00158a] transition-colors">Heavy Fleet Safety & Operations Supervisor</h3>
                                 <p class="text-sm font-medium text-slate-700 mb-2">Ethio-Djibouti Freight Haulage Association</p>
                                 <div class="flex flex-wrap gap-4 text-sm text-slate-500">
                                     <span class="flex items-center gap-1.5"><i class="fa-solid fa-location-dot"></i> Modjo Dry Port Terminal</span>
@@ -131,7 +131,7 @@ const vacancyEng = `
                                 </div>
                             </div>
                             <div class="flex-shrink-0">
-                                <button type="button" data-job-id="fleet-supervisor" class="job-modal-trigger inline-flex justify-center items-center px-5 py-2.5 bg-white border border-slate-300 text-slate-700 rounded-lg font-medium hover:bg-blue-50 hover:border-blue-200 hover:text-blue-700 transition-colors cursor-pointer">
+                                <button type="button" data-job-id="fleet-supervisor" class="job-modal-trigger inline-flex justify-center items-center px-5 py-2.5 bg-white border border-slate-300 text-slate-700 rounded-lg font-medium hover:bg-blue-50 hover:border-blue-200 hover:text-[#00158a] transition-colors cursor-pointer">
                                     View Details
                                 </button>
                             </div>
@@ -199,16 +199,16 @@ const vacancyEng = `
                 <!-- Right Column: Info Sidebar -->
                 <div class="lg:w-1/3 xl:w-1/4">
                     <!-- General Application Card -->
-                    <div class="rounded-2xl p-6 text-white mb-8 shadow-md relative overflow-hidden bg-[#0b63c5] cn-dot-pattern border border-white/20">
+                    <div class="rounded-2xl p-6 text-white mb-8 shadow-md relative overflow-hidden bg-[#00158a] cn-dot-pattern border border-white/20">
                           <div class="relative z-10">
-                              <div class="text-[#0b63c5] bg-white w-12 h-12 rounded-xl flex items-center justify-center mb-4 text-xl shadow-xs">
+                              <div class="text-[#00158a] bg-white w-12 h-12 rounded-xl flex items-center justify-center mb-4 text-xl shadow-xs">
                                 <i class="fa-solid fa-file-arrow-up"></i>
                               </div>
                               <h3 class="text-xl font-bold mb-2 text-white">Don't see a fit?</h3>
                               <p class="text-blue-100 text-xs sm:text-sm mb-6 leading-relaxed font-normal">
                                   We are always looking for transport professionals. Submit your CV to our talent database, and we'll contact you when a matching role opens.
                               </p>
-                              <button type="button" data-talent-modal class="talent-modal-trigger cn-pill-btn bg-white hover:bg-blue-50 text-[#0b63c5] font-bold block w-full text-center py-3 rounded-full transition-colors cursor-pointer border-none shadow-sm">
+                              <button type="button" data-talent-modal class="talent-modal-trigger cn-pill-btn bg-white hover:bg-blue-50 text-[#00158a] font-bold block w-full text-center py-3 rounded-full transition-colors cursor-pointer border-none shadow-sm">
                                   <span>Submit General CV</span>
                               </button>
                           </div>
@@ -385,14 +385,14 @@ const vacancyAm = `
 
                         <!-- Job Card 2 -->
                         <div data-category="logistics" data-employer="member" class="job-listing-card bg-white rounded-lg border border-slate-200 p-6 hover:border-blue-400 hover:shadow-md transition-all group flex flex-col sm:flex-row sm:items-center justify-between gap-6 cursor-pointer relative overflow-hidden">
-                            <div class="absolute left-0 top-0 bottom-0 w-1 bg-blue-600 opacity-0 group-hover:opacity-100 transition-opacity"></div>
+                            <div class="absolute left-0 top-0 bottom-0 w-1 bg-[#00158a] opacity-0 group-hover:opacity-100 transition-opacity"></div>
                             
                             <div class="flex-grow">
                                 <div class="flex items-center gap-3 mb-2">
-                                    <span class="bg-blue-50 text-blue-700 border border-blue-100 text-xs font-bold px-2.5 py-1 rounded-md">አባል ድርጅት</span>
+                                    <span class="bg-blue-50 text-[#00158a] border border-blue-200 text-xs font-bold px-2.5 py-1 rounded-md">አባል ድርጅት</span>
                                     <span class="text-slate-400 text-sm flex items-center gap-1"><i class="fa-regular fa-clock"></i> ቋሚ የሙሉ ጊዜ</span>
                                 </div>
-                                <h3 class="text-xl font-bold text-slate-900 mb-1 group-hover:text-blue-600 transition-colors">የከባድ ተሽከርካሪ ደህንነትና ስምሪት ሱፐርቫይዘር</h3>
+                                <h3 class="text-xl font-bold text-slate-900 mb-1 group-hover:text-[#00158a] transition-colors">የከባድ ተሽከርካሪ ደህንነትና ስምሪት ሱፐርቫይዘር</h3>
                                 <p class="text-sm font-medium text-slate-700 mb-2">የኢትዮ-ጅቡቲ የደረቅ ጭነት አሠሪዎች ማኅበር</p>
                                 <div class="flex flex-wrap gap-4 text-sm text-slate-500">
                                     <span class="flex items-center gap-1.5"><i class="fa-solid fa-location-dot"></i> የሞጆ ደረቅ ወደብ ተርሚናል</span>
@@ -401,7 +401,7 @@ const vacancyAm = `
                                 </div>
                             </div>
                             <div class="flex-shrink-0">
-                                <button type="button" data-job-id="fleet-supervisor" class="job-modal-trigger inline-flex justify-center items-center px-5 py-2.5 bg-white border border-slate-300 text-slate-700 rounded-lg font-medium hover:bg-blue-50 hover:border-blue-200 hover:text-blue-700 transition-colors cursor-pointer">
+                                <button type="button" data-job-id="fleet-supervisor" class="job-modal-trigger inline-flex justify-center items-center px-5 py-2.5 bg-white border border-slate-300 text-slate-700 rounded-lg font-medium hover:bg-blue-50 hover:border-blue-200 hover:text-[#00158a] transition-colors cursor-pointer">
                                     ዝርዝሩን ይመልከቱ
                                 </button>
                             </div>
@@ -469,16 +469,16 @@ const vacancyAm = `
                 <!-- Right Column: Info Sidebar -->
                 <div class="lg:w-1/3 xl:w-1/4">
                     <!-- General Application Card -->
-                    <div class="rounded-2xl p-6 text-white mb-8 shadow-md relative overflow-hidden bg-[#0b63c5] cn-dot-pattern border border-white/20">
+                    <div class="rounded-2xl p-6 text-white mb-8 shadow-md relative overflow-hidden bg-[#00158a] cn-dot-pattern border border-white/20">
                           <div class="relative z-10">
-                              <div class="text-[#0b63c5] bg-white w-12 h-12 rounded-xl flex items-center justify-center mb-4 text-xl shadow-xs">
+                              <div class="text-[#00158a] bg-white w-12 h-12 rounded-xl flex items-center justify-center mb-4 text-xl shadow-xs">
                                 <i class="fa-solid fa-file-arrow-up"></i>
                               </div>
                               <h3 class="text-xl font-bold mb-2 text-white">ተስማሚ የሥራ መደብ አላገኙም?</h3>
                               <p class="text-blue-100 text-xs sm:text-sm mb-6 leading-relaxed font-normal">
                                   የትራንስፖርትና ሎጂስቲክስ ባለሙያዎችን ሁልጊዜ እንፈልጋለን። የሙያ መገለጫዎን ወደ ዳታቤዛችን ያስገቡ፤ ተስማሚ ክፍት ቦታ ሲኖር እናገኝዎታለን።
                               </p>
-                              <button type="button" data-talent-modal class="talent-modal-trigger cn-pill-btn bg-white hover:bg-blue-50 text-[#0b63c5] font-bold block w-full text-center py-3 rounded-full transition-colors cursor-pointer border-none shadow-sm">
+                              <button type="button" data-talent-modal class="talent-modal-trigger cn-pill-btn bg-white hover:bg-blue-50 text-[#00158a] font-bold block w-full text-center py-3 rounded-full transition-colors cursor-pointer border-none shadow-sm">
                                   <span>የሙያ መገለጫዎን ያስመዝግቡ</span>
                               </button>
                           </div>

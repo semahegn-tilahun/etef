@@ -24,13 +24,13 @@
 
 /* Commercial Nominees Signature Dot Pattern (as seen on https://commercialnominees.com/service/) */
 .cn-dot-pattern {
-  background-color: #0b63c5;
+  background-color: #00158a;
   background-image: radial-gradient(rgba(255, 255, 255, 0.18) 1.5px, transparent 1.5px);
   background-size: 24px 24px;
 }
 
 .cn-dot-pattern-dense {
-  background-color: #0b63c5;
+  background-color: #00158a;
   background-image: radial-gradient(rgba(255, 255, 255, 0.22) 2px, transparent 2px), radial-gradient(rgba(255, 255, 255, 0.12) 2.5px, transparent 2.5px);
   background-size: 28px 28px, 56px 56px;
   background-position: 0 0, 14px 14px;
@@ -38,7 +38,7 @@
 
 /* Commercial Nominees Signature Pill CTA Button */
 .cn-pill-btn {
-  background-color: #0b63c5;
+  background-color: #00158a;
   color: #ffffff;
   border-radius: 9999px;
   padding: 0.625rem 1.625rem;
@@ -47,19 +47,19 @@
   align-items: center;
   gap: 0.5rem;
   transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
-  box-shadow: 0 4px 12px rgba(11, 99, 197, 0.2);
+  box-shadow: 0 4px 12px rgba(0, 21, 138, 0.2);
 }
 .cn-pill-btn:hover {
-  background-color: #0952a5;
+  background-color: #00106e;
   transform: translateY(-1px);
-  box-shadow: 0 8px 20px rgba(11, 99, 197, 0.3);
+  box-shadow: 0 8px 20px rgba(0, 21, 138, 0.3);
 }
 
 /* Commercial Nominees Floating Capsule on Hero */
 .cn-floating-capsule {
   border-radius: 28px;
-  background: linear-gradient(135deg, #0b63c5 0%, #0d6ecc 50%, #0952a5 100%);
-  box-shadow: 0 20px 40px -10px rgba(11, 99, 197, 0.45);
+  background: linear-gradient(135deg, #00158a 0%, #0d6ecc 50%, #00106e 100%);
+  box-shadow: 0 20px 40px -10px rgba(0, 21, 138, 0.45);
 }
 
 /* Floating Contact Us Badge (Commercial Nominees Signature) */
@@ -77,18 +77,18 @@
   width: 3.25rem;
   height: 3.25rem;
   border-radius: 9999px;
-  background: #0b63c5;
+  background: #00158a;
   color: #ffffff;
   display: flex;
   align-items: center;
   justify-content: center;
   font-size: 1.25rem;
-  box-shadow: 0 10px 25px rgba(11, 99, 197, 0.4);
+  box-shadow: 0 10px 25px rgba(0, 21, 138, 0.4);
   transition: transform 0.25s ease, background-color 0.2s ease;
 }
 #cn-floating-contact:hover .cn-chat-bubble {
   transform: scale(1.08);
-  background: #0952a5;
+  background: #00106e;
 }
 #cn-floating-contact .cn-contact-pill {
   background: #ffffff;
@@ -103,12 +103,12 @@
   white-space: nowrap;
 }
 #cn-floating-contact:hover .cn-contact-pill {
-  border-color: #0b63c5;
-  color: #0b63c5;
+  border-color: #00158a;
+  color: #00158a;
 }
 
 html {
-  scroll-behavior: smooth !important;
+  scroll-behavior: smooth;
   overflow-x: clip;
   max-width: 100%;
 }
@@ -941,7 +941,7 @@ html.etef-admin-route .admin-workspace-enter {
     min-width: 0;
   }
   #etef-admin-console table tbody tr:hover {
-    border-color: #0b63c5 !important;
+    border-color: #00158a !important;
   }
   #etef-admin-console table tbody td {
     display: block;

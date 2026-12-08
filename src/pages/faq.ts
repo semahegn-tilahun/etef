@@ -105,7 +105,7 @@ export function renderFaq(lang: Lang): string {
             <div id="all-faq" class="scroll-mt-24 space-y-2 pb-4 border-b border-slate-200/80">
               <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div>
-                  <span class="text-xs font-bold text-[#2563eb] uppercase tracking-wider block mb-1">
+                  <span class="text-xs font-bold text-[#00158a] uppercase tracking-wider block mb-1">
                     ${isAm ? "የኢትራአፌ የዕውቀት ማዕከል" : "Federation Knowledge Desk"}
                   </span>
                   <h2 class="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">
@@ -122,7 +122,7 @@ export function renderFaq(lang: Lang): string {
                     type="text" 
                     id="faq-search-input" 
                     placeholder="${isAm ? "ጥያቄዎችን ይፈልጉ..." : "Search questions..."}" 
-                    class="w-full pl-9 pr-4 py-2 border border-slate-200 rounded-xl focus:ring-2 focus:ring-[#2563eb] focus:border-[#2563eb] outline-none transition bg-white text-xs text-slate-800 shadow-2xs"
+                    class="w-full pl-9 pr-4 py-2 border border-slate-200 rounded-xl focus:ring-2 focus:ring-[#00158a] focus:border-[#00158a] outline-none transition bg-white text-xs text-slate-800 shadow-2xs"
                   />
                 </div>
               </div>
@@ -142,7 +142,7 @@ export function renderFaq(lang: Lang): string {
                   <span class="text-xs sm:text-sm font-bold text-slate-900 leading-snug">
                     ${isAm ? "የኢትዮጵያ ትራንስፖርት አሠሪዎች ፌዴሬሽን (ኢትራአፌ) ምንድን ነው? ሕጋዊ ስልጣኑስ?" : "What is ETEF and what is its statutory mandate?"}
                   </span>
-                  <div class="faq-icon w-7 h-7 rounded-full bg-blue-50 text-[#2563eb] flex items-center justify-center shrink-0 transition-transform duration-200">
+                  <div class="faq-icon w-7 h-7 rounded-full bg-[#eef5fd] text-[#00158a] flex items-center justify-center shrink-0 transition-transform duration-200">
                     <i class="fa-solid fa-chevron-up text-xs"></i>
                   </div>
                 </button>
@@ -269,9 +269,9 @@ export function renderFaq(lang: Lang): string {
             <div id="faq-pagination-controls" class="flex flex-wrap items-center justify-center gap-1.5 sm:gap-2 pt-6 pb-2" aria-label="FAQ Pagination"></div>
 
             <!-- INQUIRY SUBMISSION CARD -->
-            <div id="inquiry-form" class="bg-gradient-to-br from-blue-50 to-indigo-50/50 rounded-2xl border border-blue-200 p-6 sm:p-8 mt-8">
+            <div id="inquiry-form" class="bg-[#eef5fd] rounded-2xl border border-blue-200 p-6 sm:p-8 mt-8">
               <div class="max-w-xl">
-                <span class="text-[11px] font-bold text-[#2563eb] uppercase tracking-wider block mb-1">
+                <span class="text-[11px] font-bold text-[#00158a] uppercase tracking-wider block mb-1">
                   ${isAm ? "ተጨማሪ ማብራሪያ ይፈልጋሉ?" : "STILL HAVE QUESTIONS?"}
                 </span>
                 <h3 class="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight mb-2">
@@ -291,7 +291,7 @@ export function renderFaq(lang: Lang): string {
                         name="name"
                         required 
                         placeholder="${isAm ? "ሙሉ ስም" : "Your Name"}" 
-                        class="w-full px-4 py-2.5 rounded-xl border border-slate-200 bg-white text-xs text-slate-800 outline-none focus:ring-2 focus:ring-[#2563eb]"
+                        class="w-full px-4 py-2.5 rounded-xl border border-slate-200 bg-white text-xs text-slate-800 outline-none focus:ring-2 focus:ring-[#00158a]"
                       />
                     </div>
                     <div>
@@ -300,7 +300,7 @@ export function renderFaq(lang: Lang): string {
                         name="email"
                         required 
                         placeholder="${isAm ? "ኢሜይል አድራሻ" : "Email Address"}" 
-                        class="w-full px-4 py-2.5 rounded-xl border border-slate-200 bg-white text-xs text-slate-800 outline-none focus:ring-2 focus:ring-[#2563eb]"
+                        class="w-full px-4 py-2.5 rounded-xl border border-slate-200 bg-white text-xs text-slate-800 outline-none focus:ring-2 focus:ring-[#00158a]"
                       />
                     </div>
                   </div>
@@ -310,10 +310,10 @@ export function renderFaq(lang: Lang): string {
                       rows="3" 
                       required 
                       placeholder="${isAm ? "ጥያቄዎን እዚህ ይፃፉ..." : "Enter your question in detail..."}" 
-                      class="w-full px-4 py-2.5 rounded-xl border border-slate-200 bg-white text-xs text-slate-800 outline-none focus:ring-2 focus:ring-[#2563eb]"
+                      class="w-full px-4 py-2.5 rounded-xl border border-slate-200 bg-white text-xs text-slate-800 outline-none focus:ring-2 focus:ring-[#00158a]"
                     ></textarea>
                   </div>
-                  <button type="submit" class="px-6 py-2.5 bg-[#2563eb] hover:bg-[#1d4ed8] text-white text-xs font-bold rounded-xl transition shadow-xs cursor-pointer border-none flex items-center gap-2">
+                  <button type="submit" class="px-6 py-2.5 bg-[#00158a] hover:bg-[#00106e] text-white text-xs font-bold rounded-xl transition shadow-xs cursor-pointer border-none flex items-center gap-2">
                     <i class="fa-solid fa-paper-plane text-xs"></i>
                     <span>${isAm ? "ጥያቄውን ላክ" : "Submit Question"}</span>
                   </button>

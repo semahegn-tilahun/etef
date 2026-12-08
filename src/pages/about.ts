@@ -339,17 +339,17 @@ export function renderAbout(lang: Lang): string {
                 <h3 class="text-base sm:text-xl font-bold text-white tracking-wide">
                   ${isAm ? "ማጣቀሻ ሰነዶችና ሕጎች" : "Reference Documents"}
                 </h3>
-                <div class="grid grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-3 text-[10px] sm:text-sm font-bold text-slate-900">
-                  <div class="bg-[#8494a8] hover:bg-white text-slate-900 py-2 px-2 sm:py-3.5 sm:px-3 shadow-sm text-center font-bold transition flex items-center justify-center min-h-[38px] sm:min-h-[50px] leading-tight cursor-pointer" style="clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 0 100%);">
+                <div class="grid grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-3 text-[10px] sm:text-sm font-bold text-[#00158a]">
+                  <div class="bg-[#eef5fd] hover:bg-white text-[#00158a] border border-blue-200/80 py-2 px-2 sm:py-3.5 sm:px-3 shadow-sm text-center font-bold transition flex items-center justify-center min-h-[38px] sm:min-h-[50px] leading-tight cursor-pointer" style="clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 0 100%);">
                     ${isAm ? "የኢ.ፌ.ዲ.ሪ. ሕገ መንግሥት አንቀጽ 31" : "FDRE Constitution Article 31"}
                   </div>
-                  <div class="bg-[#8494a8] hover:bg-white text-slate-900 py-2 px-2 sm:py-3.5 sm:px-3 shadow-sm text-center font-bold transition flex items-center justify-center min-h-[38px] sm:min-h-[50px] leading-tight cursor-pointer" style="clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 0 100%);">
+                  <div class="bg-[#eef5fd] hover:bg-white text-[#00158a] border border-blue-200/80 py-2 px-2 sm:py-3.5 sm:px-3 shadow-sm text-center font-bold transition flex items-center justify-center min-h-[38px] sm:min-h-[50px] leading-tight cursor-pointer" style="clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 0 100%);">
                     ${isAm ? "የአሠሪና ሠራተኛ አዋጅ ቁጥር 1156/2012" : "Labor Proclamation No. 1156/2012"}
                   </div>
-                  <div class="bg-[#8494a8] hover:bg-white text-slate-900 py-2 px-2 sm:py-3.5 sm:px-3 shadow-sm text-center font-bold transition flex items-center justify-center min-h-[38px] sm:min-h-[50px] leading-tight cursor-pointer" style="clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 0 100%);">
+                  <div class="bg-[#eef5fd] hover:bg-white text-[#00158a] border border-blue-200/80 py-2 px-2 sm:py-3.5 sm:px-3 shadow-sm text-center font-bold transition flex items-center justify-center min-h-[38px] sm:min-h-[50px] leading-tight cursor-pointer" style="clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 0 100%);">
                     ${isAm ? "የሕገ መንግሥቱ አንቀጽ 9 ንዑስ አንቀጽ 9.4" : "Constitution Article 9, Sub-Art. 9.4"}
                   </div>
-                  <div class="bg-[#8494a8] hover:bg-white text-slate-900 py-2 px-2 sm:py-3.5 sm:px-3 shadow-sm text-center font-bold transition flex items-center justify-center min-h-[38px] sm:min-h-[50px] leading-tight cursor-pointer" style="clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 0 100%);">
+                  <div class="bg-[#eef5fd] hover:bg-white text-[#00158a] border border-blue-200/80 py-2 px-2 sm:py-3.5 sm:px-3 shadow-sm text-center font-bold transition flex items-center justify-center min-h-[38px] sm:min-h-[50px] leading-tight cursor-pointer" style="clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 0 100%);">
                     ${isAm ? "ሕጋዊ ዕውቅና ግንቦት 04 ቀን 2010 ዓ.ም." : "Official Legal Recognition May 12, 2018"}
                   </div>
                 </div>
@@ -376,13 +376,13 @@ export function renderAbout(lang: Lang): string {
                         </p>
                       </div>
                       <div class="flex flex-wrap gap-1 sm:gap-2 pt-1.5 sm:pt-2 border-t border-slate-100">
-                        <span class="px-1.5 sm:px-2.5 py-0.5 sm:py-1 rounded bg-blue-50 text-blue-700 font-semibold text-[8.5px] sm:text-[11px]">
+                        <span class="px-1.5 sm:px-2.5 py-0.5 sm:py-1 rounded bg-[#eef5fd] text-[#00158a] font-semibold text-[8.5px] sm:text-[11px]">
                           ${isAm ? "የጋራ ድርድር (CBA)" : "Collective Bargaining"}
                         </span>
-                        <span class="px-1.5 sm:px-2.5 py-0.5 sm:py-1 rounded bg-blue-50 text-blue-700 font-semibold text-[8.5px] sm:text-[11px]">
+                        <span class="px-1.5 sm:px-2.5 py-0.5 sm:py-1 rounded bg-[#eef5fd] text-[#00158a] font-semibold text-[8.5px] sm:text-[11px]">
                           ${isAm ? "የኢንዱስትሪ ሰላም" : "Industrial Peace"}
                         </span>
-                        <span class="px-1.5 sm:px-2.5 py-0.5 sm:py-1 rounded bg-blue-50 text-blue-700 font-semibold text-[8.5px] sm:text-[11px]">
+                        <span class="px-1.5 sm:px-2.5 py-0.5 sm:py-1 rounded bg-[#eef5fd] text-[#00158a] font-semibold text-[8.5px] sm:text-[11px]">
                           ${isAm ? "የሥራ ውዝግብ አፈታት" : "Dispute Resolution"}
                         </span>
                       </div>

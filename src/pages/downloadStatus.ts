@@ -72,7 +72,7 @@ export function renderDownloadStatus(lang: Lang): string {
         <div class="bg-white rounded-2xl shadow-lg border border-slate-200/90 overflow-hidden">
           
           <!-- Top Accent Banner -->
-          <div class="bg-gradient-to-r from-[#00158a] to-[#2563eb] p-6 text-white flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+          <div class="bg-[#00158a] p-6 text-white flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
             <div class="flex items-center gap-3.5">
               <div class="w-12 h-12 rounded-xl bg-white/10 backdrop-blur-md border border-white/20 flex items-center justify-center text-2xl text-white shrink-0">
                 <i class="fa-solid fa-cloud-arrow-down" id="dl-header-icon"></i>
@@ -110,7 +110,7 @@ export function renderDownloadStatus(lang: Lang): string {
                     Labor Proclamation No. 1156/2019
                   </h3>
                   <p class="text-xs text-slate-500 mt-1 flex flex-wrap items-center gap-x-3 gap-y-1">
-                    <span id="dl-detail-category"><i class="fa-solid fa-folder text-blue-500 mr-1"></i> Statutory Framework</span>
+                    <span id="dl-detail-category"><i class="fa-solid fa-folder text-[#00158a] mr-1"></i> Statutory Framework</span>
                     <span id="dl-detail-size"><i class="fa-solid fa-hard-drive text-slate-400 mr-1"></i> 3.2 MB</span>
                     <span><i class="fa-solid fa-shield-halved text-emerald-600 mr-1"></i> ETEF Official Seal</span>
                   </p>
@@ -129,7 +129,7 @@ export function renderDownloadStatus(lang: Lang): string {
             <div class="space-y-3">
               <div class="flex items-center justify-between text-xs font-semibold">
                 <span class="text-slate-700 flex items-center gap-2" id="dl-status-text">
-                  <i class="fa-solid fa-spinner fa-spin text-blue-600" id="dl-spinner-icon"></i>
+                  <i class="fa-solid fa-spinner fa-spin text-[#00158a]" id="dl-spinner-icon"></i>
                   <span id="dl-status-message">${isAm ? "ሰነዱን በማዘጋጀት ላይ..." : "Preparing secure file stream..."}</span>
                 </span>
                 <span class="text-[#00158a] font-bold text-sm" id="dl-progress-percentage">0%</span>
@@ -137,17 +137,17 @@ export function renderDownloadStatus(lang: Lang): string {
 
               <!-- Bar Track -->
               <div class="w-full h-3.5 bg-slate-100 rounded-full overflow-hidden p-0.5 border border-slate-200">
-                <div id="dl-progress-bar" class="h-full bg-gradient-to-r from-blue-600 via-indigo-600 to-emerald-500 rounded-full transition-all duration-300 ease-out" style="width: 0%;"></div>
+                <div id="dl-progress-bar" class="h-full bg-[#00158a] rounded-full transition-all duration-300 ease-out" style="width: 0%;"></div>
               </div>
 
               <!-- Micro Stepper Status -->
               <div class="grid grid-cols-3 gap-2 pt-2 text-[11px] text-slate-500 font-medium">
                 <div class="flex items-center gap-1.5" id="dl-step-1">
-                  <i class="fa-solid fa-circle-check text-emerald-600"></i>
+                  <i class="fa-solid fa-circle-check text-[#00158a]"></i>
                   <span>${isAm ? "1. ፍቃድ ማረጋገጥ" : "1. Authenticate"}</span>
                 </div>
                 <div class="flex items-center justify-center gap-1.5" id="dl-step-2">
-                  <i class="fa-solid fa-circle-notch fa-spin text-blue-600" id="dl-step-2-icon"></i>
+                  <i class="fa-solid fa-circle-notch fa-spin text-[#00158a]" id="dl-step-2-icon"></i>
                   <span>${isAm ? "2. ሰነድ ማዘጋጀት" : "2. Package File"}</span>
                 </div>
                 <div class="flex items-center justify-end gap-1.5" id="dl-step-3">

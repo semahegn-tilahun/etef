@@ -222,7 +222,7 @@ export async function renderHomeCms(root: HTMLElement) {
             </h2>
           </div>
           <div class="lg:col-span-6">
-            <span class="text-xs font-bold text-[#0b63c5] uppercase tracking-wider block mb-1">
+            <span class="text-xs font-bold text-[#00158a] uppercase tracking-wider block mb-1">
               ${isAm ? 'የፌዴሬሽኑ ዋና አገልግሎቶች' : 'Apex Federation Services'}
             </span>
             <p class="text-sm sm:text-base text-slate-600 leading-relaxed font-normal">
@@ -244,7 +244,7 @@ export async function renderHomeCms(root: HTMLElement) {
               (item, idx) => `
             <article class="rounded-2xl border border-slate-200 bg-white p-8 shadow-sm hover:shadow-xl transition-all duration-300 transform hover:-translate-y-1 relative group overflow-hidden flex flex-col justify-between">
               <div>
-                <div class="w-14 h-14 rounded-2xl bg-blue-50 text-[#0b63c5] flex items-center justify-center text-2xl mb-6 group-hover:bg-[#0b63c5] group-hover:text-white transition-all duration-300 shadow-2xs">
+                <div class="w-14 h-14 rounded-2xl bg-blue-50 text-[#00158a] flex items-center justify-center text-2xl mb-6 group-hover:bg-[#00158a] group-hover:text-white transition-all duration-300 shadow-2xs">
                   <i class="${
                     idx === 0
                       ? 'fa-solid fa-scale-balanced'
@@ -259,19 +259,19 @@ export async function renderHomeCms(root: HTMLElement) {
                       : 'fa-solid fa-earth-africa'
                   }"></i>
                 </div>
-                <h3 class="font-bold text-slate-900 text-lg mb-3 group-hover:text-[#0b63c5] transition-colors">${escapeHtml(
+                <h3 class="font-bold text-slate-900 text-lg mb-3 group-hover:text-[#00158a] transition-colors">${escapeHtml(
                   item.title
                 )}</h3>
                 <p class="text-xs sm:text-sm leading-relaxed text-slate-600 font-normal">${escapeHtml(item.description)}</p>
               </div>
               <div class="mt-6 pt-4 border-t border-slate-100 flex items-center justify-between">
-                <a href="/contact" class="text-xs font-bold text-[#0b63c5] hover:text-[#0952a5] inline-flex items-center gap-1.5 transition-colors">
+                <a href="/contact" class="text-xs font-bold text-[#00158a] hover:text-[#00106e] inline-flex items-center gap-1.5 transition-colors">
                   <span>Inquire Service</span>
                   <i class="fa-solid fa-arrow-right text-[10px] group-hover:translate-x-1 transition-transform"></i>
                 </a>
                 <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">ETEF Apex</span>
               </div>
-              <div class="w-0 group-hover:w-full h-1 bg-[#0b63c5] transition-all duration-300 absolute bottom-0 left-0"></div>
+              <div class="w-0 group-hover:w-full h-1 bg-[#00158a] transition-all duration-300 absolute bottom-0 left-0"></div>
             </article>`
             )
             .join('')}
@@ -290,7 +290,7 @@ export async function renderHomeCms(root: HTMLElement) {
             </h2>
           </div>
           <div class="lg:col-span-6">
-            <span class="text-xs font-bold text-[#0b63c5] uppercase tracking-wider block mb-1">
+            <span class="text-xs font-bold text-[#00158a] uppercase tracking-wider block mb-1">
               Collaborative Ecosystem
             </span>
             <p class="text-sm sm:text-base text-slate-600 leading-relaxed font-normal">
@@ -340,8 +340,8 @@ export async function renderHomeCms(root: HTMLElement) {
         <div class="grid lg:grid-cols-12 gap-10 lg:gap-14 items-start">
           
           <div class="lg:col-span-5 lg:sticky lg:top-28 space-y-6">
-            <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-extrabold uppercase tracking-wider bg-blue-50 text-[#0b63c5] border border-blue-100">
-              <i class="fa-solid fa-circle-question text-[#0b63c5]"></i>
+            <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-extrabold uppercase tracking-wider bg-blue-50 text-[#00158a] border border-blue-100">
+              <i class="fa-solid fa-circle-question text-[#00158a]"></i>
               <span>Federation Knowledge Desk</span>
             </div>
 
@@ -356,7 +356,7 @@ export async function renderHomeCms(root: HTMLElement) {
             <!-- Direct Assistance Card -->
             <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm space-y-4">
               <div class="flex items-center gap-3">
-                <div class="w-10 h-10 rounded-xl bg-blue-50 text-[#0b63c5] flex items-center justify-center text-lg shrink-0">
+                <div class="w-10 h-10 rounded-xl bg-blue-50 text-[#00158a] flex items-center justify-center text-lg shrink-0">
                   <i class="fa-solid fa-headset"></i>
                 </div>
                 <div>
@@ -366,12 +366,12 @@ export async function renderHomeCms(root: HTMLElement) {
               </div>
               <div class="space-y-2 text-xs text-slate-600 pt-1">
                 <div class="flex items-center gap-2">
-                  <i class="fa-solid fa-phone text-[#0b63c5]"></i>
-                  <a href="tel:+251980724573" class="hover:text-[#0b63c5] font-semibold">+251 980724573</a>
+                  <i class="fa-solid fa-phone text-[#00158a]"></i>
+                  <a href="tel:+251980724573" class="hover:text-[#00158a] font-semibold">+251 980724573</a>
                 </div>
                 <div class="flex items-center gap-2">
-                  <i class="fa-solid fa-envelope text-[#0b63c5]"></i>
-                  <a href="mailto:ethtransfed@gmail.com" class="hover:text-[#0b63c5] font-semibold">ethtransfed@gmail.com</a>
+                  <i class="fa-solid fa-envelope text-[#00158a]"></i>
+                  <a href="mailto:ethtransfed@gmail.com" class="hover:text-[#00158a] font-semibold">ethtransfed@gmail.com</a>
                 </div>
               </div>
               <div class="pt-2">
@@ -388,7 +388,7 @@ export async function renderHomeCms(root: HTMLElement) {
               <span class="text-xs font-extrabold uppercase tracking-wider text-slate-500">
                 Frequently Asked Transport Questions
               </span>
-              <span class="text-xs font-bold text-[#0b63c5] bg-blue-50 px-3 py-1 rounded-full border border-blue-100">
+              <span class="text-xs font-bold text-[#00158a] bg-blue-50 px-3 py-1 rounded-full border border-blue-100">
                 7 Core Q&amp;A
               </span>
             </div>
@@ -397,19 +397,19 @@ export async function renderHomeCms(root: HTMLElement) {
               .slice(0, 7)
               .map(
                 (item, idx) => `
-                <details class="etef-faq-card group bg-white border border-slate-200/90 hover:border-[#0b63c5]/50 rounded-2xl p-5 shadow-xs hover:shadow-md transition-all duration-200" ${
+                <details class="etef-faq-card group bg-white border border-slate-200/90 hover:border-[#00158a]/50 rounded-2xl p-5 shadow-xs hover:shadow-md transition-all duration-200" ${
                   idx === 0 ? 'open' : ''
                 }>
                   <summary class="cursor-pointer font-bold text-slate-900 list-none flex items-center justify-between gap-4 select-none">
                     <div class="flex items-center gap-3.5">
-                      <span class="w-8 h-8 rounded-xl bg-blue-50 text-[#0b63c5] font-mono text-xs font-extrabold flex items-center justify-center shrink-0 border border-blue-100/80 group-open:bg-[#0b63c5] group-open:text-white transition-colors">
+                      <span class="w-8 h-8 rounded-xl bg-blue-50 text-[#00158a] font-mono text-xs font-extrabold flex items-center justify-center shrink-0 border border-blue-100/80 group-open:bg-[#00158a] group-open:text-white transition-colors">
                         ${String(idx + 1).padStart(2, '0')}
                       </span>
-                      <span class="text-sm sm:text-base text-slate-900 group-open:text-[#0b63c5] transition-colors">
+                      <span class="text-sm sm:text-base text-slate-900 group-open:text-[#00158a] transition-colors">
                         ${escapeHtml(item.title)}
                       </span>
                     </div>
-                    <span class="w-8 h-8 rounded-full bg-slate-100 text-slate-500 group-hover:bg-blue-50 group-hover:text-[#0b63c5] flex items-center justify-center shrink-0 transition-transform duration-300 group-open:rotate-180">
+                    <span class="w-8 h-8 rounded-full bg-slate-100 text-slate-500 group-hover:bg-blue-50 group-hover:text-[#00158a] flex items-center justify-center shrink-0 transition-transform duration-300 group-open:rotate-180">
                       <i class="fa-solid fa-chevron-down text-xs"></i>
                     </span>
                   </summary>
@@ -3145,7 +3145,7 @@ export async function mountCmsAdmin(root: HTMLElement, onAuth: () => void) {
                   <h3 class="text-sm font-bold text-slate-900">Home Hero 10s Auto-Rotation &amp; Promotions</h3>
                   <p class="text-[11px] text-slate-500 mt-0.5">Automatically rotates every 10s across your Home Hero, most recently updated News, Job Vacancy, and active Promotions / Slow-Motion Video slides.</p>
                 </div>
-                <span class="px-2.5 py-1 rounded bg-blue-50 text-[#0b63c5] border border-blue-200 text-[11px] font-bold shrink-0">
+                <span class="px-2.5 py-1 rounded bg-blue-50 text-[#00158a] border border-blue-200 text-[11px] font-bold shrink-0">
                   ${rotSlides.length} Active Slides Rotating
                 </span>
               </div>
@@ -3180,7 +3180,7 @@ export async function mountCmsAdmin(root: HTMLElement, onAuth: () => void) {
                   </select>
                 </div>
                 <div class="flex justify-end">
-                  <button type="submit" class="px-4 py-2 rounded-lg bg-[#0b63c5] hover:bg-[#0952a3] text-white font-bold text-xs cursor-pointer">
+                  <button type="submit" class="px-4 py-2 rounded-lg bg-[#00158a] hover:bg-[#00106e] text-white font-bold text-xs cursor-pointer">
                     Post to Home Hero
                   </button>
                 </div>
@@ -3433,19 +3433,19 @@ export async function mountCmsAdmin(root: HTMLElement, onAuth: () => void) {
             <!-- Board Members Cards Grid (2 small columns on mobile, 3 on desktop) -->
             <div class="grid grid-cols-2 lg:grid-cols-3 gap-2.5 sm:gap-5">
               ${board.map((m, idx) => `
-                <div class="bg-white rounded-[3px] border border-slate-200 p-2.5 sm:p-5 shadow-xs hover:border-[#0b63c5] transition-all flex flex-col justify-between group min-w-0">
+                <div class="bg-white rounded-[3px] border border-slate-200 p-2.5 sm:p-5 shadow-xs hover:border-[#00158a] transition-all flex flex-col justify-between group min-w-0">
                   <div>
                     <div class="flex flex-col sm:flex-row sm:items-start gap-2 sm:gap-4 mb-2.5 sm:mb-4">
                       <div class="w-12 h-14 sm:w-16 sm:h-20 rounded-[3px] overflow-hidden bg-slate-100 border border-slate-200 shrink-0 shadow-2xs">
                         <img src="${escapeHtml(m.image || '/images/board/board_placeholder.jpg')}" alt="${escapeHtml(m.nameEng)}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" onerror="this.src='/images/board/board_placeholder.jpg'"/>
                       </div>
                       <div class="min-w-0 flex-1">
-                        <span class="inline-block px-1.5 sm:px-2 py-0.5 rounded-[3px] text-[9px] sm:text-[10px] font-extrabold uppercase tracking-wider bg-blue-50 text-[#0b63c5] border border-blue-100 mb-1 truncate max-w-full">
+                        <span class="inline-block px-1.5 sm:px-2 py-0.5 rounded-[3px] text-[9px] sm:text-[10px] font-extrabold uppercase tracking-wider bg-blue-50 text-[#00158a] border border-blue-100 mb-1 truncate max-w-full">
                           ${escapeHtml(m.roleBadgeEng || m.roleEng || 'Board Member')}
                         </span>
                         <h3 class="font-bold text-slate-900 text-xs sm:text-sm truncate">${escapeHtml(m.nameEng)}</h3>
                         <p class="text-[10.5px] sm:text-xs text-slate-500 font-medium truncate">${escapeHtml(m.nameAm || '')}</p>
-                        <p class="hidden sm:block text-[11px] text-[#0b63c5] font-semibold mt-0.5 truncate">${escapeHtml(m.roleEng)}</p>
+                        <p class="hidden sm:block text-[11px] text-[#00158a] font-semibold mt-0.5 truncate">${escapeHtml(m.roleEng)}</p>
                       </div>
                     </div>
                     <p class="text-[10.5px] sm:text-xs text-slate-600 line-clamp-2 sm:line-clamp-3 leading-relaxed mb-2.5 sm:mb-4 font-normal">
@@ -3456,7 +3456,7 @@ export async function mountCmsAdmin(root: HTMLElement, onAuth: () => void) {
                   <div class="pt-2 sm:pt-3 border-t border-slate-100 flex items-center justify-between gap-1.5">
                     <span class="text-[10px] font-mono text-slate-400">#${idx + 1}</span>
                     <div class="flex items-center gap-1">
-                      <button class="btn-edit-board px-2 sm:px-3 py-1 rounded-[3px] border border-slate-200 hover:border-[#0b63c5] text-slate-700 hover:text-[#0b63c5] text-[10.5px] sm:text-xs font-bold transition-colors cursor-pointer" data-key="${escapeHtml(m.bioKey)}">
+                      <button class="btn-edit-board px-2 sm:px-3 py-1 rounded-[3px] border border-slate-200 hover:border-[#00158a] text-slate-700 hover:text-[#00158a] text-[10.5px] sm:text-xs font-bold transition-colors cursor-pointer" data-key="${escapeHtml(m.bioKey)}">
                         <i class="fa-solid fa-pen-to-square text-[10px] mr-0.5 sm:mr-1"></i> Edit
                       </button>
                       <button class="btn-delete-board p-1 sm:p-1.5 rounded-[3px] text-slate-400 hover:text-red-600 hover:bg-red-50 transition-colors cursor-pointer" data-key="${escapeHtml(m.bioKey)}" title="Delete member">
@@ -5087,7 +5087,7 @@ export async function mountCmsAdmin(root: HTMLElement, onAuth: () => void) {
             (l) => `
           <div class="px-3.5 py-2.5 hover:bg-slate-50 transition-colors">
             <div class="flex items-center justify-between gap-2 mb-0.5">
-              <span class="text-[10px] font-bold uppercase text-[#0b63c5]">${escapeHtml(l.category)}</span>
+              <span class="text-[10px] font-bold uppercase text-[#00158a]">${escapeHtml(l.category)}</span>
               <span class="text-[10px] text-slate-400">${escapeHtml(l.timestamp)}</span>
             </div>
             <p class="text-xs text-slate-700 leading-snug">${escapeHtml(l.target)}</p>

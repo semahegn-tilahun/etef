@@ -2113,18 +2113,18 @@ export const adminStore = {
             <div class="p-5 flex flex-col flex-grow justify-between">
               <div>
                 <div class="flex items-center gap-2 text-[11px] font-medium mb-2">
-                  <span class="text-[#2563eb] font-bold">${n.category}</span>
+                  <span class="text-[#00158a] font-bold">${n.category}</span>
                   <span class="w-1 h-1 rounded-full bg-slate-300"></span>
                   <span class="text-slate-400">${n.publishDate}</span>
                 </div>
-                <h3 class="text-sm font-bold text-slate-900 mb-2 group-hover:text-[#2563eb] transition leading-snug">
+                <h3 class="text-sm font-bold text-slate-900 mb-2 group-hover:text-[#00158a] transition leading-snug">
                   ${title}
                 </h3>
                 <p class="text-slate-600 text-xs line-clamp-2 leading-relaxed mb-4">
                   ${content}
                 </p>
               </div>
-              <button type="button" data-article-id="${n.id}" class="article-modal-trigger text-[#2563eb] text-xs font-bold inline-flex items-center gap-1.5 hover:text-[#1d4ed8] transition w-max bg-transparent border-none p-0 cursor-pointer">
+              <button type="button" data-article-id="${n.id}" class="article-modal-trigger text-[#00158a] text-xs font-bold inline-flex items-center gap-1.5 hover:text-[#00106e] transition w-max bg-transparent border-none p-0 cursor-pointer">
                 <span>${isAm ? "ሙሉውን ያንብቡ" : "Read More"}</span>
                 <i class="fa-solid fa-arrow-right text-[10px] group-hover:translate-x-1 transition-transform"></i>
               </button>
@@ -2231,7 +2231,7 @@ export const adminStore = {
           <div data-category="${catSlug}" data-raw-category="${rawCatAttr}" class="faq-item bg-white rounded-[3px] border border-slate-200/90 shadow-2xs overflow-hidden transition-all duration-200">
             <button type="button" class="faq-accordion-header w-full text-left p-4 sm:p-5 flex items-center justify-between gap-4 hover:bg-slate-50/70 transition cursor-pointer border-none bg-transparent">
               <span class="text-xs sm:text-sm font-bold text-slate-900 leading-snug">${question}</span>
-              <div class="faq-icon w-7 h-7 rounded-full ${idx === 0 ? "bg-blue-50 text-[#2563eb]" : "bg-slate-100 text-slate-500"} flex items-center justify-center shrink-0 transition-transform duration-200">
+              <div class="faq-icon w-7 h-7 rounded-full ${idx === 0 ? "bg-blue-50 text-[#00158a]" : "bg-slate-100 text-slate-500"} flex items-center justify-center shrink-0 transition-transform duration-200">
                 <i class="fa-solid ${idx === 0 ? "fa-chevron-up" : "fa-chevron-down"} text-xs"></i>
               </div>
             </button>

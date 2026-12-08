@@ -1138,7 +1138,7 @@ function Page({ page }: { page: PageData }) {
           newsFilterBtns.forEach((b) => {
             b.className = "news-filter-btn px-4 py-1.5 bg-white text-slate-600 hover:bg-slate-50 font-semibold text-xs rounded-full border border-slate-200 transition cursor-pointer";
           });
-          btn.className = "news-filter-btn px-4 py-1.5 bg-[#2563eb] text-white font-semibold text-xs rounded-full shadow-2xs transition cursor-pointer border-none";
+          btn.className = "news-filter-btn px-4 py-1.5 bg-[#00158a] text-white font-semibold text-xs rounded-full shadow-2xs transition cursor-pointer border-none";
           currentNewsCategory = btn.getAttribute("data-category") || "all";
           filterNews();
         });

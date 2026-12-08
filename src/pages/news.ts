@@ -65,29 +65,29 @@ export function renderNews(lang: Lang): string {
 
           <!-- LEFT STICKY SIDEBAR (Desktop only; Exact Figma Quick-Jump Pills) -->
           <aside class="hidden lg:block lg:col-span-3 space-y-2 sticky top-24 z-30" aria-label="Media Quick Links">
-            <a href="#news-section" class="w-full flex items-center justify-between p-3.5 bg-[#f8fafc] hover:bg-blue-50 border border-slate-200/90 rounded-xl text-xs font-bold text-slate-800 hover:text-[#2563eb] shadow-2xs transition group no-underline">
+            <a href="#news-section" class="w-full flex items-center justify-between p-3.5 bg-[#f8fafc] hover:bg-[#eef5fd] border border-slate-200/90 rounded-xl text-xs font-bold text-slate-800 hover:text-[#00158a] shadow-2xs transition group no-underline">
               <span class="group-hover:translate-x-0.5 transition-transform">${isAm ? "ዜናዎች" : "News"}</span>
-              <span class="text-slate-500 group-hover:text-[#2563eb] font-bold text-sm">↓</span>
+              <span class="text-slate-500 group-hover:text-[#00158a] font-bold text-sm">↓</span>
             </a>
-            <a href="#articles-section" class="w-full flex items-center justify-between p-3.5 bg-[#f8fafc] hover:bg-blue-50 border border-slate-200/90 rounded-xl text-xs font-bold text-slate-800 hover:text-[#2563eb] shadow-2xs transition group no-underline">
+            <a href="#articles-section" class="w-full flex items-center justify-between p-3.5 bg-[#f8fafc] hover:bg-[#eef5fd] border border-slate-200/90 rounded-xl text-xs font-bold text-slate-800 hover:text-[#00158a] shadow-2xs transition group no-underline">
               <span class="group-hover:translate-x-0.5 transition-transform">${isAm ? "ጽሑፎችና ዕይታዎች" : "Articles"}</span>
-              <span class="text-slate-500 group-hover:text-[#2563eb] font-bold text-sm">↓</span>
+              <span class="text-slate-500 group-hover:text-[#00158a] font-bold text-sm">↓</span>
             </a>
-            <a href="#policies-section" class="w-full flex items-center justify-between p-3.5 bg-[#f8fafc] hover:bg-blue-50 border border-slate-200/90 rounded-xl text-xs font-bold text-slate-800 hover:text-[#2563eb] shadow-2xs transition group no-underline">
+            <a href="#policies-section" class="w-full flex items-center justify-between p-3.5 bg-[#f8fafc] hover:bg-[#eef5fd] border border-slate-200/90 rounded-xl text-xs font-bold text-slate-800 hover:text-[#00158a] shadow-2xs transition group no-underline">
               <span class="group-hover:translate-x-0.5 transition-transform">${isAm ? "ፖሊሲዎችና መግለጫዎች" : "Policies & Statements"}</span>
-              <span class="text-slate-500 group-hover:text-[#2563eb] font-bold text-sm">↓</span>
+              <span class="text-slate-500 group-hover:text-[#00158a] font-bold text-sm">↓</span>
             </a>
-            <a href="#multimedia-section" class="w-full flex items-center justify-between p-3.5 bg-[#f8fafc] hover:bg-blue-50 border border-slate-200/90 rounded-xl text-xs font-bold text-slate-800 hover:text-[#2563eb] shadow-2xs transition group no-underline">
+            <a href="#multimedia-section" class="w-full flex items-center justify-between p-3.5 bg-[#f8fafc] hover:bg-[#eef5fd] border border-slate-200/90 rounded-xl text-xs font-bold text-slate-800 hover:text-[#00158a] shadow-2xs transition group no-underline">
               <span class="group-hover:translate-x-0.5 transition-transform">${isAm ? "ቪዲዮዎችና ፎቶዎች" : "Videos & Photos"}</span>
-              <span class="text-slate-500 group-hover:text-[#2563eb] font-bold text-sm">↓</span>
+              <span class="text-slate-500 group-hover:text-[#00158a] font-bold text-sm">↓</span>
             </a>
-            <a href="#media-contact-section" class="w-full flex items-center justify-between p-3.5 bg-[#f8fafc] hover:bg-blue-50 border border-slate-200/90 rounded-xl text-xs font-bold text-slate-800 hover:text-[#2563eb] shadow-2xs transition group no-underline">
+            <a href="#media-contact-section" class="w-full flex items-center justify-between p-3.5 bg-[#f8fafc] hover:bg-[#eef5fd] border border-slate-200/90 rounded-xl text-xs font-bold text-slate-800 hover:text-[#00158a] shadow-2xs transition group no-underline">
               <span class="group-hover:translate-x-0.5 transition-transform">${isAm ? "የሚዲያ ግንኙነት" : "Contact for Media"}</span>
-              <span class="text-slate-500 group-hover:text-[#2563eb] font-bold text-sm">↓</span>
+              <span class="text-slate-500 group-hover:text-[#00158a] font-bold text-sm">↓</span>
             </a>
-            <a href="#newsletter-section" class="w-full flex items-center justify-between p-3.5 bg-[#f8fafc] hover:bg-blue-50 border border-slate-200/90 rounded-xl text-xs font-bold text-slate-800 hover:text-[#2563eb] shadow-2xs transition group no-underline">
+            <a href="#newsletter-section" class="w-full flex items-center justify-between p-3.5 bg-[#f8fafc] hover:bg-[#eef5fd] border border-slate-200/90 rounded-xl text-xs font-bold text-slate-800 hover:text-[#00158a] shadow-2xs transition group no-underline">
               <span class="group-hover:translate-x-0.5 transition-transform">${isAm ? "የዜና መጽሔት" : "News Letters"}</span>
-              <span class="text-slate-500 group-hover:text-[#2563eb] font-bold text-sm">↓</span>
+              <span class="text-slate-500 group-hover:text-[#00158a] font-bold text-sm">↓</span>
             </a>
           </aside>
 
@@ -98,7 +98,7 @@ export function renderNews(lang: Lang): string {
             <section id="news-section" class="scroll-mt-24 space-y-6">
               <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 pb-2 border-b border-slate-200/80">
                 <div>
-                  <span class="text-xs font-bold text-[#2563eb] uppercase tracking-wider block mb-1">
+                  <span class="text-xs font-bold text-[#00158a] uppercase tracking-wider block mb-1">
                     ${isAm ? "ይፋዊ መረጃዎች" : "OFFICIAL BULLETINS"}
                   </span>
                   <h2 class="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight">
@@ -115,14 +115,14 @@ export function renderNews(lang: Lang): string {
                     type="text" 
                     id="news-search-input" 
                     placeholder="${isAm ? "ዜናዎችን ይፈልጉ..." : "Search bulletins & news..."}" 
-                    class="w-full pl-9 pr-4 py-2 border border-slate-200 rounded-xl focus:ring-2 focus:ring-[#2563eb] focus:border-[#2563eb] outline-none transition bg-white text-xs text-slate-800 shadow-2xs"
+                    class="w-full pl-9 pr-4 py-2 border border-slate-200 rounded-xl focus:ring-2 focus:ring-[#00158a] focus:border-[#00158a] outline-none transition bg-white text-xs text-slate-800 shadow-2xs"
                   />
                 </div>
               </div>
 
               <!-- Category Filter Pills -->
               <div class="flex flex-wrap gap-2">
-                <button type="button" data-category="all" class="news-filter-btn px-4 py-1.5 bg-[#2563eb] text-white font-semibold text-xs rounded-full shadow-2xs transition cursor-pointer border-none">
+                <button type="button" data-category="all" class="news-filter-btn px-4 py-1.5 bg-[#00158a] text-white font-semibold text-xs rounded-full shadow-2xs transition cursor-pointer border-none">
                   ${isAm ? "ሁሉም ዜናዎች" : "All News"}
                 </button>
                 <button type="button" data-category="association" class="news-filter-btn px-4 py-1.5 bg-white text-slate-600 hover:bg-slate-50 font-semibold text-xs rounded-full border border-slate-200 transition cursor-pointer">
@@ -149,18 +149,18 @@ export function renderNews(lang: Lang): string {
                   <div class="p-5 flex flex-col flex-grow justify-between">
                     <div>
                       <div class="flex items-center gap-2 text-[11px] font-medium mb-2">
-                        <span class="text-[#2563eb] font-bold">${isAm ? "ደህንነትና ሙያ" : "Safety & Skills"}</span>
+                        <span class="text-[#00158a] font-bold">${isAm ? "ደህንነትና ሙያ" : "Safety & Skills"}</span>
                         <span class="w-1 h-1 rounded-full bg-slate-300"></span>
                         <span class="text-slate-400">Sep 27, 2026</span>
                       </div>
-                      <h3 class="text-sm font-bold text-slate-900 mb-2 group-hover:text-[#2563eb] transition leading-snug">
+                      <h3 class="text-sm font-bold text-slate-900 mb-2 group-hover:text-[#00158a] transition leading-snug">
                         ${isAm ? "አስተማማኝ ጉዞ የሚጀምረው ሞተሩ ከመነሳቱ በፊት ነው" : "A practical look at preventative maintenance checklists"}
                       </h3>
                       <p class="text-slate-600 text-xs line-clamp-2 leading-relaxed mb-4">
                         ${isAm ? "የቅድመ-ስምሪት ቴክኒክ ምርመራዎችን በተቋማዊ ደረጃ ተግባራዊ ማድረግ የሚያስገኘው የደህንነት ጥቅም።" : "Why standard pre-departure inspections and routine maintenance reduce mechanical failure on commercial transport routes."}
                       </p>
                     </div>
-                    <button type="button" data-article-id="safer-journeys" class="article-modal-trigger text-[#2563eb] text-xs font-bold inline-flex items-center gap-1.5 hover:text-[#1d4ed8] transition w-max bg-transparent border-none p-0 cursor-pointer">
+                    <button type="button" data-article-id="safer-journeys" class="article-modal-trigger text-[#00158a] text-xs font-bold inline-flex items-center gap-1.5 hover:text-[#00106e] transition w-max bg-transparent border-none p-0 cursor-pointer">
                       <span>${isAm ? "ሙሉውን ያንብቡ" : "Read More"}</span>
                       <i class="fa-solid fa-arrow-right text-[10px] group-hover:translate-x-1 transition-transform"></i>
                     </button>
@@ -175,18 +175,18 @@ export function renderNews(lang: Lang): string {
                   <div class="p-5 flex flex-col flex-grow justify-between">
                     <div>
                       <div class="flex items-center gap-2 text-[11px] font-medium mb-2">
-                        <span class="text-[#2563eb] font-bold">${isAm ? "የማኅበራት ዜና" : "Associations News"}</span>
+                        <span class="text-[#00158a] font-bold">${isAm ? "የማኅበራት ዜና" : "Associations News"}</span>
                         <span class="w-1 h-1 rounded-full bg-slate-300"></span>
                         <span class="text-slate-400">Oct 20, 2026</span>
                       </div>
-                      <h3 class="text-sm font-bold text-slate-900 mb-2 group-hover:text-[#2563eb] transition leading-snug">
+                      <h3 class="text-sm font-bold text-slate-900 mb-2 group-hover:text-[#00158a] transition leading-snug">
                         ${isAm ? "የትራንስፖርት አሠሪዎችን ድምፅ በፖሊሲ መድረኮች ማሰማት" : "How active member feedback channels help craft effective submissions"}
                       </h3>
                       <p class="text-slate-600 text-xs line-clamp-2 leading-relaxed mb-4">
                         ${isAm ? "የአባላት የጋራ ሃሳብና ቅሬታ በሦስትዮሽ የዘርፍ ድርድሮች ውስጥ እንዴት ውጤታማ ውሳኔዎችን እንደሚያመጣ።" : "Consolidating fleet owner feedback during national tripartite policy drafting sessions and commercial tariff reviews."}
                       </p>
                     </div>
-                    <button type="button" data-article-id="employer-voice" class="article-modal-trigger text-[#2563eb] text-xs font-bold inline-flex items-center gap-1.5 hover:text-[#1d4ed8] transition w-max bg-transparent border-none p-0 cursor-pointer">
+                    <button type="button" data-article-id="employer-voice" class="article-modal-trigger text-[#00158a] text-xs font-bold inline-flex items-center gap-1.5 hover:text-[#00106e] transition w-max bg-transparent border-none p-0 cursor-pointer">
                       <span>${isAm ? "ሙሉውን ያንብቡ" : "Read More"}</span>
                       <i class="fa-solid fa-arrow-right text-[10px] group-hover:translate-x-1 transition-transform"></i>
                     </button>
@@ -201,18 +201,18 @@ export function renderNews(lang: Lang): string {
                   <div class="p-5 flex flex-col flex-grow justify-between">
                     <div>
                       <div class="flex items-center gap-2 text-[11px] font-medium mb-2">
-                        <span class="text-[#2563eb] font-bold">${isAm ? "ክስተቶችና ውይይቶች" : "Events & Social Dialogue"}</span>
+                        <span class="text-[#00158a] font-bold">${isAm ? "ክስተቶችና ውይይቶች" : "Events & Social Dialogue"}</span>
                         <span class="w-1 h-1 rounded-full bg-slate-300"></span>
                         <span class="text-slate-400">Jul 22, 2026</span>
                       </div>
-                      <h3 class="text-sm font-bold text-slate-900 mb-2 group-hover:text-[#2563eb] transition leading-snug">
+                      <h3 class="text-sm font-bold text-slate-900 mb-2 group-hover:text-[#00158a] transition leading-snug">
                         ${isAm ? "ከብሔራዊ የትራንስፖርት ሦስትዮሽ ፎረም የተገኙ ውጤቶች" : "Outcomes from the National Tripartite Transport Forum"}
                       </h3>
                       <p class="text-slate-600 text-xs line-clamp-2 leading-relaxed mb-4">
                         ${isAm ? "የኢትራአፌ ልዑካን በወደብ ዲመሬጅ ቅነሳና በተቀናጀ የጉምሩክ አገልግሎት ዙሪያ ስምምነት ላይ ደረሱ።" : "Agreements reached between employers, transport unions, and ministry authorities on customs clearances."}
                       </p>
                     </div>
-                    <button type="button" data-article-id="transport-roundtable" class="article-modal-trigger text-[#2563eb] text-xs font-bold inline-flex items-center gap-1.5 hover:text-[#1d4ed8] transition w-max bg-transparent border-none p-0 cursor-pointer">
+                    <button type="button" data-article-id="transport-roundtable" class="article-modal-trigger text-[#00158a] text-xs font-bold inline-flex items-center gap-1.5 hover:text-[#00106e] transition w-max bg-transparent border-none p-0 cursor-pointer">
                       <span>${isAm ? "ሙሉውን ያንብቡ" : "Read More"}</span>
                       <i class="fa-solid fa-arrow-right text-[10px] group-hover:translate-x-1 transition-transform"></i>
                     </button>
@@ -222,7 +222,7 @@ export function renderNews(lang: Lang): string {
 
               <!-- See More Button (Figma exact: See More >>) -->
               <div class="flex justify-center pt-2">
-                <a href="#articles-section" class="px-8 py-3 bg-[#2563eb] hover:bg-[#1d4ed8] text-white rounded-xl text-xs sm:text-sm font-bold shadow-md hover:shadow-lg transition-all no-underline inline-flex items-center gap-2">
+                <a href="#articles-section" class="px-8 py-3 bg-[#00158a] hover:bg-[#00106e] text-white rounded-xl text-xs sm:text-sm font-bold shadow-md hover:shadow-lg transition-all no-underline inline-flex items-center gap-2">
                   <span>${isAm ? "ተጨማሪ ዜናዎችን ይመልከቱ" : "See More >>"}</span>
                 </a>
               </div>
@@ -231,7 +231,7 @@ export function renderNews(lang: Lang): string {
             <!-- SECTION 2: LATEST ARTICLES (Figma: Latest articles) -->
             <section id="articles-section" class="scroll-mt-24 space-y-6 pt-6 border-t border-slate-200/80">
               <div class="pb-2">
-                <span class="text-xs font-bold text-[#2563eb] uppercase tracking-wider block mb-1">
+                <span class="text-xs font-bold text-[#00158a] uppercase tracking-wider block mb-1">
                   ${isAm ? "ጥልቅ የዘርፍ ትንታኔዎች" : "THOUGHT LEADERSHIP"}
                 </span>
                 <h2 class="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight">
@@ -247,7 +247,7 @@ export function renderNews(lang: Lang): string {
                 
                 <div class="lg:w-2/5 p-6 sm:p-8 flex flex-col justify-center">
                   <div class="mb-3">
-                    <span class="text-xs font-bold tracking-wider text-[#2563eb] uppercase mb-1 block">
+                    <span class="text-xs font-bold tracking-wider text-[#00158a] uppercase mb-1 block">
                       ${isAm ? "የኢንዱስትሪ ዕይታዎች" : "Industry Perspectives"}
                     </span>
                     <div class="flex items-center gap-2 text-xs text-slate-500">
@@ -257,7 +257,7 @@ export function renderNews(lang: Lang): string {
                     </div>
                   </div>
                   
-                  <h3 class="text-xl sm:text-2xl font-bold text-slate-900 mb-3 leading-tight group-hover:text-[#2563eb] transition-colors">
+                  <h3 class="text-xl sm:text-2xl font-bold text-slate-900 mb-3 leading-tight group-hover:text-[#00158a] transition-colors">
                     ${isAm ? "ጠንካራ የትራንስፖርት ኢንዱስትሪን ለመገንባት የጋራ ጉዞ" : "A Shared Road to a Stronger Transport Industry"}
                   </h3>
                   
@@ -268,7 +268,7 @@ export function renderNews(lang: Lang): string {
                   </p>
                   
                   <div>
-                    <button type="button" data-article-id="shared-road" class="article-modal-trigger inline-flex items-center gap-2 px-5 py-2 bg-[#2563eb] text-white rounded-xl text-xs font-bold hover:bg-[#1d4ed8] transition shadow-xs cursor-pointer border-none">
+                    <button type="button" data-article-id="shared-road" class="article-modal-trigger inline-flex items-center gap-2 px-5 py-2 bg-[#00158a] text-white rounded-xl text-xs font-bold hover:bg-[#00106e] transition shadow-xs cursor-pointer border-none">
                       <span>${isAm ? "ሙሉውን ያንብቡ" : "Read Full Story"}</span>
                       <i class="fa-solid fa-arrow-right text-xs"></i>
                     </button>
@@ -281,7 +281,7 @@ export function renderNews(lang: Lang): string {
                 <!-- Article Card 1 -->
                 <div class="bg-white rounded-2xl border border-slate-200/90 p-6 flex flex-col justify-between hover:shadow-md transition">
                   <div>
-                    <span class="text-[11px] font-bold text-[#2563eb] uppercase tracking-wider block mb-2">Fleet Economics</span>
+                    <span class="text-[11px] font-bold text-[#00158a] uppercase tracking-wider block mb-2">Fleet Economics</span>
                     <h4 class="text-base font-bold text-slate-900 mb-2 leading-snug">
                       ${isAm ? "የትራንስፖርት የዕለት ተዕለት የስራ ወጪዎችን መቆጣጠር" : "Managing commercial fleet operating overhead and fuel margins"}
                     </h4>
@@ -289,7 +289,7 @@ export function renderNews(lang: Lang): string {
                       ${isAm ? "ከነዳጅ ወጪ ባሻገር የመለዋወጫ ታሪፎችን፣ የድንበር ቆይታዎችንና የተሽከርካሪ ጥገናን በአግባቡ ማስተዳደር።" : "Operational measures to stabilize transit turnaround times and manage maintenance costs across intercity routes."}
                     </p>
                   </div>
-                  <button type="button" data-article-id="everyday-costs" class="article-modal-trigger text-[#2563eb] text-xs font-bold inline-flex items-center gap-1.5 hover:text-[#1d4ed8] transition bg-transparent border-none p-0 cursor-pointer">
+                  <button type="button" data-article-id="everyday-costs" class="article-modal-trigger text-[#00158a] text-xs font-bold inline-flex items-center gap-1.5 hover:text-[#00106e] transition bg-transparent border-none p-0 cursor-pointer">
                     <span>${isAm ? "ሙሉውን ያንብቡ" : "Read Full Article"}</span>
                     <i class="fa-solid fa-arrow-right text-[10px]"></i>
                   </button>
@@ -298,7 +298,7 @@ export function renderNews(lang: Lang): string {
                 <!-- Article Card 2 -->
                 <div class="bg-white rounded-2xl border border-slate-200/90 p-6 flex flex-col justify-between hover:shadow-md transition">
                   <div>
-                    <span class="text-[11px] font-bold text-[#2563eb] uppercase tracking-wider block mb-2">Regulatory Alignment</span>
+                    <span class="text-[11px] font-bold text-[#00158a] uppercase tracking-wider block mb-2">Regulatory Alignment</span>
                     <h4 class="text-base font-bold text-slate-900 mb-2 leading-snug">
                       ${isAm ? "ወደ ፌዴሬሽኑ አባልነት ለመቀላቀል የሚወሰዱ እርምጃዎች" : "Step-by-step guidance for joining the national federation"}
                     </h4>
@@ -306,7 +306,7 @@ export function renderNews(lang: Lang): string {
                       ${isAm ? "የክልል የትራንስፖርት አሠሪ ማኅበራትና የግል ኦፕሬተሮች የፌዴሬሽኑ አባል በመሆን የሚያገኟቸው ሕጋዊ ጥቅሞች።" : "Key eligibility requirements, documentation standards, and statutory legal representation available to registered associations."}
                     </p>
                   </div>
-                  <button type="button" data-article-id="meaningful-membership" class="article-modal-trigger text-[#2563eb] text-xs font-bold inline-flex items-center gap-1.5 hover:text-[#1d4ed8] transition bg-transparent border-none p-0 cursor-pointer">
+                  <button type="button" data-article-id="meaningful-membership" class="article-modal-trigger text-[#00158a] text-xs font-bold inline-flex items-center gap-1.5 hover:text-[#00106e] transition bg-transparent border-none p-0 cursor-pointer">
                     <span>${isAm ? "ሙሉውን ያንብቡ" : "Read Full Article"}</span>
                     <i class="fa-solid fa-arrow-right text-[10px]"></i>
                   </button>
@@ -315,7 +315,7 @@ export function renderNews(lang: Lang): string {
 
               <!-- See More Button (Figma exact: See More >>) -->
               <div class="flex justify-center pt-2">
-                <a href="#policies-section" class="px-8 py-3 bg-[#2563eb] hover:bg-[#1d4ed8] text-white rounded-xl text-xs sm:text-sm font-bold shadow-md hover:shadow-lg transition-all no-underline inline-flex items-center gap-2">
+                <a href="#policies-section" class="px-8 py-3 bg-[#00158a] hover:bg-[#00106e] text-white rounded-xl text-xs sm:text-sm font-bold shadow-md hover:shadow-lg transition-all no-underline inline-flex items-center gap-2">
                   <span>${isAm ? "ተጨማሪ ጽሑፎችን ይመልከቱ" : "See More >>"}</span>
                 </a>
               </div>
@@ -324,7 +324,7 @@ export function renderNews(lang: Lang): string {
             <!-- SECTION 3: LATEST POLICIES STATEMENTS (Figma: Latest Policies statements) -->
             <section id="policies-section" class="scroll-mt-24 space-y-6 pt-6 border-t border-slate-200/80">
               <div class="pb-2">
-                <span class="text-xs font-bold text-[#2563eb] uppercase tracking-wider block mb-1">
+                <span class="text-xs font-bold text-[#00158a] uppercase tracking-wider block mb-1">
                   ${isAm ? "ይፋዊ የሕግና የፖሊሲ መግለጫዎች" : "REGULATORY & TRIPARTITE RELEASES"}
                 </span>
                 <h2 class="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight">
@@ -341,7 +341,7 @@ export function renderNews(lang: Lang): string {
                 <div class="bg-white rounded-2xl border border-slate-200/90 p-5 sm:p-6 hover:border-blue-300 transition shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                   <div class="space-y-1.5 max-w-2xl">
                     <div class="flex items-center gap-2">
-                      <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-blue-50 text-[#2563eb] border border-blue-200 uppercase">Proclamation Circular</span>
+                      <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-blue-50 text-[#00158a] border border-blue-200 uppercase">Proclamation Circular</span>
                       <span class="text-slate-400 text-xs font-medium">Ginbot 2018 E.C.</span>
                     </div>
                     <h3 class="text-sm sm:text-base font-bold text-slate-900">
@@ -351,7 +351,7 @@ export function renderNews(lang: Lang): string {
                       ${isAm ? "በአሽከርካሪዎች የስራ ሰዓት፣ የእረፍት ጊዜያትና የጋራ ድርድር ስምምነቶች ዙሪያ የተዘጋጀ የፌዴሬሽኑ ይፋዊ መመሪያ።" : "Federation guidelines protecting employers and drivers regarding statutory transit shifts, rest stops, and binding collective agreements."}
                     </p>
                   </div>
-                  <a href="/documents/Labor_Proclamation_1156_2019.pdf" download="Labor_Proclamation_1156_2019.pdf" class="shrink-0 px-4 py-2 bg-slate-50 hover:bg-blue-50 text-slate-700 hover:text-[#2563eb] border border-slate-200 hover:border-blue-200 rounded-xl text-xs font-bold transition inline-flex items-center gap-2 no-underline">
+                  <a href="/documents/Labor_Proclamation_1156_2019.pdf" download="Labor_Proclamation_1156_2019.pdf" class="shrink-0 px-4 py-2 bg-slate-50 hover:bg-[#eef5fd] text-slate-700 hover:text-[#00158a] border border-slate-200 hover:border-blue-200 rounded-xl text-xs font-bold transition inline-flex items-center gap-2 no-underline">
                     <i class="fa-solid fa-file-pdf text-red-500 text-sm"></i>
                     <span>${isAm ? "መግለጫውን በፒዲኤፍ አውርድ" : "Download Statement (PDF)"}</span>
                   </a>
@@ -361,7 +361,7 @@ export function renderNews(lang: Lang): string {
                 <div class="bg-white rounded-2xl border border-slate-200/90 p-5 sm:p-6 hover:border-blue-300 transition shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                   <div class="space-y-1.5 max-w-2xl">
                     <div class="flex items-center gap-2">
-                      <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 uppercase">Tariff Submission</span>
+                      <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-[#eef5fd] text-[#00158a] border border-blue-200 uppercase">Tariff Submission</span>
                       <span class="text-slate-400 text-xs font-medium">Hidar 2018 E.C.</span>
                     </div>
                     <h3 class="text-sm sm:text-base font-bold text-slate-900">
@@ -371,7 +371,7 @@ export function renderNews(lang: Lang): string {
                       ${isAm ? "ከትራንስፖርትና ሎጂስቲክስ ሚኒስቴር ጋር የተደረገ የቴክኒክ ጥናትና የተሽከርካሪ መለዋወጫ ወጪ ማካካሻ ማቅረቢያ።" : "Joint economic submission submitted to federal ministries addressing fleet capital expenditures and port demurrage."}
                     </p>
                   </div>
-                  <a href="/documents/ETEF_Fuel_Tariff_Position_Paper.pdf" download="ETEF_Fuel_Tariff_Position_Paper.pdf" class="shrink-0 px-4 py-2 bg-slate-50 hover:bg-blue-50 text-slate-700 hover:text-[#2563eb] border border-slate-200 hover:border-blue-200 rounded-xl text-xs font-bold transition inline-flex items-center gap-2 no-underline">
+                  <a href="/documents/ETEF_Fuel_Tariff_Position_Paper.pdf" download="ETEF_Fuel_Tariff_Position_Paper.pdf" class="shrink-0 px-4 py-2 bg-slate-50 hover:bg-[#eef5fd] text-slate-700 hover:text-[#00158a] border border-slate-200 hover:border-blue-200 rounded-xl text-xs font-bold transition inline-flex items-center gap-2 no-underline">
                     <i class="fa-solid fa-file-pdf text-red-500 text-sm"></i>
                     <span>${isAm ? "መግለጫውን በፒዲኤፍ አውርድ" : "Download Statement (PDF)"}</span>
                   </a>
@@ -381,7 +381,7 @@ export function renderNews(lang: Lang): string {
                 <div class="bg-white rounded-2xl border border-slate-200/90 p-5 sm:p-6 hover:border-blue-300 transition shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                   <div class="space-y-1.5 max-w-2xl">
                     <div class="flex items-center gap-2">
-                      <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-purple-50 text-purple-700 border border-purple-200 uppercase">Cross-Border Directive</span>
+                      <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-[#eef5fd] text-[#00158a] border border-blue-200 uppercase">Cross-Border Directive</span>
                       <span class="text-slate-400 text-xs font-medium">Meskerem 2019 E.C.</span>
                     </div>
                     <h3 class="text-sm sm:text-base font-bold text-slate-900">
@@ -391,7 +391,7 @@ export function renderNews(lang: Lang): string {
                       ${isAm ? "ድንበር ተሻጋሪ ከባድ የጭነት ተሽከርካሪዎች የፍተሻ ሰዓት ቅነሳና የአሽከርካሪዎች ደህንነት ማስጠበቂያ ማዕቀፍ።" : "Consolidated customs fast-tracking procedures and regional transit safety protocols agreed with border authorities."}
                     </p>
                   </div>
-                  <a href="/documents/Commercial_Transport_Directive_45.pdf" download="Commercial_Transport_Directive_45.pdf" class="shrink-0 px-4 py-2 bg-slate-50 hover:bg-blue-50 text-slate-700 hover:text-[#2563eb] border border-slate-200 hover:border-blue-200 rounded-xl text-xs font-bold transition inline-flex items-center gap-2 no-underline">
+                  <a href="/documents/Commercial_Transport_Directive_45.pdf" download="Commercial_Transport_Directive_45.pdf" class="shrink-0 px-4 py-2 bg-slate-50 hover:bg-[#eef5fd] text-slate-700 hover:text-[#00158a] border border-slate-200 hover:border-blue-200 rounded-xl text-xs font-bold transition inline-flex items-center gap-2 no-underline">
                     <i class="fa-solid fa-file-pdf text-red-500 text-sm"></i>
                     <span>${isAm ? "መግለጫውን በፒዲኤፍ አውርድ" : "Download Statement (PDF)"}</span>
                   </a>
@@ -402,7 +402,7 @@ export function renderNews(lang: Lang): string {
             <!-- SECTION 4: MULTIMEDIA RESOURCE (Figma: Multimedia Resource) -->
             <section id="multimedia-section" class="scroll-mt-24 space-y-6 pt-6 border-t border-slate-200/80">
               <div class="pb-2">
-                <span class="text-xs font-bold text-[#2563eb] uppercase tracking-wider block mb-1">
+                <span class="text-xs font-bold text-[#00158a] uppercase tracking-wider block mb-1">
                   ${isAm ? "የቪዲዮና የምስል ማዕከል" : "AUDIOVISUAL ARCHIVES"}
                 </span>
                 <h2 class="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight">
@@ -418,7 +418,7 @@ export function renderNews(lang: Lang): string {
                     <img src="/images/news_conference.jpg" alt="ETEF Video Coverage" class="w-full h-full object-cover filter brightness-[0.7] group-hover:scale-105 transition duration-500" />
                     <!-- Play Button Overlay -->
                     <div class="absolute inset-0 flex items-center justify-center">
-                      <div class="w-16 h-16 rounded-full bg-[#2563eb]/90 group-hover:bg-[#2563eb] text-white flex items-center justify-center shadow-2xl group-hover:scale-110 transition-transform cursor-pointer">
+                      <div class="w-16 h-16 rounded-full bg-[#00158a]/90 group-hover:bg-[#00158a] text-white flex items-center justify-center shadow-2xl group-hover:scale-110 transition-transform cursor-pointer">
                         <i class="fa-solid fa-play text-xl ml-1"></i>
                       </div>
                     </div>
@@ -433,7 +433,7 @@ export function renderNews(lang: Lang): string {
                         ${isAm ? "ከ17 አባል ማኅበራት የተውጣጡ ከ6,652 በላይ የትራንስፖርት ባለቤቶች የተሳተፉበት ታሪካዊ ጉባዔ ሙሉ ሽፋን።" : "Full coverage of the national convention uniting 17 member associations and over 6,652 commercial operators."}
                       </p>
                     </div>
-                    <span class="text-xs text-[#2563eb] font-bold inline-flex items-center gap-1.5 cursor-pointer">
+                    <span class="text-xs text-[#00158a] font-bold inline-flex items-center gap-1.5 cursor-pointer">
                       <i class="fa-solid fa-circle-play text-xs"></i>
                       <span>${isAm ? "ቪዲዮውን ይመልከቱ" : "Watch Full Video"}</span>
                     </span>
@@ -457,7 +457,7 @@ export function renderNews(lang: Lang): string {
                         ${isAm ? "የቦርድ ስብሰባዎች፣ የአባላት ማኅበራት የምክክር መድረኮችና የአውደ ርዕይ ይፋዊ ፎቶዎች።" : "High-resolution photo coverage from regional summits, member consultations, exhibitions, and ministerial forums."}
                       </p>
                     </div>
-                    <a href="/gallery" class="text-xs text-[#2563eb] font-bold inline-flex items-center gap-1.5 no-underline hover:text-[#1d4ed8]">
+                    <a href="/gallery" class="text-xs text-[#00158a] font-bold inline-flex items-center gap-1.5 no-underline hover:text-[#00106e]">
                       <i class="fa-solid fa-images text-xs"></i>
                       <span>${isAm ? "ወደ ፎቶ ማዕከል ይሂዱ" : "Explore Photo Gallery >>"}</span>
                     </a>
@@ -467,7 +467,7 @@ export function renderNews(lang: Lang): string {
 
               <!-- See More Button (Figma exact: See More >>) -->
               <div class="flex justify-center pt-2">
-                <a href="/gallery" class="px-8 py-3 bg-[#2563eb] hover:bg-[#1d4ed8] text-white rounded-xl text-xs sm:text-sm font-bold shadow-md hover:shadow-lg transition-all no-underline inline-flex items-center gap-2">
+                <a href="/gallery" class="px-8 py-3 bg-[#00158a] hover:bg-[#00106e] text-white rounded-xl text-xs sm:text-sm font-bold shadow-md hover:shadow-lg transition-all no-underline inline-flex items-center gap-2">
                   <span>${isAm ? "ተጨማሪ ሚዲያዎችን ይመልከቱ" : "See More >>"}</span>
                 </a>
               </div>
@@ -476,7 +476,7 @@ export function renderNews(lang: Lang): string {
             <!-- SECTION 5: CONTACT FOR MEDIA (Figma: Contact for Media) -->
             <section id="media-contact-section" class="scroll-mt-24 space-y-6 pt-6 border-t border-slate-200/80">
               <div class="pb-2">
-                <span class="text-xs font-bold text-[#2563eb] uppercase tracking-wider block mb-1">
+                <span class="text-xs font-bold text-[#00158a] uppercase tracking-wider block mb-1">
                   ${isAm ? "የፕሬስና የሚዲያ ዴስክ" : "PRESS OFFICE & ACCREDITATION"}
                 </span>
                 <h2 class="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight">
@@ -488,11 +488,11 @@ export function renderNews(lang: Lang): string {
               </div>
 
               <!-- Media Contact Info Card -->
-              <div class="bg-gradient-to-br from-blue-50 to-slate-50 rounded-2xl border border-blue-200/90 p-6 sm:p-8">
+              <div class="bg-[#eef5fd] rounded-2xl border border-blue-200/90 p-6 sm:p-8">
                 <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
                   <!-- Col 1: Spokesperson -->
                   <div class="space-y-2">
-                    <div class="w-10 h-10 rounded-xl bg-[#2563eb] text-white flex items-center justify-center text-base mb-3 shadow-sm">
+                    <div class="w-10 h-10 rounded-xl bg-[#00158a] text-white flex items-center justify-center text-base mb-3 shadow-sm">
                       <i class="fa-solid fa-bullhorn"></i>
                     </div>
                     <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500">${isAm ? "ይፋዊ ቃል አቀባይ" : "Official Spokesperson"}</h4>
@@ -504,29 +504,29 @@ export function renderNews(lang: Lang): string {
 
                   <!-- Col 2: Direct Contact -->
                   <div class="space-y-2">
-                    <div class="w-10 h-10 rounded-xl bg-[#2563eb] text-white flex items-center justify-center text-base mb-3 shadow-sm">
+                    <div class="w-10 h-10 rounded-xl bg-[#00158a] text-white flex items-center justify-center text-base mb-3 shadow-sm">
                       <i class="fa-solid fa-phone"></i>
                     </div>
                     <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500">${isAm ? "የፕሬስ ስልክ" : "Press Hotline"}</h4>
                     <p class="text-sm font-bold text-slate-900 leading-snug">
-                      <a href="tel:+251980724573" class="hover:text-[#2563eb] transition no-underline text-inherit">+251 980 724 573</a>
+                      <a href="tel:+251980724573" class="hover:text-[#00158a] transition no-underline text-inherit">+251 980 724 573</a>
                     </p>
                     <p class="text-xs text-slate-600">
-                      <a href="tel:+251935986148" class="hover:text-[#2563eb] transition no-underline text-inherit">+251 935 986 148</a>
+                      <a href="tel:+251935986148" class="hover:text-[#00158a] transition no-underline text-inherit">+251 935 986 148</a>
                     </p>
                   </div>
 
                   <!-- Col 3: Email Inquiries -->
                   <div class="space-y-2">
-                    <div class="w-10 h-10 rounded-xl bg-[#2563eb] text-white flex items-center justify-center text-base mb-3 shadow-sm">
+                    <div class="w-10 h-10 rounded-xl bg-[#00158a] text-white flex items-center justify-center text-base mb-3 shadow-sm">
                       <i class="fa-solid fa-envelope"></i>
                     </div>
                     <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500">${isAm ? "የፕሬስ ኢሜይል" : "Press Email"}</h4>
                     <p class="text-sm font-bold text-slate-900 leading-snug">
-                      <a href="mailto:media@etef.org.et" class="hover:text-[#2563eb] transition no-underline text-inherit">media@etef.org.et</a>
+                      <a href="mailto:media@etef.org.et" class="hover:text-[#00158a] transition no-underline text-inherit">media@etef.org.et</a>
                     </p>
                     <p class="text-xs text-slate-600">
-                      <a href="mailto:etef@etef.org.et" class="hover:text-[#2563eb] transition no-underline text-inherit">etef@etef.org.et</a>
+                      <a href="mailto:etef@etef.org.et" class="hover:text-[#00158a] transition no-underline text-inherit">etef@etef.org.et</a>
                     </p>
                   </div>
                 </div>
@@ -536,7 +536,7 @@ export function renderNews(lang: Lang): string {
                     <span class="font-bold text-slate-800">${isAm ? "አድራሻ፦" : "Office Address:"}</span> 
                     ${isAm ? "ሸገር ሲቲ ሕንፃ፣ 3ኛ ፎቅ፣ ቢሮ ቁ. 301፣ ቃሊቲ፣ አዲስ አበባ" : "Shager City Building, 3rd Floor, Office 301, Akaki Kality, Addis Ababa"}
                   </div>
-                  <a href="/contact" class="px-5 py-2.5 bg-[#2563eb] hover:bg-[#1d4ed8] text-white rounded-xl text-xs font-bold transition shadow-xs no-underline inline-flex items-center gap-2">
+                  <a href="/contact" class="px-5 py-2.5 bg-[#00158a] hover:bg-[#00106e] text-white rounded-xl text-xs font-bold transition shadow-xs no-underline inline-flex items-center gap-2">
                     <i class="fa-solid fa-envelope-open-text"></i>
                     <span>${isAm ? "የሚዲያ ማረጋገጫ ጥያቄ ላክ" : "Request Media Kit & Accreditation"}</span>
                   </a>
@@ -546,7 +546,7 @@ export function renderNews(lang: Lang): string {
 
             <!-- SECTION 6: NEWS LETTERS (Figma: News Letters) -->
             <section id="newsletter-section" class="scroll-mt-24 space-y-6 pt-6 border-t border-slate-200/80">
-              <div class="bg-[#1d64d6] rounded-2xl p-6 sm:p-10 text-white relative overflow-hidden shadow-lg">
+              <div class="bg-[#00158a] rounded-2xl p-6 sm:p-10 text-white relative overflow-hidden shadow-lg">
                 <div class="relative z-10 max-w-2xl">
                   <span class="inline-block px-3 py-1 bg-white/20 rounded-full text-[11px] font-bold uppercase tracking-wider mb-3">
                     ${isAm ? "ወቅታዊ መረጃዎችን ያግኙ" : "Official Federation Newsletter"}
