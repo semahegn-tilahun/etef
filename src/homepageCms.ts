@@ -1050,6 +1050,18 @@ export async function mountCmsAdmin(root: HTMLElement, onAuth: () => void) {
     let navSeq = 0;
 
     let cachedApplications: any[] | null = null;
+    let cachedAdminNotifs: Array<{
+      id: string;
+      application_id?: string | null;
+      category?: string;
+      status_code?: string;
+      title_en: string;
+      title_am?: string;
+      message_en: string;
+      message_am?: string;
+      is_read?: boolean;
+      created_at?: string;
+    }> = [];
     let cachedDirectoryMembers: Array<{ id: string; name: string; sector: string; region: string; fleetCount: string; status: 'Active' | 'Suspended'; joinedDate: string; reference: string }> | null = null;
     let cachedAuditLogs: Array<{ timestamp: string; action: string; category: string; target: string; operator: string }> | null = null;
     let cachedDashboardMetrics = {
@@ -1525,12 +1537,16 @@ export async function mountCmsAdmin(root: HTMLElement, onAuth: () => void) {
       drawDashboard();
 
       // Background refresh without blocking navigation
-      void Promise.allSettled([api('/admin/applications'), api('/admin/contact-inquiries')]).then(
-        ([appSettled, inqSettled]) => {
+      void Promise.allSettled([api('/admin/applications'), api('/admin/contact-inquiries'), api('/admin/notifications')]).then(
+        ([appSettled, inqSettled, notifSettled]) => {
           let changed = false;
           if (appSettled.status === 'fulfilled' && Array.isArray(appSettled.value?.items)) {
             syncCachedApplicationMetrics(appSettled.value.items);
             changed = true;
+          }
+          if (notifSettled.status === 'fulfilled' && Array.isArray(notifSettled.value?.items)) {
+            cachedAdminNotifs = notifSettled.value.items;
+            renderNotifications();
           }
           if (inqSettled.status === 'fulfilled' && Array.isArray(inqSettled.value?.items)) {
             const inquiryItems = inqSettled.value.items;
@@ -4886,16 +4902,35 @@ export async function mountCmsAdmin(root: HTMLElement, onAuth: () => void) {
     const renderNotifications = () => {
       const logs = adminStore.getLogs().slice(0, 6);
       const readCount = Number(localStorage.getItem('etef_admin_notif_read_count') || '0');
-      const unread = Math.max(0, logs.length - readCount);
+      const unreadLogs = Math.max(0, logs.length - readCount);
+      const unreadServer = cachedAdminNotifs.filter((n) => !n.is_read).length;
+      const unread = unreadServer + unreadLogs;
       if (notifBadge) {
         notifBadge.textContent = String(unread);
         notifBadge.classList.toggle('hidden', unread === 0);
       }
       if (notifList) {
-        notifList.innerHTML = logs.length
-          ? logs
-              .map(
-                (l) => `
+        const isAmUi = getCurrentLang() === 'አማ';
+        const serverHtml = cachedAdminNotifs
+          .slice(0, 8)
+          .map(
+            (n) => `
+          <button type="button" data-admin-notif-id="${escapeHtml(n.id)}" data-admin-app-id="${escapeHtml(n.application_id || '')}" class="w-full text-left px-3.5 py-2.5 hover:bg-blue-50/70 transition-colors cursor-pointer bg-white border-0 block">
+            <div class="flex items-center justify-between gap-2 mb-0.5">
+              <span class="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase ${n.is_read ? 'text-slate-500' : 'text-[#00158a]'}">
+                <span class="w-1.5 h-1.5 rounded-full ${n.is_read ? 'bg-slate-300' : 'bg-rose-600'}"></span>
+                ${escapeHtml(isAmUi ? (n.title_am || n.title_en) : n.title_en)}
+              </span>
+              <span class="text-[10px] text-slate-400 shrink-0">${n.created_at ? escapeHtml(new Date(n.created_at).toLocaleDateString()) : ''}</span>
+            </div>
+            <p class="text-xs text-slate-700 leading-snug">${escapeHtml(isAmUi ? (n.message_am || n.message_en) : n.message_en)}</p>
+          </button>`
+          )
+          .join('');
+
+        const logsHtml = logs
+          .map(
+            (l) => `
           <div class="px-3.5 py-2.5 hover:bg-slate-50 transition-colors">
             <div class="flex items-center justify-between gap-2 mb-0.5">
               <span class="text-[10px] font-bold uppercase text-[#0b63c5]">${escapeHtml(l.category)}</span>
@@ -4903,16 +4938,49 @@ export async function mountCmsAdmin(root: HTMLElement, onAuth: () => void) {
             </div>
             <p class="text-xs text-slate-700 leading-snug">${escapeHtml(l.target)}</p>
           </div>`
-              )
-              .join('')
+          )
+          .join('');
+
+        notifList.innerHTML = (serverHtml || logsHtml)
+          ? `${serverHtml}${logsHtml}`
           : '<div class="px-3.5 py-4 text-center text-xs text-slate-400">No recent notifications</div>';
+
+        notifList.querySelectorAll<HTMLButtonElement>('[data-admin-notif-id]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const nid = btn.dataset.adminNotifId || '';
+            const appIdTarget = btn.dataset.adminAppId || '';
+            const targetObj = cachedAdminNotifs.find((x) => String(x.id) === nid);
+            if (targetObj) targetObj.is_read = true;
+            void api('/admin/notifications/read', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': csrf },
+              body: JSON.stringify({ id: nid }),
+            }).catch(() => {});
+            notifDropdown?.classList.add('hidden');
+            renderNotifications();
+            state.membershipTab = 'applications';
+            switchCategory('memberships', { appId: appIdTarget || null });
+          });
+        });
       }
+    };
+
+    const refreshAdminNotifications = () => {
+      void api('/admin/notifications')
+        .then((res) => {
+          if (Array.isArray(res?.items)) {
+            cachedAdminNotifs = res.items;
+            renderNotifications();
+          }
+        })
+        .catch(() => {});
     };
 
     notifBtn?.addEventListener('click', (e) => {
       e.stopPropagation();
       profileDropdown?.classList.add('hidden');
       renderNotifications();
+      refreshAdminNotifications();
       notifDropdown?.classList.toggle('hidden');
     });
 
@@ -4923,6 +4991,12 @@ export async function mountCmsAdmin(root: HTMLElement, onAuth: () => void) {
       } catch {
         // ignore
       }
+      cachedAdminNotifs = cachedAdminNotifs.map((n) => ({ ...n, is_read: true }));
+      void api('/admin/notifications/read', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': csrf },
+        body: JSON.stringify({}),
+      }).catch(() => {});
       renderNotifications();
       showToast('Notifications marked as read');
     });
@@ -5130,6 +5204,7 @@ export async function mountCmsAdmin(root: HTMLElement, onAuth: () => void) {
     // Initial render
     applyAdminProfileToChrome();
     renderNotifications();
+    refreshAdminNotifications();
     updateNavBadges();
     switchCategory(activeCategory, { pushHistory: false, appId: selectedApplicationId });
   };

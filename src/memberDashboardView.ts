@@ -59,6 +59,18 @@ export async function renderFormalMemberDashboard(opts: {
   let activeToken = opts.token;
   let currentUser: MemberUser = { ...opts.user };
   let liveApp: MemberApplication | null = null;
+  let liveServerNotifs: Array<{
+    id: string;
+    application_id?: string;
+    category?: string;
+    status_code?: string;
+    title_en: string;
+    title_am?: string;
+    message_en: string;
+    message_am?: string;
+    is_read?: boolean;
+    created_at?: string;
+  }> = [];
   let queueStats = {
     applicationsAhead: 0,
     estimatedWait: "1-2 Business Days",
@@ -68,7 +80,11 @@ export async function renderFormalMemberDashboard(opts: {
     approvedToday: 0,
   };
   let certId = `ETEF-CERT-${String(currentUser.id || "0001").replace(/[^a-zA-Z0-9]/g, "").slice(0, 8).toUpperCase()}`;
-  let activeTab: MemberTab = "overview";
+  const requestedInitialTab = new URLSearchParams(window.location.search).get("tab") as MemberTab | null;
+  let activeTab: MemberTab =
+    requestedInitialTab && ["overview", "applications", "documents", "messages", "services", "profile", "settings"].includes(requestedInitialTab)
+      ? requestedInitialTab
+      : "overview";
   let searchQuery = "";
 
   const notifPrefKey = `etef_member_notif_prefs_${currentUser.id || "default"}`;
@@ -205,7 +221,21 @@ export async function renderFormalMemberDashboard(opts: {
       },
     ];
 
-    if (liveApp) {
+    if (liveServerNotifs.length > 0) {
+      for (let i = liveServerNotifs.length - 1; i >= 0; i--) {
+        const sn = liveServerNotifs[i];
+        list.unshift({
+          id: String(sn.id),
+          title: sn.title_en,
+          titleAm: sn.title_am || sn.title_en,
+          detail: sn.message_en,
+          detailAm: sn.message_am || sn.message_en,
+          time: sn.created_at ? new Date(sn.created_at).toLocaleDateString() : (isAm ? "ቀጥታ" : "Live"),
+          targetTab: "applications",
+          unread: !sn.is_read && !readIds.has(String(sn.id)),
+        });
+      }
+    } else if (liveApp) {
       const nAppId = `n-app-${liveApp.status}`;
       list.unshift({
         id: nAppId,
@@ -471,9 +501,19 @@ export async function renderFormalMemberDashboard(opts: {
 
       listEl.querySelectorAll<HTMLButtonElement>("[data-notif-id]").forEach((btn) => {
         btn.addEventListener("click", () => {
+          const id = btn.dataset.notifId || "";
           const readIds = getReadIds();
-          readIds.add(btn.dataset.notifId || "");
+          readIds.add(id);
           saveReadIds(readIds);
+          if (/^[0-9a-f-]{36}$/i.test(id)) {
+            const match = liveServerNotifs.find((n) => String(n.id) === id);
+            if (match) match.is_read = true;
+            void fetch(`${apiBase}/notifications/read`, {
+              method: "POST",
+              headers: { "Content-Type": "application/json", Authorization: `Bearer ${activeToken}` },
+              body: JSON.stringify({ id }),
+            }).catch(() => {});
+          }
           notifDropdown.classList.add("hidden");
           renderNotifs();
           switchTab((btn.dataset.notifTab as MemberTab) || "overview");
@@ -1409,6 +1449,12 @@ export async function renderFormalMemberDashboard(opts: {
     const readIds = getReadIds();
     buildNotifications().forEach((n) => readIds.add(n.id));
     saveReadIds(readIds);
+    liveServerNotifs = liveServerNotifs.map((n) => ({ ...n, is_read: true }));
+    void fetch(`${apiBase}/notifications/read`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${activeToken}` },
+      body: JSON.stringify({}),
+    }).catch(() => {});
     renderNotifs();
     showFlashToast(isAm ? "ሁሉም ማሳወቂያዎች እንደተነበቡ ተመዝግበዋል።" : "All notifications marked as read.", "info");
   });
@@ -1457,7 +1503,80 @@ export async function renderFormalMemberDashboard(opts: {
       }
     },
   });
-  (window as any).__etefMemberLeaveCleanup = cleanupLeaveGuard;
+  const refreshMemberLiveData = async (silent = false) => {
+    try {
+      const [meRes, excRes] = await Promise.all([
+        fetch(`${apiBase}/me`, { headers: { Authorization: `Bearer ${activeToken}` } }),
+        fetch(`${apiBase}/exclusive`, { headers: { Authorization: `Bearer ${activeToken}` } }).catch(() => null),
+      ]);
+      if (meRes.status === 401) {
+        cleanupAllListeners();
+        showFlashToast(isAm ? "የመለያ ጊዜዎ አብቅቷል። እባክዎ በድጋሚ ይግቡ።" : "Your session has expired. Please sign in again.", "warning");
+        onSignOut();
+        return;
+      }
+      if (meRes.ok) {
+        const meData = await safeParseJson(meRes);
+        if (meData.user) {
+          currentUser = { ...currentUser, ...meData.user };
+          onUpdateUserSession(activeToken, currentUser);
+        }
+        liveApp = meData.application || null;
+        if (Array.isArray(meData.notifications)) {
+          liveServerNotifs = meData.notifications;
+        }
+        if (meData.queueStats) {
+          queueStats = {
+            applicationsAhead: Number(meData.queueStats.applicationsAhead ?? 0),
+            estimatedWait: String(meData.queueStats.estimatedWait || "1-2 Business Days"),
+            estimatedWaitAm: String(meData.queueStats.estimatedWaitAm || "ከ1-2 የሥራ ቀናት"),
+            activeUsersOnline: Math.max(1, Number(meData.queueStats.activeUsersOnline ?? 1)),
+            totalPendingApps: Number(meData.queueStats.totalPendingApps ?? 0),
+            approvedToday: Number(meData.queueStats.approvedToday ?? 0),
+          };
+        }
+      }
+      if (excRes && excRes.ok) {
+        const excData = await safeParseJson(excRes);
+        if (excData?.exclusiveData?.memberCertificateId) {
+          certId = excData.exclusiveData.memberCertificateId;
+        }
+      }
+      syncChrome();
+      renderNotifs();
+      renderWorkspaceTab();
+    } catch {
+      if (!silent) {
+        showFlashToast(isAm ? "የቀጥታ መረጃ ማምጣት አልተቻለም።" : "Unable to refresh live queue data right now.", "warning");
+      }
+    }
+  };
+
+  const onSubmittedEvent = (ev: Event) => {
+    const detail = (ev as CustomEvent<any>).detail;
+    if (detail) {
+      liveApp = { ...(liveApp || {}), ...detail };
+      syncChrome();
+      renderNotifs();
+      renderWorkspaceTab();
+    }
+    void refreshMemberLiveData(true);
+  };
+  const onNavigateTabEvent = (ev: Event) => {
+    const tab = (ev as CustomEvent<{ tab?: MemberTab }>).detail?.tab || "applications";
+    switchTab(tab);
+    void refreshMemberLiveData(true);
+  };
+
+  window.addEventListener("etef:membership-submitted", onSubmittedEvent);
+  window.addEventListener("etef:member-navigate-tab", onNavigateTabEvent);
+
+  const cleanupAllListeners = () => {
+    cleanupLeaveGuard();
+    window.removeEventListener("etef:membership-submitted", onSubmittedEvent);
+    window.removeEventListener("etef:member-navigate-tab", onNavigateTabEvent);
+  };
+  (window as any).__etefMemberLeaveCleanup = cleanupAllListeners;
 
   const requestMemberSignOut = () => {
     profileDropdown.classList.add("hidden");
@@ -1467,7 +1586,7 @@ export async function renderFormalMemberDashboard(opts: {
       isAm,
       portalLabel: isAm ? "የአባላት ፖርታል" : "Member Account Portal",
       onConfirmSignOut: async () => {
-        cleanupLeaveGuard();
+        cleanupAllListeners();
         document.documentElement.classList.remove("etef-member-portal");
         document.body.classList.remove("etef-member-portal");
         showFlashToast(isAm ? "ከመለያዎ በጥንቃቄ ወጥተዋል።" : "Signed out of your member account.", "success");
@@ -1481,48 +1600,8 @@ export async function renderFormalMemberDashboard(opts: {
 
   syncChrome();
   renderNotifs();
-  switchTab("overview");
+  switchTab(activeTab);
 
-  // Fetch authoritative session + latest application status + queue telemetry + certificate ID
-  try {
-    const [meRes, excRes] = await Promise.all([
-      fetch(`${apiBase}/me`, { headers: { Authorization: `Bearer ${activeToken}` } }),
-      fetch(`${apiBase}/exclusive`, { headers: { Authorization: `Bearer ${activeToken}` } }).catch(() => null),
-    ]);
-    if (meRes.status === 401) {
-      cleanupLeaveGuard();
-      showFlashToast(isAm ? "የመለያ ጊዜዎ አብቅቷል። እባክዎ በድጋሚ ይግቡ።" : "Your session has expired. Please sign in again.", "warning");
-      onSignOut();
-      return;
-    }
-    if (meRes.ok) {
-      const meData = await safeParseJson(meRes);
-      if (meData.user) {
-        currentUser = { ...currentUser, ...meData.user };
-        onUpdateUserSession(activeToken, currentUser);
-      }
-      liveApp = meData.application || null;
-      if (meData.queueStats) {
-        queueStats = {
-          applicationsAhead: Number(meData.queueStats.applicationsAhead ?? 0),
-          estimatedWait: String(meData.queueStats.estimatedWait || "1-2 Business Days"),
-          estimatedWaitAm: String(meData.queueStats.estimatedWaitAm || "ከ1-2 የሥራ ቀናት"),
-          activeUsersOnline: Math.max(1, Number(meData.queueStats.activeUsersOnline ?? 1)),
-          totalPendingApps: Number(meData.queueStats.totalPendingApps ?? 0),
-          approvedToday: Number(meData.queueStats.approvedToday ?? 0),
-        };
-      }
-    }
-    if (excRes && excRes.ok) {
-      const excData = await safeParseJson(excRes);
-      if (excData?.exclusiveData?.memberCertificateId) {
-        certId = excData.exclusiveData.memberCertificateId;
-      }
-    }
-    syncChrome();
-    renderNotifs();
-    renderWorkspaceTab();
-  } catch {
-    showFlashToast(isAm ? "የቀጥታ መረጃ ማምጣት አልተቻለም።" : "Unable to refresh live queue data right now.", "warning");
-  }
+  // Fetch authoritative session + latest application status + notifications + queue telemetry
+  await refreshMemberLiveData(false);
 }

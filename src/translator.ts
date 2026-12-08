@@ -231,6 +231,116 @@ async function clientDirectTranslate(
   return text;
 }
 
+const sessionNoopCache = new Set<string>();
+const inFlightBatchMap = new Map<string, Promise<string>>();
+let backendCooldownUntil = 0;
+
+function resolveInFlightChunks(uniquePending: string[], targetLang: Lang): Promise<Map<string, string>> {
+  const result = new Map<string, string>();
+  const toFetch: string[] = [];
+
+  for (const src of uniquePending) {
+    const cacheKey = `${targetLang}:${src}`;
+    if (sessionNoopCache.has(cacheKey)) {
+      result.set(src, src);
+      continue;
+    }
+    if (!inFlightBatchMap.has(cacheKey)) {
+      toFetch.push(src);
+    }
+  }
+
+  const targetCode: "en" | "am" = targetLang === "አማ" ? "am" : "en";
+  const sourceCode: "en" | "am" = targetLang === "አማ" ? "en" : "am";
+
+  // Launch chunked requests only for strings not already in-flight
+  for (let offset = 0; offset < toFetch.length; offset += 120) {
+    const chunk = toFetch.slice(offset, offset + 120);
+    const chunkPromise = (async () => {
+      let resolvedChunk: string[] | null = null;
+
+      if (Date.now() >= backendCooldownUntil) {
+        try {
+          const ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
+          const timer = ctrl ? window.setTimeout(() => ctrl.abort(), 5500) : null;
+          const res = await fetch(`${API_BASE}/public/translate`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              texts: chunk,
+              sourceLang: sourceCode,
+              targetLang: targetCode,
+            }),
+            signal: ctrl?.signal,
+          });
+          if (timer !== null) window.clearTimeout(timer);
+
+          if (res.status === 429 || res.status >= 500) {
+            // Back off backend calls for 60s on rate limit / transient error
+            backendCooldownUntil = Date.now() + 60_000;
+          } else if (res.ok) {
+            const payload = await res.json().catch(() => null);
+            if (Array.isArray(payload?.translations)) {
+              resolvedChunk = chunk.map((src, k) => String(payload.translations[k] || src));
+            }
+          }
+        } catch {
+          backendCooldownUntil = Date.now() + 15_000;
+        }
+      }
+
+      if (!resolvedChunk || resolvedChunk.every((val, idx) => val.trim() === chunk[idx].trim())) {
+        const directResults: string[] = [];
+        for (let i = 0; i < chunk.length; i += 6) {
+          const sub = chunk.slice(i, i + 6);
+          const translatedSub = await Promise.all(
+            sub.map((item) => clientDirectTranslate(item, sourceCode, targetCode))
+          );
+          directResults.push(...translatedSub);
+        }
+        resolvedChunk = directResults;
+      }
+
+      const mapOut = new Map<string, string>();
+      chunk.forEach((src, k) => {
+        const cacheKey = `${targetLang}:${src}`;
+        const translated = String(resolvedChunk?.[k] || "").trim();
+        if (translated && translated !== src) {
+          storeTranslation(src, targetLang, translated);
+          mapOut.set(src, translated);
+        } else {
+          // Remember identical/untranslatable strings for this session so MutationObserver never re-requests them
+          sessionNoopCache.add(cacheKey);
+          mapOut.set(src, src);
+        }
+      });
+      return mapOut;
+    })();
+
+    chunk.forEach((src) => {
+      const cacheKey = `${targetLang}:${src}`;
+      const p = chunkPromise
+        .then((m) => m.get(src) ?? src)
+        .finally(() => {
+          if (inFlightBatchMap.get(cacheKey) === p) {
+            inFlightBatchMap.delete(cacheKey);
+          }
+        });
+      inFlightBatchMap.set(cacheKey, p);
+    });
+  }
+
+  return Promise.all(
+    uniquePending.map(async (src) => {
+      if (result.has(src)) return [src, result.get(src)!] as const;
+      const cacheKey = `${targetLang}:${src}`;
+      const p = inFlightBatchMap.get(cacheKey);
+      const val = p ? await p : src;
+      return [src, val] as const;
+    })
+  ).then((entries) => new Map(entries));
+}
+
 export async function translateBatch(texts: string[], targetLang: Lang): Promise<string[]> {
   const out = texts.map((t) => String(t ?? ""));
   const pendingMap = new Map<string, number[]>();
@@ -241,7 +351,7 @@ export async function translateBatch(texts: string[], targetLang: Lang): Promise
     const hit = lookupSync(raw, targetLang);
     if (hit) {
       out[i] = hit;
-    } else {
+    } else if (!sessionNoopCache.has(`${targetLang}:${raw}`)) {
       const list = pendingMap.get(raw) || [];
       list.push(i);
       pendingMap.set(raw, list);
@@ -251,63 +361,16 @@ export async function translateBatch(texts: string[], targetLang: Lang): Promise
   const uniquePending = Array.from(pendingMap.keys());
   if (uniquePending.length === 0) return out;
 
-  const targetCode: "en" | "am" = targetLang === "አማ" ? "am" : "en";
-  const sourceCode: "en" | "am" = targetLang === "አማ" ? "en" : "am";
-
-  // Process all unique texts in chunks of 40 (no truncation)
-  for (let offset = 0; offset < uniquePending.length; offset += 40) {
-    const chunk = uniquePending.slice(offset, offset + 40);
-    let resolvedChunk: string[] | null = null;
-
-    try {
-      const ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
-      const timer = ctrl ? window.setTimeout(() => ctrl.abort(), 4500) : null;
-      const res = await fetch(`${API_BASE}/public/translate`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          texts: chunk,
-          sourceLang: sourceCode,
-          targetLang: targetCode,
-        }),
-        signal: ctrl?.signal,
+  const resolvedMap = await resolveInFlightChunks(uniquePending, targetLang);
+  uniquePending.forEach((src) => {
+    const translated = resolvedMap.get(src);
+    if (translated && translated !== src) {
+      const indices = pendingMap.get(src) || [];
+      indices.forEach((origIdx) => {
+        out[origIdx] = translated;
       });
-      if (timer !== null) window.clearTimeout(timer);
-
-      if (res.ok) {
-        const payload = await res.json().catch(() => null);
-        if (Array.isArray(payload?.translations)) {
-          resolvedChunk = chunk.map((src, k) => String(payload.translations[k] || src));
-        }
-      }
-    } catch {
-      // Backend unreachable; fall back to direct browser translation
     }
-
-    // If backend didn't translate a string (e.g., static Vercel deployment or offline API), try direct MT in chunks
-    if (!resolvedChunk || resolvedChunk.every((val, idx) => val.trim() === chunk[idx].trim())) {
-      const directResults: string[] = [];
-      for (let i = 0; i < chunk.length; i += 6) {
-        const sub = chunk.slice(i, i + 6);
-        const translatedSub = await Promise.all(
-          sub.map((item) => clientDirectTranslate(item, sourceCode, targetCode))
-        );
-        directResults.push(...translatedSub);
-      }
-      resolvedChunk = directResults;
-    }
-
-    chunk.forEach((src, k) => {
-      const translated = String(resolvedChunk?.[k] || "").trim();
-      if (translated && translated !== src) {
-        storeTranslation(src, targetLang, translated);
-        const indices = pendingMap.get(src) || [];
-        indices.forEach((origIdx) => {
-          out[origIdx] = translated;
-        });
-      }
-    });
-  }
+  });
 
   return out;
 }

@@ -1,21 +1,41 @@
 // ETEF Join The Apex National Voice 4-Step Wizard Modal
-// Matches Figma Node 1825:4933, 1869:1086, 1898:1331 exactly
+// Includes strict per-step validation, 2-option digital signature (Draw or Upload),
+// real backend submission, 3s auto-close & Applications redirect on success, and inline failure retention.
 
 import { getCurrentLang } from "./i18n";
 import { validateFormRules } from "./formValidation";
-import { acquireModalLock, requestModalCloseWithGuard, showFlashToast } from "./portalUi";
+import { acquireModalLock, requestModalCloseWithGuard, showFlashToast, safeParseJson } from "./portalUi";
+import { getMemberToken, getMemberUser, MEMBER_API_BASE } from "./memberPortal";
 
 let releaseApexLock: (() => void) | null = null;
 let apexWizardCompleted = false;
+let apexRedirectTimer: number | null = null;
+let apexCountdownTimer: number | null = null;
+
+function clearWizardTimers() {
+  if (apexRedirectTimer !== null) {
+    window.clearTimeout(apexRedirectTimer);
+    apexRedirectTimer = null;
+  }
+  if (apexCountdownTimer !== null) {
+    window.clearInterval(apexCountdownTimer);
+    apexCountdownTimer = null;
+  }
+}
 
 export function renderJoinApexModalHtml(): string {
   const isAm = getCurrentLang() === "አማ";
+  const member = getMemberUser();
+  const initialOrg = (member?.organizationName || "").replace(/"/g, "&quot;");
+  const initialName = (member?.fullName || "").replace(/"/g, "&quot;");
+  const initialEmail = (member?.email || "").replace(/"/g, "&quot;");
+  const initialPhone = (member?.phone || "").replace(/"/g, "&quot;");
 
   return `
     <div id="join-apex-modal" class="fixed inset-0 z-[100000] hidden items-center justify-center p-4 bg-slate-900/65 backdrop-blur-xs overflow-y-auto" role="dialog" aria-modal="true" aria-labelledby="apex-modal-title">
       <div class="relative bg-white rounded-[3px] shadow-2xl border border-slate-200 max-w-2xl w-full my-8 overflow-hidden animate-in fade-in zoom-in-95 duration-200">
         
-        <!-- MODAL HEADER (ETEF Institutional Navy #00158a + 3px radius) -->
+        <!-- MODAL HEADER -->
         <div class="bg-[#00158a] text-white p-5 sm:p-6 relative">
           <button type="button" id="close-apex-modal-btn" class="absolute top-4 right-4 w-8 h-8 rounded-[3px] bg-white/10 hover:bg-white/20 text-white flex items-center justify-center text-sm border-0 cursor-pointer transition" aria-label="Close modal">
             <i class="fa-solid fa-xmark"></i>
@@ -30,7 +50,7 @@ export function renderJoinApexModalHtml(): string {
           </p>
         </div>
 
-        <!-- 4-STEP INDICATOR (Figma Screenshot 6: 1. Organization -> 2. Contact -> 3. Documents -> 4. Review) -->
+        <!-- 4-STEP INDICATOR -->
         <div class="bg-white px-6 sm:px-8 pt-6 pb-3 border-b border-slate-100">
           <div class="flex items-center justify-between max-w-md mx-auto relative">
             <div class="absolute left-6 right-6 top-3.5 h-0.5 bg-slate-200 -z-0"></div>
@@ -38,7 +58,7 @@ export function renderJoinApexModalHtml(): string {
             <!-- Step 1 Indicator -->
             <div class="flex flex-col items-center gap-1 relative z-10">
               <div id="apex-step-badge-1" class="w-7 h-7 rounded-full bg-[#00158a] text-white text-xs font-bold flex items-center justify-center shadow-xs transition-colors">
-                <i class="fa-solid fa-check text-[10px]"></i>
+                1
               </div>
               <span id="apex-step-lbl-1" class="text-[10px] font-bold text-[#00158a] transition-colors">${isAm ? "ድርጅት" : "Organization"}</span>
             </div>
@@ -69,16 +89,18 @@ export function renderJoinApexModalHtml(): string {
           </div>
         </div>
 
-        <!-- WIZARD BODY (Figma Step Containers) -->
-        <div class="p-6 sm:p-8">
-          <form id="apex-wizard-form" class="space-y-6" onsubmit="return false;">
+        <!-- WIZARD BODY -->
+        <div class="p-6 sm:p-8 max-h-[75vh] overflow-y-auto">
+          <form id="apex-wizard-form" class="space-y-6" novalidate onsubmit="return false;">
             
-            <!-- STEP 1: Organization Details (Figma Screenshot 6 & 7) -->
+            <!-- STEP 1: Organization Details -->
             <div id="apex-step-pane-1" class="space-y-4">
               <div>
                 <h3 class="text-sm font-bold text-slate-900">${isAm ? "የድርጅት ዝርዝሮች" : "Organization Details"}</h3>
                 <p class="text-xs text-slate-500">${isAm ? "የትራንስፖርት ድርጅትዎን ሕጋዊ የምዝገባ ዝርዝሮች ያስገቡ።" : "Provide the statutory registered details of your transport sector."}</p>
               </div>
+
+              <div id="apex-step1-error" class="hidden rounded-[3px] border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs font-medium text-rose-800"></div>
 
               <div>
                 <label for="wiz-org-name-in" class="block text-xs font-bold text-slate-700 mb-1.5">${isAm ? "የተመዘገበው ድርጅት ስም *" : "Registered Organization Name *"}</label>
@@ -86,7 +108,7 @@ export function renderJoinApexModalHtml(): string {
                   <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400 text-sm">
                     <i class="fa-regular fa-building"></i>
                   </span>
-                  <input type="text" id="wiz-org-name-in" required placeholder="eg. Lion City Bus Service PLC" value="Lion City Bus Service PLC" class="w-full pl-10 pr-4 py-2.5 rounded-[3px] border border-slate-300 focus:border-[#00158a] focus:ring-1 focus:ring-[#00158a] outline-none text-xs text-slate-900 bg-white placeholder-slate-400 transition" />
+                  <input type="text" id="wiz-org-name-in" name="organizationName" required placeholder="${isAm ? "ምሳሌ፦ አንበሳ የከተማ አውቶቡስ አገልግሎት" : "e.g. Lion City Bus Service PLC"}" value="${initialOrg}" class="w-full pl-10 pr-4 py-2.5 rounded-[3px] border border-slate-300 focus:border-[#00158a] focus:ring-1 focus:ring-[#00158a] outline-none text-xs text-slate-900 bg-white placeholder-slate-400 transition" />
                 </div>
               </div>
 
@@ -96,7 +118,7 @@ export function renderJoinApexModalHtml(): string {
                   <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400 text-sm">
                     <i class="fa-regular fa-file-lines"></i>
                   </span>
-                  <input type="text" id="wiz-reg-no-in" required placeholder="eg. MT/00234/2025" value="MT/00234/2025" class="w-full pl-10 pr-4 py-2.5 rounded-[3px] border border-slate-300 focus:border-[#00158a] focus:ring-1 focus:ring-[#00158a] outline-none text-xs text-slate-900 bg-white placeholder-slate-400 transition" />
+                  <input type="text" id="wiz-reg-no-in" name="commercialRegNo" required placeholder="e.g. MT/00234/2025" value="" class="w-full pl-10 pr-4 py-2.5 rounded-[3px] border border-slate-300 focus:border-[#00158a] focus:ring-1 focus:ring-[#00158a] outline-none text-xs text-slate-900 bg-white placeholder-slate-400 transition" />
                 </div>
               </div>
 
@@ -107,8 +129,9 @@ export function renderJoinApexModalHtml(): string {
                     <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400 text-sm">
                       <i class="fa-solid fa-location-dot"></i>
                     </span>
-                    <select id="wiz-region-in" required class="w-full pl-10 pr-8 py-2.5 rounded-[3px] border border-slate-300 focus:border-[#00158a] focus:ring-1 focus:ring-[#00158a] outline-none text-xs text-slate-900 bg-white cursor-pointer appearance-none transition">
-                      <option value="Addis Ababa" selected>Addis Ababa</option>
+                    <select id="wiz-region-in" name="region" required class="w-full pl-10 pr-8 py-2.5 rounded-[3px] border border-slate-300 focus:border-[#00158a] focus:ring-1 focus:ring-[#00158a] outline-none text-xs text-slate-900 bg-white cursor-pointer appearance-none transition">
+                      <option value="">${isAm ? "-- ክልል ይምረጡ --" : "-- Select Region --"}</option>
+                      <option value="Addis Ababa">Addis Ababa</option>
                       <option value="Oromia">Oromia</option>
                       <option value="Amhara">Amhara</option>
                       <option value="Dire Dawa">Dire Dawa</option>
@@ -131,13 +154,14 @@ export function renderJoinApexModalHtml(): string {
                     <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400 text-sm">
                       <i class="fa-solid fa-truck-moving"></i>
                     </span>
-                    <select id="wiz-sector-in" required class="w-full pl-10 pr-8 py-2.5 rounded-[3px] border border-slate-300 focus:border-[#00158a] focus:ring-1 focus:ring-[#00158a] outline-none text-xs text-slate-900 bg-white cursor-pointer appearance-none transition">
-                      <option value="Passenger Transit & Bus Fleets" selected>Passenger Transit & Bus Fleets</option>
+                    <select id="wiz-sector-in" name="sector" required class="w-full pl-10 pr-8 py-2.5 rounded-[3px] border border-slate-300 focus:border-[#00158a] focus:ring-1 focus:ring-[#00158a] outline-none text-xs text-slate-900 bg-white cursor-pointer appearance-none transition">
+                      <option value="">${isAm ? "-- ዘርፍ ይምረጡ --" : "-- Select Sub-sector --"}</option>
+                      <option value="Passenger Transit & Bus Fleets">Passenger Transit &amp; Bus Fleets</option>
                       <option value="Commercial Dry Freight Cargo">Commercial Dry Freight Cargo</option>
                       <option value="Liquid Cargo / Fuel Tankers">Liquid Cargo / Fuel Tankers</option>
-                      <option value="City Taxi & Minibus Operators">City Taxi & Minibus Operators</option>
-                      <option value="Multimodal Logistics & Cold Chain">Multimodal Logistics & Cold Chain</option>
-                      <option value="Tour & Travel Transport Fleet">Tour & Travel Transport Fleet</option>
+                      <option value="City Taxi & Minibus Operators">City Taxi &amp; Minibus Operators</option>
+                      <option value="Multimodal Logistics & Cold Chain">Multimodal Logistics &amp; Cold Chain</option>
+                      <option value="Tour & Travel Transport Fleet">Tour &amp; Travel Transport Fleet</option>
                     </select>
                     <i class="fa-solid fa-chevron-down absolute right-3 top-1/2 -translate-y-1/2 text-xs text-slate-400 pointer-events-none"></i>
                   </div>
@@ -164,13 +188,15 @@ export function renderJoinApexModalHtml(): string {
                 <p class="text-xs text-slate-500">${isAm ? "ይህን የአባልነት ማመልከቻ በተመለከተ ማንን ማነጋገር አለብን?" : "Who should we contact regarding this membership application?"}</p>
               </div>
 
+              <div id="apex-step2-error" class="hidden rounded-[3px] border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs font-medium text-rose-800"></div>
+
               <div>
                 <label for="wiz-rep-name-in" class="block text-xs font-bold text-slate-700 mb-1.5">${isAm ? "የተወካይ ሙሉ ስም *" : "Authorized Representative Name *"}</label>
                 <div class="relative">
                   <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400 text-sm">
                     <i class="fa-regular fa-user"></i>
                   </span>
-                  <input type="text" id="wiz-rep-name-in" required placeholder="Full Name" value="Ato Kebede Tadesse" class="w-full pl-10 pr-4 py-2.5 rounded-[3px] border border-slate-300 focus:border-[#00158a] focus:ring-1 focus:ring-[#00158a] outline-none text-xs text-slate-900 bg-white placeholder-slate-400 transition" />
+                  <input type="text" id="wiz-rep-name-in" name="representativeName" required placeholder="${isAm ? "ሙሉ ስም" : "Full Name"}" value="${initialName}" class="w-full pl-10 pr-4 py-2.5 rounded-[3px] border border-slate-300 focus:border-[#00158a] focus:ring-1 focus:ring-[#00158a] outline-none text-xs text-slate-900 bg-white placeholder-slate-400 transition" />
                 </div>
               </div>
 
@@ -181,7 +207,7 @@ export function renderJoinApexModalHtml(): string {
                     <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400 text-sm">
                       <i class="fa-regular fa-envelope"></i>
                     </span>
-                    <input type="email" id="wiz-email-in" required placeholder="email@company.com" value="kebede.t@lionbus.et" class="w-full pl-10 pr-4 py-2.5 rounded-[3px] border border-slate-300 focus:border-[#00158a] focus:ring-1 focus:ring-[#00158a] outline-none text-xs text-slate-900 bg-white placeholder-slate-400 transition" />
+                    <input type="email" id="wiz-email-in" name="email" required placeholder="email@company.com" value="${initialEmail}" class="w-full pl-10 pr-4 py-2.5 rounded-[3px] border border-slate-300 focus:border-[#00158a] focus:ring-1 focus:ring-[#00158a] outline-none text-xs text-slate-900 bg-white placeholder-slate-400 transition" />
                   </div>
                 </div>
 
@@ -191,14 +217,14 @@ export function renderJoinApexModalHtml(): string {
                     <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400 text-sm">
                       <i class="fa-solid fa-phone"></i>
                     </span>
-                    <input type="tel" id="wiz-phone-in" required placeholder="+251900000000" value="+251911456789" class="w-full pl-10 pr-4 py-2.5 rounded-[3px] border border-slate-300 focus:border-[#00158a] focus:ring-1 focus:ring-[#00158a] outline-none text-xs text-slate-900 bg-white placeholder-slate-400 transition" />
+                    <input type="tel" id="wiz-phone-in" name="phone" required placeholder="+251900000000" value="${initialPhone}" class="w-full pl-10 pr-4 py-2.5 rounded-[3px] border border-slate-300 focus:border-[#00158a] focus:ring-1 focus:ring-[#00158a] outline-none text-xs text-slate-900 bg-white placeholder-slate-400 transition" />
                   </div>
                 </div>
               </div>
 
               <div>
                 <label for="wiz-address-in" class="block text-xs font-bold text-slate-700 mb-1.5">${isAm ? "ትክክለኛ የቢሮ አድራሻ *" : "Physical Office Address *"}</label>
-                <textarea id="wiz-address-in" rows="2" required placeholder="Sub-city, Woreda, House no..." class="w-full p-2.5 rounded-[3px] border border-slate-300 focus:border-[#00158a] focus:ring-1 focus:ring-[#00158a] outline-none text-xs text-slate-900 bg-white placeholder-slate-400 transition">Akaki Kality Sub-City, Shager City Building, 3rd Floor, B-No: 301, Addis Ababa</textarea>
+                <textarea id="wiz-address-in" name="address" rows="2" required placeholder="${isAm ? "ክፍለ ከተማ፣ ወረዳ፣ የቤት ቁጥር..." : "Sub-city, Woreda, Building, Office no..."}"></textarea>
               </div>
 
               <!-- Footer Buttons -->
@@ -214,57 +240,91 @@ export function renderJoinApexModalHtml(): string {
               </div>
             </div>
 
-            <!-- STEP 3: Statutory Documents -->
+            <!-- STEP 3: Statutory Documents & 2-Option Digital Signature -->
             <div id="apex-step-pane-3" class="space-y-4 hidden">
               <div>
                 <h3 class="text-sm font-bold text-slate-900">${isAm ? "ሕጋዊ ሰነዶች" : "Statutory Documents"}</h3>
-                <p class="text-xs text-slate-500">${isAm ? "የአባልነት መገለጫዎን ለማረጋገጥ የተረጋገጡ ቅጂዎችን ይጫኑ።" : "Upload verified copies to authorize your ETEF membership profile."}</p>
+                <p class="text-xs text-slate-500">${isAm ? "የአባልነት መገለጫዎን ለማረጋገጥ የተረጋገጡ ቅጂዎችን እና ፊርማ ያስገቡ።" : "Upload verified copies and authorize with a digital or uploaded signature."}</p>
               </div>
+
+              <div id="apex-step3-error" class="hidden rounded-[3px] border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs font-medium text-rose-800"></div>
 
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <!-- Doc 1: Trade License -->
-                <div class="border border-slate-200 rounded-[3px] p-4 text-center space-y-2 bg-white flex flex-col items-center justify-between">
+                <div id="wiz-card-license" class="border border-slate-200 rounded-[3px] p-4 text-center space-y-2 bg-white flex flex-col items-center justify-between transition">
                   <i class="fa-regular fa-file-lines text-2xl text-[#00158a]"></i>
                   <div>
-                    <span class="block text-xs font-bold text-slate-900">Trade License</span>
-                    <span class="block text-[10px] text-slate-500">Valid commercial transport operation license(PDF/JPG)</span>
+                    <span class="block text-xs font-bold text-slate-900">${isAm ? "የንግድ ፈቃድ *" : "Trade License *"}</span>
+                    <span class="block text-[10px] text-slate-500">${isAm ? "የፀና የንግድ ትራንስፖርት ፈቃድ (PDF/PNG/JPG)" : "Valid commercial transport operation license (PDF/JPG/PNG)"}</span>
                   </div>
-                  <label class="px-4 py-1.5 bg-white hover:bg-slate-50 border border-slate-300 text-xs font-bold text-slate-700 rounded-[3px] cursor-pointer shadow-2xs">
-                    <span id="doc-name-1">Browse File</span>
-                    <input type="file" class="hidden doc-file-input" data-doc-target="doc-name-1" />
+                  <label class="px-4 py-1.5 bg-white hover:bg-slate-50 border border-slate-300 text-xs font-bold text-slate-700 rounded-[3px] cursor-pointer shadow-2xs max-w-full truncate">
+                    <span id="doc-name-1">${isAm ? "ፋይል ይምረጡ" : "Browse File"}</span>
+                    <input type="file" id="wiz-file-license" accept=".pdf,.png,.jpg,.jpeg,.webp,application/pdf,image/png,image/jpeg,image/webp" class="hidden" />
                   </label>
                 </div>
 
                 <!-- Doc 2: Official Stamp -->
-                <div class="border border-slate-200 rounded-[3px] p-4 text-center space-y-2 bg-white flex flex-col items-center justify-between">
+                <div id="wiz-card-stamp" class="border border-slate-200 rounded-[3px] p-4 text-center space-y-2 bg-white flex flex-col items-center justify-between transition">
                   <i class="fa-solid fa-stamp text-2xl text-[#00158a]"></i>
                   <div>
-                    <span class="block text-xs font-bold text-slate-900">Official Stamp</span>
-                    <span class="block text-[10px] text-slate-500">Clear scan of the organization's official rubber stamp(PNG)</span>
+                    <span class="block text-xs font-bold text-slate-900">${isAm ? "ይፋዊ የድርጅት ማኅተም *" : "Official Stamp *"}</span>
+                    <span class="block text-[10px] text-slate-500">${isAm ? "የድርጅቱ ይፋዊ ማኅተም ግልጽ ምስል (PNG/JPG)" : "Clear scan of organization's official rubber stamp (PNG/JPG/WebP)"}</span>
                   </div>
-                  <label class="px-4 py-1.5 bg-white hover:bg-slate-50 border border-slate-300 text-xs font-bold text-slate-700 rounded-[3px] cursor-pointer shadow-2xs">
-                    <span id="doc-name-2">Browse File</span>
-                    <input type="file" class="hidden doc-file-input" data-doc-target="doc-name-2" />
+                  <label class="px-4 py-1.5 bg-white hover:bg-slate-50 border border-slate-300 text-xs font-bold text-slate-700 rounded-[3px] cursor-pointer shadow-2xs max-w-full truncate">
+                    <span id="doc-name-2">${isAm ? "ፋይል ይምረጡ" : "Browse File"}</span>
+                    <input type="file" id="wiz-file-stamp" accept=".png,.jpg,.jpeg,.webp,image/png,image/jpeg,image/webp" class="hidden" />
                   </label>
                 </div>
               </div>
 
-              <!-- Doc 3: Digital Signature -->
-              <div class="border border-slate-200 rounded-[3px] p-4 text-center space-y-2 bg-[#f8fafc] flex flex-col items-center justify-between">
-                <i class="fa-solid fa-signature text-2xl text-[#00158a]"></i>
-                <div>
-                  <span class="block text-xs font-bold text-slate-900">Digital Signature</span>
-                  <span class="block text-[10px] text-slate-500">Signature of the authorized representative mentioned in step 2</span>
+              <!-- Doc 3: Digital Signature (2 Options: Draw Digitally OR Upload Authorized Signature Image) -->
+              <div id="wiz-card-signature" class="border border-slate-200 rounded-[3px] p-4 space-y-3 bg-[#f8fafc] transition">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                  <div class="flex items-center gap-2.5">
+                    <i class="fa-solid fa-signature text-xl text-[#00158a]"></i>
+                    <div>
+                      <span class="block text-xs font-bold text-slate-900">${isAm ? "ዲጂታል ፊርማ *" : "Digital Signature *"}</span>
+                      <span class="block text-[10px] text-slate-500">${isAm ? "በዲጂታል ይፈርሙ ወይም የተረጋገጠ የፊርማ ምስል ይጫኑ" : "Sign digitally on the pad or upload an image of the authorized signature"}</span>
+                    </div>
+                  </div>
+                  <div class="inline-flex rounded-[3px] border border-slate-300 bg-white p-0.5 shrink-0">
+                    <button type="button" id="wiz-sig-tab-draw" class="px-2.5 py-1 text-[11px] font-bold rounded-[2px] bg-[#00158a] text-white border-0 cursor-pointer transition">
+                      <i class="fa-solid fa-pen-nib mr-1"></i>${isAm ? "በዲጂታል ይፈርሙ" : "Sign Digitally"}
+                    </button>
+                    <button type="button" id="wiz-sig-tab-upload" class="px-2.5 py-1 text-[11px] font-bold rounded-[2px] bg-transparent text-slate-700 hover:bg-slate-100 border-0 cursor-pointer transition">
+                      <i class="fa-solid fa-image mr-1"></i>${isAm ? "ምስል ይጫኑ" : "Upload Image"}
+                    </button>
+                  </div>
                 </div>
-                <label class="px-4 py-1.5 bg-white hover:bg-slate-50 border border-slate-300 text-xs font-bold text-slate-700 rounded-[3px] cursor-pointer shadow-2xs">
-                  <span id="doc-name-3">Browse File</span>
-                  <input type="file" class="hidden doc-file-input" data-doc-target="doc-name-3" />
-                </label>
+
+                <!-- Option A: Draw Digital Signature Canvas -->
+                <div id="wiz-sig-draw-panel" class="space-y-2">
+                  <canvas id="apex-sig-pad" width="600" height="150" class="block w-full h-28 bg-white border border-dashed border-slate-300 rounded-[3px] cursor-crosshair" style="touch-action: none;"></canvas>
+                  <div class="flex items-center justify-between text-[11px]">
+                    <span id="apex-sig-draw-status" class="text-slate-500">${isAm ? "ከላይ ባለው ሳጥን ውስጥ በመዳፊት ወይም በንክኪ ይፈርሙ" : "Draw your signature inside the box above"}</span>
+                    <button type="button" id="apex-sig-clear-btn" class="px-2.5 py-1 rounded-[3px] border border-slate-300 bg-white hover:bg-slate-100 text-slate-700 font-bold text-[11px] cursor-pointer">
+                      <i class="fa-solid fa-eraser mr-1"></i>${isAm ? "ፊርማ አጽዳ" : "Clear"}
+                    </button>
+                  </div>
+                </div>
+
+                <!-- Option B: Upload Authorized Signature Image -->
+                <div id="wiz-sig-upload-panel" class="hidden space-y-2.5 text-center py-2">
+                  <label class="inline-flex items-center gap-2 px-4 py-2 bg-white hover:bg-slate-50 border border-slate-300 text-xs font-bold text-slate-700 rounded-[3px] cursor-pointer shadow-2xs">
+                    <i class="fa-solid fa-cloud-arrow-up text-[#00158a]"></i>
+                    <span id="doc-name-3">${isAm ? "የተረጋገጠ የፊርማ ምስል ይምረጡ" : "Choose Authorized Signature Image"}</span>
+                    <input type="file" id="wiz-file-signature" accept=".png,.jpg,.jpeg,.webp,image/png,image/jpeg,image/webp" class="hidden" />
+                  </label>
+                  <div id="wiz-sig-preview-wrap" class="hidden flex items-center justify-center gap-3 bg-white border border-slate-200 rounded-[3px] p-2 max-w-xs mx-auto">
+                    <img id="wiz-sig-preview-img" class="h-12 max-w-[160px] object-contain" alt="Signature preview" />
+                    <span id="wiz-sig-preview-name" class="text-[11px] font-semibold text-slate-700 truncate"></span>
+                  </div>
+                </div>
               </div>
 
               <!-- Amber Note Box -->
               <div class="bg-amber-50 border border-amber-300/80 text-amber-900 text-[11px] p-3 rounded-[3px] leading-relaxed">
-                <strong>Note:</strong> Uploaded documents will be reviewed by the ETEF Executive Board. Falsified documents will lead to immediate rejection and reporting to the Ethiopian Ministry of Transport and Logistics.
+                <strong>${isAm ? "ማሳሰቢያ፦" : "Note:"}</strong> ${isAm ? "የቀረቡት ሰነዶች በኢትራአፌ ሥራ አስፈፃሚ ቦርድ ይገመገማሉ። ሀሰተኛ ሰነድ ማቅረብ ለውድቅ መሆን እና ለሚመለከተው አካል ሪፖርት መደረግ ያደርጋል።" : "Uploaded documents will be reviewed by the ETEF Executive Board. Falsified documents will lead to immediate rejection and reporting to the Ethiopian Ministry of Transport and Logistics."}
               </div>
 
               <!-- Footer Buttons -->
@@ -287,34 +347,40 @@ export function renderJoinApexModalHtml(): string {
                 <p class="text-xs text-slate-500">${isAm ? "ለኢትራአፌ ቦርድ ከማስገባትዎ በፊት የተሞሉትን ዝርዝሮች ያረጋግጡ።" : "Confirm the statutory details before dispatching to the ETEF Executive Board."}</p>
               </div>
 
+              <div id="apex-submit-error" class="hidden rounded-[3px] border border-rose-300 bg-rose-50 px-3.5 py-2.5 text-xs font-semibold text-rose-800"></div>
+
               <div class="bg-slate-50 p-4 rounded-[3px] border border-slate-200 text-xs space-y-2.5">
-                <div class="flex justify-between border-b border-slate-200 pb-1.5">
-                  <span class="text-slate-500">Organization:</span>
-                  <span id="rev-org-val" class="font-bold text-slate-900">Lion City Bus Service PLC</span>
+                <div class="flex justify-between gap-3 border-b border-slate-200 pb-1.5">
+                  <span class="text-slate-500 shrink-0">${isAm ? "ድርጅት፦" : "Organization:"}</span>
+                  <span id="rev-org-val" class="font-bold text-slate-900 text-right"></span>
                 </div>
-                <div class="flex justify-between border-b border-slate-200 pb-1.5">
-                  <span class="text-slate-500">Commercial Reg No:</span>
-                  <span id="rev-reg-val" class="font-bold text-slate-900">MT/00234/2025</span>
+                <div class="flex justify-between gap-3 border-b border-slate-200 pb-1.5">
+                  <span class="text-slate-500 shrink-0">${isAm ? "የንግድ ምዝገባ ቁጥር፦" : "Commercial Reg No:"}</span>
+                  <span id="rev-reg-val" class="font-bold text-slate-900 text-right"></span>
                 </div>
-                <div class="flex justify-between border-b border-slate-200 pb-1.5">
-                  <span class="text-slate-500">Region & Sector:</span>
-                  <span id="rev-sec-val" class="font-bold text-slate-900">Addis Ababa • Passenger Transit</span>
+                <div class="flex justify-between gap-3 border-b border-slate-200 pb-1.5">
+                  <span class="text-slate-500 shrink-0">${isAm ? "ክልል እና ዘርፍ፦" : "Region & Sector:"}</span>
+                  <span id="rev-sec-val" class="font-bold text-slate-900 text-right"></span>
                 </div>
-                <div class="flex justify-between border-b border-slate-200 pb-1.5">
-                  <span class="text-slate-500">Representative:</span>
-                  <span id="rev-rep-val" class="font-bold text-slate-900">Ato Kebede Tadesse</span>
+                <div class="flex justify-between gap-3 border-b border-slate-200 pb-1.5">
+                  <span class="text-slate-500 shrink-0">${isAm ? "ተወካይ፦" : "Representative:"}</span>
+                  <span id="rev-rep-val" class="font-bold text-slate-900 text-right"></span>
                 </div>
-                <div class="flex justify-between">
-                  <span class="text-slate-500">Contact:</span>
-                  <span id="rev-con-val" class="font-bold text-slate-900">kebede.t@lionbus.et • +251911456789</span>
+                <div class="flex justify-between gap-3 border-b border-slate-200 pb-1.5">
+                  <span class="text-slate-500 shrink-0">${isAm ? "መገኛ አድራሻ፦" : "Contact:"}</span>
+                  <span id="rev-con-val" class="font-bold text-slate-900 text-right"></span>
+                </div>
+                <div class="flex justify-between gap-3">
+                  <span class="text-slate-500 shrink-0">${isAm ? "ሰነዶች እና ፊርማ፦" : "Documents & Signature:"}</span>
+                  <span id="rev-docs-val" class="font-bold text-[#00158a] text-right"></span>
                 </div>
               </div>
 
               <div class="flex items-start gap-2.5 p-3 rounded-[3px] bg-blue-50/70 border border-blue-200 text-[11px] text-slate-700">
-                <input type="checkbox" id="apex-legal-decl-check" checked class="mt-0.5 rounded-[3px] text-[#00158a] cursor-pointer" />
+                <input type="checkbox" id="apex-legal-decl-check" class="mt-0.5 rounded-[3px] text-[#00158a] cursor-pointer" />
                 <label for="apex-legal-decl-check" class="cursor-pointer font-medium leading-relaxed">
                   ${isAm 
-                    ? "የቀረቡት ሁሉም ዝርዝሮች እና ሰነዶች ትክክክለኛና በሕግ የተመዘገበውን የትራንስፖርት ድርጅት የሚወክሉ መሆናቸውን በይፋ አረጋግጣለሁ።" 
+                    ? "የቀረቡት ሁሉም ዝርዝሮች እና ሰነዶች ትክክለኛና በሕግ የተመዘገበውን የትራንስፖርት ድርጅት የሚወክሉ መሆናቸውን በይፋ አረጋግጣለሁ።" 
                     : "I solemnly declare that all statutory details and documents provided are authentic and represent the registered commercial sector."}
                 </label>
               </div>
@@ -334,28 +400,32 @@ export function renderJoinApexModalHtml(): string {
 
             <!-- SUCCESS CONFIRMATION VIEW -->
             <div id="apex-step-pane-success" class="space-y-5 text-center py-4 hidden">
-              <div class="w-16 h-16 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center text-3xl mx-auto shadow-sm">
-                <i class="fa-solid fa-shield-check"></i>
+              <div class="w-16 h-16 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center text-3xl mx-auto shadow-sm border border-emerald-200">
+                <i class="fa-solid fa-circle-check"></i>
               </div>
-              <div>
-                <h3 class="text-lg font-bold text-slate-900 mb-1">
-                  ${isAm ? "ማመልከቻዎ ለኢትራአፌ ቦርድ ተልኳል!" : "Application Dispatched to Executive Board"}
+              <div class="bg-emerald-50 border border-emerald-200 rounded-[3px] p-4 max-w-md mx-auto">
+                <h3 class="text-lg font-bold text-emerald-900 mb-1">
+                  ${isAm ? "ማመልከቻዎ በተሳካ ሁኔታ ተልኳል!" : "Application Dispatched Successfully"}
                 </h3>
-                <p class="text-xs text-slate-500 max-w-md mx-auto leading-relaxed">
+                <p class="text-xs text-emerald-800 leading-relaxed">
                   ${isAm 
-                    ? "ማመልከቻዎ በተሳካ ሁኔታ ተመዝግቧል። የኢትራአፌ ስራ አስፈፃሚ ቦርድ ሰነዶችዎን መርምሮ በ3 የስራ ቀናት ውስጥ ምላሽ ይሰጣል።" 
-                    : "Your membership dossier has been successfully queued for statutory vetting. The Executive Board will review credentials within 3 business days."}
+                    ? "ማመልከቻዎ ለአስተዳደር ገጽ ተልኳል፤ ማሳወቂያም ተፈጥሯል። የኢትራአፌ ሥራ አስፈፃሚ ቦርድ ሰነዶችዎን ይገመግማል።" 
+                    : "Your membership application and attachments have been sent to the Admin Board and an official notification has been logged."}
                 </p>
               </div>
 
               <div class="inline-block bg-slate-100 px-4 py-2 rounded-[3px] text-xs font-mono font-bold text-slate-800 border border-slate-200">
-                REF: <span id="apex-ref-code">ETEF-APP-2026-8942</span>
+                REF: <span id="apex-ref-code">ETEF-2026</span>
               </div>
 
-              <div class="flex items-center justify-center gap-3 pt-3">
-                <a href="/signin" class="px-6 py-2.5 bg-[#00158a] hover:bg-[#00106e] text-white font-bold text-xs rounded-[3px] shadow-xs no-underline transition inline-block">
-                  ${isAm ? "ወደ አባልነት ዳሽቦርድ ሂድ" : "Go to Member Dashboard"}
-                </a>
+              <p id="apex-redirect-countdown" class="text-xs font-semibold text-[#00158a]">
+                ${isAm ? "በ 3 ሰከንድ ውስጥ ወደ ማመልከቻዎቼ ገጽ ይወሰዳሉ..." : "Closing modal and opening Applications in 3 seconds..."}
+              </p>
+
+              <div class="flex items-center justify-center gap-3 pt-1">
+                <button type="button" id="apex-go-apps-now" class="px-6 py-2.5 bg-[#00158a] hover:bg-[#00106e] text-white font-bold text-xs rounded-[3px] shadow-xs border-none cursor-pointer transition inline-block">
+                  ${isAm ? "ወደ ማመልከቻዎቼ ሂድ" : "Go to Applications Now"}
+                </button>
                 <button type="button" class="apex-cancel-btn px-5 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs rounded-[3px] border border-slate-300 cursor-pointer transition">
                   ${isAm ? "ዝጋ" : "Close"}
                 </button>
@@ -371,16 +441,16 @@ export function renderJoinApexModalHtml(): string {
 }
 
 export function openJoinApexModal(): void {
-  let modalEl = document.getElementById("join-apex-modal");
-  if (!modalEl) {
-    const wrapper = document.createElement("div");
-    wrapper.innerHTML = renderJoinApexModalHtml();
-    document.body.appendChild(wrapper.firstElementChild!);
-    modalEl = document.getElementById("join-apex-modal");
-    bindJoinApexWizardEvents();
-  } else if (modalEl.parentElement !== document.body) {
-    document.body.appendChild(modalEl);
+  clearWizardTimers();
+  const existing = document.getElementById("join-apex-modal");
+  if (existing) {
+    existing.remove();
   }
+  const wrapper = document.createElement("div");
+  wrapper.innerHTML = renderJoinApexModalHtml();
+  document.body.appendChild(wrapper.firstElementChild!);
+  const modalEl = document.getElementById("join-apex-modal");
+  bindJoinApexWizardEvents();
 
   if (modalEl) {
     apexWizardCompleted = false;
@@ -392,6 +462,7 @@ export function openJoinApexModal(): void {
 }
 
 function forceCloseJoinApexModal(): void {
+  clearWizardTimers();
   const modalEl = document.getElementById("join-apex-modal");
   if (modalEl) {
     modalEl.classList.add("hidden");
@@ -417,21 +488,32 @@ export function closeJoinApexModal(): void {
   });
 }
 
+function navigateToApplicationsPage() {
+  forceCloseJoinApexModal();
+  const isMemberPortal = Boolean(document.getElementById("etef-member-portal-shell"));
+  if (isMemberPortal) {
+    window.dispatchEvent(new CustomEvent("etef:member-navigate-tab", { detail: { tab: "applications" } }));
+  } else {
+    window.location.href = "/signin?tab=applications";
+  }
+}
+
 export function bindJoinApexWizardEvents(): void {
   const modalEl = document.getElementById("join-apex-modal");
   if (!modalEl || (modalEl as any)._eventsBound) return;
   (modalEl as any)._eventsBound = true;
 
-  // Close triggers ONLY via explicit Close buttons (backdrop clicks do not close)
+  const isAmNow = () => getCurrentLang() === "አማ";
+
+  // Close triggers ONLY via explicit Close buttons
   modalEl.querySelectorAll(".apex-cancel-btn, #close-apex-modal-btn").forEach((btn) => {
     btn.addEventListener("click", () => closeJoinApexModal());
   });
 
   modalEl.addEventListener("click", (e) => {
     if (e.target === modalEl) {
-      const isAm = getCurrentLang() === "አማ";
       showFlashToast(
-        isAm ? "መስኮቱን ለመዝጋት የመዝጊያ አዝራሩን (×) ይጠቀሙ።" : "Please use the Close button (×) inside the modal.",
+        isAmNow() ? "መስኮቱን ለመዝጋት የመዝጊያ አዝራሩን (×) ይጠቀሙ።" : "Please use the Close button (×) inside the modal.",
         "info"
       );
     }
@@ -453,10 +535,26 @@ export function bindJoinApexWizardEvents(): void {
   const lbl3 = document.getElementById("apex-step-lbl-3");
   const lbl4 = document.getElementById("apex-step-lbl-4");
 
+  const step1Err = document.getElementById("apex-step1-error");
+  const step2Err = document.getElementById("apex-step2-error");
+  const step3Err = document.getElementById("apex-step3-error");
+  const submitErr = document.getElementById("apex-submit-error");
+
+  const setBanner = (el: HTMLElement | null, msg: string | null) => {
+    if (!el) return;
+    if (!msg) {
+      el.textContent = "";
+      el.classList.add("hidden");
+    } else {
+      el.textContent = msg;
+      el.classList.remove("hidden");
+    }
+  };
+
   function setStep(step: number) {
     [pane1, pane2, pane3, pane4, paneSuccess].forEach((p) => p?.classList.add("hidden"));
+    [step1Err, step2Err, step3Err, submitErr].forEach((b) => setBanner(b, null));
 
-    // Reset badges
     if (badge1) { badge1.className = "w-7 h-7 rounded-full bg-slate-200 text-slate-600 text-xs font-bold flex items-center justify-center transition-colors"; badge1.innerHTML = "1"; }
     if (badge2) { badge2.className = "w-7 h-7 rounded-full bg-slate-200 text-slate-600 text-xs font-bold flex items-center justify-center transition-colors"; badge2.innerHTML = "2"; }
     if (badge3) { badge3.className = "w-7 h-7 rounded-full bg-slate-200 text-slate-600 text-xs font-bold flex items-center justify-center transition-colors"; badge3.innerHTML = "3"; }
@@ -468,25 +566,27 @@ export function bindJoinApexWizardEvents(): void {
 
     if (step === 1) {
       pane1?.classList.remove("hidden");
-      if (badge1) { badge1.className = "w-7 h-7 rounded-full bg-[#00158a] text-white text-xs font-bold flex items-center justify-center shadow-xs transition-colors"; badge1.innerHTML = '<i class="fa-solid fa-check text-[10px]"></i>'; }
-      if (lbl1) { lbl1.className = "text-[10px] font-bold text-[#00158a] transition-colors"; }
+      if (badge1) { badge1.className = "w-7 h-7 rounded-full bg-[#00158a] text-white text-xs font-bold flex items-center justify-center shadow-xs transition-colors"; badge1.innerHTML = "1"; }
+      if (lbl1) lbl1.className = "text-[10px] font-bold text-[#00158a] transition-colors";
     } else if (step === 2) {
       pane2?.classList.remove("hidden");
       if (badge1) { badge1.className = "w-7 h-7 rounded-full bg-[#00158a] text-white text-xs font-bold flex items-center justify-center shadow-xs transition-colors"; badge1.innerHTML = '<i class="fa-solid fa-check text-[10px]"></i>'; }
-      if (badge2) { badge2.className = "w-7 h-7 rounded-full bg-[#00158a] text-white text-xs font-bold flex items-center justify-center shadow-xs transition-colors"; badge2.innerHTML = '<i class="fa-solid fa-check text-[10px]"></i>'; }
+      if (badge2) { badge2.className = "w-7 h-7 rounded-full bg-[#00158a] text-white text-xs font-bold flex items-center justify-center shadow-xs transition-colors"; badge2.innerHTML = "2"; }
       if (lbl1) lbl1.className = "text-[10px] font-bold text-[#00158a] transition-colors";
       if (lbl2) lbl2.className = "text-[10px] font-bold text-[#00158a] transition-colors";
     } else if (step === 3) {
       pane3?.classList.remove("hidden");
-      [badge1, badge2, badge3].forEach((b) => {
+      [badge1, badge2].forEach((b) => {
         if (b) { b.className = "w-7 h-7 rounded-full bg-[#00158a] text-white text-xs font-bold flex items-center justify-center shadow-xs transition-colors"; b.innerHTML = '<i class="fa-solid fa-check text-[10px]"></i>'; }
       });
+      if (badge3) { badge3.className = "w-7 h-7 rounded-full bg-[#00158a] text-white text-xs font-bold flex items-center justify-center shadow-xs transition-colors"; badge3.innerHTML = "3"; }
       [lbl1, lbl2, lbl3].forEach((l) => { if (l) l.className = "text-[10px] font-bold text-[#00158a] transition-colors"; });
     } else if (step === 4) {
       pane4?.classList.remove("hidden");
-      [badge1, badge2, badge3, badge4].forEach((b) => {
+      [badge1, badge2, badge3].forEach((b) => {
         if (b) { b.className = "w-7 h-7 rounded-full bg-[#00158a] text-white text-xs font-bold flex items-center justify-center shadow-xs transition-colors"; b.innerHTML = '<i class="fa-solid fa-check text-[10px]"></i>'; }
       });
+      if (badge4) { badge4.className = "w-7 h-7 rounded-full bg-[#00158a] text-white text-xs font-bold flex items-center justify-center shadow-xs transition-colors"; badge4.innerHTML = "4"; }
       [lbl1, lbl2, lbl3, lbl4].forEach((l) => { if (l) l.className = "text-[10px] font-bold text-[#00158a] transition-colors"; });
     } else if (step === 5) {
       paneSuccess?.classList.remove("hidden");
@@ -496,129 +596,487 @@ export function bindJoinApexWizardEvents(): void {
     }
   }
 
-  // Next and Back navigation
-  const wizardForm = document.getElementById("apex-wizard-form");
-  const isAmNow = getCurrentLang() === "አማ";
+  // Document & signature state
+  let licenseFile: File | null = null;
+  let stampFile: File | null = null;
+  let signatureMode: "draw" | "upload" = "draw";
+  let signatureDrawn = false;
+  let signatureUploadFile: File | null = null;
+  let signaturePreviewUrl = "";
 
+  const cardLicense = document.getElementById("wiz-card-license");
+  const cardStamp = document.getElementById("wiz-card-stamp");
+  const cardSignature = document.getElementById("wiz-card-signature");
+
+  const markCardError = (el: HTMLElement | null, hasErr: boolean) => {
+    if (!el) return;
+    el.classList.toggle("border-rose-500", hasErr);
+    el.classList.toggle("ring-1", hasErr);
+    el.classList.toggle("ring-rose-500", hasErr);
+    el.classList.toggle("border-slate-200", !hasErr);
+  };
+
+  // Setup interactive Signature Canvas (Option 1: Sign Digitally)
+  const sigCanvas = document.getElementById("apex-sig-pad") as HTMLCanvasElement | null;
+  const sigCtx = sigCanvas?.getContext("2d") || null;
+  if (sigCtx) {
+    sigCtx.lineWidth = 2.6;
+    sigCtx.lineCap = "round";
+    sigCtx.lineJoin = "round";
+    sigCtx.strokeStyle = "#00158a";
+  }
+  let isDrawing = false;
+  if (sigCanvas && sigCtx) {
+    const getPos = (ev: PointerEvent) => {
+      const rect = sigCanvas.getBoundingClientRect();
+      return {
+        x: (ev.clientX - rect.left) * (sigCanvas.width / (rect.width || 1)),
+        y: (ev.clientY - rect.top) * (sigCanvas.height / (rect.height || 1)),
+      };
+    };
+    sigCanvas.addEventListener("pointerdown", (ev) => {
+      ev.preventDefault();
+      isDrawing = true;
+      sigCanvas.setPointerCapture(ev.pointerId);
+      const pos = getPos(ev);
+      sigCtx.beginPath();
+      sigCtx.moveTo(pos.x, pos.y);
+      markCardError(cardSignature, false);
+    });
+    sigCanvas.addEventListener("pointermove", (ev) => {
+      if (!isDrawing) return;
+      ev.preventDefault();
+      const pos = getPos(ev);
+      sigCtx.lineTo(pos.x, pos.y);
+      sigCtx.stroke();
+      signatureDrawn = true;
+      const st = document.getElementById("apex-sig-draw-status");
+      if (st) st.textContent = isAmNow() ? "ዲጂታል ፊርማ ተይዟል ✓" : "Digital signature captured ✓";
+    });
+    const endDraw = () => { isDrawing = false; };
+    sigCanvas.addEventListener("pointerup", endDraw);
+    sigCanvas.addEventListener("pointercancel", endDraw);
+    sigCanvas.addEventListener("pointerleave", endDraw);
+  }
+
+  document.getElementById("apex-sig-clear-btn")?.addEventListener("click", () => {
+    if (sigCanvas && sigCtx) {
+      sigCtx.clearRect(0, 0, sigCanvas.width, sigCanvas.height);
+    }
+    signatureDrawn = false;
+    const st = document.getElementById("apex-sig-draw-status");
+    if (st) st.textContent = isAmNow() ? "ከላይ ባለው ሳጥን ውስጥ በመዳፊት ወይም በንክኪ ይፈርሙ" : "Draw your signature inside the box above";
+  });
+
+  // Signature mode tabs
+  const tabDraw = document.getElementById("wiz-sig-tab-draw");
+  const tabUpload = document.getElementById("wiz-sig-tab-upload");
+  const panelDraw = document.getElementById("wiz-sig-draw-panel");
+  const panelUpload = document.getElementById("wiz-sig-upload-panel");
+
+  const setSigMode = (mode: "draw" | "upload") => {
+    signatureMode = mode;
+    markCardError(cardSignature, false);
+    setBanner(step3Err, null);
+    if (mode === "draw") {
+      tabDraw?.classList.add("bg-[#00158a]", "text-white");
+      tabDraw?.classList.remove("bg-transparent", "text-slate-700");
+      tabUpload?.classList.remove("bg-[#00158a]", "text-white");
+      tabUpload?.classList.add("bg-transparent", "text-slate-700");
+      panelDraw?.classList.remove("hidden");
+      panelUpload?.classList.add("hidden");
+    } else {
+      tabUpload?.classList.add("bg-[#00158a]", "text-white");
+      tabUpload?.classList.remove("bg-transparent", "text-slate-700");
+      tabDraw?.classList.remove("bg-[#00158a]", "text-white");
+      tabDraw?.classList.add("bg-transparent", "text-slate-700");
+      panelUpload?.classList.remove("hidden");
+      panelDraw?.classList.add("hidden");
+    }
+  };
+  tabDraw?.addEventListener("click", () => setSigMode("draw"));
+  tabUpload?.addEventListener("click", () => setSigMode("upload"));
+
+  // File handlers with size/type validation
+  const validateFile = (file: File, allowPdf: boolean): string | null => {
+    const maxBytes = 4 * 1024 * 1024;
+    if (file.size <= 0) return isAmNow() ? "የተመረጠው ፋይል ባዶ ነው።" : "Selected file is empty.";
+    if (file.size > maxBytes) return isAmNow() ? "ፋይሉ ከ4 MB መብለጥ የለበትም።" : "File size must be 4 MB or less.";
+    const okImages = ["image/png", "image/jpeg", "image/webp"];
+    const validType = okImages.includes(file.type) || (allowPdf && file.type === "application/pdf");
+    if (!validType) {
+      return allowPdf
+        ? (isAmNow() ? "የንግድ ፈቃድ PDF፣ PNG፣ JPG ወይም WebP መሆን አለበት።" : "Trade License must be PDF, PNG, JPG, or WebP.")
+        : (isAmNow() ? "ምስሉ PNG፣ JPG ወይም WebP ብቻ መሆን አለበት።" : "Image must be PNG, JPG, or WebP.");
+    }
+    return null;
+  };
+
+  document.getElementById("wiz-file-license")?.addEventListener("change", (e) => {
+    const input = e.target as HTMLInputElement;
+    const f = input.files?.[0] || null;
+    if (!f) return;
+    const err = validateFile(f, true);
+    if (err) {
+      input.value = "";
+      licenseFile = null;
+      markCardError(cardLicense, true);
+      setBanner(step3Err, err);
+      showFlashToast(err, "error");
+      return;
+    }
+    licenseFile = f;
+    markCardError(cardLicense, false);
+    setBanner(step3Err, null);
+    const lbl = document.getElementById("doc-name-1");
+    if (lbl) lbl.textContent = `${f.name} ✓`;
+  });
+
+  document.getElementById("wiz-file-stamp")?.addEventListener("change", (e) => {
+    const input = e.target as HTMLInputElement;
+    const f = input.files?.[0] || null;
+    if (!f) return;
+    const err = validateFile(f, false);
+    if (err) {
+      input.value = "";
+      stampFile = null;
+      markCardError(cardStamp, true);
+      setBanner(step3Err, err);
+      showFlashToast(err, "error");
+      return;
+    }
+    stampFile = f;
+    markCardError(cardStamp, false);
+    setBanner(step3Err, null);
+    const lbl = document.getElementById("doc-name-2");
+    if (lbl) lbl.textContent = `${f.name} ✓`;
+  });
+
+  document.getElementById("wiz-file-signature")?.addEventListener("change", (e) => {
+    const input = e.target as HTMLInputElement;
+    const f = input.files?.[0] || null;
+    if (!f) return;
+    const err = validateFile(f, false);
+    if (err) {
+      input.value = "";
+      signatureUploadFile = null;
+      markCardError(cardSignature, true);
+      setBanner(step3Err, err);
+      showFlashToast(err, "error");
+      return;
+    }
+    signatureUploadFile = f;
+    markCardError(cardSignature, false);
+    setBanner(step3Err, null);
+    const lbl = document.getElementById("doc-name-3");
+    if (lbl) lbl.textContent = `${f.name} ✓`;
+    if (signaturePreviewUrl) URL.revokeObjectURL(signaturePreviewUrl);
+    signaturePreviewUrl = URL.createObjectURL(f);
+    const prevWrap = document.getElementById("wiz-sig-preview-wrap");
+    const prevImg = document.getElementById("wiz-sig-preview-img") as HTMLImageElement | null;
+    const prevName = document.getElementById("wiz-sig-preview-name");
+    if (prevImg) prevImg.src = signaturePreviewUrl;
+    if (prevName) prevName.textContent = f.name;
+    prevWrap?.classList.remove("hidden");
+  });
+
+  const wizardForm = document.getElementById("apex-wizard-form");
+
+  // Step 1 -> Step 2 (Strict Validation)
   document.getElementById("apex-btn-to-2")?.addEventListener("click", () => {
+    const isAm = isAmNow();
+    setBanner(step1Err, null);
     if (wizardForm) {
       const ok = validateFormRules(
         wizardForm,
         [
           { selector: "#wiz-org-name-in", label: "Organization Name", labelAm: "የድርጅት ስም", required: true, minLength: 2 },
-          { selector: "#wiz-reg-no-in", label: "Registration Number", labelAm: "የምዝገባ ቁጥር", required: true, minLength: 2 },
+          { selector: "#wiz-reg-no-in", label: "Commercial Registration Number", labelAm: "የንግድ ምዝገባ ቁጥር", required: true, minLength: 3 },
+          { selector: "#wiz-region-in", label: "Primary Operating Region", labelAm: "ዋና የሥራ ክልል", required: true },
+          { selector: "#wiz-sector-in", label: "Transport Sub-sector", labelAm: "የትራንስፖርት ዘርፍ", required: true },
         ],
-        isAmNow
+        isAm
       );
-      if (!ok) return;
+      if (!ok) {
+        const msg = isAm
+          ? "ወደ ቀጣዩ ገጽ ከመሄድዎ በፊት የተጠየቁትን የድርጅት መረጃዎች በሙሉ በትክክል ይሙሉ።"
+          : "Please complete all required organization details correctly before proceeding.";
+        setBanner(step1Err, msg);
+        showFlashToast(msg, "error");
+        return;
+      }
     }
     setStep(2);
   });
 
   document.getElementById("apex-btn-back-to-1")?.addEventListener("click", () => setStep(1));
 
+  // Step 2 -> Step 3 (Strict Validation)
   document.getElementById("apex-btn-to-3")?.addEventListener("click", () => {
+    const isAm = isAmNow();
+    setBanner(step2Err, null);
     if (wizardForm) {
       const ok = validateFormRules(
         wizardForm,
         [
-          { selector: "#wiz-rep-name-in", label: "Representative Name", labelAm: "የተወካይ ስም", required: true, minLength: 2 },
-          { selector: "#wiz-email-in", label: "Official Email", labelAm: "ኢሜይል", required: true, type: "email" },
-          { selector: "#wiz-phone-in", label: "Phone Number", labelAm: "ስልክ ቁጥር", required: true, type: "phone" },
+          { selector: "#wiz-rep-name-in", label: "Authorized Representative Name", labelAm: "የተወካይ ሙሉ ስም", required: true, minLength: 2 },
+          { selector: "#wiz-email-in", label: "Official Email", labelAm: "የኢሜይል አድራሻ", required: true, type: "email" },
+          { selector: "#wiz-phone-in", label: "Phone Number", labelAm: "የስልክ ቁጥር", required: true, type: "phone" },
           { selector: "#wiz-address-in", label: "Physical Office Address", labelAm: "የቢሮ አድራሻ", required: true, minLength: 5 },
         ],
-        isAmNow
+        isAm
       );
-      if (!ok) return;
+      if (!ok) {
+        const msg = isAm
+          ? "ወደ ሰነዶች ክፍል ከመሄድዎ በፊት የተወካይ እና የአድራሻ መረጃዎችን በትክክል ይሙሉ።"
+          : "Please enter valid representative contact and office address details before continuing.";
+        setBanner(step2Err, msg);
+        showFlashToast(msg, "error");
+        return;
+      }
     }
     setStep(3);
   });
 
   document.getElementById("apex-btn-back-to-2")?.addEventListener("click", () => setStep(2));
 
+  // Step 3 -> Step 4 (Strict Document + Digital/Uploaded Signature Validation)
   document.getElementById("apex-btn-to-4")?.addEventListener("click", () => {
-    // Populate review summary
-    const org = (document.getElementById("wiz-org-name-in") as HTMLInputElement)?.value || "Lion City Bus Service PLC";
-    const reg = (document.getElementById("wiz-reg-no-in") as HTMLInputElement)?.value || "MT/00234/2025";
-    const regn = (document.getElementById("wiz-region-in") as HTMLSelectElement)?.value || "Addis Ababa";
-    const sec = (document.getElementById("wiz-sector-in") as HTMLSelectElement)?.value || "Passenger Transit";
-    const rep = (document.getElementById("wiz-rep-name-in") as HTMLInputElement)?.value || "Ato Kebede Tadesse";
-    const email = (document.getElementById("wiz-email-in") as HTMLInputElement)?.value || "kebede.t@lionbus.et";
-    const phone = (document.getElementById("wiz-phone-in") as HTMLInputElement)?.value || "+251911456789";
+    const isAm = isAmNow();
+    setBanner(step3Err, null);
+
+    const hasSig = signatureMode === "draw" ? signatureDrawn : Boolean(signatureUploadFile);
+    markCardError(cardLicense, !licenseFile);
+    markCardError(cardStamp, !stampFile);
+    markCardError(cardSignature, !hasSig);
+
+    const missing: string[] = [];
+    if (!licenseFile) missing.push(isAm ? "የንግድ ፈቃድ" : "Trade License");
+    if (!stampFile) missing.push(isAm ? "ይፋዊ የድርጅት ማኅተም" : "Official Stamp");
+    if (!hasSig) {
+      missing.push(
+        signatureMode === "draw"
+          ? (isAm ? "ዲጂታል ፊርማ (በሳጥኑ ውስጥ ይፈርሙ)" : "Digital Signature (draw on pad)")
+          : (isAm ? "የተረጋገጠ የፊርማ ምስል" : "Authorized Signature Image")
+      );
+    }
+
+    if (missing.length > 0) {
+      const msg = isAm
+        ? `ወደ ማጠቃለያ ከመሄድዎ በፊት እነዚህን ያስገቡ፦ ${missing.join("፣ ")}`
+        : `Required before continuing: ${missing.join(", ")}.`;
+      setBanner(step3Err, msg);
+      showFlashToast(msg, "error");
+      return;
+    }
+
+    const org = (document.getElementById("wiz-org-name-in") as HTMLInputElement)?.value.trim() || "";
+    const reg = (document.getElementById("wiz-reg-no-in") as HTMLInputElement)?.value.trim() || "";
+    const regn = (document.getElementById("wiz-region-in") as HTMLSelectElement)?.value.trim() || "";
+    const sec = (document.getElementById("wiz-sector-in") as HTMLSelectElement)?.value.trim() || "";
+    const rep = (document.getElementById("wiz-rep-name-in") as HTMLInputElement)?.value.trim() || "";
+    const email = (document.getElementById("wiz-email-in") as HTMLInputElement)?.value.trim() || "";
+    const phone = (document.getElementById("wiz-phone-in") as HTMLInputElement)?.value.trim() || "";
 
     const elOrg = document.getElementById("rev-org-val");
     const elReg = document.getElementById("rev-reg-val");
     const elSec = document.getElementById("rev-sec-val");
     const elRep = document.getElementById("rev-rep-val");
     const elCon = document.getElementById("rev-con-val");
+    const elDocs = document.getElementById("rev-docs-val");
 
     if (elOrg) elOrg.textContent = org;
     if (elReg) elReg.textContent = reg;
     if (elSec) elSec.textContent = `${regn} • ${sec}`;
     if (elRep) elRep.textContent = rep;
     if (elCon) elCon.textContent = `${email} • ${phone}`;
+    if (elDocs) {
+      const sigDesc =
+        signatureMode === "draw"
+          ? (isAm ? "በዲጂታል የተፈረመ" : "Signed Digitally")
+          : signatureUploadFile?.name || "Signature Image";
+      elDocs.textContent = `${licenseFile!.name}, ${stampFile!.name}, ${sigDesc}`;
+    }
 
     setStep(4);
   });
 
   document.getElementById("apex-btn-back-to-3")?.addEventListener("click", () => setStep(3));
 
-  // File upload simulated feedback
-  modalEl.querySelectorAll(".doc-file-input").forEach((inp) => {
-    inp.addEventListener("change", (e) => {
-      const file = (e.target as HTMLInputElement).files?.[0];
-      const targetId = (e.target as HTMLElement).getAttribute("data-doc-target");
-      if (file && targetId) {
-        const targetEl = document.getElementById(targetId);
-        if (targetEl) targetEl.textContent = `${file.name} (Uploaded)`;
-      }
-    });
-  });
+  document.getElementById("apex-go-apps-now")?.addEventListener("click", navigateToApplicationsPage);
 
-  // Final Submit
-  document.getElementById("apex-btn-submit-final")?.addEventListener("click", () => {
-    const chk = document.getElementById("apex-legal-decl-check") as HTMLInputElement;
+  // Final Submit -> Real API POST + Admin Sync + Notifications + 3s Auto-Redirect (or Stay Open on Failure)
+  document.getElementById("apex-btn-submit-final")?.addEventListener("click", async () => {
+    const isAm = isAmNow();
+    setBanner(submitErr, null);
+
+    const chk = document.getElementById("apex-legal-decl-check") as HTMLInputElement | null;
     if (chk && !chk.checked) {
-      showFlashToast(
-        getCurrentLang() === "አማ"
-          ? "ማመልከቻውን ከማስገባትዎ በፊት እባክዎ ሕጋዊ ማረጋገጫውን ይምረጡ።"
-          : "Please confirm the legal declaration before submitting.",
-        "error"
-      );
+      const msg = isAm
+        ? "ማመልከቻውን ከማስገባትዎ በፊት እባክዎ ሕጋዊ ማረጋገጫውን ይምረጡ።"
+        : "Please confirm the legal declaration before submitting.";
+      setBanner(submitErr, msg);
+      showFlashToast(msg, "error");
       chk.focus();
       return;
     }
 
-    const btn = document.getElementById("apex-btn-submit-final") as HTMLButtonElement;
-    if (btn) {
-      btn.disabled = true;
-      btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Submitting...';
+    const token = getMemberToken();
+    if (!token) {
+      const msg = isAm
+        ? "ማመልከቻ ለማስገባት እባክዎ መጀመሪያ በአባል መለያዎ ይግቡ።"
+        : "Member sign-in session is required. Please sign in and retry.";
+      setBanner(submitErr, msg);
+      showFlashToast(msg, "error");
+      return;
     }
 
-    setTimeout(() => {
-      const refCode = "ETEF-APP-2026-" + Math.floor(1000 + Math.random() * 9000);
+    if (!licenseFile || !stampFile || (signatureMode === "draw" ? !signatureDrawn : !signatureUploadFile)) {
+      const msg = isAm
+        ? "ሁሉም የተጠየቁ ሰነዶች እና ዲጂታል ፊርማ መያዛቸውን ያረጋግጡ።"
+        : "Please complete all required documents and signature before submitting.";
+      setBanner(submitErr, msg);
+      showFlashToast(msg, "error");
+      return;
+    }
+
+    const btn = document.getElementById("apex-btn-submit-final") as HTMLButtonElement | null;
+    const origBtnHtml = btn?.innerHTML || "";
+    if (btn) {
+      btn.disabled = true;
+      btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> <span>${isAm ? "በመላክ ላይ..." : "Submitting..."}</span>`;
+    }
+
+    try {
+      const orgName = (document.getElementById("wiz-org-name-in") as HTMLInputElement)?.value.trim() || "";
+      const regNo = (document.getElementById("wiz-reg-no-in") as HTMLInputElement)?.value.trim() || "";
+      const region = (document.getElementById("wiz-region-in") as HTMLSelectElement)?.value.trim() || "";
+      const sector = (document.getElementById("wiz-sector-in") as HTMLSelectElement)?.value.trim() || "";
+      const repName = (document.getElementById("wiz-rep-name-in") as HTMLInputElement)?.value.trim() || "";
+      const email = (document.getElementById("wiz-email-in") as HTMLInputElement)?.value.trim() || "";
+      const phone = (document.getElementById("wiz-phone-in") as HTMLInputElement)?.value.trim() || "";
+      const address = (document.getElementById("wiz-address-in") as HTMLTextAreaElement)?.value.trim() || "";
+
+      let sigBlob: Blob;
+      let sigFilename = "digital-signature.png";
+      if (signatureMode === "draw" && sigCanvas) {
+        sigBlob = await new Promise<Blob>((resolve, reject) => {
+          sigCanvas.toBlob(
+            (b) => (b ? resolve(b) : reject(new Error(isAm ? "ዲጂታል ፊርማውን ማዘጋጀት አልተቻለም።" : "Unable to export digital signature."))),
+            "image/png"
+          );
+        });
+      } else if (signatureUploadFile) {
+        sigBlob = signatureUploadFile;
+        sigFilename = signatureUploadFile.name;
+      } else {
+        throw new Error(isAm ? "ዲጂታል ፊርማ ያስፈልጋል።" : "Digital signature is required.");
+      }
+
+      const appPayload = {
+        organizationName: orgName,
+        organizationType: "Commercial Transport Sector",
+        commercialRegNo: regNo,
+        region,
+        city: region,
+        address,
+        phone,
+        email,
+        sectors: [sector],
+        members: 1,
+        vehicles: 1,
+        generalManagerName: repName,
+        generalManagerPhone: phone,
+        generalManagerEmail: email,
+        representativeName: repName,
+        representativePhone: phone,
+        representativeEmail: email,
+        signatoryName: repName,
+        applicationDate: new Date().toISOString().slice(0, 10),
+        declarationAccepted: true,
+        signatureMode,
+        tradeLicenseName: licenseFile.name,
+      };
+
+      const fd = new FormData();
+      fd.append("application", JSON.stringify(appPayload));
+      fd.append("signature", sigBlob, sigFilename);
+      fd.append("seal", stampFile, stampFile.name);
+      fd.append("tradeLicense", licenseFile, licenseFile.name);
+
+      const response = await fetch(`${MEMBER_API_BASE}/membership/applications`, {
+        method: "POST",
+        headers: { Authorization: `Bearer ${token}` },
+        body: fd,
+      });
+      const result = await safeParseJson(response).catch(() => ({} as any));
+
+      if (!response.ok || !result?.success) {
+        const failureReason =
+          result?.message ||
+          (response.status === 401
+            ? (isAm ? "የመለያ ጊዜዎ አብቅቷል። እባክዎ በድጋሚ ይግቡ።" : "Session expired. Please sign in again.")
+            : response.status === 409
+            ? (isAm ? "ለዚህ መለያ ቀደም ሲል የቀረበ ማመልከቻ በሂደት ላይ ነው።" : "An application is already in progress for this account.")
+            : (isAm ? "ማመልከቻውን መላክ አልተቻለም።" : `Submission failed (${response.status || "network error"}).`));
+        throw new Error(failureReason);
+      }
+
+      const refCode = String(result.reference || `ETEF-${new Date().getFullYear()}`);
       const codeEl = document.getElementById("apex-ref-code");
       if (codeEl) codeEl.textContent = refCode;
 
-      try {
-        const pendingApps = JSON.parse(localStorage.getItem("etef_pending_applications") || "[]");
-        pendingApps.push({
-          ref: refCode,
-          org: (document.getElementById("wiz-org-name-in") as HTMLInputElement)?.value || "Sector",
-          date: new Date().toLocaleDateString(),
-          status: "Under Board Review"
-        });
-        localStorage.setItem("etef_pending_applications", JSON.stringify(pendingApps));
-      } catch (e) {
-        // LocalStorage fallback
-      }
-
       setStep(5);
       apexWizardCompleted = true;
+
       showFlashToast(
-        getCurrentLang() === "አማ" ? "ማመልከቻዎ በተሳካ ሁኔታ ተልኳል።" : "Membership application submitted cleanly.",
+        isAm ? "ማመልከቻዎ በተሳካ ሁኔታ ተልኳል! ወደ ማመልከቻዎቼ በመሄድ ላይ..." : "Membership application submitted! Opening Applications...",
         "success"
       );
-    }, 700);
+
+      // Refresh member portal state & notifications immediately
+      window.dispatchEvent(
+        new CustomEvent("etef:membership-submitted", {
+          detail: {
+            id: result.id,
+            reference: refCode,
+            organization_name: orgName,
+            transport_sector: sector,
+            region,
+            city: region,
+            status: "PENDING",
+            submitted_at: result.submittedAt || new Date().toISOString(),
+          },
+        })
+      );
+
+      // 3-second countdown + automatic modal close & navigation to Applications page
+      clearWizardTimers();
+      let remaining = 3;
+      const countdownEl = document.getElementById("apex-redirect-countdown");
+      const updateCountdownText = () => {
+        if (!countdownEl) return;
+        countdownEl.textContent = isAm
+          ? `በ ${remaining} ሰከንድ ውስጥ ወደ ማመልከቻዎቼ ገጽ ይወሰዳሉ...`
+          : `Closing modal and opening Applications in ${remaining} second${remaining === 1 ? "" : "s"}...`;
+      };
+      updateCountdownText();
+      apexCountdownTimer = window.setInterval(() => {
+        remaining = Math.max(0, remaining - 1);
+        updateCountdownText();
+      }, 1000);
+      apexRedirectTimer = window.setTimeout(() => {
+        navigateToApplicationsPage();
+      }, 3000);
+    } catch (err: any) {
+      // Keep modal open on failure and display clear reason
+      const msg = String(err?.message || (isAm ? "ማመልከቻውን መላክ አልተቻለም።" : "Failed to submit membership application."));
+      setBanner(submitErr, msg);
+      showFlashToast(msg, "error");
+      if (btn) {
+        btn.disabled = false;
+        btn.innerHTML = origBtnHtml;
+      }
+    }
   });
 }

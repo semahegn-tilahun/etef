@@ -270,7 +270,10 @@ export async function mountMembershipApplication(root: HTMLElement, lang: Lang) 
 function renderApplicationForm(container: HTMLElement, user: MemberUser, token: string, isAm: boolean) {
   const text = labels[isAm ? "አማ" : "ENG"];
   let activeStep = 0;
+  let sigMode: "draw" | "upload" = "draw";
   let signatureDrawn = false;
+  let sigUploadFile: File | null = null;
+  let sigPreviewUrl = "";
   let sealFile: File | null = null;
   let printableHtml = "";
   let sealPreviewUrl = "";
@@ -319,7 +322,35 @@ function renderApplicationForm(container: HTMLElement, user: MemberUser, token: 
         <section data-step="3" class="membership-step hidden space-y-5">
           <div><h3 class="text-base font-extrabold text-slate-900">4. ${text.official}</h3><p class="mt-1 text-xs text-slate-500">${isAm ? "የድርጅቱ ስልጣን ያለው ኃላፊ ፊርማና ማህተም ያስገቡ።" : "Add the authorized signatory's digital signature and the organization's official seal."}</p></div>
           <div class="grid gap-4 sm:grid-cols-2">${field("signatoryName", text.signatory, "text", true)}${field("applicationDate", text.date, "date", true)}</div>
-          <div class="rounded-2xl border border-slate-200 p-4 sm:p-5"><div class="flex flex-wrap items-start justify-between gap-2"><div><h4 class="text-sm font-bold text-slate-900">${text.signature} *</h4><p class="mt-1 text-[11px] leading-5 text-slate-500">${text.signatureHelp}</p></div><button type="button" id="clear-membership-signature" class="rounded-lg border border-slate-200 px-3 py-2 text-[11px] font-bold text-slate-600 hover:bg-slate-50">${text.clear}</button></div><canvas id="membership-signature-canvas" width="1000" height="260" class="mt-3 block h-36 w-full cursor-crosshair rounded-xl border border-dashed border-slate-300 bg-slate-50" style="touch-action:none"></canvas><p id="membership-signature-state" class="mt-2 text-[10px] text-slate-500">${isAm ? "ፊርማ አልተሳለም" : "No signature drawn yet"}</p></div>
+          <div class="rounded-2xl border border-slate-200 p-4 sm:p-5 space-y-3">
+            <div class="flex flex-wrap items-start justify-between gap-2">
+              <div>
+                <h4 class="text-sm font-bold text-slate-900">${text.signature} *</h4>
+                <p class="mt-1 text-[11px] leading-5 text-slate-500">${isAm ? "በዲጂታል ይፈርሙ ወይም የተረጋገጠ የፊርማ ምስል ይጫኑ።" : "Choose to sign digitally or upload an authorized signature image (PNG, JPG, WebP)."}</p>
+              </div>
+              <div class="inline-flex rounded-xl border border-slate-200 bg-slate-50 p-1">
+                <button type="button" id="membership-sig-tab-draw" class="rounded-lg bg-[#0b63c5] px-3 py-1.5 text-[11px] font-bold text-white transition">${isAm ? "በዲጂታል ይፈርሙ" : "Sign Digitally"}</button>
+                <button type="button" id="membership-sig-tab-upload" class="rounded-lg px-3 py-1.5 text-[11px] font-bold text-slate-700 hover:bg-white transition">${isAm ? "የፊርማ ምስል ይጫኑ" : "Upload Signature Image"}</button>
+              </div>
+            </div>
+            <div id="membership-sig-draw-panel">
+              <div class="flex justify-end mb-2"><button type="button" id="clear-membership-signature" class="rounded-lg border border-slate-200 px-3 py-1.5 text-[11px] font-bold text-slate-600 hover:bg-slate-50">${text.clear}</button></div>
+              <canvas id="membership-signature-canvas" width="1000" height="260" class="block h-36 w-full cursor-crosshair rounded-xl border border-dashed border-slate-300 bg-slate-50" style="touch-action:none"></canvas>
+              <p id="membership-signature-state" class="mt-2 text-[10px] text-slate-500">${isAm ? "ፊርማ አልተሳለም" : "No signature drawn yet"}</p>
+            </div>
+            <div id="membership-sig-upload-panel" class="hidden">
+              <label class="flex cursor-pointer flex-col items-center justify-center rounded-xl border border-dashed border-blue-300 bg-blue-50/50 px-4 py-6 text-center hover:bg-blue-50">
+                <i class="fa-solid fa-signature text-2xl text-[#0b63c5]"></i>
+                <span class="mt-2 text-xs font-bold text-slate-800">${isAm ? "የፊርማ ምስል ይምረጡ" : "Choose authorized signature image"}</span>
+                <span class="mt-1 text-[10px] text-slate-500">PNG / JPG / WebP · max 4 MB</span>
+                <input id="membership-signature-file" type="file" accept="image/png,image/jpeg,image/webp" class="sr-only">
+              </label>
+              <div id="membership-signature-preview" class="mt-3 hidden items-center gap-3 rounded-xl bg-slate-50 p-3">
+                <img id="membership-signature-image" class="h-14 max-w-[180px] rounded-lg border border-slate-200 bg-white object-contain p-1" alt="Signature preview">
+                <span id="membership-signature-name" class="min-w-0 break-all text-xs font-semibold text-slate-700"></span>
+              </div>
+            </div>
+          </div>
           <div class="rounded-2xl border border-slate-200 p-4 sm:p-5"><h4 class="text-sm font-bold text-slate-900">${text.seal} *</h4><p class="mt-1 text-[11px] text-slate-500">${text.sealHelp}</p><label class="mt-3 flex cursor-pointer flex-col items-center justify-center rounded-xl border border-dashed border-blue-300 bg-blue-50/50 px-4 py-6 text-center hover:bg-blue-50"><i class="fa-solid fa-cloud-arrow-up text-2xl text-[#0b63c5]"></i><span class="mt-2 text-xs font-bold text-slate-800">${isAm ? "ፋይል ይምረጡ" : "Choose seal image"}</span><span class="mt-1 text-[10px] text-slate-500">PNG / JPG / WebP</span><input id="membership-seal-file" type="file" accept="image/png,image/jpeg,image/webp" class="sr-only"></label><div id="membership-seal-preview" class="mt-3 hidden items-center gap-3 rounded-xl bg-slate-50 p-3"><img id="membership-seal-image" class="h-16 w-16 rounded-lg border border-slate-200 bg-white object-contain p-1" alt="Seal preview"><span id="membership-seal-name" class="min-w-0 break-all text-xs font-semibold text-slate-700"></span></div></div>
           <label class="flex cursor-pointer items-start gap-3 rounded-xl border border-blue-100 bg-blue-50/60 p-4 text-xs leading-5 text-slate-700"><input type="checkbox" name="declarationAccepted" required class="mt-0.5 h-4 w-4 shrink-0 accent-[#0b63c5]"><span>${text.declaration} <em class="not-italic text-rose-600">*</em></span></label>
         </section>
@@ -389,8 +420,9 @@ function renderApplicationForm(container: HTMLElement, user: MemberUser, token: 
       return false;
     }
     if (activeStep === 3) {
-      if (!signatureDrawn) {
-        showAlert(text.signatureError);
+      const hasValidSig = sigMode === "draw" ? signatureDrawn : Boolean(sigUploadFile);
+      if (!hasValidSig) {
+        showAlert(sigMode === "draw" ? text.signatureError : (isAm ? "እባክዎ የተረጋገጠ የፊርማ ምስል ይጫኑ።" : "Please upload an authorized signature image."));
         return false;
       }
       if (!sealFile) {
@@ -450,6 +482,52 @@ function renderApplicationForm(container: HTMLElement, user: MemberUser, token: 
     context.clearRect(0, 0, signatureCanvas.width, signatureCanvas.height);
     signatureDrawn = false;
     form.querySelector<HTMLElement>("#membership-signature-state")!.textContent = isAm ? "ፊርማ አልተሳለም" : "No signature drawn yet";
+  });
+
+  const sigTabDraw = form.querySelector<HTMLButtonElement>("#membership-sig-tab-draw");
+  const sigTabUpload = form.querySelector<HTMLButtonElement>("#membership-sig-tab-upload");
+  const sigDrawPanel = form.querySelector<HTMLElement>("#membership-sig-draw-panel");
+  const sigUploadPanel = form.querySelector<HTMLElement>("#membership-sig-upload-panel");
+  const switchSigMode = (mode: "draw" | "upload") => {
+    sigMode = mode;
+    hideAlert();
+    if (mode === "draw") {
+      sigTabDraw?.classList.add("bg-[#0b63c5]", "text-white");
+      sigTabDraw?.classList.remove("text-slate-700");
+      sigTabUpload?.classList.remove("bg-[#0b63c5]", "text-white");
+      sigTabUpload?.classList.add("text-slate-700");
+      sigDrawPanel?.classList.remove("hidden");
+      sigUploadPanel?.classList.add("hidden");
+    } else {
+      sigTabUpload?.classList.add("bg-[#0b63c5]", "text-white");
+      sigTabUpload?.classList.remove("text-slate-700");
+      sigTabDraw?.classList.remove("bg-[#0b63c5]", "text-white");
+      sigTabDraw?.classList.add("text-slate-700");
+      sigUploadPanel?.classList.remove("hidden");
+      sigDrawPanel?.classList.add("hidden");
+    }
+  };
+  sigTabDraw?.addEventListener("click", () => switchSigMode("draw"));
+  sigTabUpload?.addEventListener("click", () => switchSigMode("upload"));
+
+  form.querySelector<HTMLInputElement>("#membership-signature-file")?.addEventListener("change", (event) => {
+    const input = event.currentTarget as HTMLInputElement;
+    const file = input.files?.[0] || null;
+    if (sigPreviewUrl) URL.revokeObjectURL(sigPreviewUrl);
+    sigUploadFile = null;
+    if (!file) return;
+    if (!["image/png", "image/jpeg", "image/webp"].includes(file.type) || file.size > 4 * 1024 * 1024) {
+      input.value = "";
+      showAlert(isAm ? "የፊርማ ምስሉ PNG/JPG/WebP እና ከ4 MB ያነሰ መሆን አለበት።" : "Signature image must be PNG, JPG, or WebP (max 4 MB).");
+      return;
+    }
+    sigUploadFile = file;
+    sigPreviewUrl = URL.createObjectURL(file);
+    form.querySelector<HTMLImageElement>("#membership-signature-image")!.src = sigPreviewUrl;
+    form.querySelector<HTMLElement>("#membership-signature-name")!.textContent = file.name;
+    form.querySelector<HTMLElement>("#membership-signature-preview")!.classList.remove("hidden");
+    form.querySelector<HTMLElement>("#membership-signature-preview")!.classList.add("flex");
+    hideAlert();
   });
 
   const point = (event: PointerEvent) => {
@@ -512,13 +590,14 @@ function renderApplicationForm(container: HTMLElement, user: MemberUser, token: 
     submitButton.innerHTML = `<i class="fa-solid fa-spinner fa-spin mr-2"></i>${isAm ? "በመላክ ላይ..." : "Submitting securely..."}`;
     try {
       const data = collectApplication();
-      const signatureBlob = await canvasAsPng(signatureCanvas);
+      const signatureBlob = sigMode === "draw" ? await canvasAsPng(signatureCanvas) : sigUploadFile;
+      if (!signatureBlob) throw new Error(text.signatureError);
       if (!sealFile) throw new Error(text.fileError);
-      const signatureDataUrl = signatureCanvas.toDataURL("image/png");
+      const signatureDataUrl = sigMode === "draw" ? signatureCanvas.toDataURL("image/png") : await readFileAsDataUrl(sigUploadFile!);
       const sealDataUrl = await readFileAsDataUrl(sealFile);
       const payload = new FormData();
       payload.append("application", JSON.stringify(data));
-      payload.append("signature", signatureBlob, "digital-signature.png");
+      payload.append("signature", signatureBlob, sigMode === "draw" ? "digital-signature.png" : (sigUploadFile?.name || "signature.png"));
       payload.append("seal", sealFile, sealFile.name);
       const response = await fetch(`${MEMBER_API_BASE}/membership/applications`, {
         method: "POST",
