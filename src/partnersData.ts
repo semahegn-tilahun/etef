@@ -66,6 +66,12 @@ export const PARTNER_WEBSITES: PartnerDirectoryMeta[] = [
     websiteUrl: "https://motl.gov.et",
     logo: "/images/partner_mot.png",
   },
+  {
+    name: "Bunna Insurance S.C.",
+    nameAm: "ቡና ኢንሹራንስ አ.ማ.",
+    websiteUrl: "https://bunnainsurance.com",
+    logo: "/images/sponsors/partner_bunna_ins.jpg",
+  },
 ];
 
 export function resolvePartnerWebsite(
@@ -86,6 +92,7 @@ export function resolvePartnerWebsite(
   if (hay.includes("esl") || hay.includes("shipping")) return "https://www.eslse.et";
   if (hay.includes("africa") || hay.includes("afich")) return "https://www.africainsurancesc.com";
   if (hay.includes("global")) return "https://www.globalinsurancesc.com";
+  if (hay.includes("bunna") || hay.includes("buna")) return "https://bunnainsurance.com";
   if (hay.includes("mot") || hay.includes("ministry of transport")) return "https://motl.gov.et";
   return "";
 }

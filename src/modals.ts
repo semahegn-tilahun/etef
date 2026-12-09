@@ -1,5 +1,6 @@
 // ETEF Modal System: Board Bios, Article Reader, Job Specifications, Talent Network & Corridor Watch
 import { getCurrentLang, Lang } from "./i18n";
+import { adminStore, VacancyItem } from "./adminStore";
 import { validateFormRules } from "./formValidation";
 import { acquireModalLock, requestModalCloseWithGuard, showFlashToast } from "./portalUi";
 
@@ -1295,7 +1296,7 @@ export function openBioModal(bioId: string): void {
         <ul class="space-y-2">
           ${detail.responsibilities.map(r => `
             <li class="flex items-start gap-2.5 text-xs text-slate-600">
-              <i class="fa-solid fa-circle-check text-primary-600 text-sm mt-0.5 shrink-0"></i>
+              <i class="fa-solid fa-circle-check text-[#00158a] text-sm mt-0.5 shrink-0"></i>
               <span>${r}</span>
             </li>
           `).join("")}
@@ -1408,11 +1409,72 @@ export function openArticleModal(articleId: string): void {
 // ------------------------------------------
 // 5.3 Job Modal (100% English or 100% Amharic)
 // ------------------------------------------
+function escapeJobModalText(val: string): string {
+  return String(val || "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+function splitJobBullets(raw?: string, fallback: string[] = []): string[] {
+  if (!raw || !raw.trim()) return fallback;
+  const items = raw
+    .split(/\r?\n|•/)
+    .map((line) => line.replace(/^[-*\d.)\s]+/, "").trim())
+    .filter(Boolean);
+  return items.length > 0 ? items : fallback;
+}
+
+function buildDetailFromVacancy(v: VacancyItem, isAm: boolean, fallback?: JobDetail): JobDetail {
+  const empDefault =
+    v.employerType === "member"
+      ? isAm
+        ? "አባል ድርጅት"
+        : "Member Organization"
+      : v.employerType === "partner"
+      ? isAm
+        ? "አጋር ተቋም"
+        : "Partner Organization"
+      : isAm
+      ? "የኢትዮጵያ ትራንስፖርት አሠሪዎች ፌዴሬሽን ሴክሬታሪያት"
+      : "ETEF Secretariat Headquarters";
+
+  const title = isAm ? v.titleAm || v.title : v.title;
+  const overview = isAm ? v.overviewAm || v.overview : v.overview;
+  const defaultResp = isAm
+    ? ["በተመደቡበት የሥራ ክፍል መሠረት የፌዴሬሽኑን ወይም የአባል ድርጅቱን ዓላማዎች በብቃት ማከናወን።"]
+    : ["Execute core operational and strategic duties in alignment with ETEF and member employer standards."];
+  const defaultReq = isAm
+    ? ["በሚመለከተው የትምህርት ዘርፍ ዲግሪ ወይም ዲፕሎማ እና ተዛማጅ የሥራ ልምድ ያለው/ያላት።"]
+    : ["Relevant degree or accredited diploma with demonstrated commercial transport or administrative experience."];
+
+  const respRaw = isAm ? v.responsibilitiesAm || v.responsibilitiesEng : v.responsibilitiesEng || v.responsibilitiesAm;
+  const reqRaw = isAm ? v.requirementsAm || v.requirementsEng : v.requirementsEng || v.requirementsAm;
+
+  return {
+    title: escapeJobModalText(title || fallback?.title || ""),
+    employer: escapeJobModalText((isAm ? v.employerNameAm : v.employerName) || v.department || fallback?.employer || empDefault),
+    type: escapeJobModalText(v.type || fallback?.type || (isAm ? "ሙሉ ጊዜ" : "Full-Time")),
+    location: escapeJobModalText((isAm ? v.stationAm || v.station : v.station) || fallback?.location || (isAm ? "አዲስ አበባ" : "Addis Ababa")),
+    category: escapeJobModalText(v.department || v.category || fallback?.category || (isAm ? "ኦፕሬሽንስ" : "Operations")),
+    deadline: escapeJobModalText(v.deadline || fallback?.deadline || (isAm ? "ክፍት" : "Open")),
+    salary: escapeJobModalText(v.salary || fallback?.salary || (isAm ? "በስምምነት" : "Competitive")),
+    overview: escapeJobModalText(overview || fallback?.overview || ""),
+    responsibilities: splitJobBullets(respRaw, fallback?.responsibilities || defaultResp).map(escapeJobModalText),
+    requirements: splitJobBullets(reqRaw, fallback?.requirements || defaultReq).map(escapeJobModalText),
+    applyEmail: escapeJobModalText(v.applyEmail || fallback?.applyEmail || "hr@etef.org.et"),
+  };
+}
+
 export function openJobModal(jobId: string): void {
   const lang = getCurrentLang();
   const isAm = lang === "አማ";
   const source = isAm ? jobsAm : jobsEng;
-  const detail = source[jobId] || source["advocacy-officer"];
+  const staticMatch = source[jobId];
+  const adminMatch = adminStore.getVacancies().find((v) => v.id === jobId);
+  const detail = adminMatch ? buildDetailFromVacancy(adminMatch, isAm, staticMatch) : staticMatch;
   if (!detail) return;
 
   const container = document.getElementById("etef-modal-container");
@@ -1465,7 +1527,7 @@ export function openJobModal(jobId: string): void {
           </div>
           <div>
             <span class="block text-slate-400 font-medium">${labelDeadline}</span>
-            <span class="font-bold text-primary-700">${detail.deadline}</span>
+            <span class="font-bold text-[#00158a]">${detail.deadline}</span>
           </div>
           <div>
             <span class="block text-slate-400 font-medium">${labelSalary}</span>
@@ -1484,7 +1546,7 @@ export function openJobModal(jobId: string): void {
         <ul class="space-y-2">
           ${detail.responsibilities.map(r => `
             <li class="flex items-start gap-2.5 text-xs sm:text-sm text-slate-600">
-              <i class="fa-solid fa-circle-check text-primary-600 text-sm mt-0.5 shrink-0"></i>
+              <i class="fa-solid fa-circle-check text-[#00158a] text-sm mt-0.5 shrink-0"></i>
               <span>${r}</span>
             </li>
           `).join("")}

@@ -1,5 +1,5 @@
 import { renderNavbar, renderFooter } from "../layout";
-import { adminStore } from "../adminStore";
+import { adminStore, renderInlineFeatureVideoCard } from "../adminStore";
 import type { Lang } from "../i18n";
 
 const escapeAttr = (s: unknown) =>
@@ -8,13 +8,18 @@ const escapeAttr = (s: unknown) =>
 export function renderHome(lang: Lang): string {
   const isAm = lang === "አማ";
   const slides = adminStore.getHomeHeroSlides(isAm);
+  const content = adminStore.getContent();
+  const homeVideoUrl = String(content.homeVideoUrl || "").trim();
+  const homeVideoTitle = isAm
+    ? content.homeVideoTitleAm || content.homeVideoTitle || ""
+    : content.homeVideoTitle || "";
 
   return `
     ${renderNavbar("/", lang)}
 
     <main class="figma-home font-sans bg-white pb-16 overflow-x-clip">
       <!-- 1. HERO SECTION (10s Auto-Rotating Background + Slow-Motion Video/Motion + Translucent Cover Card) -->
-      <section id="home-hero-section" data-slide-count="${slides.length}" class="relative min-h-[225px] sm:min-h-[460px] lg:min-h-[500px] flex items-end overflow-hidden bg-slate-900">
+      <section id="home-hero-section" data-slide-count="${slides.length}" class="relative min-h-[248px] sm:min-h-[470px] lg:min-h-[510px] flex items-end overflow-hidden bg-slate-900">
         <!-- Background Media Layers (Images with slow-motion Ken Burns + Slow-Motion Video when configured) -->
         <div id="home-hero-media-stack" class="absolute inset-0">
           ${slides
@@ -64,12 +69,20 @@ export function renderHome(lang: Lang): string {
               </div>
             </div>
 
-            <!-- Fixed Right-Side Hero CTA Buttons ("Join Now" & "Explorer About Us") -->
-            <div id="home-hero-fixed-actions" class="relative z-20 shrink-0 flex flex-col items-stretch gap-2 sm:gap-3.5 mb-5 sm:mb-16 lg:mb-20 mr-0 sm:mr-6 lg:mr-14">
-              <a href="/signup" class="bg-[#00158a] hover:bg-[#0020b8] text-white font-bold text-[10.5px] sm:text-sm min-w-[106px] sm:min-w-[180px] h-[30px] sm:h-[42px] px-3 sm:px-6 rounded-[3px] shadow-md transition no-underline inline-flex items-center justify-center whitespace-nowrap">
+            <!-- Fixed Right-Side Hero CTA Buttons ("Join Now", Download Paper Form, & "Explorer About Us") -->
+            <div id="home-hero-fixed-actions" class="relative z-20 shrink-0 flex flex-col items-stretch gap-1.5 sm:gap-3 mb-4 sm:mb-14 lg:mb-16 mr-0 sm:mr-6 lg:mr-14">
+              <a href="/signup" class="bg-[#00158a] hover:bg-[#00106e] text-white font-bold text-xs sm:text-base min-w-[144px] sm:min-w-[236px] h-[38px] sm:h-[52px] px-4 sm:px-8 rounded-[4px] shadow-lg transition no-underline inline-flex items-center justify-center whitespace-nowrap">
                 ${isAm ? "አሁን ይቀላቀሉ" : "Join Now"}
               </a>
-              <a href="/about" class="border-[1.5px] border-white bg-slate-900/25 backdrop-blur-[2px] hover:bg-white hover:text-[#00158a] text-white font-bold text-[10.5px] sm:text-sm min-w-[106px] sm:min-w-[180px] h-[30px] sm:h-[42px] px-3 sm:px-6 rounded-[3px] shadow-sm transition no-underline inline-flex items-center justify-center whitespace-nowrap">
+              <a
+                href="/download-status?file=%2FETEF-Membership-Form.pdf&filename=ETEF-Membership-Form.pdf&title=ETEF%20Membership%20Application%20Form&format=PDF&size=1.1%20MB&category=Membership%20Forms"
+                class="bg-[#eef5fd] hover:bg-white text-[#00158a] border border-blue-200 font-bold text-[10px] sm:text-xs min-w-[144px] sm:min-w-[236px] h-[30px] sm:h-[38px] px-3 sm:px-5 rounded-[4px] shadow-sm transition no-underline inline-flex items-center justify-center gap-1.5 whitespace-nowrap"
+                title="${isAm ? "በወረቀት ማመልከት ለሚፈልጉ የአባልነት ቅጽ" : "Download paper membership application form (PDF)"}"
+              >
+                <i class="fa-solid fa-file-arrow-down text-[10px] sm:text-xs"></i>
+                <span>${isAm ? "የወረቀት የአባልነት ቅጽ (PDF)" : "Download Paper Form (PDF)"}</span>
+              </a>
+              <a href="/about" class="border-[1.5px] border-white bg-slate-900/35 backdrop-blur-[2px] hover:bg-white hover:text-[#00158a] text-white font-bold text-xs sm:text-base min-w-[144px] sm:min-w-[236px] h-[38px] sm:h-[52px] px-4 sm:px-8 rounded-[4px] shadow-md transition no-underline inline-flex items-center justify-center whitespace-nowrap">
                 ${isAm ? "ስለ እኛ ይወቁ" : "Explorer About Us"}
               </a>
             </div>
@@ -324,17 +337,20 @@ export function renderHome(lang: Lang): string {
               <div class="hidden sm:flex items-center text-4xl font-light text-[#00158a]/70 tracking-tighter select-none">&gt;&gt;</div>
             </div>
 
-            <!-- Right Video Player Container (Figma Screenshot 4 & 5: Play And Watch The Video! + Peach player inside grey frame) -->
+            <!-- Right Video Player Container -->
             <div class="lg:col-span-5 relative z-10 flex flex-col items-center">
               <div class="flex items-center gap-2 font-medium text-sm sm:text-base text-[#00158a] mb-2.5 self-start sm:self-center">
                 <i class="fa-solid fa-clapperboard"></i>
                 <span>${isAm ? "ቪዲዮውን ይመልከቱ!" : "Play And Watch The Video!"}</span>
               </div>
-              <a href="/about" class="w-full max-w-md bg-[#cfcfcf] p-4 sm:p-5 shadow-xs block no-underline group">
-                <div class="w-full aspect-[16/10] bg-[#fbebe1] shadow-sm flex items-center justify-center p-6 group-hover:brightness-95 transition">
-                  <img src="/images/windows-media-player.avif" alt="Play Video" class="w-16 h-16 sm:w-20 sm:h-20 object-contain drop-shadow group-hover:scale-110 transition-transform" />
-                </div>
-              </a>
+              <div id="home-feature-video-slot" class="w-full max-w-md">
+                ${renderInlineFeatureVideoCard({
+                  videoUrl: homeVideoUrl,
+                  title: homeVideoTitle,
+                  lang,
+                  variant: "home",
+                })}
+              </div>
             </div>
           </div>
         </div>
@@ -362,8 +378,5 @@ export default {
     ENG: "Ethiopian Transport Employers’ Federation | ETEF",
     "አማ": "የኢትዮጵያ ትራንስፖርት አሠሪዎች ፌዴሬሽን | ETEF",
   },
-  markup: {
-    ENG: renderHome("ENG"),
-    "አማ": renderHome("አማ"),
-  },
+  markup: (lang: string) => renderHome(lang as Lang),
 };

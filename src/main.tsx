@@ -1150,16 +1150,18 @@ function Page({ page }: { page: PageData }) {
     const jobCategorySelect = root.querySelector<HTMLSelectElement>("#job-category-select");
     const jobEmployerSelect = root.querySelector<HTMLSelectElement>("#job-employer-select");
     const jobSearchBtn = root.querySelector<HTMLButtonElement>("#job-search-btn");
-    const jobCards = root.querySelectorAll<HTMLElement>(".job-listing-card");
     const jobNoResults = root.querySelector<HTMLElement>("#job-no-results");
+    const vacancyCountLabel = root.querySelector<HTMLElement>("#vacancy-count-label");
 
     const filterJobs = () => {
+      if (!root.isConnected) return;
       const query = (jobSearchInput?.value || "").toLowerCase().trim();
       const selectedCat = (jobCategorySelect?.value || "").toLowerCase();
       const selectedEmp = (jobEmployerSelect?.value || "").toLowerCase();
+      const liveCards = root.querySelectorAll<HTMLElement>(".job-listing-card");
       let visibleCount = 0;
 
-      jobCards.forEach((card) => {
+      liveCards.forEach((card) => {
         const cat = (card.getAttribute("data-category") || "").toLowerCase();
         const emp = (card.getAttribute("data-employer") || "").toLowerCase();
         const text = card.textContent?.toLowerCase() || "";
@@ -1176,12 +1178,15 @@ function Page({ page }: { page: PageData }) {
         }
       });
 
+      if (vacancyCountLabel) {
+        const isAmNow = getCurrentLang() === "አማ";
+        vacancyCountLabel.textContent = isAmNow
+          ? `${visibleCount} ክፍት የሥራ መደቦች ይገኛሉ`
+          : `Showing ${visibleCount} open ${visibleCount === 1 ? "position" : "positions"}`;
+      }
+
       if (jobNoResults) {
-        if (visibleCount === 0) {
-          jobNoResults.classList.remove("hidden");
-        } else {
-          jobNoResults.classList.add("hidden");
-        }
+        jobNoResults.classList.toggle("hidden", visibleCount > 0);
       }
     };
 
@@ -1196,6 +1201,9 @@ function Page({ page }: { page: PageData }) {
     }
     if (jobSearchBtn) {
       jobSearchBtn.addEventListener("click", filterJobs);
+    }
+    if (location.pathname === "/vacancies" || location.pathname === "/vacancy") {
+      window.addEventListener("etef:public-hydrated", filterJobs);
     }
 
     // ==========================================
@@ -2974,13 +2982,36 @@ function Page({ page }: { page: PageData }) {
         return;
       }
 
-      // Handle Job modal triggers
-      const jobBtn = target.closest<HTMLElement>(".job-modal-trigger");
+      // Handle Job modal triggers (both button and compact card tap)
+      const jobBtn = target.closest<HTMLElement>(".job-modal-trigger, .job-listing-card[data-job-id]");
       if (jobBtn) {
         event.preventDefault();
         const jobId = jobBtn.getAttribute("data-job-id");
         if (jobId) {
           openJobModal(jobId);
+        }
+        return;
+      }
+
+      // Handle Direct Inline Feature Video Play (Home & About page — never navigates away)
+      const inlineVideoBtn = target.closest<HTMLElement>("[data-inline-video-trigger]");
+      if (inlineVideoBtn) {
+        event.preventDefault();
+        const box = inlineVideoBtn.closest<HTMLElement>(".inline-video-container");
+        const videoEl = box?.querySelector<HTMLVideoElement>(".inline-feature-video");
+        if (videoEl && videoEl.getAttribute("src")) {
+          inlineVideoBtn.classList.add("hidden");
+          void videoEl.play().catch(() => {});
+        } else {
+          const emptyNote = box?.querySelector<HTMLElement>(".inline-video-empty-note");
+          emptyNote?.classList.remove("hidden");
+          const isAmNow = getCurrentLang() === "አማ";
+          showFlashToast(
+            isAmNow
+              ? "ቪዲዮ ገና አልተጫነም — በአስተዳዳሪ ገጽ በኩል ቪዲዮ ይጫኑ።"
+              : "No video uploaded yet — upload a video from the Admin Portal.",
+            "info"
+          );
         }
         return;
       }

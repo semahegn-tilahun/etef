@@ -1,9 +1,16 @@
 import { renderNavbar, renderFooter, renderMobileToc } from "../layout";
-import { adminStore } from "../adminStore";
+import { adminStore, renderInlineFeatureVideoCard } from "../adminStore";
 import type { Lang } from "../i18n";
 
 export function renderAbout(lang: Lang): string {
   const isAm = lang === "አማ";
+  const content = adminStore.getContent();
+  const aboutVideoUrl = String(content.aboutVideoUrl || "").trim();
+  const aboutVideoTitle = isAm
+    ? content.aboutVideoTitleAm || content.aboutVideoTitle || "የኢትራአፌ ተቋማዊ ቪዲዮ"
+    : content.aboutVideoTitle || "ETEF Institutional Video";
+  const escapeVid = (s: unknown) =>
+    String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c] || c));
 
   return `
     ${renderNavbar("/about", lang)}
@@ -215,6 +222,16 @@ export function renderAbout(lang: Lang): string {
                     <img src="/images/b2c_sheger_building.png" alt="ETEF Headquarters - B2C Sheger Building" class="w-full h-full object-cover" />
                   </div>
                 </div>
+              </div>
+
+              <!-- About Page Feature Video Slot (Admin-Uploadable, direct inline play) -->
+              <div id="about-feature-video-slot" class="pt-2">
+                ${renderInlineFeatureVideoCard({
+                  videoUrl: aboutVideoUrl,
+                  title: aboutVideoTitle,
+                  lang,
+                  variant: "about",
+                })}
               </div>
             </section>
 
@@ -606,8 +623,5 @@ export default {
     ENG: "About Us | Ethiopian Transport Employers’ Federation",
     "አማ": "ስለ ፌዴሬሽኑ | የኢትዮጵያ ትራንስፖርት አሠሪዎች ፌዴሬሽን",
   },
-  markup: {
-    ENG: renderAbout("ENG"),
-    "አማ": renderAbout("አማ"),
-  },
+  markup: (lang: string) => renderAbout(lang as Lang),
 };

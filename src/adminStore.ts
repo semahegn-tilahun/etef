@@ -81,7 +81,12 @@ export interface VacancyItem {
   title: string;
   titleAm?: string;
   station: string;
+  stationAm?: string;
   department?: string;
+  employerType?: "etef" | "member" | "partner";
+  employerName?: string;
+  employerNameAm?: string;
+  filterCategory?: "policy" | "logistics" | "admin" | "training" | "all";
   type: string;
   candidates: number;
   deadline: string;
@@ -90,8 +95,124 @@ export interface VacancyItem {
   salary: string;
   overview: string;
   overviewAm?: string;
+  responsibilitiesEng?: string;
+  responsibilitiesAm?: string;
   requirementsEng?: string;
   requirementsAm?: string;
+  applyEmail?: string;
+  postedAt?: string;
+}
+
+function escapeVacancyHtml(value: string): string {
+  return String(value || "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+function inferVacancyCategorySlug(v: VacancyItem): string {
+  if (v.filterCategory && v.filterCategory !== "all") return v.filterCategory;
+  const hay = `${v.category || ""} ${v.department || ""} ${v.title || ""}`.toLowerCase();
+  if (/policy|advoca|law|legal|government|proclam/.test(hay)) return "policy";
+  if (/logistic|fleet|freight|customs|dispatch|transport|corridor/.test(hay)) return "logistics";
+  if (/train|safety|capacity/.test(hay)) return "training";
+  if (/admin|finance|hr|account/.test(hay)) return "admin";
+  return "all";
+}
+
+function inferVacancyEmployerSlug(v: VacancyItem): string {
+  if (v.employerType) return v.employerType;
+  const hay = `${v.employerName || ""} ${v.department || ""} ${v.overview || ""}`.toLowerCase();
+  if (/partner|አጋር/.test(hay)) return "partner";
+  if (/member|association|plc|bus|haulage|አባል/.test(hay)) return "member";
+  return "etef";
+}
+
+export function renderPublicVacancyCardsMarkup(vacancies: VacancyItem[], lang: string): string {
+  const isAm = lang === "አማ";
+  return vacancies
+    .map((v) => {
+      const title = isAm ? v.titleAm || v.title : v.title;
+      const empSlug = inferVacancyEmployerSlug(v);
+      const catSlug = inferVacancyCategorySlug(v);
+      const defaultEmpLabel =
+        empSlug === "member"
+          ? isAm
+            ? "አባል ድርጅት"
+            : "Member Organization"
+          : empSlug === "partner"
+          ? isAm
+            ? "አጋር ተቋም"
+            : "Partner Organization"
+          : isAm
+          ? "የፌዴሬሽኑ ሴክሬታሪያት"
+          : "ETEF Secretariat";
+      const badgeLabel = (isAm ? v.employerNameAm : v.employerName) || v.department || v.category || defaultEmpLabel;
+      const subtitle =
+        (isAm ? v.employerNameAm || v.overviewAm : v.employerName || v.overview) ||
+        defaultEmpLabel;
+      const station = isAm ? v.stationAm || v.station : v.station;
+      const deadlineLabel = v.deadline || (isAm ? "ክፍት" : "Open");
+
+      return `
+        <div
+          data-job-id="${escapeVacancyHtml(v.id)}"
+          data-category="${escapeVacancyHtml(catSlug)}"
+          data-employer="${escapeVacancyHtml(empSlug)}"
+          class="job-listing-card bg-white rounded-xl border border-slate-200/90 p-2.5 sm:p-5 hover:border-[#00158a] hover:shadow-md transition-all group flex flex-col md:flex-row md:items-center justify-between gap-2.5 sm:gap-5 cursor-pointer relative overflow-hidden min-w-0"
+        >
+          <div class="absolute left-0 top-0 bottom-0 w-1 bg-[#00158a] opacity-0 group-hover:opacity-100 transition-opacity"></div>
+
+          <div class="flex-grow min-w-0">
+            <div class="flex flex-wrap items-center justify-between sm:justify-start gap-1.5 sm:gap-2.5 mb-1.5 sm:mb-2">
+              <span class="bg-[#eef5fd] text-[#00158a] border border-blue-200/70 text-[8.5px] sm:text-xs font-bold px-1.5 sm:px-2.5 py-0.5 sm:py-1 rounded truncate max-w-full">
+                ${escapeVacancyHtml(badgeLabel)}
+              </span>
+              <span class="text-slate-400 text-[9px] sm:text-xs flex items-center gap-1 whitespace-nowrap">
+                <i class="fa-regular fa-clock text-[#00158a]/70"></i> ${escapeVacancyHtml(v.type || (isAm ? "ሙሉ ጊዜ" : "Full-Time"))}
+              </span>
+            </div>
+
+            <h3 class="text-xs sm:text-lg md:text-xl font-bold text-slate-900 mb-1 group-hover:text-[#00158a] transition-colors leading-snug line-clamp-2">
+              ${escapeVacancyHtml(title)}
+            </h3>
+
+            <p class="text-[10px] sm:text-sm font-medium text-slate-600 mb-1.5 sm:mb-2 line-clamp-1 sm:line-clamp-2">
+              ${escapeVacancyHtml(subtitle)}
+            </p>
+
+            <div class="flex flex-wrap gap-x-2.5 sm:gap-x-4 gap-y-1 text-[9.5px] sm:text-xs md:text-sm text-slate-500">
+              <span class="flex items-center gap-1 truncate max-w-full">
+                <i class="fa-solid fa-location-dot text-[#00158a] shrink-0"></i>
+                <span class="truncate">${escapeVacancyHtml(station || (isAm ? "አዲስ አበባ" : "Addis Ababa"))}</span>
+              </span>
+              ${
+                v.salary && v.salary !== "Standard Scale" && v.salary !== "Negotiable"
+                  ? `<span class="hidden sm:flex items-center gap-1.5"><i class="fa-solid fa-money-bill-wave text-[#00158a] shrink-0"></i> ${escapeVacancyHtml(v.salary)}</span>`
+                  : ""
+              }
+              <span class="flex items-center gap-1 whitespace-nowrap">
+                <i class="fa-regular fa-calendar text-[#00158a] shrink-0"></i>
+                <span>${isAm ? "ቀነ-ገደብ፦ " : "Deadline: "}${escapeVacancyHtml(deadlineLabel)}</span>
+              </span>
+            </div>
+          </div>
+
+          <div class="flex-shrink-0 pt-0.5 md:pt-0">
+            <button
+              type="button"
+              data-job-id="${escapeVacancyHtml(v.id)}"
+              class="job-modal-trigger w-full md:w-auto inline-flex justify-center items-center px-2.5 py-1.5 sm:px-4 sm:py-2.5 bg-[#eef5fd] border border-blue-200/80 text-[#00158a] rounded-lg text-[10px] sm:text-sm font-bold hover:bg-[#00158a] hover:border-[#00158a] hover:text-white transition-colors cursor-pointer"
+            >
+              ${isAm ? "ዝርዝሩን ይመልከቱ" : "View Details"}
+            </button>
+          </div>
+        </div>
+      `;
+    })
+    .join("");
 }
 
 export interface NewsItem {
@@ -147,6 +268,183 @@ export interface ContentSettings {
   telegramUrl?: string;
   linkedinUrl?: string;
   twitterUrl?: string;
+  homeVideoUrl?: string;
+  homeVideoTitle?: string;
+  homeVideoTitleAm?: string;
+  aboutVideoUrl?: string;
+  aboutVideoTitle?: string;
+  aboutVideoTitleAm?: string;
+}
+
+export type PartnerTierBucket = "sponsor_1" | "sponsor_2" | "sponsor_3" | "partner";
+
+export function renderInlineFeatureVideoCard(opts: {
+  videoUrl?: string;
+  title?: string;
+  lang: string;
+  variant: "home" | "about";
+}): string {
+  const isAm = opts.lang === "አማ";
+  const url = String(opts.videoUrl || "").trim();
+  const title = escapeVacancyHtml(String(opts.title || "").trim());
+  const missingMsg = isAm
+    ? "ለዚህ ቦታ ቪዲዮ ገና አልተጫነም — በአስተዳዳሪ ገጽ በኩል ቪዲዮ መጫን ይችላሉ።"
+    : "No video uploaded for this slot yet. Please upload a video in the Admin Portal.";
+
+  if (url) {
+    return `
+      <div class="inline-video-container ${
+        opts.variant === "home"
+          ? "w-full max-w-md bg-white rounded-xl p-2 sm:p-2.5 border border-blue-200/80 shadow-md"
+          : "bg-[#eef5fd] border border-blue-200/80 rounded-xl p-3 sm:p-4 shadow-xs"
+      }">
+        ${
+          opts.variant === "about" && title
+            ? `<div class="flex items-center justify-between gap-2 mb-2.5">
+                 <span class="inline-flex items-center gap-1.5 text-[11px] sm:text-xs font-bold text-[#00158a]">
+                   <i class="fa-solid fa-film"></i> ${title}
+                 </span>
+               </div>`
+            : ""
+        }
+        <div class="relative w-full aspect-video rounded-lg overflow-hidden bg-slate-950 shadow-sm">
+          <video src="${escapeVacancyHtml(url)}" controls playsinline preload="metadata" class="inline-feature-video w-full h-full object-contain"></video>
+          <button
+            type="button"
+            data-inline-video-trigger
+            class="inline-video-overlay absolute inset-0 z-10 flex flex-col items-center justify-center gap-2 bg-slate-950/35 hover:bg-slate-950/20 text-white transition cursor-pointer border-0"
+            aria-label="${isAm ? "ቪዲዮውን አጫውት" : "Play video"}"
+          >
+            <span class="w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-[#00158a] hover:bg-[#00106e] text-white flex items-center justify-center shadow-xl transition-transform hover:scale-105">
+              <i class="fa-solid fa-play ml-1 text-lg sm:text-xl"></i>
+            </span>
+          </button>
+        </div>
+        ${
+          opts.variant === "home" && title
+            ? `<p class="text-[11px] font-bold text-[#00158a] mt-2 text-center truncate">${title}</p>`
+            : ""
+        }
+      </div>
+    `;
+  }
+
+  if (opts.variant === "home") {
+    return `
+      <div class="inline-video-container w-full max-w-md">
+        <button
+          type="button"
+          data-inline-video-trigger
+          class="w-full bg-[#cfcfcf] p-4 sm:p-5 shadow-xs block text-left group rounded-lg cursor-pointer border-0"
+          aria-label="${isAm ? "ቪዲዮውን ይመልከቱ" : "Play video"}"
+        >
+          <div class="w-full aspect-[16/10] bg-[#fbebe1] shadow-sm flex flex-col items-center justify-center gap-2 p-5 group-hover:brightness-95 transition rounded text-center">
+            <img src="/images/windows-media-player.avif" alt="Play Video" class="w-14 h-14 sm:w-18 sm:h-18 object-contain drop-shadow group-hover:scale-110 transition-transform" />
+            <p class="inline-video-empty-note hidden text-[11px] font-semibold text-[#00158a] bg-white/95 border border-blue-200 rounded px-3 py-1.5 shadow-2xs max-w-xs">${missingMsg}</p>
+          </div>
+        </button>
+      </div>
+    `;
+  }
+
+  return `
+    <div class="inline-video-container">
+      <button
+        type="button"
+        data-inline-video-trigger
+        class="w-full bg-[#eef5fd] border border-blue-200/80 hover:border-[#00158a] rounded-xl p-4 sm:p-5 flex flex-col sm:flex-row items-center gap-4 shadow-xs text-center sm:text-left cursor-pointer transition group"
+      >
+        <div class="w-full sm:w-56 aspect-video rounded-lg bg-white border border-blue-100 flex flex-col items-center justify-center text-[#00158a] shrink-0 group-hover:bg-[#00158a] group-hover:text-white transition-colors">
+          <i class="fa-solid fa-play text-xl mb-1.5"></i>
+          <span class="text-[10px] font-bold uppercase tracking-wider">${isAm ? "ቪዲዮውን አጫውት" : "Play Video"}</span>
+        </div>
+        <div class="min-w-0 flex-1">
+          <h3 class="text-xs sm:text-sm font-bold text-slate-900 mb-1">${title || (isAm ? "የኢትራአፌ ተቋማዊ ቪዲዮ" : "ETEF Institutional Video")}</h3>
+          <p class="text-[11px] sm:text-xs text-slate-600 leading-relaxed">
+            ${
+              isAm
+                ? "የፌዴሬሽኑ ታሪካዊ ጉዞና የሥራ እንቅስቃሴ ቪዲዮ በአስተዳዳሪው ሲጫን እዚህ በቀጥታ ይጫወታል።"
+                : "Watch ETEF's institutional journey and transport sector advocacy highlights directly here once uploaded by Secretariat Administration."
+            }
+          </p>
+          <p class="inline-video-empty-note hidden text-[11px] font-semibold text-[#00158a] bg-white border border-blue-200 rounded px-3 py-1.5 mt-2">${missingMsg}</p>
+        </div>
+      </button>
+    </div>
+  `;
+}
+
+export function normalizePartnerTierBucket(tier?: string): PartnerTierBucket {
+  const t = String(tier || "").trim().toLowerCase();
+  if (/1st|first|1ኛ/.test(t)) return "sponsor_1";
+  if (/2nd|second|2ኛ/.test(t)) return "sponsor_2";
+  if (/3rd|third|3ኛ/.test(t)) return "sponsor_3";
+  return "partner";
+}
+
+export function renderPartnerOrSponsorCards(items: PartnerItem[], lang: string): string {
+  const isAm = lang === "አማ";
+  return items
+    .map((p) => {
+      const pName = escapeVacancyHtml(isAm ? p.nameAm || p.name : p.name);
+      const pDesc = escapeVacancyHtml(isAm ? p.descriptionAm || p.description : p.description);
+      const bucket = normalizePartnerTierBucket(p.tier);
+      const tierDefault =
+        bucket === "sponsor_1"
+          ? isAm
+            ? "1ኛ ደረጃ ስፖንሰር"
+            : "1st Level Sponsor"
+          : bucket === "sponsor_2"
+          ? isAm
+            ? "2ኛ ደረጃ ስፖንሰር"
+            : "2nd Level Sponsor"
+          : bucket === "sponsor_3"
+          ? isAm
+            ? "3ኛ ደረጃ ስፖንሰር"
+            : "3rd Level Sponsor"
+          : isAm
+          ? p.tierAm || "ስትራቴጂካዊ አጋር"
+          : p.tier || "Partner";
+      const pTier = escapeVacancyHtml(
+        bucket === "partner" ? (isAm ? p.tierAm || p.tier || tierDefault : p.tier || tierDefault) : tierDefault
+      );
+      const pSector = escapeVacancyHtml(isAm ? p.sectorAm || p.sector : p.sector);
+      const extUrl = resolvePartnerWebsite(p.name, p.logo, p.websiteUrl);
+      const isPremier = bucket === "sponsor_1";
+      const badgeClass = isPremier
+        ? "bg-[#00158a] text-white border border-[#00158a]"
+        : "bg-[#eef5fd] text-[#00158a] border border-blue-200/80";
+
+      return `
+        <div class="bg-white rounded-xl border ${isPremier ? "border-[#00158a]/35 shadow-sm" : "border-slate-200/90 shadow-xs"} p-2.5 sm:p-5 flex flex-col sm:flex-row items-center sm:items-start gap-2.5 sm:gap-4 hover:shadow-md hover:border-[#00158a]/60 transition min-w-0">
+          ${
+            extUrl
+              ? `<a href="${escapeVacancyHtml(extUrl)}" target="_blank" rel="noopener noreferrer" data-external-partner="true" data-partner-name="${pName}" class="w-14 h-14 sm:w-20 sm:h-20 shrink-0 bg-white shadow-xs rounded-xl border border-slate-100 hover:border-[#00158a] flex items-center justify-center p-2 transition" title="${pName}">
+                   <img src="${escapeVacancyHtml(p.logo || "/images/etef_logo.png")}" alt="${pName}" class="max-w-full max-h-full object-contain pointer-events-none" />
+                 </a>`
+              : `<div class="w-14 h-14 sm:w-20 sm:h-20 shrink-0 bg-white shadow-xs rounded-xl border border-slate-100 flex items-center justify-center p-2">
+                   <img src="${escapeVacancyHtml(p.logo || "/images/etef_logo.png")}" alt="${pName}" class="max-w-full max-h-full object-contain" />
+                 </div>`
+          }
+          <div class="text-center sm:text-left min-w-0 flex-1 w-full">
+            <span class="inline-block text-[8.5px] sm:text-[10px] font-bold uppercase px-1.5 sm:px-2 py-0.5 rounded mb-1 ${badgeClass}">${pTier}</span>
+            <h3 class="text-xs sm:text-base font-bold text-slate-900 mb-1 leading-snug line-clamp-2">${pName}</h3>
+            <p class="text-[10px] sm:text-xs text-slate-600 mb-2 leading-snug sm:leading-relaxed font-normal line-clamp-2 sm:line-clamp-3">${pDesc}</p>
+            <div class="flex flex-wrap items-center justify-center sm:justify-start gap-1.5 sm:gap-2.5">
+              <span class="inline-block px-1.5 sm:px-2 py-0.5 bg-[#eef5fd] text-[#00158a] text-[9px] sm:text-[10px] font-semibold rounded truncate max-w-full">${pSector}</span>
+              ${
+                extUrl
+                  ? `<a href="${escapeVacancyHtml(extUrl)}" target="_blank" rel="noopener noreferrer" data-external-partner="true" data-partner-name="${pName}" class="text-[#00158a] text-[10px] sm:text-xs font-bold inline-flex items-center gap-1 hover:underline">
+                       <span>${isAm ? "ድረ-ገጽን ይጎብኙ" : "Visit Portal"}</span>
+                       <i class="fa-solid fa-arrow-up-right-from-square text-[9px]"></i>
+                     </a>`
+                  : ""
+              }
+            </div>
+          </div>
+        </div>`;
+    })
+    .join("");
 }
 
 export interface ServiceItem {
@@ -545,56 +843,7 @@ export const defaultBoard: BoardMemberItem[] = [
   }
 ];
 
-export const defaultVacancies: VacancyItem[] = [
-  {
-    id: "advocacy-officer",
-    title: "Senior Policy & Advocacy Officer",
-    station: "Addis Ababa, Ethiopia",
-    type: "Full-time",
-    candidates: 14,
-    deadline: "Oct 30, 2026",
-    status: "Active",
-    category: "Policy & Government Relations",
-    salary: "ETB 25,000 - 32,000",
-    overview: "Ethiopian Transport Employers Federation • Policy & Government Relations"
-  },
-  {
-    id: "fleet-supervisor",
-    title: "Heavy Fleet Safety & Operations Supervisor",
-    station: "Modjo Dry Port Terminal",
-    type: "Full-time",
-    candidates: 9,
-    deadline: "Nov 15, 2026",
-    status: "Active",
-    category: "Heavy Haulage Fleet",
-    salary: "ETB 22,000 - 28,000",
-    overview: "Ethio-Djibouti Freight Haulage Association • Heavy Haulage Fleet"
-  },
-  {
-    id: "customs-liaison",
-    title: "Cross-Border Customs Clearance Specialist",
-    station: "Galafi / Dewele Border Crossing",
-    type: "Full-time",
-    candidates: 18,
-    deadline: "Nov 25, 2026",
-    status: "Active",
-    category: "Customs & Single Window Clearance",
-    salary: "ETB 24,000 - 30,000",
-    overview: "National Multi-Modal Freight Operators • Customs & Single Window Clearance"
-  },
-  {
-    id: "dispatch-coordinator",
-    title: "Regional Dispatch Coordinator",
-    station: "Hawassa Central Bus Terminal",
-    type: "Full-time",
-    candidates: 22,
-    deadline: "Dec 01, 2026",
-    status: "Active",
-    category: "Passenger Fleet Dispatch",
-    salary: "ETB 20,000 - 26,000",
-    overview: "Safeway Bus Services • Passenger Fleet Dispatch"
-  }
-];
+export const defaultVacancies: VacancyItem[] = [];
 
 export const defaultNews: NewsItem[] = [
   {
@@ -649,35 +898,20 @@ export const defaultNews: NewsItem[] = [
 
 export const defaultPartners: PartnerItem[] = [
   {
-    id: "motl",
-    name: "Ministry of Transport and Logistics",
-    nameAm: "የትራንስፖርትና ሎጂስቲክስ ሚኒስቴር",
-    sector: "Federal Regulatory Authority",
-    sectorAm: "የፌዴራል ተቆጣጣሪ ባለሥልጣን",
-    tier: "Strategic Partner",
-    tierAm: "ስትራቴጂካዊ አጋር",
-    logo: "/images/partner_mot.png",
-    websiteUrl: "https://motl.gov.et",
-    description: "The federal executive ministry responsible for formulating national transport policy, regulatory governance, and transport infrastructure standards.",
-    descriptionAm: "ብሔራዊ የትራንስፖርት ፖሊሲን፣ የቁጥጥር አስተዳደርንና የመሠረተ ልማት ደረጃዎችን የሚመራ የፌዴራል አስፈፃሚ አካል።",
+    id: "nile-ins",
+    name: "Nile Insurance Company S.C.",
+    nameAm: "ናይል ኢንሹራንስ ኩባንያ አ.ማ.",
+    sector: "Commercial & Transit Insurance",
+    sectorAm: "የንግድና የትራንስፖርት ኢንሹራንስ",
+    tier: "1st Level Sponsor",
+    tierAm: "1ኛ ደረጃ ስፖንሰር",
+    sortOrder: 1,
+    logo: "/images/sponsors/partner_nile.png",
+    websiteUrl: "https://nileinsurancesc.com",
+    description: "Premier 1st level sponsor supporting fleet motor insurance, cargo protection, and federation programs.",
+    descriptionAm: "የተሽከርካሪና የጭነት ኢንሹራንስ እንዲሁም የፌዴሬሽኑን ስትራቴጂካዊ መርሃ-ግብሮች የሚደግፍ የ1ኛ ደረጃ ስፖንሰር።",
     since: "2018",
-    accordType: "Statutory Accord",
-    status: "Published"
-  },
-  {
-    id: "era",
-    name: "Ethiopian Roads Administration (ERA)",
-    nameAm: "የኢትዮጵያ መንገዶች አስተዳደር (ኢመአ)",
-    sector: "Expressway & Highway Authority",
-    sectorAm: "የፈጣን መንገዶች አስተዳደር",
-    tier: "Strategic Partner",
-    tierAm: "ስትራቴጂካዊ አጋር",
-    logo: "/images/partner_era.png",
-    websiteUrl: "https://www.era.gov.et",
-    description: "Collaborating on expressway network maintenance, freight weighbridge compliance standards, and road safety enforcement nationwide.",
-    descriptionAm: "በሀገር አቀፍ የሀይዌይ አውታር ጥገና፣ የክብደት መቆጣጠሪያ ጣቢያዎች አሰራርና የመንገድ ደህንነት ላይ በቅርበት ይሰራል::",
-    since: "2018",
-    accordType: "Infrastructure Accord",
+    accordType: "1st Level Sponsor",
     status: "Published"
   },
   {
@@ -686,30 +920,168 @@ export const defaultPartners: PartnerItem[] = [
     nameAm: "የኢትዮጵያ ንግድ ባንክ",
     sector: "Financial & Fleet Credit",
     sectorAm: "የፋይናንስ እና የተሽከርካሪ ብድር",
-    tier: "Commercial Partner",
-    tierAm: "የንግድ አጋር",
+    tier: "1st Level Sponsor",
+    tierAm: "1ኛ ደረጃ ስፖንሰር",
+    sortOrder: 2,
     logo: "/images/sponsors/partner_cbe.png",
     websiteUrl: "https://combanketh.et",
-    description: "Priority letters of credit, fuel voucher systems, and commercial vehicle leasing facilities.",
-    descriptionAm: "ቅድሚያ የሚሰጣቸው የብድር ደብዳቤዎች፣ የነዳጅ ቫውቸር ሥርዓቶች እና የንግድ ተሽከርካሪ ሊዝ አገልግሎቶች።",
+    description: "Priority letters of credit, fuel voucher systems, and commercial vehicle financing as a premier 1st level sponsor.",
+    descriptionAm: "ቅድሚያ የሚሰጣቸው የብድር ደብዳቤዎች፣ የነዳጅ ቫውቸር ሥርዓቶች እና የንግድ ተሽከርካሪ ፋይናንስ አገልግሎቶችን የሚደግፍ የ1ኛ ደረጃ ስፖንሰር።",
     since: "2018",
-    accordType: "Financial Accord",
+    accordType: "1st Level Sponsor",
     status: "Published"
   },
   {
     id: "esl",
-    name: "Ethiopian Shipping and Logistics",
-    nameAm: "የኢትዮጵያ የባህር ትራንስፖርትና ሎጂስቲክስ",
+    name: "Ethiopian Shipping & Logistics Services Enterprise",
+    nameAm: "የኢትዮጵያ የባህር ትራንስፖርትና ሎጂስቲክስ አገልግሎት ድርጅት",
     sector: "Multimodal & Maritime Corridor",
-    sectorAm: "መልቲሞዳል እና የባህር ትራንስፖርት ኮሪደር",
-    tier: "Commercial Partner",
-    tierAm: "የንግድ አጋር",
+    sectorAm: "መልቲሞዳል እና የባህር ሎጂስቲክስ",
+    tier: "1st Level Sponsor",
+    tierAm: "1ኛ ደረጃ ስፖንሰር",
+    sortOrder: 3,
     logo: "/images/sponsors/partner_esl.png",
     websiteUrl: "https://www.eslse.et",
-    description: "Dry port container turnaround coordination and multimodal transport integration.",
-    descriptionAm: "የደረቅ ወደብ ኮንቴይነር እንቅስቃሴ ቅንጅት እና የመልቲሞዳል ትራንስፖርት ውህደት።",
+    description: "Dry port container turnaround coordination and multimodal transport integration across the Ethio-Djibouti corridor.",
+    descriptionAm: "የደረቅ ወደብ ኮንቴይነር እንቅስቃሴ ቅንጅት እና የመልቲሞዳል ትራንስፖርት ውህደት የ1ኛ ደረጃ ስፖንሰር።",
     since: "2018",
-    accordType: "Logistics Accord",
+    accordType: "1st Level Sponsor",
+    status: "Published"
+  },
+  {
+    id: "africa-ins",
+    name: "Africa Insurance Company (S.C.)",
+    nameAm: "አፍሪካ ኢንሹራንስ ኩባንያ (አ.ማ.)",
+    sector: "Transport & Liability Assurance",
+    sectorAm: "የትራንስፖርት እና የኃላፊነት ዋስትና",
+    tier: "2nd Level Sponsor",
+    tierAm: "2ኛ ደረጃ ስፖንሰር",
+    sortOrder: 4,
+    logo: "/images/sponsors/partner_africa_ins.png",
+    websiteUrl: "https://www.africainsurancesc.com",
+    description: "Committed to excellence and quality service across commercial vehicle and corridor cargo underwriting.",
+    descriptionAm: "ለንግድ ተሽከርካሪዎች እና ለጭነት አገልግሎት ከፍተኛ ጥራት ያለው የኢንሹራንስ ሽፋን የሚሰጥ የ2ኛ ደረጃ ስፖንሰር።",
+    since: "2019",
+    accordType: "2nd Level Sponsor",
+    status: "Published"
+  },
+  {
+    id: "awash-ins",
+    name: "Awash Insurance Company S.C.",
+    nameAm: "አዋሽ ኢንሹራንስ ኩባንያ አ.ማ.",
+    sector: "Fleet & Commercial Insurance",
+    sectorAm: "የተሽከርካሪና የንግድ ኢንሹራንስ",
+    tier: "3rd Level Sponsor",
+    tierAm: "3ኛ ደረጃ ስፖንሰር",
+    sortOrder: 5,
+    logo: "/images/sponsors/partner_awash_ins.png",
+    websiteUrl: "https://www.awashinsurance.com",
+    description: "Supporting transport employers with rapid claims processing and motor fleet coverage nationwide.",
+    descriptionAm: "ለትራንስፖርት አሠሪዎች ፈጣን የካሳ ክፍያና የተሽከርካሪ ዋስትና አገልግሎት የሚሰጥ የ3ኛ ደረጃ ስፖንሰር።",
+    since: "2019",
+    accordType: "3rd Level Sponsor",
+    status: "Published"
+  },
+  {
+    id: "bunna-ins",
+    name: "Bunna Insurance S.C.",
+    nameAm: "ቡና ኢንሹራንስ አ.ማ.",
+    sector: "Motor & Goods-in-Transit",
+    sectorAm: "የተሽከርካሪ እና የጭነት ዋስትና",
+    tier: "3rd Level Sponsor",
+    tierAm: "3ኛ ደረጃ ስፖንሰር",
+    sortOrder: 6,
+    logo: "/images/sponsors/partner_bunna_ins.jpg",
+    websiteUrl: "https://bunnainsurance.com",
+    description: "Dedicated third-level sponsor providing accessible insurance solutions for member freight and passenger operators.",
+    descriptionAm: "ለአባል የጭነትና የተሳፋሪ አጓጓዦች ተደራሽ የኢንሹራንስ አገልግሎት የሚያቀርብ የ3ኛ ደረጃ ስፖንሰር።",
+    since: "2020",
+    accordType: "3rd Level Sponsor",
+    status: "Published"
+  },
+  {
+    id: "global-ins",
+    name: "Global Insurance Company (S.C.)",
+    nameAm: "ግሎባል ኢንሹራንስ ኩባንያ (አ.ማ.)",
+    sector: "Commercial Fleet Coverage",
+    sectorAm: "የንግድ ተሽከርካሪ ዋስትና",
+    tier: "3rd Level Sponsor",
+    tierAm: "3ኛ ደረጃ ስፖንሰር",
+    sortOrder: 7,
+    logo: "/images/sponsors/partner_global_ins.png",
+    websiteUrl: "https://www.globalinsurancesc.com",
+    description: "Safeguarding heavy freight corridors and fleet investments through tailored underwriting.",
+    descriptionAm: "የከባድ ጭነት አገልግሎቶችንና የተሽከርካሪ ኢንቨስትመንቶችን በልዩ የዋስትና ሽፋን የሚደግፍ የ3ኛ ደረጃ ስፖንሰር።",
+    since: "2020",
+    accordType: "3rd Level Sponsor",
+    status: "Published"
+  },
+  {
+    id: "tsehay-ins",
+    name: "Tsehay Insurance S.C.",
+    nameAm: "ፀሐይ ኢንሹራንስ አ.ማ.",
+    sector: "General & Motor Insurance",
+    sectorAm: "አጠቃላይ እና የተሽከርካሪ ኢንሹራንስ",
+    tier: "3rd Level Sponsor",
+    tierAm: "3ኛ ደረጃ ስፖንሰር",
+    sortOrder: 8,
+    logo: "/images/sponsors/partner_tsehay_ins.png",
+    websiteUrl: "https://tsehayinsurance.com",
+    description: "Empowering commercial transport safety and operational resilience across regional corridors.",
+    descriptionAm: "በክልል የንግድ መስመሮች ላይ የትራንስፖርት ደህንነትን የሚያጠናክር የ3ኛ ደረጃ ስፖንሰር።",
+    since: "2020",
+    accordType: "3rd Level Sponsor",
+    status: "Published"
+  },
+  {
+    id: "ebg",
+    name: "Equatorial Business Group (EBG)",
+    nameAm: "ኢኳቶሪያል ቢዝነስ ግሩፕ (EBG)",
+    sector: "Heavy Trucks, Fleet & Energy Supply",
+    sectorAm: "የከባድ ተሽከርካሪ፣ የመለዋወጫና የኃይል አቅርቦት",
+    tier: "3rd Level Sponsor",
+    tierAm: "3ኛ ደረጃ ስፖንሰር",
+    sortOrder: 9,
+    logo: "/images/sponsors/partner_ebg.png",
+    websiteUrl: "https://ebg.com.et",
+    description: "Supplying commercial heavy trucks, authentic spare parts, and maintenance support to Ethiopian fleet owners.",
+    descriptionAm: "ለኢትዮጵያ ትራንስፖርት ድርጅቶች የከባድ ተሽከርካሪዎችን፣ ኦርጅናል መለዋወጫዎችንና የጥገና አገልግሎት የሚያቀርብ የ3ኛ ደረጃ ስፖንሰር።",
+    since: "2020",
+    accordType: "3rd Level Sponsor",
+    status: "Published"
+  },
+  {
+    id: "motl",
+    name: "Ministry of Transport and Logistics",
+    nameAm: "የትራንስፖርትና ሎጂስቲክስ ሚኒስቴር",
+    sector: "Federal Regulatory Authority",
+    sectorAm: "የፌዴራል ተቆጣጣሪ ባለሥልጣን",
+    tier: "Partner",
+    tierAm: "ስትራቴጂካዊ አጋር",
+    sortOrder: 10,
+    logo: "/images/partner_mot.png",
+    websiteUrl: "https://motl.gov.et",
+    description: "The federal executive ministry responsible for formulating national transport policy, regulatory governance, and transport infrastructure standards.",
+    descriptionAm: "ብሔራዊ የትራንስፖርት ፖሊሲን፣ የቁጥጥር አስተዳደርንና የመሠረተ ልማት ደረጃዎችን የሚመራ የፌዴራል አስፈፃሚ አካል።",
+    since: "2018",
+    accordType: "Statutory Partner",
+    status: "Published"
+  },
+  {
+    id: "era",
+    name: "Ethiopian Roads Administration (ERA)",
+    nameAm: "የኢትዮጵያ መንገዶች አስተዳደር (ኢመአ)",
+    sector: "Expressway & Highway Authority",
+    sectorAm: "የፈጣን መንገዶች አስተዳደር",
+    tier: "Partner",
+    tierAm: "ስትራቴጂካዊ አጋር",
+    sortOrder: 11,
+    logo: "/images/partner_era.png",
+    websiteUrl: "https://www.era.gov.et",
+    description: "Collaborating on expressway network maintenance, freight weighbridge compliance standards, and road safety enforcement nationwide.",
+    descriptionAm: "በሀገር አቀፍ የሀይዌይ አውታር ጥገና፣ የክብደት መቆጣጠሪያ ጣቢያዎች አሰራርና የመንገድ ደህንነት ላይ በቅርበት ይሰራል::",
+    since: "2018",
+    accordType: "Infrastructure Partner",
     status: "Published"
   }
 ];
@@ -966,6 +1338,10 @@ export function setAdminStoreCsrfToken(token: string | null): void {
   adminCmsCsrfToken = token || "";
 }
 
+export function getAdminStoreCsrfToken(): string {
+  return adminCmsCsrfToken;
+}
+
 function dispatchCmsPersistenceError(key: string, message: string, status?: number): void {
   if (typeof window !== "undefined") {
     window.dispatchEvent(new CustomEvent("etef:cms-persistence-error", { detail: { key, message, status } }));
@@ -1038,7 +1414,7 @@ function save<T>(key: string, val: T): void {
 
 export async function syncAdminStoreFromBackend(csrfToken: string): Promise<void> {
   setAdminStoreCsrfToken(csrfToken);
-  const response = await fetch(`${CMS_API_BASE}/admin/content-store`, { credentials: "include" });
+  const response = await fetch(`${CMS_API_BASE}/admin/content-store`, { credentials: "include", cache: "no-store" });
   const payload = await response.json().catch(() => ({}));
   if (!response.ok) throw new Error(payload.message || "Unable to load saved CMS content.");
   const collections = payload.collections && typeof payload.collections === "object" ? payload.collections : {};
@@ -1046,6 +1422,38 @@ export async function syncAdminStoreFromBackend(csrfToken: string): Promise<void
   for (const key of CMS_COLLECTION_KEYS) {
     if (Object.prototype.hasOwnProperty.call(collections, key)) {
       localStorage.setItem(key, JSON.stringify(collections[key]));
+      continue;
+    }
+
+    if (key === "etef_vacancies") {
+      try {
+        const vacRes = await fetch(`${CMS_API_BASE}/admin/vacancies`, { credentials: "include", cache: "no-store" })
+          .then((r) => (r.ok ? r.json() : null))
+          .catch(() => null);
+        if (vacRes?.items && Array.isArray(vacRes.items) && vacRes.items.length > 0) {
+          const mapped: VacancyItem[] = vacRes.items.map((v: any) => ({
+            id: String(v.id),
+            title: v.title_en || v.title_am || "",
+            titleAm: v.title_am || v.title_en || "",
+            station: v.location || "Addis Ababa",
+            type: v.employment_type || "Full-Time",
+            candidates: 0,
+            deadline: v.closing_date ? String(v.closing_date).slice(0, 10) : "Open",
+            status: v.status === "CLOSED" ? "Closed" : "Active",
+            category: "Operations",
+            salary: "Competitive",
+            overview: v.description_en || v.description_am || "",
+            overviewAm: v.description_am || v.description_en || "",
+            requirementsEng: v.requirements_en || "",
+            requirementsAm: v.requirements_am || "",
+          }));
+          const serialized = JSON.stringify(mapped);
+          localStorage.setItem("etef_vacancies", serialized);
+          await persistCmsCollection("etef_vacancies", serialized);
+        }
+      } catch {
+        // leave empty if none in backend
+      }
       continue;
     }
 
@@ -1831,7 +2239,9 @@ export const adminStore = {
   // Synchronize published collections from PostgreSQL before rendering public pages.
   async syncFromBackend(): Promise<void> {
     try {
-      const storeRes = await fetch(`${CMS_API_BASE}/public/content-store`).then(r => r.ok ? r.json() : null).catch(() => null);
+      const storeRes = await fetch(`${CMS_API_BASE}/public/content-store`, { cache: "no-store" })
+        .then((r) => (r.ok ? r.json() : null))
+        .catch(() => null);
       const remoteCollections = storeRes?.collections && typeof storeRes.collections === "object" ? storeRes.collections : {};
       for (const [key, value] of Object.entries(remoteCollections)) {
         if (CMS_COLLECTION_KEYS.has(key)) localStorage.setItem(key, JSON.stringify(value));
@@ -1853,21 +2263,29 @@ export const adminStore = {
       }
 
       // 2. Vacancies from backend
-      const vacRes = await fetch(`${CMS_API_BASE}/vacancies`).then(r => r.ok ? r.json() : null).catch(() => null);
-      if (!Object.prototype.hasOwnProperty.call(remoteCollections, "etef_vacancies") && vacRes?.items && Array.isArray(vacRes.items) && vacRes.items.length > 0) {
-        const backendVacancies: VacancyItem[] = vacRes.items.map((v: any) => ({
-          id: String(v.id),
-          title: v.title_en || v.title_am || "",
-          station: v.location || "Addis Ababa",
-          type: v.employment_type || "Full-time",
-          candidates: 0,
-          deadline: v.closing_date ? new Date(v.closing_date).toLocaleDateString() : "Open",
-          status: "Active",
-          category: "Operations",
-          salary: "Negotiable",
-          overview: v.description_en || v.description_am || "",
-        }));
-        saveLocalOnly("etef_vacancies", backendVacancies);
+      if (!Object.prototype.hasOwnProperty.call(remoteCollections, "etef_vacancies")) {
+        const vacRes = await fetch(`${CMS_API_BASE}/vacancies`, { cache: "no-store" })
+          .then((r) => (r.ok ? r.json() : null))
+          .catch(() => null);
+        if (vacRes?.items && Array.isArray(vacRes.items)) {
+          const backendVacancies: VacancyItem[] = vacRes.items.map((v: any) => ({
+            id: String(v.id),
+            title: v.title_en || v.title_am || "",
+            titleAm: v.title_am || v.title_en || "",
+            station: v.location || "Addis Ababa",
+            type: v.employment_type || "Full-Time",
+            candidates: 0,
+            deadline: v.closing_date ? String(v.closing_date).slice(0, 10) : "Open",
+            status: "Active",
+            category: "Operations",
+            salary: "Competitive",
+            overview: v.description_en || v.description_am || "",
+            overviewAm: v.description_am || v.description_en || "",
+            requirementsEng: v.requirements_en || "",
+            requirementsAm: v.requirements_am || "",
+          }));
+          saveLocalOnly("etef_vacancies", backendVacancies);
+        }
       }
 
       // 3. News from backend
@@ -2053,6 +2471,31 @@ export const adminStore = {
         });
       }
 
+      // Update Home & About Video Slots dynamically when Admin uploads page videos (direct inline play, zero navigation)
+      if (pathname === "/" || pathname === "/home") {
+        const homeVideoSlot = document.querySelector<HTMLElement>("#home-feature-video-slot");
+        if (homeVideoSlot) {
+          homeVideoSlot.innerHTML = renderInlineFeatureVideoCard({
+            videoUrl: content.homeVideoUrl,
+            title: isAm ? content.homeVideoTitleAm || content.homeVideoTitle : content.homeVideoTitle,
+            lang,
+            variant: "home",
+          });
+        }
+      }
+      if (pathname === "/about") {
+        const aboutVideoSlot = document.querySelector<HTMLElement>("#about-feature-video-slot");
+        if (aboutVideoSlot) {
+          aboutVideoSlot.classList.remove("hidden");
+          aboutVideoSlot.innerHTML = renderInlineFeatureVideoCard({
+            videoUrl: content.aboutVideoUrl,
+            title: (isAm ? content.aboutVideoTitleAm || content.aboutVideoTitle : content.aboutVideoTitle) || (isAm ? "የኢትራአፌ ተቋማዊ ቪዲዮ" : "ETEF Institutional Video"),
+            lang,
+            variant: "about",
+          });
+        }
+      }
+
       // Hydrate Contact page details when customized
       if (pathname === "/contact" || pathname === "/contact-us") {
         const phoneLink = document.querySelector<HTMLAnchorElement>("#phone a");
@@ -2134,87 +2577,60 @@ export const adminStore = {
       }
     }
 
-    // 6. Hydrate Vacancies page if customized by Admin
-    if ((pathname === "/vacancies" || pathname === "/vacancy") && localStorage.getItem("etef_vacancies")) {
-      const firstCard = document.querySelector<HTMLElement>(".job-listing-card");
-      const listContainer = firstCard?.parentElement;
+    // 6. Hydrate Vacancies page dynamically from Admin CMS & Backend
+    if (pathname === "/vacancies" || pathname === "/vacancy") {
+      const listContainer =
+        document.querySelector<HTMLElement>("#vacancy-list-container") ||
+        document.querySelector<HTMLElement>(".job-listing-card")?.parentElement ||
+        null;
+      const countLabel = document.querySelector<HTMLElement>("#vacancy-count-label");
+      const noResults = document.querySelector<HTMLElement>("#job-no-results");
       const todayMs = new Date().setHours(0, 0, 0, 0);
-      const activeVacancies = this.getVacancies().filter(v => {
+      const activeVacancies = this.getVacancies().filter((v) => {
         if (v.status !== "Active") return false;
         const dl = Date.parse(v.deadline);
         return Number.isNaN(dl) || dl >= todayMs;
       });
-      if (listContainer && activeVacancies.length > 0) {
-        listContainer.innerHTML = activeVacancies.map(v => {
-          const title = isAm ? (v.titleAm || v.title) : v.title;
-          const overview = isAm ? (v.overviewAm || v.overview) : v.overview;
-          return `
-          <div data-category="all" data-employer="etef" class="job-listing-card bg-white rounded-[3px] border border-slate-200 p-6 hover:border-primary-300 hover:shadow-md transition-all group flex flex-col sm:flex-row sm:items-center justify-between gap-6 cursor-pointer relative overflow-hidden">
-            <div class="absolute left-0 top-0 bottom-0 w-1 bg-primary-600 opacity-0 group-hover:opacity-100 transition-opacity"></div>
-            <div class="flex-grow">
-              <div class="flex items-center gap-3 mb-2">
-                <span class="bg-primary-50 text-primary-700 border border-primary-100 text-xs font-bold px-2.5 py-1 rounded-[3px]">${v.department || v.category}</span>
-                <span class="text-slate-400 text-sm flex items-center gap-1"><i class="fa-regular fa-clock"></i> ${v.type}</span>
-              </div>
-              <h3 class="text-xl font-bold text-slate-900 mb-1 group-hover:text-primary-600 transition-colors">${title}</h3>
-              <p class="text-sm font-medium text-slate-700 mb-2">${overview}</p>
-              <div class="flex flex-wrap gap-4 text-sm text-slate-500">
-                <span class="flex items-center gap-1.5"><i class="fa-solid fa-location-dot"></i> ${v.station}</span>
-                <span class="flex items-center gap-1.5"><i class="fa-solid fa-money-bill-wave"></i> ${v.salary}</span>
-                <span class="flex items-center gap-1.5"><i class="fa-regular fa-calendar"></i> ${isAm ? "ቀነ-ገደብ፦ " : "Deadline: "}${v.deadline}</span>
-              </div>
-            </div>
-            <div class="flex-shrink-0">
-              <button type="button" data-job-id="${v.id}" class="job-modal-trigger inline-flex justify-center items-center px-5 py-2.5 bg-white border border-slate-300 text-slate-700 rounded-[3px] font-medium hover:bg-primary-50 hover:border-primary-200 hover:text-primary-700 transition-colors cursor-pointer">
-                ${isAm ? "ዝርዝር ይመልከቱ" : "View Details"}
-              </button>
-            </div>
-          </div>`;
-        }).join("");
+      if (listContainer) {
+        listContainer.innerHTML = renderPublicVacancyCardsMarkup(activeVacancies, lang);
+      }
+      if (countLabel) {
+        countLabel.textContent = isAm
+          ? `${activeVacancies.length} ክፍት የሥራ መደቦች ይገኛሉ`
+          : `Showing ${activeVacancies.length} open ${activeVacancies.length === 1 ? "position" : "positions"}`;
+      }
+      if (noResults) {
+        noResults.classList.toggle("hidden", activeVacancies.length > 0);
       }
     }
 
-    // 7. Hydrate Partners page if customized by Admin
-    if ((pathname === "/partners" || pathname === "/partner") && localStorage.getItem("etef_partners")) {
-      const partnerGrid = document.querySelector<HTMLElement>("#strategic-partners .grid");
-      const activePartners = this.getPartners().filter(p => p.status !== "Draft");
-      if (partnerGrid && activePartners.length > 0) {
-        partnerGrid.innerHTML = activePartners.map(p => {
-          const pName = isAm ? (p.nameAm || p.name) : p.name;
-          const pDesc = isAm ? (p.descriptionAm || p.description) : p.description;
-          const pTier = isAm ? (p.tierAm || p.tier) : p.tier;
-          const pSector = isAm ? (p.sectorAm || p.sector) : p.sector;
-          const extUrl = resolvePartnerWebsite(p.name, p.logo, p.websiteUrl);
-          return `
-          <div class="bg-white rounded-[3px] border border-slate-200/90 p-6 flex flex-col sm:flex-row items-center sm:items-start gap-5 hover:shadow-md transition">
-            ${
-              extUrl
-                ? `<a href="${extUrl}" target="_blank" rel="noopener noreferrer" data-external-partner="true" data-partner-name="${pName}" class="w-20 h-20 shrink-0 bg-white shadow-xs rounded-[3px] border border-slate-100 hover:border-[#00158a] flex items-center justify-center p-2.5 transition" title="${pName}">
-                     <img src="${p.logo || "/images/etef_logo.png"}" alt="${pName}" class="max-w-full max-h-full object-contain pointer-events-none" />
-                   </a>`
-                : `<div class="w-20 h-20 shrink-0 bg-white shadow-xs rounded-[3px] border border-slate-100 flex items-center justify-center p-2.5">
-                     <img src="${p.logo || "/images/etef_logo.png"}" alt="${pName}" class="max-w-full max-h-full object-contain" />
-                   </div>`
-            }
-            <div class="text-center sm:text-left">
-              <span class="inline-block text-[10px] font-bold uppercase text-[#00158a] mb-0.5">${pTier} • ${p.since}</span>
-              <h3 class="text-base font-bold text-slate-900 mb-1">${pName}</h3>
-              <p class="text-xs text-slate-600 mb-2 leading-relaxed font-normal">${pDesc}</p>
-              <div class="flex flex-wrap items-center justify-center sm:justify-start gap-2.5">
-                <span class="inline-block px-2 py-0.5 bg-blue-50 text-[#00158a] text-[10px] font-bold rounded-[3px]">${pSector}</span>
-                ${
-                  extUrl
-                    ? `<a href="${extUrl}" target="_blank" rel="noopener noreferrer" data-external-partner="true" data-partner-name="${pName}" class="text-[#00158a] text-xs font-bold inline-flex items-center gap-1 hover:underline">
-                         <span>${isAm ? "ይፋዊ ድረ-ገጽን ይጎብኙ" : "Visit Website"}</span>
-                         <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i>
-                       </a>`
-                    : ""
-                }
-              </div>
-            </div>
-          </div>`;
-        }).join("");
-      }
+    // 7. Hydrate Partners & Sponsors page from Admin CMS
+    if (pathname === "/partners" || pathname === "/partner") {
+      const activePartners = this.getPartners()
+        .filter((p) => p.status !== "Draft")
+        .sort((a, b) => (a.sortOrder ?? 99) - (b.sortOrder ?? 99));
+
+      const s1Grid = document.querySelector<HTMLElement>("#sponsors-level-1-grid");
+      const s2Grid = document.querySelector<HTMLElement>("#sponsors-level-2-grid");
+      const s3Grid = document.querySelector<HTMLElement>("#sponsors-level-3-grid");
+      const ptGrid = document.querySelector<HTMLElement>("#partners-list-grid") || document.querySelector<HTMLElement>("#strategic-partners .grid");
+
+      const s1 = activePartners.filter((p) => normalizePartnerTierBucket(p.tier) === "sponsor_1");
+      const s2 = activePartners.filter((p) => normalizePartnerTierBucket(p.tier) === "sponsor_2");
+      const s3 = activePartners.filter((p) => normalizePartnerTierBucket(p.tier) === "sponsor_3");
+      const pts = activePartners.filter((p) => normalizePartnerTierBucket(p.tier) === "partner");
+
+      const setBucket = (el: HTMLElement | null, items: PartnerItem[], emptyText: string) => {
+        if (!el) return;
+        el.innerHTML = items.length > 0
+          ? renderPartnerOrSponsorCards(items, lang)
+          : `<div class="col-span-full bg-white border border-dashed border-slate-200 rounded-xl p-5 text-center text-xs text-slate-400">${escapeVacancyHtml(emptyText)}</div>`;
+      };
+
+      setBucket(s1Grid, s1, isAm ? "ምንም የ1ኛ ደረጃ ስፖንሰር የለም" : "No 1st level sponsors published yet.");
+      setBucket(s2Grid, s2, isAm ? "ምንም የ2ኛ ደረጃ ስፖንሰር የለም" : "No 2nd level sponsors published yet.");
+      setBucket(s3Grid, s3, isAm ? "ምንም የ3ኛ ደረጃ ስፖንሰር የለም" : "No 3rd level sponsors published yet.");
+      setBucket(ptGrid, pts, isAm ? "ምንም አጋር አልተጨመረም" : "No strategic partners published yet.");
     }
 
     // 8. Hydrate FAQ page if customized by Admin

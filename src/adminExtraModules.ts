@@ -1,8 +1,215 @@
-import { adminStore, type DocumentItem, type GalleryItem, type ContactInquiryItem } from "./adminStore";
+import { adminStore, getAdminStoreCsrfToken, type DocumentItem, type GalleryItem, type ContactInquiryItem } from "./adminStore";
 import { validateFormRules } from "./formValidation";
 import { acquireModalLock, showFlashToast } from "./portalUi";
 import { getCurrentLang } from "./i18n";
 import { translateMissingCounterparts } from "./translator";
+
+const CMS_UPLOAD_API_BASE = (import.meta.env.VITE_API_BASE_URL || "/api/v1").replace(/\/$/, "");
+
+export function renderMediaDropzone(opts: {
+  name: string;
+  label: string;
+  currentVal?: string;
+  kind: "document" | "media" | "video";
+  accept: string;
+}): string {
+  const { name, label, currentVal = "", kind, accept } = opts;
+  const val = String(currentVal || "").trim();
+  const isVid = kind === "video" || /\.(mp4|webm|mov|ogv)(\?|$)/i.test(val);
+  const isImg = kind === "media" && !isVid && val.length > 0;
+  const isDoc = kind === "document" && val.length > 0;
+  const hint =
+    kind === "document"
+      ? "PDF, DOC, DOCX (max 50 MB)"
+      : kind === "video"
+      ? "MP4, WebM, MOV video (max 50 MB)"
+      : "PNG, JPG, WebP images or MP4, WebM videos (max 50 MB)";
+
+  return `
+    <div class="cms-dropzone-comp space-y-1.5" data-field="${esc(name)}" data-kind="${esc(kind)}">
+      <div class="flex items-center justify-between gap-2">
+        <label class="block text-xs font-semibold text-slate-800">${esc(label)}</label>
+        <button type="button" class="cms-dropzone-url-toggle text-[11px] font-semibold text-[#00158a] hover:underline bg-transparent border-0 p-0 cursor-pointer">
+          Or enter URL
+        </button>
+      </div>
+
+      <div class="cms-drop-area relative border-2 border-dashed border-slate-300 hover:border-[#00158a] rounded-xl p-3.5 bg-slate-50/70 hover:bg-[#eef5fd]/50 transition-all text-center cursor-pointer group">
+        <input type="file" accept="${esc(accept)}" class="cms-drop-file-input absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10" />
+        <input type="hidden" name="${esc(name)}" class="cms-drop-hidden-input" value="${esc(val)}" />
+
+        <div class="cms-drop-uploading hidden py-3 flex items-center justify-center gap-2 text-xs font-bold text-[#00158a]">
+          <i class="fa-solid fa-spinner fa-spin"></i>
+          <span>Uploading file to server...</span>
+        </div>
+
+        <div class="cms-drop-preview ${val ? "" : "hidden"} flex items-center gap-3 text-left">
+          <div class="cms-drop-thumb-wrap w-16 h-12 rounded-lg border border-slate-200 bg-white overflow-hidden flex items-center justify-center shrink-0">
+            ${
+              isVid
+                ? `<video src="${esc(val)}" class="w-full h-full object-cover" muted playsinline></video>`
+                : isImg
+                ? `<img src="${esc(val)}" alt="" class="w-full h-full object-cover" onerror="this.src='/favicon.png'" />`
+                : isDoc
+                ? `<i class="fa-solid fa-file-lines text-xl text-[#00158a]"></i>`
+                : `<i class="fa-solid fa-paperclip text-lg text-[#00158a]"></i>`
+            }
+          </div>
+          <div class="min-w-0 flex-1">
+            <p class="cms-drop-filename text-xs font-bold text-slate-900 truncate">${esc(val.split("/").pop() || "Attached file")}</p>
+            <p class="text-[10.5px] text-[#00158a] font-semibold mt-0.5">Drop a new file or click to replace</p>
+          </div>
+          <button type="button" class="cms-drop-clear relative z-20 w-7 h-7 rounded-lg hover:bg-rose-100 text-slate-500 hover:text-rose-700 flex items-center justify-center transition-colors cursor-pointer bg-white border border-slate-200 shrink-0" title="Remove file">
+            <i class="fa-solid fa-xmark text-xs"></i>
+          </button>
+        </div>
+
+        <div class="cms-drop-empty ${val ? "hidden" : ""} py-2.5">
+          <i class="fa-solid ${kind === "video" ? "fa-film" : kind === "document" ? "fa-file-arrow-up" : "fa-cloud-arrow-up"} text-xl text-[#00158a]/70 group-hover:text-[#00158a] group-hover:scale-110 transition-all mb-1.5 block"></i>
+          <p class="text-xs font-semibold text-slate-700">
+            <span class="text-[#00158a] font-bold">Open file</span> or drag and drop here
+          </p>
+          <p class="text-[10px] text-slate-400 mt-0.5">${esc(hint)}</p>
+        </div>
+      </div>
+
+      <div class="cms-drop-url-wrap hidden pt-1">
+        <input type="text" class="cms-drop-manual-url w-full px-3 py-1.5 bg-white border border-slate-300 rounded-[3px] text-xs text-slate-800" value="${esc(val)}" placeholder="https://... or /uploads/cms/..." />
+      </div>
+    </div>
+  `;
+}
+
+export function initMediaDropzones(container: HTMLElement, onNotify?: (msg: string, type?: "info" | "success" | "error") => void): void {
+  container.querySelectorAll<HTMLElement>(".cms-dropzone-comp").forEach((comp) => {
+    if (comp.dataset.dropzoneWired === "1") return;
+    comp.dataset.dropzoneWired = "1";
+
+    const kind = (comp.dataset.kind || "media") as "document" | "media" | "video";
+    const dropArea = comp.querySelector<HTMLElement>(".cms-drop-area");
+    const fileInput = comp.querySelector<HTMLInputElement>(".cms-drop-file-input");
+    const hiddenInput = comp.querySelector<HTMLInputElement>(".cms-drop-hidden-input");
+    const previewBox = comp.querySelector<HTMLElement>(".cms-drop-preview");
+    const emptyBox = comp.querySelector<HTMLElement>(".cms-drop-empty");
+    const uploadingBox = comp.querySelector<HTMLElement>(".cms-drop-uploading");
+    const thumbWrap = comp.querySelector<HTMLElement>(".cms-drop-thumb-wrap");
+    const filenameLabel = comp.querySelector<HTMLElement>(".cms-drop-filename");
+    const clearBtn = comp.querySelector<HTMLButtonElement>(".cms-drop-clear");
+    const urlToggle = comp.querySelector<HTMLButtonElement>(".cms-dropzone-url-toggle");
+    const urlWrap = comp.querySelector<HTMLElement>(".cms-drop-url-wrap");
+    const manualUrlInput = comp.querySelector<HTMLInputElement>(".cms-drop-manual-url");
+
+    if (!dropArea || !fileInput || !hiddenInput || !previewBox || !emptyBox || !thumbWrap || !filenameLabel) return;
+
+    const updatePreview = (url: string, label: string, mediaType?: string) => {
+      hiddenInput.value = url;
+      if (manualUrlInput) manualUrlInput.value = url;
+      if (!url) {
+        previewBox.classList.add("hidden");
+        emptyBox.classList.remove("hidden");
+        thumbWrap.innerHTML = "";
+        return;
+      }
+      const isVid = mediaType === "video" || kind === "video" || /\.(mp4|webm|mov|ogv)(\?|$)/i.test(url);
+      const isDoc = mediaType === "document" || kind === "document" || /\.(pdf|docx?|txt)(\?|$)/i.test(url);
+      if (isVid) {
+        thumbWrap.innerHTML = `<video src="${esc(url)}" class="w-full h-full object-cover" muted playsinline></video>`;
+      } else if (isDoc) {
+        thumbWrap.innerHTML = `<i class="fa-solid fa-file-lines text-xl text-[#00158a]"></i>`;
+      } else {
+        thumbWrap.innerHTML = `<img src="${esc(url)}" alt="" class="w-full h-full object-cover" onerror="this.src='/favicon.png'" />`;
+      }
+      filenameLabel.textContent = label || url.split("/").pop() || "Uploaded file";
+      emptyBox.classList.add("hidden");
+      previewBox.classList.remove("hidden");
+    };
+
+    const uploadFile = async (file: File) => {
+      if (file.size > 50 * 1024 * 1024) {
+        onNotify?.("File is too large (maximum 50 MB).", "error");
+        return;
+      }
+      const csrfToken = getAdminStoreCsrfToken();
+      emptyBox.classList.add("hidden");
+      previewBox.classList.add("hidden");
+      uploadingBox?.classList.remove("hidden");
+
+      try {
+        const fd = new FormData();
+        fd.append("file", file);
+        const res = await fetch(`${CMS_UPLOAD_API_BASE}/admin/media-upload`, {
+          method: "POST",
+          credentials: "include",
+          headers: csrfToken ? { "X-CSRF-Token": csrfToken } : {},
+          body: fd,
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || !data.url) {
+          throw new Error(data.message || `Upload failed (${res.status})`);
+        }
+        updatePreview(data.url, data.fileName || file.name, data.mediaType);
+
+        const form = comp.closest("form");
+        if (form) {
+          const sizeInput = form.querySelector<HTMLInputElement>('input[name="size"]');
+          if (sizeInput && data.sizeLabel) sizeInput.value = data.sizeLabel;
+          const formatSelect = form.querySelector<HTMLSelectElement>('select[name="format"]');
+          if (formatSelect && (data.format === "PDF" || data.format === "DOCX")) {
+            formatSelect.value = data.format;
+          }
+          const mediaTypeSelect = form.querySelector<HTMLSelectElement>('select[name="mediaType"]');
+          if (mediaTypeSelect && (data.mediaType === "image" || data.mediaType === "video")) {
+            mediaTypeSelect.value = data.mediaType;
+          }
+        }
+        onNotify?.(`Uploaded "${file.name}" successfully.`, "success");
+      } catch (err) {
+        updatePreview(hiddenInput.value, hiddenInput.value.split("/").pop() || "");
+        onNotify?.((err as Error).message || "Unable to upload file.", "error");
+      } finally {
+        uploadingBox?.classList.add("hidden");
+      }
+    };
+
+    fileInput.addEventListener("change", () => {
+      const f = fileInput.files?.[0];
+      if (f) void uploadFile(f);
+    });
+
+    dropArea.addEventListener("dragover", (e) => {
+      e.preventDefault();
+      dropArea.classList.add("border-[#00158a]", "bg-[#eef5fd]");
+    });
+    dropArea.addEventListener("dragleave", () => {
+      dropArea.classList.remove("border-[#00158a]", "bg-[#eef5fd]");
+    });
+    dropArea.addEventListener("drop", (e) => {
+      dropArea.classList.remove("border-[#00158a]", "bg-[#eef5fd]");
+      const droppedFile = e.dataTransfer?.files?.[0];
+      if (droppedFile) {
+        e.preventDefault();
+        void uploadFile(droppedFile);
+      }
+    });
+
+    clearBtn?.addEventListener("click", (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      fileInput.value = "";
+      updatePreview("", "");
+    });
+
+    urlToggle?.addEventListener("click", () => {
+      urlWrap?.classList.toggle("hidden");
+    });
+    manualUrlInput?.addEventListener("input", () => {
+      const typed = manualUrlInput.value.trim();
+      hiddenInput.value = typed;
+      if (typed) updatePreview(typed, typed.split("/").pop() || typed);
+      else updatePreview("", "");
+    });
+  });
+}
 
 const esc = (s: unknown) =>
   String(s ?? "").replace(
@@ -219,6 +426,51 @@ export function renderHomeManagerView(opts: {
           </div>
         </div>
 
+        <!-- Home Page & About Page Feature Video Uploader -->
+        <form id="hm-page-videos-form" class="bg-white border border-slate-200 rounded-[3px] p-4 sm:p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2">
+            <div>
+              <h3 class="text-sm font-bold text-slate-900">Home &amp; About Page Feature Videos</h3>
+              <p class="text-[11px] text-slate-500">Upload dedicated showcase videos displayed in the Home &ldquo;Play And Watch The Video!&rdquo; player and About page History media section.</p>
+            </div>
+          </div>
+          <div class="grid sm:grid-cols-2 gap-4">
+            <div class="space-y-2.5 border border-slate-200 rounded-xl p-3.5 bg-slate-50/40">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold text-[#00158a]">Home Page Video Slot (/)</span>
+                <a href="/" target="_blank" class="text-[11px] font-semibold text-[#00158a] hover:underline no-underline">View Home ↗</a>
+              </div>
+              <input name="homeVideoTitle" value="${esc(content.homeVideoTitle || "")}" placeholder="Optional caption (e.g. Why Become a Member?)" class="w-full px-3 py-1.5 bg-white border border-slate-300 rounded-[3px] text-xs" />
+              ${renderMediaDropzone({
+                name: "homeVideoUrl",
+                label: "Home Feature Video (.mp4 / .webm)",
+                currentVal: content.homeVideoUrl || "",
+                kind: "video",
+                accept: "video/mp4,video/webm,video/quicktime,video/ogg",
+              })}
+            </div>
+            <div class="space-y-2.5 border border-slate-200 rounded-xl p-3.5 bg-slate-50/40">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold text-[#00158a]">About Page Video Slot (/about)</span>
+                <a href="/about" target="_blank" class="text-[11px] font-semibold text-[#00158a] hover:underline no-underline">View About ↗</a>
+              </div>
+              <input name="aboutVideoTitle" value="${esc(content.aboutVideoTitle || "")}" placeholder="Optional caption (e.g. ETEF Institutional Documentary)" class="w-full px-3 py-1.5 bg-white border border-slate-300 rounded-[3px] text-xs" />
+              ${renderMediaDropzone({
+                name: "aboutVideoUrl",
+                label: "About Page Feature Video (.mp4 / .webm)",
+                currentVal: content.aboutVideoUrl || "",
+                kind: "video",
+                accept: "video/mp4,video/webm,video/quicktime,video/ogg",
+              })}
+            </div>
+          </div>
+          <div class="flex justify-end">
+            <button type="submit" class="px-4 py-2 rounded-[3px] bg-[#00158a] hover:bg-[#00106e] text-white text-xs font-bold cursor-pointer">
+              Save Home &amp; About Videos
+            </button>
+          </div>
+        </form>
+
         <!-- Promotional Banners & Slow-Motion Video Slides -->
         <div class="bg-white border border-slate-200 rounded-[3px] p-4 sm:p-5 space-y-4">
           <h3 class="text-sm font-bold text-slate-900 border-b border-slate-100 pb-2">Promotional Banners &amp; Slow-Motion Video Slides</h3>
@@ -269,8 +521,36 @@ export function renderHomeManagerView(opts: {
       </div>
     `;
 
+    initMediaDropzones(workspace, (m) => showToast(m));
+
     workspace.querySelector("#hm-edit-hero-btn")?.addEventListener("click", opts.onGoToHeroes);
     workspace.querySelector("#hm-jump-news")?.addEventListener("click", opts.onGoToNews);
+
+    workspace.querySelector<HTMLFormElement>("#hm-page-videos-form")?.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const fd = new FormData(e.currentTarget as HTMLFormElement);
+      const hvTitle = String(fd.get("homeVideoTitle") || "").trim();
+      const avTitle = String(fd.get("aboutVideoTitle") || "").trim();
+      const [hvPair, avPair] = await translateMissingCounterparts(
+        [
+          { eng: hvTitle, am: "" },
+          { eng: avTitle, am: "" },
+        ],
+        "ENG"
+      );
+      adminStore.saveContent({
+        ...adminStore.getContent(),
+        homeVideoUrl: String(fd.get("homeVideoUrl") || "").trim(),
+        homeVideoTitle: hvPair.eng || hvTitle,
+        homeVideoTitleAm: hvPair.am || hvTitle,
+        aboutVideoUrl: String(fd.get("aboutVideoUrl") || "").trim(),
+        aboutVideoTitle: avPair.eng || avTitle,
+        aboutVideoTitleAm: avPair.am || avTitle,
+      });
+      adminStore.addLog("Gallery", "UPDATE", "Updated Home & About page feature videos");
+      showToast("Home & About page videos saved and published.");
+      draw();
+    });
 
     workspace.querySelector<HTMLFormElement>("#hm-stats-form")?.addEventListener("submit", (e) => {
       e.preventDefault();
@@ -373,35 +653,87 @@ export function renderDocumentsAndGalleryView(opts: {
   const lang = getCurrentLang();
   const isAm = lang === "አማ";
   topBarTitle.textContent = isAm ? "ሰነዶች እና ማዕከለ-ስዕላት" : "Documents & Gallery";
-  let activeTab: "documents" | "gallery" = "documents";
+  let activeTab: "documents" | "gallery" | "page-videos" = "documents";
 
   const draw = () => {
     const docs = adminStore.getDocuments();
     const gallery = adminStore.getGallery();
+    const siteContent = adminStore.getContent();
 
     workspace.innerHTML = `
       <div class="space-y-4">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white border border-slate-200 rounded-[3px] p-4">
-          <div class="inline-flex bg-slate-100 p-1 rounded-[3px] border border-slate-200">
+          <div class="inline-flex flex-wrap bg-slate-100 p-1 rounded-[3px] border border-slate-200 gap-1">
             <button type="button" data-mtab="documents" class="px-3.5 py-1.5 rounded-[3px] text-xs font-bold cursor-pointer ${activeTab === "documents" ? "bg-[#00158a] text-white" : "text-slate-600"}">
               <i class="fa-solid fa-file-pdf mr-1"></i> Documents &amp; Laws (${docs.length})
             </button>
             <button type="button" data-mtab="gallery" class="px-3.5 py-1.5 rounded-[3px] text-xs font-bold cursor-pointer ${activeTab === "gallery" ? "bg-[#00158a] text-white" : "text-slate-600"}">
               <i class="fa-solid fa-photo-film mr-1"></i> Photo &amp; Video Gallery (${gallery.length})
             </button>
+            <button type="button" data-mtab="page-videos" class="px-3.5 py-1.5 rounded-[3px] text-xs font-bold cursor-pointer ${activeTab === "page-videos" ? "bg-[#00158a] text-white" : "text-slate-600"}">
+              <i class="fa-solid fa-clapperboard mr-1"></i> Home &amp; About Videos
+            </button>
           </div>
           <div class="flex items-center gap-2">
-            <a href="${activeTab === "documents" ? "/documents" : "/gallery"}" target="_blank" class="px-3 py-1.5 rounded-[3px] border border-slate-300 text-xs font-bold text-slate-700 hover:border-[#00158a] no-underline">
+            <a href="${activeTab === "documents" ? "/documents" : activeTab === "gallery" ? "/gallery" : "/"}" target="_blank" class="px-3 py-1.5 rounded-[3px] border border-slate-300 text-xs font-bold text-slate-700 hover:border-[#00158a] no-underline">
               Preview Page ↗
             </a>
-            <button type="button" id="btn-add-media-item" class="px-3.5 py-1.5 rounded-[3px] bg-[#00158a] hover:bg-[#00116e] text-white text-xs font-bold cursor-pointer">
-              + ${activeTab === "documents" ? "New Document" : "New Gallery Item"}
-            </button>
+            ${
+              activeTab === "page-videos"
+                ? ""
+                : `<button type="button" id="btn-add-media-item" class="px-3.5 py-1.5 rounded-[3px] bg-[#00158a] hover:bg-[#00116e] text-white text-xs font-bold cursor-pointer">
+                     + ${activeTab === "documents" ? "New Document" : "New Gallery Item"}
+                   </button>`
+            }
           </div>
         </div>
 
         ${
-          activeTab === "documents"
+          activeTab === "page-videos"
+            ? `
+          <form id="media-page-videos-form" class="bg-white border border-slate-200 rounded-[3px] p-5 space-y-5">
+            <div>
+              <h3 class="text-sm font-bold text-slate-900">Home &amp; About Page Feature Video Players</h3>
+              <p class="text-xs text-slate-500 mt-0.5">Upload MP4 or WebM videos directly into the dedicated Home (&ldquo;Play And Watch The Video!&rdquo;) and About (&ldquo;History&rdquo;) media slots.</p>
+            </div>
+            <div class="grid sm:grid-cols-2 gap-5">
+              <div class="space-y-3 border border-slate-200 rounded-xl p-4 bg-slate-50/40">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-bold text-[#00158a]">Home Page Feature Video (/)</span>
+                  <a href="/" target="_blank" class="text-[11px] font-semibold text-[#00158a] hover:underline no-underline">Open Home ↗</a>
+                </div>
+                <input name="homeVideoTitle" value="${esc(siteContent.homeVideoTitle || "")}" placeholder="Video title / caption (optional)" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-[3px] text-xs" />
+                ${renderMediaDropzone({
+                  name: "homeVideoUrl",
+                  label: "Home Page Video File",
+                  currentVal: siteContent.homeVideoUrl || "",
+                  kind: "video",
+                  accept: "video/mp4,video/webm,video/quicktime,video/ogg",
+                })}
+              </div>
+              <div class="space-y-3 border border-slate-200 rounded-xl p-4 bg-slate-50/40">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-bold text-[#00158a]">About Page Feature Video (/about)</span>
+                  <a href="/about" target="_blank" class="text-[11px] font-semibold text-[#00158a] hover:underline no-underline">Open About ↗</a>
+                </div>
+                <input name="aboutVideoTitle" value="${esc(siteContent.aboutVideoTitle || "")}" placeholder="Video title / caption (optional)" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-[3px] text-xs" />
+                ${renderMediaDropzone({
+                  name: "aboutVideoUrl",
+                  label: "About Page Video File",
+                  currentVal: siteContent.aboutVideoUrl || "",
+                  kind: "video",
+                  accept: "video/mp4,video/webm,video/quicktime,video/ogg",
+                })}
+              </div>
+            </div>
+            <div class="flex justify-end pt-2 border-t border-slate-100">
+              <button type="submit" class="px-5 py-2 rounded-[3px] bg-[#00158a] hover:bg-[#00106e] text-white text-xs font-bold cursor-pointer">
+                Save &amp; Publish Page Videos
+              </button>
+            </div>
+          </form>
+        `
+            : activeTab === "documents"
             ? `
           <div class="bg-white border border-slate-200 rounded-[3px] overflow-hidden">
             <div class="overflow-x-auto">
@@ -428,7 +760,7 @@ export function renderDocumentsAndGalleryView(opts: {
                       <td class="py-3 px-4 text-slate-600">${esc(d.category)}</td>
                       <td class="py-3 px-4 font-mono text-slate-600">${esc(d.format)} • ${esc(d.size)}</td>
                       <td class="py-3 px-4 text-center">
-                        <span class="px-2 py-0.5 rounded-[3px] text-[10px] font-bold ${d.status === "Published" ? "bg-emerald-50 text-emerald-700 border border-emerald-200" : "bg-slate-100 text-slate-500"}">${d.status}</span>
+                        <span class="px-2 py-0.5 rounded-[3px] text-[10px] font-bold ${d.status === "Published" ? "bg-[#eef5fd] text-[#00158a] border border-blue-200" : "bg-slate-100 text-slate-500"}">${d.status}</span>
                       </td>
                       <td class="py-3 px-4 text-right">
                         <div class="flex items-center justify-end gap-1">
@@ -465,7 +797,7 @@ export function renderDocumentsAndGalleryView(opts: {
                   </div>
                 </div>
                 <div class="px-3 py-2 border-t border-slate-100 flex items-center justify-between text-[11px]">
-                  <span class="font-semibold ${g.status === "Published" ? "text-emerald-700" : "text-slate-400"}">${g.status}</span>
+                  <span class="font-semibold ${g.status === "Published" ? "text-[#00158a]" : "text-slate-400"}">${g.status}</span>
                   <div class="flex items-center gap-2">
                     <button type="button" data-edit-gal="${esc(g.id)}" class="font-bold text-slate-700 hover:text-[#00158a] cursor-pointer">Edit</button>
                     <button type="button" data-del-gal="${esc(g.id)}" class="font-bold text-rose-600 hover:text-rose-800 cursor-pointer">Delete</button>
@@ -480,11 +812,40 @@ export function renderDocumentsAndGalleryView(opts: {
       </div>
     `;
 
+    initMediaDropzones(workspace, (m) => showToast(m));
+
     workspace.querySelectorAll<HTMLButtonElement>("[data-mtab]").forEach((btn) => {
       btn.addEventListener("click", () => {
-        activeTab = btn.dataset.mtab === "gallery" ? "gallery" : "documents";
+        const next = btn.dataset.mtab;
+        activeTab = next === "gallery" ? "gallery" : next === "page-videos" ? "page-videos" : "documents";
         draw();
       });
+    });
+
+    workspace.querySelector<HTMLFormElement>("#media-page-videos-form")?.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const fd = new FormData(e.currentTarget as HTMLFormElement);
+      const hvTitle = String(fd.get("homeVideoTitle") || "").trim();
+      const avTitle = String(fd.get("aboutVideoTitle") || "").trim();
+      const [hvPair, avPair] = await translateMissingCounterparts(
+        [
+          { eng: hvTitle, am: "" },
+          { eng: avTitle, am: "" },
+        ],
+        "ENG"
+      );
+      adminStore.saveContent({
+        ...adminStore.getContent(),
+        homeVideoUrl: String(fd.get("homeVideoUrl") || "").trim(),
+        homeVideoTitle: hvPair.eng || hvTitle,
+        homeVideoTitleAm: hvPair.am || hvTitle,
+        aboutVideoUrl: String(fd.get("aboutVideoUrl") || "").trim(),
+        aboutVideoTitle: avPair.eng || avTitle,
+        aboutVideoTitleAm: avPair.am || avTitle,
+      });
+      adminStore.addLog("Gallery", "UPDATE", "Updated Home & About page feature videos");
+      showToast("Home & About feature videos saved & published.");
+      draw();
     });
 
     const openDocModal = (existing?: DocumentItem) => {
@@ -496,7 +857,13 @@ export function renderDocumentsAndGalleryView(opts: {
           <div><label class="block text-xs font-semibold mb-1">Category</label><input name="category" value="${esc(existing?.category || "Latest Proclamation")}" class="w-full px-3 py-2 border border-slate-300 rounded-[3px] text-xs" /></div>
           <div><label class="block text-xs font-semibold mb-1">Format</label><select name="format" class="w-full px-3 py-2 border border-slate-300 rounded-[3px] text-xs"><option value="PDF" ${existing?.format !== "DOCX" ? "selected" : ""}>PDF</option><option value="DOCX" ${existing?.format === "DOCX" ? "selected" : ""}>DOCX</option></select></div>
         </div>
-        <div><label class="block text-xs font-semibold mb-1">File URL / Path</label><input name="fileUrl" required value="${esc(existing?.fileUrl || "/documents/Labor_Proclamation_1156_2019.pdf")}" class="w-full px-3 py-2 border border-slate-300 rounded-[3px] text-xs" /></div>
+        ${renderMediaDropzone({
+          name: "fileUrl",
+          label: isAm ? "የሰነድ ፋይል ይጫኑ ወይም ይጎትቱ (PDF / DOCX)" : "Document File (Drag & Drop or Open PDF / DOCX)",
+          currentVal: existing?.fileUrl || "",
+          kind: "document",
+          accept: ".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+        })}
         <div class="grid sm:grid-cols-3 gap-3">
           <div><label class="block text-xs font-semibold mb-1">Size</label><input name="size" value="${esc(existing?.size || "1.5 MB")}" class="w-full px-3 py-2 border border-slate-300 rounded-[3px] text-xs" /></div>
           <div><label class="block text-xs font-semibold mb-1">Display Order</label><input name="sortOrder" type="number" value="${existing?.sortOrder ?? 1}" class="w-full px-3 py-2 border border-slate-300 rounded-[3px] text-xs" /></div>
@@ -504,6 +871,10 @@ export function renderDocumentsAndGalleryView(opts: {
         </div>`;
 
       openModal(existing ? (isAm ? "ሰነድ አስተካክል" : "Edit Document") : (isAm ? "አዲስ ሰነድ ጨምር" : "Add Legal / Policy Document"), fields, async (fd) => {
+        const uploadedUrl = String(fd.get("fileUrl") || "").trim();
+        if (!uploadedUrl) {
+          throw new Error(isAm ? "እባክዎ መጀመሪያ የPDF ወይም የDOCX ሰነድ ይጫኑ።" : "Please upload or drop a PDF / DOCX document file first.");
+        }
         const titleInput = String(fd.get(isAm ? "titleAm" : "titleEng") || "").trim();
         const [titlePair] = await translateMissingCounterparts(
           [{ eng: isAm ? "" : titleInput, am: isAm ? titleInput : "" }],
@@ -513,7 +884,7 @@ export function renderDocumentsAndGalleryView(opts: {
           titleEng: titlePair.eng,
           titleAm: titlePair.am,
           category: String(fd.get("category") || "Policy").trim(),
-          fileUrl: String(fd.get("fileUrl") || "").trim(),
+          fileUrl: uploadedUrl,
           size: String(fd.get("size") || "1.5 MB").trim(),
           format: (fd.get("format") === "DOCX" ? "DOCX" : "PDF") as "PDF" | "DOCX",
           publishDate: existing?.publishDate || new Date().toISOString().slice(0, 10),
@@ -539,13 +910,23 @@ export function renderDocumentsAndGalleryView(opts: {
           <div><label class="block text-xs font-semibold mb-1">Media Type</label><select name="mediaType" class="w-full px-3 py-2 border border-slate-300 rounded-[3px] text-xs"><option value="image" ${existing?.mediaType !== "video" ? "selected" : ""}>Photo (Image)</option><option value="video" ${existing?.mediaType === "video" ? "selected" : ""}>Video (.mp4 / .webm)</option></select></div>
           <div><label class="block text-xs font-semibold mb-1">Category</label><input name="category" value="${esc(existing?.category || "General Assembly")}" class="w-full px-3 py-2 border border-slate-300 rounded-[3px] text-xs" /></div>
         </div>
-        <div><label class="block text-xs font-semibold mb-1">Image or Video URL</label><input name="mediaUrl" required value="${esc(existing?.mediaUrl || "/images/news_conference.jpg")}" class="w-full px-3 py-2 border border-slate-300 rounded-[3px] text-xs" /></div>
+        ${renderMediaDropzone({
+          name: "mediaUrl",
+          label: isAm ? "ፎቶ ወይም ቪዲዮ ይጫኑ / ይጎትቱ" : "Photo or Video File (Drag & Drop or Open File)",
+          currentVal: existing?.mediaUrl || "",
+          kind: existing?.mediaType === "video" ? "video" : "media",
+          accept: "image/*,video/mp4,video/webm,video/quicktime,video/ogg",
+        })}
         <div class="grid sm:grid-cols-2 gap-3">
           <div><label class="block text-xs font-semibold mb-1">Display Order</label><input name="sortOrder" type="number" value="${existing?.sortOrder ?? 1}" class="w-full px-3 py-2 border border-slate-300 rounded-[3px] text-xs" /></div>
           <div><label class="block text-xs font-semibold mb-1">Status</label><select name="status" class="w-full px-3 py-2 border border-slate-300 rounded-[3px] text-xs"><option value="Published" ${existing?.status !== "Draft" ? "selected" : ""}>Published</option><option value="Draft" ${existing?.status === "Draft" ? "selected" : ""}>Draft</option></select></div>
         </div>`;
 
       openModal(existing ? (isAm ? "የማዕከለ-ስዕላት መረጃ አስተካክል" : "Edit Gallery Item") : (isAm ? "አዲስ ፎቶ / ቪዲዮ ጨምር" : "Add Photo / Video Item"), fields, async (fd) => {
+        const uploadedMediaUrl = String(fd.get("mediaUrl") || "").trim();
+        if (!uploadedMediaUrl) {
+          throw new Error(isAm ? "እባክዎ መጀመሪያ ፎቶ ወይም ቪዲዮ ይጫኑ።" : "Please upload or drop a photo or video file first.");
+        }
         const titleInput = String(fd.get(isAm ? "titleAm" : "titleEng") || "").trim();
         const captionInput = String(fd.get(isAm ? "captionAm" : "captionEng") || "").trim();
         const [titlePair, captionPair] = await translateMissingCounterparts(
@@ -562,7 +943,7 @@ export function renderDocumentsAndGalleryView(opts: {
           captionAm: captionPair.am,
           category: String(fd.get("category") || "Operations").trim(),
           mediaType: (fd.get("mediaType") === "video" ? "video" : "image") as "image" | "video",
-          mediaUrl: String(fd.get("mediaUrl") || "").trim(),
+          mediaUrl: uploadedMediaUrl,
           sortOrder: Number(fd.get("sortOrder") || 1),
           status: (fd.get("status") === "Draft" ? "Draft" : "Published") as "Published" | "Draft",
         };

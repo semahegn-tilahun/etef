@@ -38,6 +38,7 @@ import {
   renderHomeManagerView,
   renderDocumentsAndGalleryView,
   renderContactInquiriesView,
+  initMediaDropzones,
 } from './adminExtraModules';
 
 const API = (import.meta.env.VITE_API_BASE_URL || '/api/v1').replace(/\/$/, '');
@@ -495,28 +496,47 @@ function initImageUploaders(container: HTMLElement, onNotify?: (msg: string) => 
     const fileLabel = comp.querySelector<HTMLElement>('.image-file-label');
     const clearBtn = comp.querySelector<HTMLButtonElement>('.image-clear-btn');
     const presetPicker = comp.querySelector<HTMLSelectElement>('.image-preset-picker');
+    const dropArea = comp.querySelector<HTMLElement>('.image-drop-area');
 
     if (!fileInput || !hiddenInput || !previewState || !emptyState || !previewThumb) return;
 
+    const handleImageFile = (file: File) => {
+      if (file.size > 8 * 1024 * 1024) {
+        if (onNotify) onNotify('Image file is too large (max 8MB).');
+        else alert('Image file is too large (max 8MB).');
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const result = e.target?.result as string;
+        hiddenInput.value = result;
+        previewThumb.src = result;
+        if (fileLabel) fileLabel.textContent = file.name;
+        previewState.classList.remove('hidden');
+        emptyState.classList.add('hidden');
+      };
+      reader.readAsDataURL(file);
+    };
+
+    dropArea?.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      dropArea.classList.add('border-[#00158a]', 'bg-[#eef5fd]');
+    });
+    dropArea?.addEventListener('dragleave', () => {
+      dropArea.classList.remove('border-[#00158a]', 'bg-[#eef5fd]');
+    });
+    dropArea?.addEventListener('drop', (e) => {
+      dropArea.classList.remove('border-[#00158a]', 'bg-[#eef5fd]');
+      const dropped = e.dataTransfer?.files?.[0];
+      if (dropped) {
+        e.preventDefault();
+        handleImageFile(dropped);
+      }
+    });
+
     fileInput.addEventListener('change', () => {
       const file = fileInput.files?.[0];
-      if (file) {
-        if (file.size > 8 * 1024 * 1024) {
-          if (onNotify) onNotify('Image file is too large (max 8MB).');
-          else alert('Image file is too large (max 8MB).');
-          return;
-        }
-        const reader = new FileReader();
-        reader.onload = (e) => {
-          const result = e.target?.result as string;
-          hiddenInput.value = result;
-          previewThumb.src = result;
-          if (fileLabel) fileLabel.textContent = file.name;
-          previewState.classList.remove('hidden');
-          emptyState.classList.add('hidden');
-        };
-        reader.readAsDataURL(file);
-      }
+      if (file) handleImageFile(file);
     });
 
     clearBtn?.addEventListener('click', (e) => {
@@ -664,7 +684,7 @@ export const adminCmsMarkup = `
               <i class="fa-solid fa-briefcase w-4 text-center text-xs shrink-0"></i>
               <span class="admin-nav-label" data-i18n="nav_vacancies">Job Vacancies</span>
             </span>
-            <span id="nav-count-vacancies" class="admin-nav-badge px-1.5 py-0.5 text-[10px] font-bold rounded-[3px] bg-slate-100 text-slate-600">4</span>
+            <span id="nav-count-vacancies" class="admin-nav-badge px-1.5 py-0.5 text-[10px] font-bold rounded-[3px] bg-slate-100 text-slate-600">0</span>
           </button>
 
           <button data-cat="board" title="About & Board Members" class="cat-nav-btn w-full flex items-center justify-between px-3 py-1.5 rounded-[3px] text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-colors cursor-pointer text-left">
@@ -1167,6 +1187,7 @@ export async function mountCmsAdmin(root: HTMLElement, onAuth: () => void) {
       modalFields.innerHTML = fieldsHtml;
       modalForm.reset();
       initImageUploaders(modalFields, showToast);
+      initMediaDropzones(modalFields, showToast);
       wireBilingualAndRichText(modalFields);
       if (modalError) modalError.textContent = '';
       onModalSubmit = onSubmit;
@@ -2151,12 +2172,14 @@ export async function mountCmsAdmin(root: HTMLElement, onAuth: () => void) {
         }
       });
       const allVacancies = adminStore.getVacancies();
+      const activeCount = allVacancies.filter((v) => v.status === 'Active').length;
       const st = state.vacancies;
 
       let filtered = allVacancies.filter((v) => {
         const matchesQuery =
           !st.search ||
           v.title.toLowerCase().includes(st.search.toLowerCase()) ||
+          (v.employerName || '').toLowerCase().includes(st.search.toLowerCase()) ||
           v.station.toLowerCase().includes(st.search.toLowerCase());
         const matchesType = st.type === 'all' || v.type === st.type;
         const matchesStatus = st.status === 'all' || v.status === st.status;
@@ -2170,27 +2193,38 @@ export async function mountCmsAdmin(root: HTMLElement, onAuth: () => void) {
 
       workspace.innerHTML = `
         <div class="space-y-4">
-          
+          <div class="bg-[#eef5fd] border border-blue-200/80 rounded-xl px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+            <div class="text-xs text-slate-700">
+              <strong class="text-[#00158a] font-bold">Live Public Vacancy Sync:</strong>
+              <span>Showing <strong>${activeCount}</strong> active of <strong>${allVacancies.length}</strong> total managed openings on <code class="px-1.5 py-0.5 rounded bg-white border border-blue-200 text-[#00158a]">/vacancies</code>. Changes publish automatically.</span>
+            </div>
+            <a href="/vacancies" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white border border-blue-200 text-[#00158a] hover:bg-[#00158a] hover:text-white text-xs font-bold transition-colors no-underline">
+              <span>View Live Page</span>
+              <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i>
+            </a>
+          </div>
+
           <div class="flex flex-wrap items-center justify-between gap-3">
-            <div class="flex items-center gap-2">
+            <div class="flex flex-wrap items-center gap-2">
               <input id="vac-search" type="text" placeholder="Search vacancies..." value="${escapeHtml(
                 st.search
-              )}" class="px-3 py-2 bg-white border border-slate-300 rounded-xl text-xs text-slate-900 focus:outline-none focus:border-primary-600 focus:ring-1 focus:ring-primary-600 w-48 sm:w-64" />
+              )}" class="px-3 py-2 bg-white border border-slate-300 rounded-xl text-xs text-slate-900 focus:outline-none focus:border-[#00158a] focus:ring-1 focus:ring-[#00158a] w-48 sm:w-64" />
 
-              <select id="vac-type-filter" class="px-3 py-2 bg-white border border-slate-300 rounded-xl text-xs text-slate-700 focus:outline-none focus:border-primary-600">
+              <select id="vac-type-filter" class="px-3 py-2 bg-white border border-slate-300 rounded-xl text-xs text-slate-700 focus:outline-none focus:border-[#00158a]">
                 <option value="all">All Types</option>
                 <option value="Full-Time" ${st.type === 'Full-Time' ? 'selected' : ''}>Full-Time</option>
                 <option value="Contract" ${st.type === 'Contract' ? 'selected' : ''}>Contract</option>
+                <option value="Part-Time" ${st.type === 'Part-Time' ? 'selected' : ''}>Part-Time</option>
               </select>
 
-              <select id="vac-status-filter" class="px-3 py-2 bg-white border border-slate-300 rounded-xl text-xs text-slate-700 focus:outline-none focus:border-primary-600">
+              <select id="vac-status-filter" class="px-3 py-2 bg-white border border-slate-300 rounded-xl text-xs text-slate-700 focus:outline-none focus:border-[#00158a]">
                 <option value="all">All Status</option>
                 <option value="Active" ${st.status === 'Active' ? 'selected' : ''}>Active</option>
                 <option value="Closed" ${st.status === 'Closed' ? 'selected' : ''}>Closed</option>
               </select>
             </div>
 
-            <button id="btn-add-vacancy" class="px-4 py-2 rounded-xl bg-primary-600 hover:bg-primary-700 text-white font-semibold text-xs shadow-xs transition-colors flex items-center gap-1.5 cursor-pointer">
+            <button id="btn-add-vacancy" class="px-4 py-2 rounded-xl bg-[#00158a] hover:bg-[#00106e] text-white font-semibold text-xs shadow-xs transition-colors flex items-center gap-1.5 cursor-pointer">
               <i class="fa-solid fa-plus text-[10px]"></i>
               <span>New Vacancy</span>
             </button>
@@ -2202,7 +2236,7 @@ export async function mountCmsAdmin(root: HTMLElement, onAuth: () => void) {
                 <thead>
                   <tr class="bg-slate-50 border-b border-slate-200 text-slate-500 uppercase tracking-wider font-semibold text-[11px]">
                     <th class="py-3 px-4 w-12">#</th>
-                    <th class="py-3 px-4">Position</th>
+                    <th class="py-3 px-4">Position &amp; Employer</th>
                     <th class="py-3 px-4">Station</th>
                     <th class="py-3 px-4">Type</th>
                     <th class="py-3 px-4">Deadline</th>
@@ -2213,7 +2247,7 @@ export async function mountCmsAdmin(root: HTMLElement, onAuth: () => void) {
                 <tbody class="divide-y divide-slate-100">
                   ${
                     pageItems.length === 0
-                      ? `<tr><td colspan="7" class="py-10 text-center text-slate-400">No vacancies found.</td></tr>`
+                      ? `<tr><td colspan="7" class="py-10 text-center text-slate-400">No vacancies published yet. Click <strong>+ New Vacancy</strong> to publish a position to the live Career Opportunities page.</td></tr>`
                       : pageItems
                           .map(
                             (v, idx) => `
@@ -2221,6 +2255,7 @@ export async function mountCmsAdmin(root: HTMLElement, onAuth: () => void) {
                       <td class="py-3 px-4 font-mono text-slate-400">${start + idx + 1}</td>
                       <td class="py-3 px-4">
                         <div class="font-semibold text-slate-900">${escapeHtml(v.title)}</div>
+                        <div class="text-[11px] text-slate-500 mt-0.5">${escapeHtml(v.employerName || 'ETEF Secretariat')} • ${escapeHtml(v.department || v.category || 'Operations')}</div>
                       </td>
                       <td class="py-3 px-4 text-slate-600">${escapeHtml(v.station)}</td>
                       <td class="py-3 px-4 text-slate-600">${escapeHtml(v.type)}</td>
@@ -2228,7 +2263,7 @@ export async function mountCmsAdmin(root: HTMLElement, onAuth: () => void) {
                       <td class="py-3 px-4 text-center">
                         <button data-action="toggle-vacancy" data-id="${v.id}" class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold cursor-pointer transition-colors ${
                               v.status === 'Active'
-                                ? 'bg-primary-50 text-primary-700 border border-primary-200'
+                                ? 'bg-[#eef5fd] text-[#00158a] border border-blue-200'
                                 : 'bg-slate-100 text-slate-600 border border-slate-200'
                             }">
                           <i class="fa-solid ${v.status === 'Active' ? 'fa-check text-[10px]' : 'fa-minus text-[10px]'}"></i>
@@ -2237,10 +2272,10 @@ export async function mountCmsAdmin(root: HTMLElement, onAuth: () => void) {
                       </td>
                       <td class="py-3 px-4 text-right">
                         <div class="flex items-center justify-end gap-1">
-                          <button data-action="edit-vacancy" data-id="${v.id}" class="px-2.5 py-1 text-slate-700 hover:text-primary-600 font-semibold cursor-pointer">
+                          <button data-action="edit-vacancy" data-id="${v.id}" class="px-2.5 py-1 text-slate-700 hover:text-[#00158a] font-semibold cursor-pointer">
                             Edit
                           </button>
-                          <button data-action="delete-vacancy" data-id="${v.id}" class="px-2.5 py-1 text-slate-500 hover:text-slate-900 font-semibold cursor-pointer">
+                          <button data-action="delete-vacancy" data-id="${v.id}" class="px-2.5 py-1 text-rose-600 hover:text-rose-800 font-semibold cursor-pointer">
                             Delete
                           </button>
                         </div>
@@ -2288,7 +2323,7 @@ export async function mountCmsAdmin(root: HTMLElement, onAuth: () => void) {
         btn.addEventListener('click', () => {
           const id = (btn as HTMLElement).dataset.id!;
           const newStatus = adminStore.toggleVacancyStatus(id);
-          showToast(`Status: ${newStatus}`);
+          showToast(`Vacancy status updated to ${newStatus}`);
           renderVacancies();
           updateNavBadges();
         });
@@ -2301,10 +2336,10 @@ export async function mountCmsAdmin(root: HTMLElement, onAuth: () => void) {
           openConfirmDialog({
             root: workspace,
             title: 'Delete Vacancy',
-            message: `Delete "${item?.title || 'this vacancy'}"? This cannot be undone.`,
+            message: `Delete "${item?.title || 'this vacancy'}"? This will immediately remove it from /vacancies.`,
             onConfirm: () => {
               adminStore.deleteVacancy(id);
-              showToast('Vacancy deleted');
+              showToast('Vacancy deleted from live page');
               renderVacancies();
               updateNavBadges();
             },
@@ -2316,67 +2351,104 @@ export async function mountCmsAdmin(root: HTMLElement, onAuth: () => void) {
         const isEdit = Boolean(existing);
         const activeLang = getCurrentLang();
         const isAmMode = activeLang === 'አማ';
-        const singleLangFields = isAmMode
-          ? `
-            <div>
-              <label class="block text-xs font-semibold text-slate-800 mb-1">የሥራ መደቡ መጠሪያ (አማርኛ)</label>
-              <input name="titleAm" required value="${escapeHtml(existing?.titleAm || existing?.title || '')}" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-[3px] text-xs text-slate-900 focus:outline-none focus:border-[#00158a]" />
-            </div>
-            <div>
-              <label class="block text-xs font-semibold text-slate-800 mb-1">የሥራ ዝርዝር (አማርኛ)</label>
-              ${renderRichTextToolbar('overviewAm')}
-              <textarea name="overviewAm" rows="3" required class="w-full px-3 py-2 bg-white border border-slate-300 rounded-[3px] text-xs text-slate-900 focus:outline-none focus:border-[#00158a] leading-relaxed">${escapeHtml(existing?.overviewAm || existing?.overview || '')}</textarea>
-            </div>
-            <div>
-              <label class="block text-xs font-semibold text-slate-800 mb-1">ተፈላጊ ችሎታዎች (አማርኛ)</label>
-              <textarea name="requirementsAm" rows="3" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-[3px] text-xs text-slate-900 focus:outline-none focus:border-[#00158a] leading-relaxed">${escapeHtml(existing?.requirementsAm || existing?.requirementsEng || '')}</textarea>
-            </div>
-          `
-          : `
-            <div>
-              <label class="block text-xs font-semibold text-slate-800 mb-1">Position Title (English)</label>
-              <input name="title" required value="${escapeHtml(existing?.title || existing?.titleAm || '')}" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-[3px] text-xs text-slate-900 focus:outline-none focus:border-[#00158a]" />
-            </div>
-            <div>
-              <label class="block text-xs font-semibold text-slate-800 mb-1">Role Overview (English)</label>
-              ${renderRichTextToolbar('overview')}
-              <textarea name="overview" rows="3" required class="w-full px-3 py-2 bg-white border border-slate-300 rounded-[3px] text-xs text-slate-900 focus:outline-none focus:border-[#00158a] leading-relaxed">${escapeHtml(existing?.overview || existing?.overviewAm || '')}</textarea>
-            </div>
-            <div>
-              <label class="block text-xs font-semibold text-slate-800 mb-1">Requirements &amp; Qualifications (English)</label>
-              <textarea name="requirementsEng" rows="3" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-[3px] text-xs text-slate-900 focus:outline-none focus:border-[#00158a] leading-relaxed">${escapeHtml(existing?.requirementsEng || existing?.requirementsAm || '')}</textarea>
-            </div>
-          `;
+
         const fields = `
-          ${singleLangFields}
-          <div class="grid sm:grid-cols-3 gap-3 pt-2 border-t border-slate-100">
+          <div class="grid sm:grid-cols-2 gap-3">
             <div>
-              <label class="block text-xs font-semibold text-slate-800 mb-1">Department</label>
-              <input name="department" value="${escapeHtml(existing?.department || existing?.category || 'Operations Directorate')}" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-[3px] text-xs text-slate-900 focus:outline-none focus:border-[#00158a]" />
+              <label class="block text-xs font-semibold text-slate-800 mb-1">Position Title (English) *</label>
+              <input name="title" required value="${escapeHtml(existing?.title || '')}" placeholder="e.g. Senior Policy & Advocacy Officer" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-[3px] text-xs text-slate-900 focus:outline-none focus:border-[#00158a]" />
             </div>
             <div>
-              <label class="block text-xs font-semibold text-slate-800 mb-1">Duty Station</label>
-              <input name="station" required value="${escapeHtml(existing?.station || 'Addis Ababa HQ')}" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-[3px] text-xs text-slate-900 focus:outline-none focus:border-[#00158a]" />
+              <label class="block text-xs font-semibold text-slate-800 mb-1">Position Title (Amharic - optional)</label>
+              <input name="titleAm" value="${escapeHtml(existing?.titleAm || '')}" placeholder="አማርኛ ርዕስ (ባዶ ከሆነ በራስ-ሰር ይተረጎማል)" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-[3px] text-xs text-slate-900 focus:outline-none focus:border-[#00158a]" />
+            </div>
+          </div>
+
+          <div class="grid sm:grid-cols-3 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-800 mb-1">Employer Type</label>
+              <select name="employerType" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-[3px] text-xs text-slate-900 focus:outline-none focus:border-[#00158a]">
+                <option value="etef" ${(!existing?.employerType || existing.employerType === 'etef') ? 'selected' : ''}>ETEF Secretariat</option>
+                <option value="member" ${existing?.employerType === 'member' ? 'selected' : ''}>Member Organization</option>
+                <option value="partner" ${existing?.employerType === 'partner' ? 'selected' : ''}>Partner Organization</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-800 mb-1">Hiring Organization Name</label>
+              <input name="employerName" value="${escapeHtml(existing?.employerName || 'Ethiopian Transport Employers Federation')}" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-[3px] text-xs text-slate-900 focus:outline-none focus:border-[#00158a]" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-800 mb-1">Public Filter Category</label>
+              <select name="filterCategory" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-[3px] text-xs text-slate-900 focus:outline-none focus:border-[#00158a]">
+                <option value="policy" ${existing?.filterCategory === 'policy' ? 'selected' : ''}>Policy &amp; Advocacy</option>
+                <option value="logistics" ${(!existing?.filterCategory || existing.filterCategory === 'logistics') ? 'selected' : ''}>Logistics &amp; Supply Chain</option>
+                <option value="admin" ${existing?.filterCategory === 'admin' ? 'selected' : ''}>Administration</option>
+                <option value="training" ${existing?.filterCategory === 'training' ? 'selected' : ''}>Training &amp; Safety</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="grid sm:grid-cols-3 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-800 mb-1">Department / Field Badge</label>
+              <input name="department" value="${escapeHtml(existing?.department || existing?.category || 'Policy & Government Relations')}" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-[3px] text-xs text-slate-900 focus:outline-none focus:border-[#00158a]" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-800 mb-1">Duty Station *</label>
+              <input name="station" required value="${escapeHtml(existing?.station || 'Addis Ababa, Ethiopia')}" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-[3px] text-xs text-slate-900 focus:outline-none focus:border-[#00158a]" />
             </div>
             <div>
               <label class="block text-xs font-semibold text-slate-800 mb-1">Contract Type</label>
               <select name="type" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-[3px] text-xs text-slate-900 focus:outline-none focus:border-[#00158a]">
-                <option value="Full-Time" ${existing?.type === 'Full-Time' ? 'selected' : ''}>Full-Time</option>
+                <option value="Full-Time" ${existing?.type === 'Full-Time' || existing?.type === 'Full-time' ? 'selected' : ''}>Full-Time</option>
                 <option value="Contract" ${existing?.type === 'Contract' ? 'selected' : ''}>Contract</option>
+                <option value="Part-Time" ${existing?.type === 'Part-Time' ? 'selected' : ''}>Part-Time</option>
+                <option value="Internship" ${existing?.type === 'Internship' ? 'selected' : ''}>Internship</option>
               </select>
             </div>
           </div>
-          <div class="grid sm:grid-cols-2 gap-3">
+
+          <div class="grid sm:grid-cols-4 gap-3 pt-1">
             <div>
-              <label class="block text-xs font-semibold text-slate-800 mb-1">Application Deadline (auto-closes if past due)</label>
-              <input name="deadline" required value="${escapeHtml(existing?.deadline || 'Dec 31, 2026')}" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-[3px] text-xs text-slate-900 focus:outline-none focus:border-[#00158a]" />
+              <label class="block text-xs font-semibold text-slate-800 mb-1">Salary / Remuneration</label>
+              <input name="salary" value="${escapeHtml(existing?.salary || 'Competitive')}" placeholder="e.g. ETB 25,000 - 32,000" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-[3px] text-xs text-slate-900 focus:outline-none focus:border-[#00158a]" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-800 mb-1">Apply Email</label>
+              <input name="applyEmail" type="email" value="${escapeHtml(existing?.applyEmail || 'hr@etef.org.et')}" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-[3px] text-xs text-slate-900 focus:outline-none focus:border-[#00158a]" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-800 mb-1">Deadline (YYYY-MM-DD) *</label>
+              <input name="deadline" required value="${escapeHtml(existing?.deadline || '2026-12-31')}" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-[3px] text-xs text-slate-900 focus:outline-none focus:border-[#00158a]" />
             </div>
             <div>
               <label class="block text-xs font-semibold text-slate-800 mb-1">Status</label>
               <select name="status" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-[3px] text-xs text-slate-900 focus:outline-none focus:border-[#00158a]">
-                <option value="Active" ${existing?.status === 'Active' ? 'selected' : ''}>Active (Open)</option>
-                <option value="Closed" ${existing?.status === 'Closed' ? 'selected' : ''}>Closed</option>
+                <option value="Active" ${(!existing?.status || existing.status === 'Active') ? 'selected' : ''}>Active (Published)</option>
+                <option value="Closed" ${existing?.status === 'Closed' ? 'selected' : ''}>Closed (Hidden)</option>
               </select>
+            </div>
+          </div>
+
+          <div class="pt-2 border-t border-slate-100">
+            <label class="block text-xs font-semibold text-slate-800 mb-1">Role Overview (English) *</label>
+            ${renderRichTextToolbar('overview')}
+            <textarea name="overview" rows="2" required class="w-full px-3 py-2 bg-white border border-slate-300 rounded-[3px] text-xs text-slate-900 focus:outline-none focus:border-[#00158a] leading-relaxed">${escapeHtml(existing?.overview || '')}</textarea>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-800 mb-1">Role Overview (Amharic - optional)</label>
+            <textarea name="overviewAm" rows="2" placeholder="ባዶ ከተተወ ከእንግሊዝኛው በራስ-ሰር ይተረጎማል" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-[3px] text-xs text-slate-900 focus:outline-none focus:border-[#00158a] leading-relaxed">${escapeHtml(existing?.overviewAm || '')}</textarea>
+          </div>
+
+          <div class="grid sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-800 mb-1">Key Responsibilities (one per line)</label>
+              <textarea name="responsibilitiesEng" rows="3" placeholder="Represent ETEF at tripartite forums&#10;Coordinate member workshops" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-[3px] text-xs text-slate-900 focus:outline-none focus:border-[#00158a] leading-relaxed">${escapeHtml(existing?.responsibilitiesEng || '')}</textarea>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-800 mb-1">Candidate Requirements (one per line)</label>
+              <textarea name="requirementsEng" rows="3" placeholder="BA/LLB in Transport Management or Law&#10;5+ years relevant experience" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-[3px] text-xs text-slate-900 focus:outline-none focus:border-[#00158a] leading-relaxed">${escapeHtml(existing?.requirementsEng || '')}</textarea>
             </div>
           </div>
         `;
@@ -2391,42 +2463,58 @@ export async function mountCmsAdmin(root: HTMLElement, onAuth: () => void) {
             const requestedStatus = (fd.get('status') as 'Active' | 'Closed') || 'Active';
             const finalStatus = isPastDeadline && requestedStatus === 'Active' ? 'Closed' : requestedStatus;
 
-            const titleInput = String(fd.get(isAmMode ? 'titleAm' : 'title') || '').trim();
-            const overviewInput = String(fd.get(isAmMode ? 'overviewAm' : 'overview') || '').trim();
-            const reqInput = String(fd.get(isAmMode ? 'requirementsAm' : 'requirementsEng') || '').trim();
-            const [titlePair, overviewPair, reqPair] = await translateMissingCounterparts(
+            const titleEngInput = String(fd.get('title') || '').trim();
+            const titleAmInput = String(fd.get('titleAm') || '').trim();
+            const overviewEngInput = String(fd.get('overview') || '').trim();
+            const overviewAmInput = String(fd.get('overviewAm') || '').trim();
+            const respEngInput = String(fd.get('responsibilitiesEng') || '').trim();
+            const reqEngInput = String(fd.get('requirementsEng') || '').trim();
+
+            const [titlePair, overviewPair, respPair, reqPair] = await translateMissingCounterparts(
               [
-                { eng: isAmMode ? '' : titleInput, am: isAmMode ? titleInput : '' },
-                { eng: isAmMode ? '' : overviewInput, am: isAmMode ? overviewInput : '' },
-                { eng: isAmMode ? '' : reqInput, am: isAmMode ? reqInput : '' },
+                { eng: titleEngInput, am: titleAmInput },
+                { eng: overviewEngInput, am: overviewAmInput },
+                { eng: respEngInput, am: existing?.responsibilitiesAm || '' },
+                { eng: reqEngInput, am: existing?.requirementsAm || '' },
               ],
-              activeLang
+              'ENG'
             );
+
+            const deptVal = String(fd.get('department') || 'Operations').trim();
+            const employerTypeVal = (String(fd.get('employerType') || 'etef') as 'etef' | 'member' | 'partner');
+            const employerNameVal = String(fd.get('employerName') || 'Ethiopian Transport Employers Federation').trim();
+            const filterCatVal = (String(fd.get('filterCategory') || 'logistics') as 'policy' | 'logistics' | 'admin' | 'training');
 
             const item: VacancyItem = {
               id: existing ? existing.id : 'vac-' + Date.now(),
-              title: titlePair.eng,
-              titleAm: titlePair.am,
-              department: String(fd.get('department') || 'Operations Directorate').trim(),
+              title: titlePair.eng || titleEngInput,
+              titleAm: titlePair.am || titleAmInput || titleEngInput,
+              employerType: employerTypeVal,
+              employerName: employerNameVal,
+              filterCategory: filterCatVal,
+              department: deptVal,
               station: String(fd.get('station')).trim(),
               type: String(fd.get('type')).trim(),
               deadline: deadlineVal,
               status: finalStatus,
-              overview: overviewPair.eng,
-              overviewAm: overviewPair.am,
-              requirementsEng: reqPair.eng,
-              requirementsAm: reqPair.am,
-              category: String(fd.get('department') || 'Operations').trim(),
-              salary: 'Standard Scale',
+              overview: overviewPair.eng || overviewEngInput,
+              overviewAm: overviewPair.am || overviewAmInput || overviewEngInput,
+              responsibilitiesEng: respPair.eng || respEngInput,
+              responsibilitiesAm: respPair.am || existing?.responsibilitiesAm || respEngInput,
+              requirementsEng: reqPair.eng || reqEngInput,
+              requirementsAm: reqPair.am || existing?.requirementsAm || reqEngInput,
+              category: deptVal,
+              salary: String(fd.get('salary') || 'Competitive').trim(),
+              applyEmail: String(fd.get('applyEmail') || 'hr@etef.org.et').trim(),
               candidates: existing ? existing.candidates : 0,
             };
 
             if (isEdit) {
               adminStore.updateVacancy(existing!.id, item);
-              showToast(isPastDeadline ? 'Vacancy auto-closed (deadline passed)' : (isAmMode ? 'ተሻሽሏል' : 'Vacancy updated'));
+              showToast(isPastDeadline ? 'Vacancy auto-closed (deadline passed)' : 'Vacancy updated & synced to /vacancies');
             } else {
               adminStore.addVacancy(item);
-              showToast(isPastDeadline ? 'Vacancy posted & auto-closed (past deadline)' : (isAmMode ? 'ተለጥፏል' : 'Vacancy posted'));
+              showToast(isPastDeadline ? 'Vacancy posted & auto-closed (past deadline)' : 'Vacancy published live to /vacancies');
             }
             renderVacancies();
             updateNavBadges();
@@ -2468,32 +2556,42 @@ export async function mountCmsAdmin(root: HTMLElement, onAuth: () => void) {
       const start = (st.page - 1) * st.pageSize;
       const pageItems = filtered.slice(start, start + st.pageSize);
 
-      const tiers = Array.from(new Set(allPartners.map((p) => p.tier)));
+      const tiers = ['1st Level Sponsor', '2nd Level Sponsor', '3rd Level Sponsor', 'Partner'];
 
       workspace.innerHTML = `
         <div class="space-y-4">
-          
-          <div class="flex flex-wrap items-center justify-between gap-3">
-            <div class="flex items-center gap-2">
-              <input id="pt-search" type="text" placeholder="Search partners..." value="${escapeHtml(
-                st.search
-              )}" class="px-3 py-2 bg-white border border-slate-300 rounded-xl text-xs text-slate-900 focus:outline-none focus:border-primary-600 focus:ring-1 focus:ring-primary-600 w-48 sm:w-64" />
+          <div class="bg-[#eef5fd] border border-blue-200/80 rounded-xl px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+            <div class="text-xs text-slate-700">
+              <strong class="text-[#00158a] font-bold">Organized Public Directory:</strong>
+              <span>Assign items as <strong>1st Level Sponsor</strong>, <strong>2nd Level Sponsor</strong>, <strong>3rd Level Sponsor</strong>, or <strong>Partner</strong> — rendered in separate sections on <code class="px-1.5 py-0.5 rounded bg-white border border-blue-200 text-[#00158a]">/partners</code>.</span>
+            </div>
+            <a href="/partners" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white border border-blue-200 text-[#00158a] hover:bg-[#00158a] hover:text-white text-xs font-bold transition-colors no-underline">
+              <span>View Live Page</span>
+              <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i>
+            </a>
+          </div>
 
-              <select id="pt-tier-filter" class="px-3 py-2 bg-white border border-slate-300 rounded-xl text-xs text-slate-700 focus:outline-none focus:border-primary-600">
-                <option value="all">All Tiers</option>
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div class="flex flex-wrap items-center gap-2">
+              <input id="pt-search" type="text" placeholder="Search partners & sponsors..." value="${escapeHtml(
+                st.search
+              )}" class="px-3 py-2 bg-white border border-slate-300 rounded-xl text-xs text-slate-900 focus:outline-none focus:border-[#00158a] focus:ring-1 focus:ring-[#00158a] w-48 sm:w-64" />
+
+              <select id="pt-tier-filter" class="px-3 py-2 bg-white border border-slate-300 rounded-xl text-xs text-slate-700 focus:outline-none focus:border-[#00158a]">
+                <option value="all">All Levels &amp; Partners</option>
                 ${tiers.map((t) => `<option value="${escapeHtml(t)}" ${st.tier === t ? 'selected' : ''}>${escapeHtml(t)}</option>`).join('')}
               </select>
 
-              <select id="pt-status-filter" class="px-3 py-2 bg-white border border-slate-300 rounded-xl text-xs text-slate-700 focus:outline-none focus:border-primary-600">
+              <select id="pt-status-filter" class="px-3 py-2 bg-white border border-slate-300 rounded-xl text-xs text-slate-700 focus:outline-none focus:border-[#00158a]">
                 <option value="all">All Status</option>
                 <option value="Published" ${st.status === 'Published' ? 'selected' : ''}>Published</option>
                 <option value="Draft" ${st.status === 'Draft' ? 'selected' : ''}>Draft</option>
               </select>
             </div>
 
-            <button id="btn-add-partner" class="px-4 py-2 rounded-xl bg-primary-600 hover:bg-primary-700 text-white font-semibold text-xs shadow-xs transition-colors flex items-center gap-1.5 cursor-pointer">
+            <button id="btn-add-partner" class="px-4 py-2 rounded-xl bg-[#00158a] hover:bg-[#00106e] text-white font-semibold text-xs shadow-xs transition-colors flex items-center gap-1.5 cursor-pointer">
               <i class="fa-solid fa-plus text-[10px]"></i>
-              <span>New Partner</span>
+              <span>Add Sponsor / Partner</span>
             </button>
           </div>
 
@@ -2504,8 +2602,8 @@ export async function mountCmsAdmin(root: HTMLElement, onAuth: () => void) {
                   <tr class="bg-slate-50 border-b border-slate-200 text-slate-500 uppercase tracking-wider font-semibold text-[11px]">
                     <th class="py-3 px-4 w-12">#</th>
                     <th class="py-3 px-4 w-14">Logo</th>
-                    <th class="py-3 px-4">Partner Name</th>
-                    <th class="py-3 px-4">Tier / Accord</th>
+                    <th class="py-3 px-4">Organization</th>
+                    <th class="py-3 px-4">Level / Role</th>
                     <th class="py-3 px-4 text-center">Status</th>
                     <th class="py-3 px-4 text-right">Actions</th>
                   </tr>
@@ -2513,7 +2611,7 @@ export async function mountCmsAdmin(root: HTMLElement, onAuth: () => void) {
                 <tbody class="divide-y divide-slate-100">
                   ${
                     pageItems.length === 0
-                      ? `<tr><td colspan="6" class="py-10 text-center text-slate-400">No partners found.</td></tr>`
+                      ? `<tr><td colspan="6" class="py-10 text-center text-slate-400">No partners or sponsors found.</td></tr>`
                       : pageItems
                           .map((p, idx) => {
                             const pStatus = p.status || 'Published';
@@ -2529,11 +2627,13 @@ export async function mountCmsAdmin(root: HTMLElement, onAuth: () => void) {
                         <div class="font-semibold text-slate-900">${escapeHtml(p.name)}</div>
                         <div class="text-slate-500 text-[11px] line-clamp-1">${escapeHtml(p.sector)}</div>
                       </td>
-                      <td class="py-3 px-4 text-slate-600">${escapeHtml(p.tier)}</td>
+                      <td class="py-3 px-4">
+                        <span class="inline-block px-2 py-0.5 rounded bg-[#eef5fd] text-[#00158a] border border-blue-200 text-[10.5px] font-bold">${escapeHtml(p.tier)}</span>
+                      </td>
                       <td class="py-3 px-4 text-center">
                         <button data-action="toggle-partner" data-id="${p.id}" class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold cursor-pointer transition-colors ${
                               pStatus === 'Published'
-                                ? 'bg-primary-50 text-primary-700 border border-primary-200'
+                                ? 'bg-[#eef5fd] text-[#00158a] border border-blue-200'
                                 : 'bg-slate-100 text-slate-600 border border-slate-200'
                             }">
                           <i class="fa-solid ${pStatus === 'Published' ? 'fa-check text-[10px]' : 'fa-minus text-[10px]'}"></i>
@@ -2542,10 +2642,10 @@ export async function mountCmsAdmin(root: HTMLElement, onAuth: () => void) {
                       </td>
                       <td class="py-3 px-4 text-right">
                         <div class="flex items-center justify-end gap-1">
-                          <button data-action="edit-partner" data-id="${p.id}" class="px-2.5 py-1 text-slate-700 hover:text-primary-600 font-semibold cursor-pointer">
+                          <button data-action="edit-partner" data-id="${p.id}" class="px-2.5 py-1 text-slate-700 hover:text-[#00158a] font-semibold cursor-pointer">
                             Edit
                           </button>
-                          <button data-action="delete-partner" data-id="${p.id}" class="px-2.5 py-1 text-slate-500 hover:text-slate-900 font-semibold cursor-pointer">
+                          <button data-action="delete-partner" data-id="${p.id}" class="px-2.5 py-1 text-rose-600 hover:text-rose-800 font-semibold cursor-pointer">
                             Delete
                           </button>
                         </div>
@@ -2644,12 +2744,12 @@ export async function mountCmsAdmin(root: HTMLElement, onAuth: () => void) {
 
           <div class="grid sm:grid-cols-2 gap-3">
             <div>
-              <label class="block text-xs font-semibold text-slate-800 mb-1">Partnership Tier</label>
+              <label class="block text-xs font-semibold text-slate-800 mb-1">Sponsor Level / Partnership Role</label>
               <select name="tier" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-[3px] text-xs text-slate-900 focus:outline-none focus:border-[#00158a]">
-                <option value="Institutional Accord" ${existing?.tier === 'Institutional Accord' ? 'selected' : ''}>Institutional Accord</option>
-                <option value="Tier 1 Partner" ${existing?.tier === 'Tier 1 Partner' ? 'selected' : ''}>Tier 1 Partner</option>
-                <option value="Strategic Financial Partner" ${existing?.tier === 'Strategic Financial Partner' ? 'selected' : ''}>Strategic Financial Partner</option>
-                <option value="Tripartite Social Partner" ${existing?.tier === 'Tripartite Social Partner' ? 'selected' : ''}>Tripartite Social Partner</option>
+                <option value="1st Level Sponsor" ${/1st|first|1ኛ/i.test(existing?.tier || '') ? 'selected' : ''}>1st Level Sponsor</option>
+                <option value="2nd Level Sponsor" ${/2nd|second|2ኛ/i.test(existing?.tier || '') ? 'selected' : ''}>2nd Level Sponsor</option>
+                <option value="3rd Level Sponsor" ${/3rd|third|3ኛ/i.test(existing?.tier || '') ? 'selected' : ''}>3rd Level Sponsor</option>
+                <option value="Partner" ${(!existing?.tier || !/sponsor|1st|2nd|3rd|1ኛ|2ኛ|3ኛ/i.test(existing?.tier || '')) ? 'selected' : ''}>Partner (Strategic / Institutional)</option>
               </select>
             </div>
             <div>
@@ -2661,10 +2761,18 @@ export async function mountCmsAdmin(root: HTMLElement, onAuth: () => void) {
             </div>
           </div>
 
-          ${renderImageUploadInput('logo', 'Partner Logo Image File', existing?.logo || '', [
+          ${renderImageUploadInput('logo', 'Logo Image File (Drag & Drop or Open)', existing?.logo || '', [
+            { label: 'Nile Insurance Logo', value: '/images/sponsors/partner_nile.png' },
             { label: 'CBE Bank Logo', value: '/images/sponsors/partner_cbe.png' },
-            { label: 'Roads Admin Logo', value: '/images/partner_era.png' },
-            { label: 'Ministry Transport Logo', value: '/images/partner_mot.png' },
+            { label: 'ESLSE Shipping Logo', value: '/images/sponsors/partner_esl.png' },
+            { label: 'Africa Insurance Logo', value: '/images/sponsors/partner_africa_ins.png' },
+            { label: 'Awash Insurance Logo', value: '/images/sponsors/partner_awash_ins.png' },
+            { label: 'Bunna Insurance Logo', value: '/images/sponsors/partner_bunna_ins.jpg' },
+            { label: 'Global Insurance Logo', value: '/images/sponsors/partner_global_ins.png' },
+            { label: 'Tsehay Insurance Logo', value: '/images/sponsors/partner_tsehay_ins.png' },
+            { label: 'Equatorial Business Group Logo', value: '/images/sponsors/partner_ebg.png' },
+            { label: 'Roads Admin (ERA) Logo', value: '/images/partner_era.png' },
+            { label: 'Ministry of Transport Logo', value: '/images/partner_mot.png' },
             { label: 'ETEF Emblem', value: '/images/etef_logo.png' },
           ])}
 
