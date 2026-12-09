@@ -1,9 +1,9 @@
 import { Lang } from "./i18n";
+import { API_BASE as API_V1_BASE } from "./api";
 import { validateFormRules } from "./formValidation";
 import { renderFormalMemberDashboard } from "./memberDashboardView";
 import { showFlashToast, safeParseJson } from "./portalUi";
 
-const API_V1_BASE = (import.meta.env.VITE_API_BASE_URL || "/api/v1").replace(/\/$/, "");
 export const MEMBER_API_BASE = `${API_V1_BASE}/members`;
 
 export interface MemberUser {

@@ -1,4 +1,5 @@
 import { getMemberToken, getMemberUser, MemberUser, MEMBER_API_BASE } from "./memberPortal";
+import { API_BASE } from "./api";
 import { safeParseJson } from "./portalUi";
 import { openJoinApexModal } from "./joinApexWizard";
 import { isValidPhone } from "./formValidation";
@@ -782,7 +783,7 @@ function renderApplicationForm(container: HTMLElement, user: MemberUser, token: 
     });
   };
   renderPaymentChannels();
-  void fetch(`${(import.meta.env.VITE_API_BASE_URL || "/api/v1").replace(/\/$/, "")}/public/payment-methods`)
+  void fetch(`${API_BASE}/public/payment-methods`)
     .then((r) => (r.ok ? r.json() : null))
     .then((res) => {
       if (Array.isArray(res?.items) && res.items.length > 0) {

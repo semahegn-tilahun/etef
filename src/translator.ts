@@ -1,6 +1,6 @@
 import { getCurrentLang, type Lang } from "./i18n";
+import { API_BASE } from "./api";
 
-const API_BASE = (import.meta.env.VITE_API_BASE_URL || "/api/v1").replace(/\/$/, "");
 const CACHE_KEY = "etef_translation_cache_v2";
 const ETHIOPIC_RE = /[\u1200-\u137F]/;
 const LATIN_RE = /[A-Za-z]/;

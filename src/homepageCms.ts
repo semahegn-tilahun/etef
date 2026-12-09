@@ -40,8 +40,7 @@ import {
   renderContactInquiriesView,
   initMediaDropzones,
 } from './adminExtraModules';
-
-const API = (import.meta.env.VITE_API_BASE_URL || '/api/v1').replace(/\/$/, '');
+import { API_BASE as API } from './api';
 
 export type Block = {
   title: string;

@@ -1,7 +1,7 @@
 import React, {useEffect,useState} from 'react';
+import {API_BASE as API} from './api';
 import {homepageDefaults,type HomepageContent} from './homepageDefaults';
 
-const API=import.meta.env.VITE_API_BASE_URL || '/api/v1';
 async function request(path:string,method='GET',body?:unknown,csrf?:string){
  const response=await fetch(`${API}${path}`,{method,credentials:'include',headers:{...(body?{'Content-Type':'application/json'}:{}),...(csrf?{'X-CSRF-Token':csrf}:{})},body:body?JSON.stringify(body):undefined});
  const data=await response.json().catch(()=>({}));

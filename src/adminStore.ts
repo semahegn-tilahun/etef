@@ -9,6 +9,7 @@
 // - System & Activity Logs
 
 import { resolvePartnerWebsite } from "./partnersData";
+import { API_BASE as CMS_API_BASE } from "./api";
 
 export interface HeroItem {
   id: string; // 'home' | 'about' | 'news' | 'vacancies' | 'partners' | 'faq' | 'contact'
@@ -1330,7 +1331,6 @@ const CMS_COLLECTION_KEYS = new Set([
   "etef_partners", "etef_services", "etef_faqs", "etef_documents", "etef_gallery",
   "etef_about_sections", "etef_members", "etef_content",
 ]);
-const CMS_API_BASE = (import.meta.env.VITE_API_BASE_URL || "/api/v1").replace(/\/$/, "");
 let adminCmsCsrfToken = "";
 const collectionWriteQueues = new Map<string, Promise<void>>();
 

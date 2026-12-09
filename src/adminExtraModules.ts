@@ -1,10 +1,9 @@
 import { adminStore, getAdminStoreCsrfToken, type DocumentItem, type GalleryItem, type ContactInquiryItem } from "./adminStore";
+import { API_BASE as CMS_UPLOAD_API_BASE } from "./api";
 import { validateFormRules } from "./formValidation";
 import { acquireModalLock, showFlashToast } from "./portalUi";
 import { getCurrentLang } from "./i18n";
 import { translateMissingCounterparts } from "./translator";
-
-const CMS_UPLOAD_API_BASE = (import.meta.env.VITE_API_BASE_URL || "/api/v1").replace(/\/$/, "");
 
 export function renderMediaDropzone(opts: {
   name: string;

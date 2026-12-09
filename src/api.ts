@@ -1,4 +1,18 @@
-const API_BASE = (import.meta.env.VITE_API_BASE_URL || "/api/v1").replace(/\/$/, "");
+export function resolveClientApiBase(): string {
+  const configured = (import.meta.env.VITE_API_BASE_URL || "/api/v1").trim().replace(/\/$/, "");
+  if (
+    typeof window !== "undefined" &&
+    /^https:\/\/etef(?:-[a-z0-9-]+)?\.vercel\.app$/i.test(window.location.origin) &&
+    /^https?:\/\//i.test(configured)
+  ) {
+    // Route Vercel deployments through the same-origin /api/v1 rewrite in vercel.json
+    // to prevent cross-origin CORS preflight failures and keep cookies first-party.
+    return "/api/v1";
+  }
+  return configured;
+}
+
+export const API_BASE = resolveClientApiBase();
 export const API_ORIGIN = /^https?:\/\//i.test(API_BASE)
   ? new URL(API_BASE).origin
   : typeof window !== "undefined"

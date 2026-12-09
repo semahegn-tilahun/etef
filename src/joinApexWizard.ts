@@ -6,8 +6,7 @@ import { getCurrentLang } from "./i18n";
 import { validateFormRules, isValidPhone } from "./formValidation";
 import { acquireModalLock, requestModalCloseWithGuard, showFlashToast, safeParseJson } from "./portalUi";
 import { getMemberToken, getMemberUser, MEMBER_API_BASE, type MemberApplication } from "./memberPortal";
-
-const PUBLIC_API_BASE = (import.meta.env.VITE_API_BASE_URL || "/api/v1").replace(/\/$/, "");
+import { API_BASE as PUBLIC_API_BASE } from "./api";
 
 export interface PaymentChannelItem {
   code: string;
